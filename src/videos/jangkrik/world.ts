@@ -1,7 +1,6 @@
 import * as THREE from "three";
-import { Cast, lidAt, CHAR_IDX } from "./cast";
-import type { Expr, ActorName, Anim } from "./cast";
 import { SHOTS, camAt, musangAt, clamp01, smooth } from "./story";
+import type { RigCast, RigKind } from "./characters3d";
 
 export type Kit = Record<string, never>;
 export const loadKit = async (): Promise<Kit> => ({});
@@ -31,32 +30,20 @@ const makeTextTexture = (lines: string[], w = 512, h = 256, font = "bold 64px Ar
   lines.forEach((ln, i) => { g.strokeText(ln, w / 2, y0 + i * lh); g.fillText(ln, w / 2, y0 + i * lh); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
-/** Jalan meluncur TANPA bobbing (v5 living rig Kedutan): y=0 selalu,
- *  langkah dibaca dari KAKI yang digambar per fase (cast.ts). */
-const STRIDE = 1.1;
+/** Jalan meluncur TANPA bobbing (v5 living rig Kedutan): y=0 selalu.
+ *  Di v2 tokoh 3D digeser root-nya (glide); langkah TIDAK dianimasikan
+ *  (kaki rig sobek kalau diayun) — gerak dibaca dari geser + condong. */
 const walk = (x0: number, z0: number, x1: number, z1: number, local: number, t0: number, t1: number) => {
   const u = clamp01((local - t0) / (t1 - t0)); const s = smooth(u);
   const len = Math.hypot(x1 - x0, z1 - z0);
   return { x: x0 + (x1 - x0) * s, z: z0 + (z1 - z0) * s, dist: s * len, moving: local > t0 && local < t1 };
 };
-/** Pembicara tiap shot = tokoh FOKUS shot itu (narator orang ketiga —
- *  mulut tokoh fokus bergetar saat baris narasinya berbunyi, tertutup
- *  di jeda antar baris). */
-const SPEAKER: Record<number, ActorName> = {
-  1: "Dani", 2: "Dani", 3: "Nenek Sari", 4: "Dani", 5: "Dani", 6: "Pak Karto",
-  7: "Pak Karto", 8: "Pak Karto", 9: "Dani", 10: "Pak Karto", 11: "Pak Karto",
-  12: "Dani", 13: "Dani", 14: "Dani", 15: "Dani", 16: "Dani",
-};
-const mouthAt = (id: number, f: number, name: ActorName) => {
-  const s = SHOTS[id - 1];
-  if (name !== SPEAKER[id]) return 0;
-  if (f < s.a || f >= s.b) return 0;
-  const t = f / 30;
-  return 0.3 + 0.7 * Math.abs(Math.sin(2 * Math.PI * 4.3 * t));
-};
+/** Wajah GLB bertekstur TIDAK bisa digerakkan (mulut + kedip menempel di
+ *  tekstur; jalur decal + muka 3D DITOLAK user 28 Nov). Ekspresi dibaca
+ *  dari BAHASA TUBUH: condong, menoleh, angguk (lihat EXPR di update). */
 
 export class World {
-  root = new THREE.Group(); cast: Cast;
+  root = new THREE.Group(); rig: RigCast;
   private cameraPos = new THREE.Vector3();
   private look = new THREE.Vector3();
   private moon: THREE.DirectionalLight;
@@ -87,7 +74,7 @@ export class World {
   private stridText: THREE.Mesh;
   private hitungText: THREE.Mesh;
   private thermoMercury: THREE.Mesh;
-  constructor(_kit: Kit) {
+  constructor(_kit: Kit, rig: RigCast) {
     // --- tanah malam: halaman desa gelap, jalan tanah ke kota ---
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), mat("#1d2b1f")); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04; this.root.add(ground);
     const road = new THREE.Mesh(new THREE.PlaneGeometry(5, 90), mat("#4a3a28")); road.rotation.x = -Math.PI / 2; road.position.set(0, 0.005, -16); this.root.add(road);
@@ -188,11 +175,14 @@ export class World {
     this.jangkrikBetina = mkCricket(.85);
     this.jangkrikBetina.position.set(-2.85, 1.05, 1.68); this.jangkrikBetina.rotation.y = -.6; this.root.add(this.jangkrikBetina);
     // semak + jangkrik-jangkrik kecil yang berbunyi ramai (shot 9/14)
-    const bush = new THREE.Mesh(sphere, mat("#1e3a22")); bush.scale.set(1.1, .7, .9); bush.position.set(3.0, .35, 1.8); this.root.add(bush);
+    // PERBAIKAN v2 (cacat v1): semak lama (3.0,1.8) + kamera shot 9
+    // [3.0,1.8,5.0] menembus semak — semak DIPINDAH ke (3.6,2.6),
+    // dikecilkan, kamera shot 9 + shot 14 cut-B ikut pindah (story.ts).
+    const bush = new THREE.Mesh(sphere, mat("#1e3a22")); bush.scale.set(.75, .5, .65); bush.position.set(3.6, .3, 2.6); this.root.add(bush);
     const bush2 = new THREE.Mesh(sphere, mat("#1a3320")); bush2.scale.set(.9, .6, .8); bush2.position.set(-4.2, .3, -.5); this.root.add(bush2);
     for (let i = 0; i < 5; i++) {
       const c = mkCricket(.6);
-      c.position.set(2.6 + (i % 3) * .35, .75 + (i % 2) * .12, 1.5 + Math.floor(i / 3) * .4);
+      c.position.set(3.3 + (i % 3) * .35, .62 + (i % 2) * .08, 2.3 + Math.floor(i / 3) * .4);
       c.rotation.y = i * 1.3; this.root.add(c); this.semakCrickets.push(c);
     }
 
@@ -232,10 +222,16 @@ export class World {
     this.musang.visible = false; this.root.add(this.musang);
 
     // ============ SISIR (Pak Karto meniru, shot 8 cut B) ============
+    // PERBAIKAN v2 (cacat v1): sisir lama nempel di dada Pak Karto
+    // (0.8,1.15,-0.5) sehingga giginya kebaca "gigi hitam". Lalu
+    // dipindah ke (1.35,1.2,-0.6) — TAPI di still f1300 sisir TIDAK
+    // kelihatan (di tepi kanan, ketutup prop hijau). Sekarang di depan
+    // dada Pak Karto, di antara dia dan Dani, dekat ke kamera:
+    // (0.55,1.05,-0.25), warna terang #c9a86a, gigi tebal 0,025.
     this.sisir = new THREE.Group();
-    const combBase = new THREE.Mesh(box(.22, .05, .03), mat("#8a6f3a")); this.sisir.add(combBase);
-    for (let i = 0; i < 7; i++) { const tooth = new THREE.Mesh(box(.015, .06, .02), mat("#8a6f3a")); tooth.position.set(-.09 + i * .03, -.05, 0); this.sisir.add(tooth); }
-    this.sisir.position.set(.8, 1.15, -.5); this.sisir.visible = false; this.root.add(this.sisir);
+    const combBase = new THREE.Mesh(box(.24, .06, .03), mat("#c9a86a")); this.sisir.add(combBase);
+    for (let i = 0; i < 7; i++) { const tooth = new THREE.Mesh(box(.025, .07, .02), mat("#c9a86a")); tooth.position.set(-.09 + i * .03, -.06, 0); this.sisir.add(tooth); }
+    this.sisir.position.set(0.55, 1.05, -.25); this.sisir.visible = false; this.root.add(this.sisir);
 
     // ============ SENTER (kerucut cahaya + spotlight) ============
     this.senter = new THREE.Group();
@@ -265,10 +261,18 @@ export class World {
     this.hitungText.position.set(1.6, 2.75, -2.9); this.root.add(this.hitungText);
 
     // kunang-kunang + awan + kabut (suasana hidup malam)
+    // PERBAIKAN v2 (cacat v1): PointsMaterial tanpa map = titik KOTAK.
+    // Tekstur radial (lingkaran lembut) dipakai sebagai map.
+    const ffCanvas = document.createElement("canvas"); ffCanvas.width = ffCanvas.height = 64;
+    const fg = ffCanvas.getContext("2d")!;
+    const grad = fg.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(255,255,255,1)"); grad.addColorStop(0.4, "rgba(255,255,255,.6)"); grad.addColorStop(1, "rgba(255,255,255,0)");
+    fg.fillStyle = grad; fg.fillRect(0, 0, 64, 64);
+    const ffTex = new THREE.CanvasTexture(ffCanvas);
     this.ffBase = new Float32Array(36 * 3);
     for (let i = 0; i < 36; i++) { this.ffBase[i * 3] = -6 + ((i * 2.399963) % 12); this.ffBase[i * 3 + 1] = 0.6 + ((i * 7) % 20) / 10; this.ffBase[i * 3 + 2] = -8 + ((i * 13) % 12); }
     const ffGeo = new THREE.BufferGeometry(); ffGeo.setAttribute("position", new THREE.BufferAttribute(this.ffBase.slice(), 3));
-    this.fireflies = new THREE.Points(ffGeo, new THREE.PointsMaterial({ color: "#cfe89a", size: .14, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false })); this.root.add(this.fireflies);
+    this.fireflies = new THREE.Points(ffGeo, new THREE.PointsMaterial({ color: "#cfe89a", size: .14, map: ffTex, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, alphaTest: 0.01 })); this.root.add(this.fireflies);
     for (let i = 0; i < 2; i++) { const cl = new THREE.Mesh(new THREE.PlaneGeometry(24, 5), new THREE.MeshBasicMaterial({ color: "#101c30", transparent: true, opacity: .35, depthWrite: false })); cl.position.set(-10 + i * 18, 26 + i * 4, -45 - i * 10); this.root.add(cl); this.clouds.push(cl); }
     for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.4), new THREE.MeshBasicMaterial({ color: "#93a8bd", transparent: true, opacity: .05, depthWrite: false })); m.position.set(0, 0.7, -6 + i * 8); this.root.add(m); this.mist.push(m); }
 
@@ -277,7 +281,9 @@ export class World {
     // di sini sengaja tidak di bawah 0,55 dan lampu gantung kuat.)
     this.ambient = new THREE.AmbientLight("#8ea0bd", .55); this.root.add(this.ambient);
     this.moon = new THREE.DirectionalLight("#9bb8ee", 1.1); this.moon.position.set(-8, 12, 5); this.root.add(this.moon);
-    this.cast = new Cast(this.root);
+    // tokoh 3D rigged + sprite desain latar (dimuat di Jangkrik.tsx)
+    this.rig = rig;
+    this.root.add(rig.root);
   }
 
   update(id: number, f: number, camera: THREE.PerspectiveCamera, _scene?: THREE.Scene) {
@@ -292,7 +298,8 @@ export class World {
     // sayap jangkrik: BERGETAR saat berbunyi, DIAM saat diam.
     // Bunyi: shot 6-9 (penjelasan + ramai), 13B, 14B, 15B, 16B.
     // Diam: shot 1 (hook), 10B (injak ranting), 11, 12 (alarm), 13A (musang).
-    const chirp = (id >= 6 && id <= 9) || (id === 13 && local >= 90) || (id === 14 && local >= 90) || (id === 15 && local >= 90) || (id === 16 && local >= 95);
+    // (Ambang cut-B disesuaikan ke timeline Autonoe — lihat story.ts.)
+    const chirp = (id >= 6 && id <= 9) || (id === 13 && local >= 89) || (id === 14 && local >= 83) || (id === 15 && local >= 76) || (id === 16 && local >= 108);
     const wingOsc = chirp ? 0.45 * Math.abs(Math.sin(f * 0.9)) : 0;
     this.wingL.rotation.z = wingOsc; this.wingR.rotation.z = -wingOsc;
     // jangkrik di semak ikut berbunyi ramai saat chirp (goyang kecil)
@@ -313,20 +320,20 @@ export class World {
     }
     // ayam: gelisah (lompat kecil + patuk cepat) saat musang dekat (shot 13),
     // tenang kembali shot 14 bagian B
-    const restless = id === 13 || (id === 12 && local >= 90);
+    const restless = id === 13 || (id === 12 && local >= 78);
     for (const ch of this.chickens) {
       ch.g.position.y = restless ? Math.abs(Math.sin(f * 0.35 + ch.phase)) * 0.08 : 0;
       ch.g.rotation.y = ch.phase + (restless ? Math.sin(f * 0.2 + ch.phase) * 0.5 : 0);
     }
     // sisir: hanya shot 8 cut B (Pak Karto meniru dgn kuku di sisir)
-    this.sisir.visible = id === 8 && local >= 95;
+    this.sisir.visible = id === 8 && local >= 81;
     if (this.sisir.visible) this.sisir.rotation.z = Math.sin(f * 0.5) * 0.15; // gerakan menggesek
     // senter: di tangan Pak Karto (shot 6), Dani (shot 12-13); menyapu di shot 12B
     const senterOn = id === 6 || id === 12 || id === 13;
     this.senter.visible = senterOn;
     if (senterOn) {
       if (id === 6) { this.senter.position.set(0.2, 1.2, -1.0); this.senter.rotation.set(-.2, .6, 0); this.senterTarget.position.set(0, .8, -2.5); }
-      else if (id === 12 && local >= 90) {
+      else if (id === 12 && local >= 78) {
         // senter menyapu halaman: arah berayun kiri-kanan
         const sw = Math.sin(local * 0.045) * 1.2;
         this.senter.position.set(-0.9, 1.3, -1.5); this.senter.rotation.set(-.15, sw, 0);
@@ -334,86 +341,162 @@ export class World {
       } else { this.senter.position.set(-0.9, 1.3, -1.5); this.senter.rotation.set(-.2, -.4, 0); this.senterTarget.position.set(4.2, .4, -3.0); }
     }
     // teks di dalam adegan
-    this.alarmText.visible = id === 15 && local >= 90;
+    this.alarmText.visible = id === 15 && local >= 76;
     this.stridText.visible = id === 8;
-    this.hitungText.visible = id === 11 && local >= 105;
+    this.hitungText.visible = id === 11 && local >= 101;
 
-    this.cast.hideAll();
-    const animFor = (name: ActorName, w: { dist: number; moving: boolean }, opts?: { sleeping?: boolean }): Anim => ({
-      phase: (w.dist / STRIDE) % 1, blink: lidAt(f / 30, CHAR_IDX[name]), mouth: mouthAt(id, f, name), walking: w.moving, sleeping: !!opts?.sleeping,
-    });
-    const S = (name: ActorName): Anim => animFor(name, { dist: 0, moving: false });
-    const show = (n: ActorName, x: number, z: number, sc = 1, y = 0, expr: Expr = "smile", anim: Anim = {}) => this.cast.show(n, x, z, sc, 0, y, expr, anim);
+    // ===== TOKOH 3D RIGGED (v2) — casting + gerak aman saja =====
+    // Casting (aturan final user 29 Nov 14:00):
+    //   boy = Dani, girl = teman Dani (peran Bolang), ibuDesa = Nenek Sari,
+    //   pakLurah = Pak Karto; pakTani + ibuWarung = warga latar (wide shot).
+    //   Desain asli Bolang / Nenek Sari / Pak Karto = sprite 2D DIAM di
+    //   latar (S2, S5, S12) — BUKAN peran bergerak.
+    // Wajah GLB tidak bisa digerakkan (mulut/kedip menempel di tekstur) —
+    // ekspresi dibaca dari BAHASA TUBUH (EXPR: condong/menoleh/angguk).
+    // DUDUK TIDAK BISA (rig tidak bisa tekuk pinggul/lutut tanpa sobek):
+    // Dani di shot 2 BERDIRI di samping bangku, bukan duduk.
+    // Ayunan lengan besar DILARANG — gerak = menoleh, angguk, condong,
+    // jalan kecil (geser root + condong maju 0,06). Tekuk siku maks 0,35.
+    this.rig.hideAll();
+    const faceCam = (x: number, z: number) => Math.atan2(pose.position[0] - x, pose.position[2] - z);
+    const faceTo = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z);
+    type PoseO = { headYaw?: number; headPitch?: number; leanX?: number; leanZ?: number; elbowL?: number; elbowR?: number; yaw?: number };
+    const EXPR: Record<string, PoseO> = {
+      smile: { headPitch: 0, leanX: 0, leanZ: 0, headYaw: 0 },
+      worry: { headPitch: 0.06, leanX: 0.05, leanZ: 0, headYaw: 0 },
+      shock: { headPitch: -0.06, leanX: -0.1, leanZ: 0, headYaw: 0 },
+      serious: { headPitch: 0.02, leanX: 0.08, leanZ: 0, headYaw: 0 },
+      puzzled: { headPitch: 0.03, leanX: 0.02, leanZ: 0.06, headYaw: 0.12 },
+    };
+    // Nenek (ibuDesa): condong MAKS 2 derajat (0,035 rad) — aturan user.
+    const R = (kind: RigKind, x: number, z: number, expr: keyof typeof EXPR, o: PoseO = {}) => {
+      const e = EXPR[expr];
+      const cap = (v: number) => kind === "ibuDesa" ? Math.max(-0.035, Math.min(0.035, v)) : v;
+      this.rig.show(kind, {
+        x, z, yaw: o.yaw ?? faceCam(x, z),
+        headYaw: o.headYaw ?? e.headYaw ?? 0, headPitch: o.headPitch ?? e.headPitch ?? 0,
+        leanX: cap(o.leanX ?? e.leanX ?? 0), leanZ: cap(o.leanZ ?? e.leanZ ?? 0),
+        elbowL: o.elbowL, elbowR: o.elbowR,
+      });
+    };
     const W = (x0: number, z0: number, x1: number, z1: number, t0: number, t1: number) => walk(x0, z0, x1, z1, local, t0, t1);
+    // Jalan kecil: geser root + condong maju 0,06; yaw = arah gerak (atau
+    // faceCam bila diberikan — mis. Pak Karto masuk halaman menghadap kamera).
+    const WALK = (kind: RigKind, w: { x: number; z: number; moving: boolean }, expr: keyof typeof EXPR, x0: number, z0: number, x1: number, z1: number, o: PoseO = {}) => {
+      R(kind, w.x, w.z, expr, { ...o, leanX: (o.leanX ?? EXPR[expr].leanX ?? 0) + (w.moving ? 0.06 : 0), yaw: o.yaw ?? Math.atan2(x1 - x0, z1 - z0) });
+    };
 
-    if (id === 1 && local >= 75) { // Dani & Bolang kaget di depan lumbung
-      show("Dani", -0.9, -1.2, 1, 0, "shock", S("Dani"));
-      show("Bolang", 0.6, -1.2, 1, 0, "shock", S("Bolang"));
+    if (id === 1 && local >= 63) { // Dani & Bolang kaget di depan lumbung
+      const env = local < 78 ? 0 : local < 98 ? Math.sin(Math.PI * (local - 78) / 20) : 0; // recoil sesaat
+      R("boy", -0.9, -1.2, "shock", { leanX: -0.12 * env, headPitch: -0.06 });
+      R("girl", 0.6, -1.2, "shock", { leanX: -0.1 * env, headPitch: -0.06 });
     }
-    if (id === 2) { // Dani di bangku, Bolang bersandar karung
-      show("Dani", -1.8, -1.8, 1, 0, "worry", S("Dani"));
-      show("Bolang", 2.2, -2.4, 1, 0, "worry", S("Bolang"));
+    if (id === 2) { // Dani BERDIRI di samping bangku (duduk tidak bisa);
+      // Bolang bersandar karung; Pak Tani + desain Bolang jauh di latar.
+      // PERBAIKAN (still f233): Pak Tani (-5.5,-8) + Bolang (5,-10)
+      // ternyata DI LUAR frame / ketutup lumbung (kamera wide S2 hanya
+      // mencakup ±4,2 m di z=-8). Pindah ke dalam frustum, tetap jauh.
+      // PERBAIKAN 3 (still f233g): Pak Tani (-2,5,-5) TIDAK kelihatan —
+      // dia di zona gelap DI BELAKANG lumbung (z=-5, tak kena lampu).
+      // File GLB-nya SEHAT (tes close-up: tegak 1,70 m, cangkul utuh).
+      // Pindah ke (-2,0,-3,0): masih di latar kiri, tapi kena cahaya.
+      // PERBAIKAN 4: (-2,0,-3,0) ternyata TEPAT di belakang Dani (x sama)
+      // — cuma topi + muka yg kelihatan. Geser ke (-2,6,-3,0) supaya
+      // terpisah dari Dani, tetap di tepi kiri frame.
+      R("boy", -1.8, -1.8, "worry", { leanZ: 0.04 * Math.sin(local * 0.06), leanX: 0.05 });
+      R("girl", 1.6, -2.2, "worry", { leanX: -0.06 });
+      R("pakTani", -2.6, -3.0, "serious", { yaw: faceTo(-2.6, -3.0, 0, -1) });
+      this.rig.showDesign("bolang", -1.8, -4.2, 1.1);
     }
-    if (id === 3) { // Nenek di ambang pintu; Dani menelan ludah; Bolang memeluk lutut
-      show("Nenek Sari", -0.8, -2.4, 1.08, 0, "serious", S("Nenek Sari"));
-      show("Dani", -1.4, -2.2, 1, 0, "worry", S("Dani"));
-      show("Bolang", 0.6, -2.0, 1, 0, "worry", S("Bolang"));
+    if (id === 3) { // Nenek di ambang pintu (condong KECIL, maks 2°);
+      // Dani menelan ludah; Bolang memeluk lutut (condong ke depan).
+      // PERBAIKAN (still f403): tokoh di z=-2,0..-2,4 BERDIRI DI
+      // BELAKANG bangku (z=-1,8) — bangku memotong badan mereka setinggi
+      // pinggang. Pindah ke DEPAN bangku (z=-1,1..-1,3); kamera S3 ikut
+      // mundur di story.ts supaya framing tetap medium.
+      R("ibuDesa", -0.8, -1.3, "serious", { leanX: 0.03, headPitch: 0.02 * Math.sin(local * 0.08) });
+      R("boy", -1.4, -1.1, "worry", { headPitch: 0.05 + 0.02 * Math.sin(local * 0.8) });
+      R("girl", 0.6, -1.1, "worry", { leanX: 0.06 });
     }
-    if (id === 4) { // Dani mundur ke gerbang; Bolang menarik lengannya
-      const d = W(-1.2, -1.5, 0, -6.5, 0, 70); show("Dani", d.x, d.z, 1, 0, "worry", animFor("Dani", d));
-      if (local >= 60) { const b = W(0.8, -1.2, 0.3, -3.5, 60, 110); show("Bolang", b.x, b.z, 1, 0, "worry", animFor("Bolang", b)); }
-      else show("Bolang", 0.8, -1.2, 1, 0, "worry", S("Bolang"));
+    if (id === 4) { // Dani mundur ke gerbang (punggung ke kamera);
+      // Bolang menarik lengannya.
+      const d = W(-1.2, -1.5, 0, -6.5, 0, 76); WALK("boy", d, "worry", -1.2, -1.5, 0, -6.5);
+      if (local >= 65) { const b = W(0.8, -1.2, 0.3, -3.5, 65, 120); WALK("girl", b, "worry", 0.8, -1.2, 0.3, -3.5, { leanZ: -0.08 }); }
+      else R("girl", 0.8, -1.2, "worry");
     }
     if (id === 5) { // Dani menatap karung, lalu jalan menatap jauh ke kota
-      if (local < 75) show("Dani", 1.6, -2.2, 1, 0, "worry", S("Dani"));
-      else { const d = W(1.6, -2.2, 0, -7.0, 75, 130); show("Dani", d.x, d.z, 1, 0, "worry", animFor("Dani", d)); }
-      show("Bolang", 2.2, -2.4, 1, 0, "serious", S("Bolang"));
+      if (local < 74) R("boy", 1.6, -2.2, "worry");
+      else { const d = W(1.6, -2.2, 0, -7.0, 74, 128); WALK("boy", d, "worry", 1.6, -2.2, 0, -7.0); }
+      R("girl", 2.2, -2.4, "serious");
+      this.rig.showDesign("karto", 0.5, -9, 1.5); // warga jauh di jalan
     }
-    if (id === 6) { // Pak Karto masuk bawa senter; Dani duduk kembali
-      const k = W(3.5, 0.5, 0.2, -1.0, 0, 60); show("Pak Karto", k.x, k.z, 1.04, 0, "serious", animFor("Pak Karto", k));
-      if (local >= 90) { const d = W(-1.8, -1.8, -0.8, -1.4, 90, 130); show("Dani", d.x, d.z, 1, 0, "puzzled", animFor("Dani", d)); }
-      else show("Dani", -1.8, -1.8, 1, 0, "worry", S("Dani"));
-      show("Bolang", 0.8, -1.2, 1, 0, "puzzled", S("Bolang"));
+    if (id === 6) { // Pak Karto masuk bawa senter; Dani kembali ke bangku
+      const k = W(3.5, 0.5, 0.2, -1.0, 0, 65); WALK("pakLurah", k, "serious", 3.5, 0.5, 0.2, -1.0, { yaw: faceCam(k.x, k.z) });
+      if (local >= 96) {
+        const d = W(-1.8, -1.8, -0.8, -1.4, 96, 140); WALK("boy", d, "puzzled", -1.8, -1.8, -0.8, -1.4, { yaw: faceCam(d.x, d.z) });
+        R("pakLurah", 0.2, -1.0, "serious", { leanX: 0.1, yaw: faceTo(0.2, -1.0, -0.8, -1.4) }); // condong ke Dani
+      } else R("boy", -1.8, -1.8, "worry");
+      R("girl", 0.8, -1.2, "puzzled");
     }
-    if (id === 7) { // Karto menunjuk dua jangkrik; Dani mendekat
-      show("Pak Karto", 0.8, -0.5, 1.04, 0, "serious", S("Pak Karto"));
-      const d = W(-1.2, -1.5, -2.2, 0.5, 60, 120); show("Dani", d.x, d.z, 1, 0, "puzzled", animFor("Dani", d));
+    if (id === 7) { // Karto menunjuk dua jangkrik (di luar frame — kamera
+      // di bambu); Dani mendekat lalu angguk.
+      R("pakLurah", 0.8, -0.5, "serious", { leanX: 0.1, headPitch: 0.08 * Math.sin(local * 0.1), yaw: faceTo(0.8, -0.5, -3.2, 1.5) });
+      const d = W(-1.2, -1.5, -2.2, 0.5, 68, 137); WALK("boy", d, "puzzled", -1.2, -1.5, -2.2, 0.5);
+      if (local >= 137) R("boy", -2.2, 0.5, "puzzled", { headPitch: 0.08 * Math.sin((local - 137) * 0.08) });
     }
     if (id === 8) { // ECU sayap, lalu Karto meniru dgn sisir; Dani meniru
-      if (local < 95) show("Dani", -2.2, 0.5, 1, 0, "puzzled", S("Dani"));
-      else { show("Pak Karto", 0.8, -0.5, 1.04, 0, "smile", S("Pak Karto")); show("Dani", 0.0, -0.1, 1, 0, "smile", S("Dani")); }
+      if (local < 81) R("boy", -2.2, 0.5, "puzzled");
+      else {
+        R("pakLurah", 0.8, -0.5, "smile", { leanX: 0.08, headPitch: 0.06 * Math.sin(local * 0.12), elbowR: -0.35 });
+        R("boy", 0.0, -0.1, "smile", { leanZ: -0.06, headPitch: 0.05 * Math.sin(local * 0.12), elbowR: -0.3 });
+      }
     }
-    if (id === 9) { // Dani lega; halaman tenang
-      show("Dani", -1.2, -1.5, 1, 0, "smile", S("Dani"));
-      show("Bolang", 0.3, -1.3, 1, 0, "smile", S("Bolang"));
+    if (id === 9) { // Dani lega; halaman tenang (napas pelan)
+      R("boy", -1.2, -1.5, "smile", { leanX: -0.08, headPitch: 0.04 * Math.sin(local * 0.05), elbowL: -0.2, elbowR: -0.2 });
+      R("girl", 0.3, -1.3, "smile", { leanX: -0.06, headPitch: 0.03 * Math.sin(local * 0.05 + 1) });
     }
     if (id === 10) { // Karto menunjuk telinga; kaki Dani injak ranting
-      show("Pak Karto", 0.8, -0.5, 1.04, 0, "serious", S("Pak Karto"));
-      show("Dani", 0.0, -0.9, 1, 0, "shock", S("Dani"));
+      R("pakLurah", 0.8, -0.5, "serious");
+      const env = local < 99 ? 0 : local < 119 ? Math.sin(Math.PI * (local - 99) / 20) : 0; // terkejut sesaat
+      R("boy", 0.0, -0.9, "shock", { leanX: -0.1 * env, headPitch: -0.06 });
     }
-    if (id === 11) { // Karto menghitung; Dani ikut menghitung
-      show("Pak Karto", 0.8, -0.5, 1.04, 0, "serious", S("Pak Karto"));
-      show("Dani", 0.0, -0.7, 1, 0, "puzzled", S("Dani"));
+    if (id === 11) { // Karto menghitung; Dani ikut menghitung (angguk irama)
+      R("pakLurah", 0.8, -0.5, "serious", { headPitch: 0.06 * Math.sin(local * 0.15), elbowR: -0.35 });
+      R("boy", 0.0, -0.7, "puzzled", { headPitch: 0.06 * Math.sin(local * 0.15 + 1) });
     }
-    if (id === 12) { // semua membeku; senter menyapu
-      show("Dani", -0.9, -1.5, 1, 0, "shock", S("Dani"));
-      show("Bolang", 0.8, -1.2, 1, 0, "shock", S("Bolang"));
-      show("Pak Karto", 0.8, -0.5, 1.04, 0, "serious", S("Pak Karto"));
+    if (id === 12) { // semua membeku; senter menyapu; warga di latar
+      // PERBAIKAN (still f1948): Dani (-0,9,-1,5) berdiri TEPAT di depan
+      // tangga lumbung — papan tangga memotong mukanya. Maju ke (-0,9,-0,8).
+      // Girl (0,8,-1,2) TEPAT di belakang Pak Lurah (0,8,-0,5) — cuma
+      // mukanya mengintip. Geser ke (0,3,-1,3) supaya kelihatan.
+      R("boy", -0.9, -0.8, "shock", { leanZ: 0.01 * Math.sin(local * 0.05) });
+      R("girl", 0.3, -1.3, "shock");
+      R("pakLurah", 0.8, -0.5, "serious");
+      R("ibuWarung", 6.5, -6, "serious", { yaw: faceTo(6.5, -6, 4.6, -3.5) });
+      this.rig.showDesign("nenek", -0.8, -2.4, 1.2); // Nenek jauh di pintu lumbung
     }
     if (id === 13) { // musang mengendap; Dani tegang
-      show("Dani", -1.2, -1.5, 1, 0, "shock", S("Dani"));
-      show("Pak Karto", 0.8, -0.5, 1.04, 0, "serious", S("Pak Karto"));
+      R("boy", -1.2, -1.5, "shock", { leanX: 0.04, headPitch: -0.06 });
+      R("pakLurah", 0.8, -0.5, "serious");
     }
-    if (id === 14) { // Dani mengayunkan tongkat ke tanah, musang lari
-      const d = W(-1.2, -1.5, 2.5, -2.5, 0, 80); show("Dani", d.x, d.z, 1, 0, "serious", animFor("Dani", d));
-      show("Pak Karto", 0.8, -0.5, 1.04, 0, "smile", S("Pak Karto"));
+    if (id === 14) { // Dani berlari ke kandang (ayun badan, tanpa lengan)
+      // PERBAIKAN (still f2301b): titik akhir lari (2,5,-2,5) TEPAT di
+      // belakang tumpukan karung padi (2,2,-2,4, setinggi ±1,5 m) — Dani
+      // ketutup karung. Pindah akhir ke (1,5,-2,2), di samping karung.
+      const d = W(-1.2, -1.5, 1.5, -2.2, 0, 74); WALK("boy", d, "serious", -1.2, -1.5, 1.5, -2.2);
+      if (local < 37) { const sw = Math.sin(Math.PI * local / 37); R("boy", d.x, d.z, "serious", { leanZ: 0.1 * sw, leanX: 0.08 * sw, yaw: Math.atan2(1.5 + 1.2, -2.2 + 1.5) }); }
+      R("pakLurah", 0.8, -0.5, "smile");
     }
-    if (id === 15) { // Dani tersenyum; Nenek mengangguk
-      show("Dani", -0.5, -1.5, 1, 0, "smile", S("Dani"));
-      show("Nenek Sari", -1.5, -2.0, 1.08, 0, "smile", S("Nenek Sari"));
+    if (id === 15) { // Dani tersenyum; Nenek mengangguk (KECIL)
+      // PERBAIKAN (still f2470): Dani (-0,5,-1,5) di depan tangga — papan
+      // tangga memotong mukanya. Maju ke (-0,5,-0,9).
+      R("boy", -0.5, -0.9, "smile", { headPitch: 0.08 * Math.sin(local * 0.05) });
+      const nod = local >= 34 ? 0.03 * Math.sin((local - 34) * 0.06) : 0;
+      R("ibuDesa", -1.5, -2.0, "smile", { headPitch: nod });
     }
-    if (id === 16) { // Dani menatap kamera; jangkrik berbunyi lagi
-      show("Dani", 0, -1.0, 1, 0, "smile", S("Dani"));
+    if (id === 16) { // Dani menatap kamera; senyum penutup
+      const smile = local >= 91 ? 0.1 * Math.sin((local - 91) * 0.08) : 0;
+      R("boy", 0, -1.0, "smile", { headPitch: smile });
     }
     // suasana hidup: bintang berkelip, awan + kabut hanyut, tajuk bergoyang,
     // jendela berdenyut, kunang-kunang beterbangan
@@ -428,61 +511,7 @@ export class World {
       this.ffBase[i * 3 + 1] + Math.sin(f * 0.017 + i * 2.1) * 0.25,
       this.ffBase[i * 3 + 2] + Math.cos(f * 0.019 + i * 0.7) * 0.35);
     fp.needsUpdate = true;
-    this.cast.faceCamera(camera);
-    this.applyGestures(id, local);
+    this.rig.faceCamera(camera);
     return this.look;
-  }
-  /** Gestur + reaksi (rotate di sekitar kaki). Lean TRANSIENT maks ~0,12 rad
-   *  saat kaget — TAPI untuk Nenek Sari maks 0,035 rad (2 derajat): bungkuk
-   *  Nenek dari geometri badan, BUKAN dari condong; tonjolan punuk DILARANG
-   *  (pelajaran Kentongan v6: dari depan selalu salah baca). */
-  private applyGestures(id: number, local: number) {
-    const g = (n: ActorName, rz = 0, rx = 0, dx = 0, dy = 0) => this.cast.gesture(n, rz, rx, dx, dy);
-    if (id === 1 && local >= 75) { // kaget: recoil Dani + Bolang
-      const env = local < 90 ? 0 : local < 110 ? Math.sin(Math.PI * (local - 90) / 20) : 0;
-      g("Dani", 0.06 * env, -0.12 * env, 0, 0);
-      g("Bolang", -0.05 * env, -0.10 * env, 0, 0);
-    } else if (id === 2) { // Dani duduk gelisah di bangku; Bolang bersandar
-      g("Dani", 0.04 * Math.sin(local * 0.06), 0.05, 0, 0);
-      g("Bolang", 0, -0.06, 0, 0);
-    } else if (id === 3) { // Nenek memperingatkan (condong KECIL, maks 2°); Dani mundur cemas
-      g("Nenek Sari", -0.03, 0.02 * Math.sin(local * 0.08), 0, 0);
-      g("Dani", 0.05, 0, 0.02 * Math.sin(local * 0.8), 0);
-      g("Bolang", 0.04, 0.06, 0, 0); // memeluk lutut: condong ke depan
-    } else if (id === 4 && local >= 60) { // Bolang menarik lengan Dani
-      g("Bolang", -0.08, 0, 0, 0);
-      g("Dani", 0.05, 0, 0, 0);
-    } else if (id === 5) { // Dani menatap karung lalu jalan jauh
-      g("Dani", 0.05 * Math.sin(local * 0.05), 0.06, 0, 0);
-    } else if (id === 6 && local >= 90) { // Karto jari ke bibir: condong ke Dani
-      g("Pak Karto", 0.10, 0, 0, 0);
-      g("Dani", -0.05, 0.04, 0, 0);
-    } else if (id === 7) { // Karto menunjuk; Dani mendekat + angguk
-      g("Pak Karto", 0.10, 0.08 * Math.sin(local * 0.1), 0, 0);
-      if (local >= 120) g("Dani", 0, 0.08 * Math.sin((local - 120) * 0.08), 0, 0);
-    } else if (id === 8 && local >= 95) { // Karto + Dani meniru gesek sisir
-      g("Pak Karto", 0.08, 0.06 * Math.sin(local * 0.12), 0, 0);
-      g("Dani", -0.06, 0.05 * Math.sin(local * 0.12), 0, 0);
-    } else if (id === 9) { // Dani lega: embus napas (bersandar + napas)
-      g("Dani", 0, -0.08, 0, 0.04 * Math.sin(local * 0.05));
-      g("Bolang", 0, -0.06, 0, 0.03 * Math.sin(local * 0.05 + 1));
-    } else if (id === 10 && local >= 95) { // Dani terkejut injak ranting
-      g("Dani", 0.06, -0.10, 0, 0);
-    } else if (id === 11) { // menghitung: angguk kecil berirama
-      g("Pak Karto", 0, 0.06 * Math.sin(local * 0.15), 0, 0);
-      g("Dani", 0, 0.06 * Math.sin(local * 0.15 + 1), 0, 0);
-    } else if (id === 12) { // membeku: hampir tanpa gerak (beat dramatis)
-      g("Dani", 0.01 * Math.sin(local * 0.05), 0, 0, 0);
-    } else if (id === 13) { // Dani tegang menahan napas
-      g("Dani", 0.04, -0.06, 0, 0);
-    } else if (id === 14 && local < 90) { // Dani mengayunkan tongkat ke tanah
-      const sw = local < 40 ? Math.sin(Math.PI * local / 40) : 0;
-      g("Dani", 0.10 * sw, 0.08 * sw, 0, 0);
-    } else if (id === 15) { // Dani senyum + angguk; Nenek mengangguk (KECIL)
-      g("Dani", 0, 0.08 * Math.sin(local * 0.05), 0, 0);
-      if (local >= 40) g("Nenek Sari", 0, 0.03 * Math.sin((local - 40) * 0.06), 0, 0);
-    } else if (id === 16 && local >= 80) { // senyum penutup
-      g("Dani", 0, 0.10 * Math.sin((local - 80) * 0.08), 0, 0);
-    }
   }
 }
