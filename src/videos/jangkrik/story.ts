@@ -4,19 +4,22 @@
 // DURATIONS (atau ganti buildShots) di sini, semua yang lain (SHOTS,
 // TOTAL, caption, workflow) ikut berubah. JANGAN hardcode frame di file lain.
 //
-// TIMING FINAL (29 Nov 2026, dari timeline-ep12.json hasil Whisper):
-// durasi file tiap baris Fenrir (detik) + 15 jeda x 0,3 dtk = 96,76 dtk
-// = 2903 frame @30fps. DURATIONS di bawah = durasi FILE tiap baris,
-// jadi shot mulai tepat di awal tiap baris mix.
+// TIMING v2 (29 Nov 2026, durasi file rec/line_NN.wav AUTONOE):
+// tempo terukur 1,955 kata/detik (174 kata / 89,01 dtk ucap) — DI BAWAH
+// target channel ±2,6. Subagent narasi BERHENTI di gerbang tempo sesuai
+// instruksi; timeline ini memakai durasi Autonoe APA ADANYA (93,51 dtk
+// = 2806 frame) sambil menunggu keputusan parent/user (terima lambat /
+// atempo 1,33x / ganti suara). Kalau keputusan = atempo, DURATIONS di
+// bawah dibagi 1,33 dan semua cut ikut diskala ulang.
 export const FPS = 30;
 export type V3 = [number, number, number];
 export type Light = "night";
 export type ShotDef = { id: number; a: number; b: number; light: Light; tau: (t: number) => number };
 
-/** Durasi AKTUAL per baris (detik), L0..L15 — durasi file rec/line_NN.wav Fenrir. */
+/** Durasi AKTUAL per baris (detik), L0..L15 — durasi file rec/line_NN.wav Autonoe. */
 export const DURATIONS: number[] = [
-  7.37, 5.73, 5.49, 4.13, 4.01, 5.73, 4.53, 6.37,
-  5.01, 5.93, 7.29, 7.13, 5.09, 5.73, 7.54, 5.17,
+  6.13, 5.37, 5.45, 4.49, 3.93, 6.17, 5.16, 5.40,
+  4.91, 6.23, 7.02, 6.17, 5.01, 5.34, 6.34, 5.89,
 ];
 /** Jeda antar baris (detik) — mulut tertutup, tokoh diam sejenak. */
 export const GAP_SECONDS = 0.3;
@@ -33,7 +36,7 @@ const buildShots = (): ShotDef[] => {
   return shots;
 };
 export const SHOTS: ShotDef[] = buildShots();
-/** Total frame = frame akhir shot 16 (2903) = 96,76 detik @30fps. */
+/** Total frame = frame akhir shot 16 (2806) = 93,51 detik @30fps. */
 export const TOTAL = SHOTS[SHOTS.length - 1].b;
 export const shotAt = (f: number) =>
   SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS.filter((s) => s.a <= f).slice(-1)[0] ?? SHOTS[0];
@@ -67,52 +70,52 @@ const POSES: Record<number, Pose> = {
   // 1 (L0): ECU jangkrik di bambu — jangkrik + bambu + latar, BUKAN penuh
   // frame -> (cut) Dani & Bolang kaget di depan lumbung (LEBAR)
   1: { cam: [-3.2, 1.55, 4.4], tgt: [-3.2, 1.2, 1.5], fov: 40,
-    cuts: [{ at: 75, pose: { cam: [0, 1.9, 5.2], tgt: [-0.2, 1.1, -1.2], fov: 54 } }] },
+    cuts: [{ at: 63, pose: { cam: [0, 1.9, 5.2], tgt: [-0.2, 1.1, -1.2], fov: 54 } }] },
   // 2 (L1): wide lumbung malam, lampu gantung bergoyang -> (cut) CU gembok
   2: { cam: [0, 2.4, 7.5], tgt: [0, 1.6, -4.0], fov: 52,
-    cuts: [{ at: 90, pose: { cam: [-0.8, 1.5, -0.2], tgt: [-0.8, 1.0, -2.95], fov: 42 } }] },
+    cuts: [{ at: 84, pose: { cam: [-0.8, 1.5, -0.2], tgt: [-0.8, 1.0, -2.95], fov: 42 } }] },
   // 3 (L2): Nenek di ambang pintu lumbung, serius -> (cut) CU Dani menelan ludah
-  3: { cam: [-0.8, 1.8, 2.2], tgt: [-0.9, 1.2, -2.3], fov: 48,
-    cuts: [{ at: 90, pose: { cam: [-1.4, 1.6, 1.0], tgt: [-1.4, 1.3, -2.2], fov: 42 } }] },
+  3: { cam: [-0.8, 1.8, 3.0], tgt: [-0.9, 1.2, -1.2], fov: 48, // v2-fix (still f403): tokoh pindah ke depan bangku (z=-1,1..-1,3), kamera ikut mundur supaya framing tetap medium
+    cuts: [{ at: 90, pose: { cam: [-1.4, 1.6, 1.8], tgt: [-1.4, 1.3, -1.2], fov: 42 } }] },
   // 4 (L3): Dani mundur ke gerbang gelap -> (cut) Bolang menarik lengan Dani
   4: { cam: [0, 1.6, -2.5], tgt: [0, 1.2, -8.0], fov: 50,
-    cuts: [{ at: 75, pose: { cam: [1.5, 1.8, 0.5], tgt: [0.2, 1.1, -3.5], fov: 46 } }] },
+    cuts: [{ at: 81, pose: { cam: [1.5, 1.8, 0.5], tgt: [0.2, 1.1, -3.5], fov: 46 } }] },
   // 5 (L4): karung padi bertumpuk di lumbung -> (cut) jalan panjang ke kota
   5: { cam: [2.6, 2.0, 1.8], tgt: [1.9, 1.0, -2.3], fov: 52,
-    cuts: [{ at: 75, pose: { cam: [0, 1.4, 3.0], tgt: [0, 1.0, -12.0], fov: 52 } }] },
+    cuts: [{ at: 74, pose: { cam: [0, 1.4, 3.0], tgt: [0, 1.0, -12.0], fov: 52 } }] },
   // 6 (L5): Pak Karto masuk halaman bawa senter -> (cut) jari ke bibir, Dani duduk
   6: { cam: [3.2, 1.9, 3.5], tgt: [1.0, 1.1, -1.5], fov: 48,
-    cuts: [{ at: 90, pose: { cam: [0, 1.7, 2.6], tgt: [0, 1.2, -1.2], fov: 48 } }] },
+    cuts: [{ at: 96, pose: { cam: [0, 1.7, 2.6], tgt: [0, 1.2, -1.2], fov: 48 } }] },
   // 7 (L6): dua jangkrik di bambu, satu bunyi satu diam -> (cut) ECU jantan angkat sayap
   7: { cam: [-3.2, 1.7, 4.6], tgt: [-3.2, 1.2, 1.5], fov: 44,
-    cuts: [{ at: 80, pose: { cam: [-3.2, 1.5, 3.6], tgt: [-3.2, 1.25, 1.5], fov: 40 } }] },
+    cuts: [{ at: 91, pose: { cam: [-3.2, 1.5, 3.6], tgt: [-3.2, 1.25, 1.5], fov: 40 } }] },
   // 8 (L7): ECU sayap bergesekan -> (cut) Pak Karto meniru dgn kuku di sisir
   8: { cam: [-3.2, 1.5, 3.8], tgt: [-3.2, 1.25, 1.5], fov: 40,
-    cuts: [{ at: 95, pose: { cam: [1.0, 1.8, 2.2], tgt: [0.5, 1.2, -0.4], fov: 48 } }] },
+    cuts: [{ at: 81, pose: { cam: [1.3, 1.9, 2.8], tgt: [0.45, 1.15, -0.4], fov: 52 } }] }, // v2-fix (still f1300): target geser kiri supaya Dani tidak terpotong + sisir baru (0.55,-0.25) masuk tengah frame
   // 9 (L8): jangkrik ramai di semak -> (cut) Dani lega, halaman tenang
-  9: { cam: [3.0, 1.8, 5.0], tgt: [3.0, 0.9, 1.8], fov: 48,
-    cuts: [{ at: 80, pose: { cam: [0, 1.9, 4.5], tgt: [-0.6, 1.1, -1.4], fov: 52 } }] },
+  9: { cam: [1.8, 3.0, 8.8], tgt: [3.6, 1.2, 2.6], fov: 48, // v2-fix (still f1376): kamera lama [2.2,2.3,6.2] terlalu dekat — semak menelan 2/3 frame. Mundur + naik + semak dikecilkan di world.ts
+    cuts: [{ at: 78, pose: { cam: [0, 1.9, 4.5], tgt: [-0.6, 1.1, -1.4], fov: 52 } }] },
   // 10 (L9): Pak Karto menunjuk telinga -> (cut) kaki Dani injak ranting, derik berhenti
   10: { cam: [0.5, 1.8, 2.6], tgt: [0.5, 1.1, -0.7], fov: 50,
-    cuts: [{ at: 95, pose: { cam: [-0.2, 1.2, 1.6], tgt: [0, 0.3, -0.9], fov: 46 } }] },
+    cuts: [{ at: 99, pose: { cam: [-0.2, 1.2, 1.6], tgt: [0, 0.3, -0.9], fov: 46 } }] },
   // 11 (L10): CU jari Pak Karto menghitung -> (cut) termometer di dinding lumbung
   11: { cam: [0.6, 1.8, 2.2], tgt: [0.6, 1.2, -0.6], fov: 50,
-    cuts: [{ at: 105, pose: { cam: [1.6, 2.0, 0.8], tgt: [1.6, 1.9, -2.94], fov: 42 } }] },
+    cuts: [{ at: 101, pose: { cam: [1.6, 2.0, 0.8], tgt: [1.6, 1.9, -2.94], fov: 42 } }] },
   // 12 (L11): semua tokoh membeku -> (cut) senter menyapu halaman gelap
   12: { cam: [0, 1.9, 5.2], tgt: [-0.4, 1.1, -1.4], fov: 52,
-    cuts: [{ at: 90, pose: { cam: [-2.5, 1.7, 2.0], tgt: [2.5, 0.8, -4.0], fov: 50 } }] },
+    cuts: [{ at: 78, pose: { cam: [-2.5, 1.7, 2.0], tgt: [2.5, 0.8, -4.0], fov: 50 } }] },
   // 13 (L12): ground level musang merunduk di antara karung -> (cut) mata musang + ayam gelisah
   13: { cam: [3.2, 0.7, -0.5], tgt: [4.2, 0.5, -3.0], fov: 48,
-    cuts: [{ at: 90, pose: { cam: [4.6, 1.2, -0.8], tgt: [4.6, 0.8, -3.5], fov: 44 } }] },
+    cuts: [{ at: 89, pose: { cam: [4.6, 1.2, -0.8], tgt: [4.6, 0.8, -3.5], fov: 44 } }] },
   // 14 (L13): Dani mengayunkan tongkat, musang lari -> (cut) ayam tenang, jangkrik bunyi lagi
-  14: { cam: [1.8, 1.8, 1.8], tgt: [1.6, 0.9, -2.3], fov: 52,
-    cuts: [{ at: 90, pose: { cam: [3.0, 1.8, 4.5], tgt: [3.0, 0.9, 1.8], fov: 48 } }] },
+  14: { cam: [0.2, 2.6, 4.0], tgt: [1.8, 0.8, -2.4], fov: 52, // v2-fix (still f2301): kamera lama [1.8,1.8,1.8] nempel di dinding termometer/peti — Dani terpotong tepi, musang/kandang tak kelihatan. Pindah ke depan-kanan, lihat jalur lari Dani + kandang. v2-fix2 (f2301b): naik ke y=2,6 supaya Dani kelihatan di atas karung; akhir lari geser ke (1,5,-2,2)
+    cuts: [{ at: 83, pose: { cam: [2.2, 2.6, 7.0], tgt: [3.6, 1.0, 1.0], fov: 48 } }] }, // v2-fix: sama dgn S9 — kamera lama terlalu dekat ke semak
   // 15 (L14): Dani tersenyum di depan lumbung, Nenek mengangguk -> (cut) teks "DIAM = ALARM"
   15: { cam: [0, 1.9, 4.5], tgt: [-0.5, 1.2, -1.5], fov: 46,
-    cuts: [{ at: 90, pose: { cam: [0, 2.0, 5.5], tgt: [0, 2.2, -2.0], fov: 46 } }] },
+    cuts: [{ at: 76, pose: { cam: [0, 2.0, 5.5], tgt: [0, 2.2, -2.0], fov: 46 } }] },
   // 16 (L15): Dani menatap kamera -> (cut) jangkrik di bambu berbunyi lagi, senyum penutup
   16: { cam: [0, 1.9, 4.2], tgt: [0, 1.4, -1.0], fov: 42,
-    cuts: [{ at: 95, pose: { cam: [-3.2, 1.6, 4.2], tgt: [-3.2, 1.2, 1.5], fov: 44 } }] },
+    cuts: [{ at: 108, pose: { cam: [-3.2, 1.6, 4.2], tgt: [-3.2, 1.2, 1.5], fov: 44 } }] },
 };
 export const camAt = (id: number, f: number): CameraPose => {
   const shot = SHOTS[id - 1];
@@ -185,11 +188,11 @@ export const captionAt = (f: number): CaptionSeg | null => {
   return { lines: wrapWords(segWords), active, wordOffset: segIdx * 12 };
 };
 /** Musang lari di shot 14 bagian B: dari kandang (4.6,-3.5) ke semak (5.5,2.5)
- *  selama local 90..170. Dipakai world.ts supaya posisi musang sinkron. */
+ *  selama local 83..160 (timeline Autonoe). Dipakai world.ts supaya posisi musang sinkron. */
 export const musangAt = (f: number): { x: number; z: number; running: boolean } => {
   const s = SHOTS[13];
   const local = Math.max(0, f - s.a);
-  if (local < 90) return { x: 4.2, z: -3.0, running: false };
-  const u = smooth((local - 90) / 80);
+  if (local < 83) return { x: 4.2, z: -3.0, running: false };
+  const u = smooth((local - 83) / 77);
   return { x: 4.2 + (5.5 - 4.2) * u, z: -3.0 + (2.5 + 3.0) * u, running: true };
 };
