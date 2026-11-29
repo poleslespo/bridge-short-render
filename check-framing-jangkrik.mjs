@@ -34,7 +34,7 @@ const CHECKS = [
   { id: 1, f: 42, pts: [C("jangkrik", [-3.2, 1.25, 1.62], "center"), C("bambu tengah", [-3.2, 1.8, 1.5], "in"), C("bambu bawah", [-3.2, 0.5, 1.5], "in")] },
   { id: 1, f: 100, pts: [C("Dani tengah", [-0.9, 0.9, -1.2], "center"), C("Bolang", [0.6, 0.9, -1.2], "in"), C("lumbung", [0, 2.0, -5], "in")] },
   { id: 2, f: 233, pts: [C("lumbung tengah", [0, 2.0, -5], "center"), C("Dani bangku", [-1.8, 0.9, -1.8], "in"), C("Bolang karung", [2.2, 0.9, -2.4], "in")] },
-  { id: 2, f: 323, pts: [C("gembok", [-0.8, 1.0, -2.95], "center"), C("dinding depan", [-0.8, 1.4, -2.94], "in")] },
+  { id: 2, f: 323, pts: [C("gembok", [-0.8, 1.95, -2.9], "center"), C("dinding depan", [-0.8, 1.4, -2.94], "in")] }, // v2b: titik gembok lama y=1.0 (bawah pintu) SALAH — gembok aslinya y=1,95; target kamera ikut dibetulkan
   { id: 3, f: 403, pts: [C("Nenek mata", [-0.8, 1.4, -1.3], "center"), C("Dani", [-1.4, 0.9, -1.1], "in")] },
   { id: 3, f: 493, pts: [C("Dani mata", [-1.4, 1.3, -1.1], "center")] },
   { id: 4, f: 576, pts: [C("Dani mundur", [0, 0.9, -6.4], "center"), C("gerbang", [0, 1.5, -12], "in")] },
