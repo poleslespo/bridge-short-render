@@ -60,7 +60,8 @@ export type CameraPose = { position: V3; target: V3; fov: number };
  *  - ECU JANGAN memenuhi frame (pelajaran Kentongan: user menolak v2
  *    karena terlalu ngezoom; Kedutan: ECU mata dipindah ke DALAM cermin).
  *    ECU jangkrik L0: jangkrik + batang bambu + sedikit latar kebaca,
- *    fov 40, kamera 2,7 m dari subjek — bukan 0,5 m.
+ *    fov 46, kamera ~3,5 m dari subjek — bukan 0,5 m. (PERBAIKAN
+ *    FRAMING v2: fov 40 -> 46 + mundur, kamera jangan terlalu sempit.)
  *  - MALAM HARI: semua shot night; lampu gantung + senter + bulan jadi
  *    sumber cahaya (lihat world.ts). Kamera tidak boleh menatap langsung
  *    ke langit gelap kosong tanpa subjek.
@@ -69,14 +70,17 @@ export type Pose = { cam: V3; tgt: V3; fov: number; y2?: number; cuts?: { at: nu
 const POSES: Record<number, Pose> = {
   // 1 (L0): ECU jangkrik di bambu — jangkrik + bambu + latar, BUKAN penuh
   // frame -> (cut) Dani & Bolang kaget di depan lumbung (LEBAR)
-  1: { cam: [-3.2, 1.55, 4.4], tgt: [-3.2, 1.2, 1.5], fov: 40,
+  // PERBAIKAN FRAMING v2 (29 Nov 15:41: kamera jangan terlalu sempit):
+  // fov 40 -> 46 + kamera mundur 4.4 -> 5.0 supaya jangkrik + bambu punya
+  // ruang napas; ECU tetap ECU, bukan memenuhi frame.
+  1: { cam: [-3.2, 1.55, 5.0], tgt: [-3.2, 1.2, 1.5], fov: 46,
     cuts: [{ at: 63, pose: { cam: [0, 1.9, 5.2], tgt: [-0.2, 1.1, -1.2], fov: 54 } }] },
   // 2 (L1): wide lumbung malam, lampu gantung bergoyang -> (cut) CU gembok
   2: { cam: [0, 2.4, 7.5], tgt: [0, 1.6, -4.0], fov: 52,
-    cuts: [{ at: 84, pose: { cam: [-0.8, 1.5, -0.2], tgt: [-0.8, 1.0, -2.95], fov: 42 } }] },
+    cuts: [{ at: 84, pose: { cam: [-0.8, 1.9, 0.6], tgt: [-0.8, 1.9, -2.95], fov: 46 } }] }, // PERBAIKAN FRAMING v2b: target lama y=1.0 (bawah pintu) bikin gembok (y=1,95) kepotong tepi atas + sprite Bolang ngintip dari bawah lumbung. Target kini y=1,9 (gembok), kamera sejajar, fov 46.
   // 3 (L2): Nenek di ambang pintu lumbung, serius -> (cut) CU Dani menelan ludah
   3: { cam: [-0.8, 1.8, 3.0], tgt: [-0.9, 1.2, -1.2], fov: 48, // v2-fix (still f403): tokoh pindah ke depan bangku (z=-1,1..-1,3), kamera ikut mundur supaya framing tetap medium
-    cuts: [{ at: 90, pose: { cam: [-1.4, 1.6, 1.8], tgt: [-1.4, 1.3, -1.2], fov: 42 } }] },
+    cuts: [{ at: 90, pose: { cam: [-1.4, 1.6, 2.2], tgt: [-1.4, 1.3, -1.2], fov: 46 } }] }, // PERBAIKAN FRAMING v2: fov 42 -> 46, mundur 0.4 m
   // 4 (L3): Dani mundur ke gerbang gelap -> (cut) Bolang menarik lengan Dani
   4: { cam: [0, 1.6, -2.5], tgt: [0, 1.2, -8.0], fov: 50,
     cuts: [{ at: 81, pose: { cam: [1.5, 1.8, 0.5], tgt: [0.2, 1.1, -3.5], fov: 46 } }] },
@@ -87,26 +91,28 @@ const POSES: Record<number, Pose> = {
   6: { cam: [3.2, 1.9, 3.5], tgt: [1.0, 1.1, -1.5], fov: 48,
     cuts: [{ at: 96, pose: { cam: [0, 1.7, 2.6], tgt: [0, 1.2, -1.2], fov: 48 } }] },
   // 7 (L6): dua jangkrik di bambu, satu bunyi satu diam -> (cut) ECU jantan angkat sayap
-  7: { cam: [-3.2, 1.7, 4.6], tgt: [-3.2, 1.2, 1.5], fov: 44,
-    cuts: [{ at: 91, pose: { cam: [-3.2, 1.5, 3.6], tgt: [-3.2, 1.25, 1.5], fov: 40 } }] },
+  // PERBAIKAN FRAMING v2: fov 44 -> 48 + mundur 0.5 m; cut fov 40 -> 46 + mundur 0.5 m.
+  7: { cam: [-3.2, 1.7, 5.1], tgt: [-3.2, 1.2, 1.5], fov: 48,
+    cuts: [{ at: 91, pose: { cam: [-3.2, 1.5, 4.1], tgt: [-3.2, 1.25, 1.5], fov: 46 } }] },
   // 8 (L7): ECU sayap bergesekan -> (cut) Pak Karto meniru dgn kuku di sisir
-  8: { cam: [-3.2, 1.5, 3.8], tgt: [-3.2, 1.25, 1.5], fov: 40,
+  // PERBAIKAN FRAMING v2: fov 40 -> 46 + mundur 0.5 m.
+  8: { cam: [-3.2, 1.5, 4.3], tgt: [-3.2, 1.25, 1.5], fov: 46,
     cuts: [{ at: 81, pose: { cam: [1.3, 1.9, 2.8], tgt: [0.45, 1.15, -0.4], fov: 52 } }] }, // v2-fix (still f1300): target geser kiri supaya Dani tidak terpotong + sisir baru (0.55,-0.25) masuk tengah frame
   // 9 (L8): jangkrik ramai di semak -> (cut) Dani lega, halaman tenang
   9: { cam: [1.8, 3.0, 8.8], tgt: [3.6, 1.2, 2.6], fov: 48, // v2-fix (still f1376): kamera lama [2.2,2.3,6.2] terlalu dekat — semak menelan 2/3 frame. Mundur + naik + semak dikecilkan di world.ts
     cuts: [{ at: 78, pose: { cam: [0, 1.9, 4.5], tgt: [-0.6, 1.1, -1.4], fov: 52 } }] },
   // 10 (L9): Pak Karto menunjuk telinga -> (cut) kaki Dani injak ranting, derik berhenti
   10: { cam: [0.5, 1.8, 2.6], tgt: [0.5, 1.1, -0.7], fov: 50,
-    cuts: [{ at: 99, pose: { cam: [-0.2, 1.2, 1.6], tgt: [0, 0.3, -0.9], fov: 46 } }] },
+    cuts: [{ at: 99, pose: { cam: [-0.2, 1.2, 2.0], tgt: [0, 0.3, -0.9], fov: 50 } }] }, // PERBAIKAN FRAMING v2: fov 46 -> 50, mundur 0.4 m
   // 11 (L10): CU jari Pak Karto menghitung -> (cut) termometer di dinding lumbung
   11: { cam: [0.6, 1.8, 2.2], tgt: [0.6, 1.2, -0.6], fov: 50,
-    cuts: [{ at: 101, pose: { cam: [1.6, 2.0, 0.8], tgt: [1.6, 1.9, -2.94], fov: 42 } }] },
+    cuts: [{ at: 101, pose: { cam: [1.6, 2.0, 1.2], tgt: [1.6, 1.9, -2.94], fov: 46 } }] }, // PERBAIKAN FRAMING v2: fov 42 -> 46, mundur 0.4 m
   // 12 (L11): semua tokoh membeku -> (cut) senter menyapu halaman gelap
   12: { cam: [0, 1.9, 5.2], tgt: [-0.4, 1.1, -1.4], fov: 52,
     cuts: [{ at: 78, pose: { cam: [-2.5, 1.7, 2.0], tgt: [2.5, 0.8, -4.0], fov: 50 } }] },
   // 13 (L12): ground level musang merunduk di antara karung -> (cut) mata musang + ayam gelisah
   13: { cam: [3.2, 0.7, -0.5], tgt: [4.2, 0.5, -3.0], fov: 48,
-    cuts: [{ at: 89, pose: { cam: [4.6, 1.2, -0.8], tgt: [4.6, 0.8, -3.5], fov: 44 } }] },
+    cuts: [{ at: 89, pose: { cam: [4.6, 1.2, -0.3], tgt: [4.6, 0.8, -3.5], fov: 48 } }] }, // PERBAIKAN FRAMING v2: fov 44 -> 48, mundur 0.5 m
   // 14 (L13): Dani mengayunkan tongkat, musang lari -> (cut) ayam tenang, jangkrik bunyi lagi
   14: { cam: [0.2, 2.6, 4.0], tgt: [1.8, 0.8, -2.4], fov: 52, // v2-fix (still f2301): kamera lama [1.8,1.8,1.8] nempel di dinding termometer/peti — Dani terpotong tepi, musang/kandang tak kelihatan. Pindah ke depan-kanan, lihat jalur lari Dani + kandang. v2-fix2 (f2301b): naik ke y=2,6 supaya Dani kelihatan di atas karung; akhir lari geser ke (1,5,-2,2)
     cuts: [{ at: 83, pose: { cam: [2.2, 2.6, 7.0], tgt: [3.6, 1.0, 1.0], fov: 48 } }] }, // v2-fix: sama dgn S9 — kamera lama terlalu dekat ke semak
@@ -115,7 +121,7 @@ const POSES: Record<number, Pose> = {
     cuts: [{ at: 76, pose: { cam: [0, 2.0, 5.5], tgt: [0, 2.2, -2.0], fov: 46 } }] },
   // 16 (L15): Dani menatap kamera -> (cut) jangkrik di bambu berbunyi lagi, senyum penutup
   16: { cam: [0, 1.9, 4.2], tgt: [0, 1.4, -1.0], fov: 42,
-    cuts: [{ at: 108, pose: { cam: [-3.2, 1.6, 4.2], tgt: [-3.2, 1.2, 1.5], fov: 44 } }] },
+    cuts: [{ at: 108, pose: { cam: [-3.2, 1.6, 4.8], tgt: [-3.2, 1.2, 1.5], fov: 48 } }] }, // PERBAIKAN FRAMING v2: fov 44 -> 48, mundur 0.6 m
 };
 export const camAt = (id: number, f: number): CameraPose => {
   const shot = SHOTS[id - 1];
