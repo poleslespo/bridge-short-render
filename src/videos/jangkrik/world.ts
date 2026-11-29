@@ -146,17 +146,21 @@ export class World {
 
     // ============ BAMBU + JANGKRIK (hook, shot 1/7/8/16) di (-3.2,0,1.5) ============
     for (const [bx, bz] of [[-3.2, 1.5], [-3.6, 1.2], [-2.9, 1.9]] as const) {
-      const pole = new THREE.Mesh(cylinder(.09, 3.4), mat("#4a6b2a")); pole.position.set(bx, 1.7, bz); this.root.add(pole);
-      for (let i = 0; i < 3; i++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.095, .015, 6, 16), mat("#3a5522")); ring.rotation.x = Math.PI / 2; ring.position.set(bx, .8 + i * 1.1, bz); this.root.add(ring); }
+      const pole = new THREE.Mesh(cylinder(.09, 3.4), mat("#557a30")); pole.position.set(bx, 1.7, bz); this.root.add(pole);
+      for (let i = 0; i < 3; i++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.095, .015, 6, 16), mat("#47682c")); ring.rotation.x = Math.PI / 2; ring.position.set(bx, .8 + i * 1.1, bz); this.root.add(ring); }
     }
     // jangkrik jantan: badan lonjong + kepala + kaki + DUA SAYAP yang
     // bergesekan (stridulasi) — sayap berputar di update saat berbunyi.
     const mkCricket = (scale: number) => {
       const g = new THREE.Group();
-      const bodyM = mat("#3a2a1a");
+      // PERBAIKAN CAHAYA v2 (komplain user 29 Nov 15:40: jangkrik gelap
+      // banget nggak kelihatan): badan jangkrik dicerahkan dari #3a2a1a
+      // (cokelat hampir hitam) ke #6b5233 (cokelat tan) + kaki/antena
+      // dicerahkan, supaya kontras dgn bambu/semak gelap di malam hari.
+      const bodyM = mat("#6b5233");
       const bdy = new THREE.Mesh(sphere, bodyM); bdy.scale.set(.09 * scale, .07 * scale, .16 * scale); g.add(bdy);
       const head = new THREE.Mesh(sphere, bodyM); head.scale.set(.06 * scale, .05 * scale, .06 * scale); head.position.set(0, .01, .17 * scale); g.add(head);
-      const antMat = mat("#241a12");
+      const antMat = mat("#4a3826");
       for (const s of [-1, 1]) {
         const ant = new THREE.Mesh(cylinder(.006, .22 * scale), antMat); ant.position.set(s * .03, .06, .24 * scale); ant.rotation.x = -.6; ant.rotation.z = s * .5; g.add(ant);
         const leg = new THREE.Mesh(cylinder(.012, .18 * scale), antMat); leg.position.set(s * .09, -.04, .02); leg.rotation.z = s * 1.1; g.add(leg);
@@ -178,8 +182,10 @@ export class World {
     // PERBAIKAN v2 (cacat v1): semak lama (3.0,1.8) + kamera shot 9
     // [3.0,1.8,5.0] menembus semak — semak DIPINDAH ke (3.6,2.6),
     // dikecilkan, kamera shot 9 + shot 14 cut-B ikut pindah (story.ts).
-    const bush = new THREE.Mesh(sphere, mat("#1e3a22")); bush.scale.set(.75, .5, .65); bush.position.set(3.6, .3, 2.6); this.root.add(bush);
-    const bush2 = new THREE.Mesh(sphere, mat("#1a3320")); bush2.scale.set(.9, .6, .8); bush2.position.set(-4.2, .3, -.5); this.root.add(bush2);
+    // PERBAIKAN CAHAYA v2: semak dicerahkan supaya jangkrik di atasnya
+    // tidak jadi gumpalan hitam (komplain user 29 Nov 15:40).
+    const bush = new THREE.Mesh(sphere, mat("#27502e")); bush.scale.set(.75, .5, .65); bush.position.set(3.6, .3, 2.6); this.root.add(bush);
+    const bush2 = new THREE.Mesh(sphere, mat("#224327")); bush2.scale.set(.9, .6, .8); bush2.position.set(-4.2, .3, -.5); this.root.add(bush2);
     for (let i = 0; i < 5; i++) {
       const c = mkCricket(.6);
       c.position.set(3.3 + (i % 3) * .35, .62 + (i % 2) * .08, 2.3 + Math.floor(i / 3) * .4);
@@ -255,8 +261,12 @@ export class World {
     // ============ TEKS DI DALAM ADEGAN ============
     this.alarmText = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .48), new THREE.MeshBasicMaterial({ map: makeTextTexture(["DIAM = ALARM"], 640, 160, "bold 72px Arial", "#fff4c9"), transparent: true }));
     this.alarmText.position.set(0, 2.2, -2.0); this.root.add(this.alarmText);
-    this.stridText = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .3), new THREE.MeshBasicMaterial({ map: makeTextTexture(["STRIDULASI"], 560, 160, "bold 64px Arial", "#f6f3e9"), transparent: true }));
-    this.stridText.position.set(-3.2, 2.15, 1.55); this.root.add(this.stridText);
+    // PERBAIKAN FRAMING v2b-2: turun saja tidak cukup — teks di z=1,55
+    // TEPAT DI BELAKANG batang bambu tengah (x=-3,2), jadi "DULASI"
+    // ketutup tiang. Pindah ke DEPAN bambu (z=2,2) + plane dikecilkan
+    // (1,1 -> 0,95) supaya utuh di dalam frame.
+    this.stridText = new THREE.Mesh(new THREE.PlaneGeometry(0.95, .26), new THREE.MeshBasicMaterial({ map: makeTextTexture(["STRIDULASI"], 560, 160, "bold 64px Arial", "#f6f3e9"), transparent: true }));
+    this.stridText.position.set(-3.2, 1.9, 2.2); this.root.add(this.stridText);
     this.hitungText = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .3), new THREE.MeshBasicMaterial({ map: makeTextTexture(["8 DETIK + 5"], 560, 160, "bold 64px Arial", "#f6f3e9"), transparent: true }));
     this.hitungText.position.set(1.6, 2.75, -2.9); this.root.add(this.hitungText);
 
@@ -276,11 +286,35 @@ export class World {
     for (let i = 0; i < 2; i++) { const cl = new THREE.Mesh(new THREE.PlaneGeometry(24, 5), new THREE.MeshBasicMaterial({ color: "#101c30", transparent: true, opacity: .35, depthWrite: false })); cl.position.set(-10 + i * 18, 26 + i * 4, -45 - i * 10); this.root.add(cl); this.clouds.push(cl); }
     for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.4), new THREE.MeshBasicMaterial({ color: "#93a8bd", transparent: true, opacity: .05, depthWrite: false })); m.position.set(0, 0.7, -6 + i * 8); this.root.add(m); this.mist.push(m); }
 
+    // ============ LENTERA TAMBAHAN (PERBAIKAN CAHAYA v2, 29 Nov 15:40) ============
+    // Komplain user: "Jangkrik gelap banget nggak kelihatan, kandang ayam
+    // juga." Akar masalah: satu-satunya lampu hangat (lampu gantung) di
+    // (0,2.55,-2.6) — jangkrik di bambu (-3.2,1.5) dan kandang (4.6,-3.5)
+    // + semak (3.6,2.6) jauh dari lampu itu, cuma kena ambient/bulan.
+    // Perbaikan: 3 lentera hangat dgn SUMBER TERLIHAT (tiang + bohlam),
+    // satu di tiap zona gelap. Tetap malam — tidak ada yang dibuat siang.
+    const mkLantern = (px: number, pz: number, bulbX: number, bulbY: number, bulbZ: number, intensity: number, dist: number) => {
+      const post = new THREE.Mesh(cylinder(.06, 2.4), mat("#3a2a1c")); post.position.set(px, 1.2, pz); this.root.add(post);
+      const arm = new THREE.Mesh(box(.5, .06, .06), mat("#3a2a1c")); arm.position.set((px + bulbX) / 2, bulbY + .18, (pz + bulbZ) / 2); arm.rotation.y = Math.atan2(bulbZ - pz, bulbX - px); this.root.add(arm);
+      const cord = new THREE.Mesh(cylinder(.012, .2), mat("#1a1a1a")); cord.position.set(bulbX, bulbY + .1, bulbZ); this.root.add(cord);
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(.14, .12, 10, 1, true), mat("#2e4a3a")); shade.position.set(bulbX, bulbY + .02, bulbZ); this.root.add(shade);
+      const bulb = new THREE.Mesh(sphere, basic("#ffd98a")); bulb.scale.set(.06, .06, .06); bulb.position.set(bulbX, bulbY - .04, bulbZ); this.root.add(bulb);
+      const light = new THREE.PointLight("#ffc27a", intensity, dist, 2); light.position.set(bulbX, bulbY - .1, bulbZ); this.root.add(light);
+    };
+    // lentera bambu: tiang di (-3.9,1.0), bohlam di atas jangkrik (-3.35,2.1,1.7)
+    mkLantern(-3.9, 1.0, -3.35, 2.1, 1.7, 10, 8);
+    // lentera kandang: tiang di (5.5,-2.4), bohlam di depan kandang (5.0,1.9,-2.7)
+    mkLantern(5.5, -2.4, 5.0, 1.9, -2.7, 12, 9);
+    // lentera semak: tiang di (4.6,3.4), bohlam di atas semak (4.1,2.0,2.9)
+    mkLantern(4.6, 3.4, 4.1, 2.0, 2.9, 10, 8);
+
     // cahaya malam: bulan biru redup + ambient dingin + lampu gantung hangat.
     // (Pelajaran Kedutan: video final terlalu gelap/murky — ambient malam
     // di sini sengaja tidak di bawah 0,55 dan lampu gantung kuat.)
-    this.ambient = new THREE.AmbientLight("#8ea0bd", .55); this.root.add(this.ambient);
-    this.moon = new THREE.DirectionalLight("#9bb8ee", 1.1); this.moon.position.set(-8, 12, 5); this.root.add(this.moon);
+    // PERBAIKAN CAHAYA v2: ambient 0,55 -> 0,68 dan bulan 1,1 -> 1,35
+    // (angkat dasar supaya zona gelap tidak hitam pekat; tetap malam).
+    this.ambient = new THREE.AmbientLight("#8ea0bd", .68); this.root.add(this.ambient);
+    this.moon = new THREE.DirectionalLight("#9bb8ee", 1.35); this.moon.position.set(-8, 12, 5); this.root.add(this.moon);
     // tokoh 3D rigged + sprite desain latar (dimuat di Jangkrik.tsx)
     this.rig = rig;
     this.root.add(rig.root);
@@ -406,7 +440,10 @@ export class World {
       R("boy", -1.8, -1.8, "worry", { leanZ: 0.04 * Math.sin(local * 0.06), leanX: 0.05 });
       R("girl", 1.6, -2.2, "worry", { leanX: -0.06 });
       R("pakTani", -2.6, -3.0, "serious", { yaw: faceTo(-2.6, -3.0, 0, -1) });
-      this.rig.showDesign("bolang", -1.8, -4.2, 1.1);
+      // PERBAIKAN FRAMING v2b: sprite Bolang di (-1.8,-4.2) kelihatan dari
+      // CELAH BAWAH lumbung di CU gembok (cut-B, local>=84) — cuma badannya
+      // yang ngintip di tepi kiri. Sembunyikan selama cut-B.
+      if (local < 84) this.rig.showDesign("bolang", -1.8, -4.2, 1.1);
     }
     if (id === 3) { // Nenek di ambang pintu (condong KECIL, maks 2°);
       // Dani menelan ludah; Bolang memeluk lutut (condong ke depan).
@@ -441,11 +478,15 @@ export class World {
     if (id === 7) { // Karto menunjuk dua jangkrik (di luar frame — kamera
       // di bambu); Dani mendekat lalu angguk.
       R("pakLurah", 0.8, -0.5, "serious", { leanX: 0.1, headPitch: 0.08 * Math.sin(local * 0.1), yaw: faceTo(0.8, -0.5, -3.2, 1.5) });
-      const d = W(-1.2, -1.5, -2.2, 0.5, 68, 137); WALK("boy", d, "puzzled", -1.2, -1.5, -2.2, 0.5);
-      if (local >= 137) R("boy", -2.2, 0.5, "puzzled", { headPitch: 0.08 * Math.sin((local - 137) * 0.08) });
+      // PERBAIKAN FRAMING v2b: titik akhir lama (-2.2,0.5) masuk ke tepi
+      // kanan frame ECU setelah fov dilebarkan (f1121g: setengah kepala +
+      // tangan Dani kepotong tepi). Pindah ke (-1.6,-0.5): tetap mendekat
+      // ke arah bambu, tapi di luar frame ECU (sudut ~18° > halfH 13.5°).
+      const d = W(-1.2, -1.5, -1.6, -0.5, 68, 137); WALK("boy", d, "puzzled", -1.2, -1.5, -1.6, -0.5);
+      if (local >= 137) R("boy", -1.6, -0.5, "puzzled", { headPitch: 0.08 * Math.sin((local - 137) * 0.08) });
     }
     if (id === 8) { // ECU sayap, lalu Karto meniru dgn sisir; Dani meniru
-      if (local < 81) R("boy", -2.2, 0.5, "puzzled");
+      if (local < 81) R("boy", -1.6, -0.5, "puzzled"); // v2b: sama dgn shot 7 — jangan di tepi frame ECU
       else {
         R("pakLurah", 0.8, -0.5, "smile", { leanX: 0.08, headPitch: 0.06 * Math.sin(local * 0.12), elbowR: -0.35 });
         R("boy", 0.0, -0.1, "smile", { leanZ: -0.06, headPitch: 0.05 * Math.sin(local * 0.12), elbowR: -0.3 });
