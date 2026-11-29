@@ -3,6 +3,7 @@ import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 import { Minimal } from "./Minimal";
 import { KentonganShort, KENTONGAN_FRAMES } from "./videos/kentongan/Kentongan";
 import { KedutanShort, KEDUTAN_FRAMES } from "./videos/kedutan/Kedutan";
+import { JangkrikShort, JANGKRIK_FRAMES } from "./videos/jangkrik/Jangkrik";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -27,6 +28,14 @@ export const RemotionRoot: React.FC = () => {
         id="KedutanShort"
         component={KedutanShort}
         durationInFrames={KEDUTAN_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="JangkrikShort"
+        component={JangkrikShort}
+        durationInFrames={JANGKRIK_FRAMES}
         fps={30}
         width={1080}
         height={1920}
