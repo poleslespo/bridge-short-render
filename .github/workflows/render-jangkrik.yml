@@ -1,18 +1,18 @@
 # Render video 15 job paralel di GitHub Actions (repo publik = gratis, $0)
 #
-# Komposisi JangkrikShort: 2903 frame (0..2902), 1080x1920, 30 fps, 96,76 detik.
-# Rumus pembagian frame (15 chunk, ukuran seragam 203 frame):
-#   START = chunk * 203
-#   END   = min(START + 202, 2902)
-# Chunk 0..13 masing-masing 203 frame; chunk 14 dipotong di 2902 (61 frame).
-# Total: 14 x 203 + 61 = 2903 frame — setiap frame ter-cover TEPAT SATU KALI,
+# Komposisi JangkrikShort v2: 2806 frame (0..2805), 1080x1920, 30 fps, 93,53 detik.
+# Rumus pembagian frame (15 chunk, ukuran seragam 187 frame):
+#   START = chunk * 187
+#   END   = min(START + 186, 2805)
+# Chunk 0..13 masing-masing 187 frame; chunk 14 = 188 frame (2618..2805).
+# Total: 14 x 187 + 188 = 2806 frame — setiap frame ter-cover TEPAT SATU KALI,
 # tanpa celah dan tanpa tumpang tindih.
 #
-# ASAL ANGKA: 2903 frame dihitung dari story.ts (DURATIONS per baris
-# = 92,25 dtk + 15 jeda x 0,3 dtk = 96,76 dtk x 30 fps). Naskah menulis
-# "±92 detik" tapi jumlah per barisnya sendiri 94,5 dtk — kalau timeline
-# Whisper nanti mengubah total, ubah DURATIONS di story.ts DAN angka-angka
-# di workflow ini (total frame, chunk terakhir, cek durasi di job stitch).
+# ASAL ANGKA: 2806 frame dihitung dari story.ts (DURATIONS Autonoe per baris
+# = 89,01 dtk + 15 jeda x 0,3 dtk = 93,51 dtk, dibulatkan per shot = 2806 frame).
+# Kalau keputusan narasi berubah (atempo / ganti suara), ubah DURATIONS di
+# story.ts DAN angka-angka di workflow ini (total frame, chunk terakhir,
+# cek durasi di job stitch).
 #
 # CATATAN PENTING:
 # - Runner GitHub Actions TIDAK punya GPU, jadi WAJIB --gl=swangle.
@@ -59,11 +59,11 @@ jobs:
       - name: Hitung range frame chunk ini
         id: range
         run: |
-          # 2903 frame (0..2902) / 15 chunk, ukuran seragam 203 frame.
-          # START = chunk*203 ; END = min(START+202, 2902)
-          START=$(( ${{ matrix.chunk }} * 203 ))
-          END=$(( START + 202 ))
-          if [ "$END" -gt 2902 ]; then END=2902; fi
+          # 2806 frame (0..2805) / 15 chunk, ukuran seragam 187 frame.
+          # START = chunk*187 ; END = min(START+186, 2805)
+          START=$(( ${{ matrix.chunk }} * 187 ))
+          END=$(( START + 186 ))
+          if [ "$END" -gt 2805 ]; then END=2805; fi
           echo "start=$START" >> "$GITHUB_OUTPUT"
           echo "end=$END" >> "$GITHUB_OUTPUT"
           echo "Chunk ${{ matrix.chunk }}: frame $START-$END ($(( END - START + 1 )) frame)"
@@ -135,8 +135,8 @@ jobs:
             -show_entries stream=codec_name,width,height,r_frame_rate \
             -of default=noprint_wrappers=1 jangkrik-short-final.mp4
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 jangkrik-short-final.mp4)
-          echo "Durasi final: $DUR detik (target 96,76 detik = 2903 frame / 30 fps)"
-          awk -v d="$DUR" 'BEGIN { if (d < 95.5 || d > 98.0) { print "DURASI SALAH: " d " detik"; exit 1 } }'
+          echo "Durasi final: $DUR detik (target 93,53 detik = 2806 frame / 30 fps)"
+          awk -v d="$DUR" 'BEGIN { if (d < 92.5 || d > 94.5) { print "DURASI SALAH: " d " detik"; exit 1 } }'
 
       - name: Upload video final
         uses: actions/upload-artifact@v4
