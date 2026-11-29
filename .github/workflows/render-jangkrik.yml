@@ -136,7 +136,7 @@ jobs:
             -of default=noprint_wrappers=1 jangkrik-short-final.mp4
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 jangkrik-short-final.mp4)
           echo "Durasi final: $DUR detik (target 96,76 detik = 2903 frame / 30 fps)"
-          awk -v d="$DUR" 'BEGIN { if (d < 98.5 || d > 99.5) { print "DURASI SALAH: " d " detik"; exit 1 } }'
+          awk -v d="$DUR" 'BEGIN { if (d < 95.5 || d > 98.0) { print "DURASI SALAH: " d " detik"; exit 1 } }'
 
       - name: Upload video final
         uses: actions/upload-artifact@v4
