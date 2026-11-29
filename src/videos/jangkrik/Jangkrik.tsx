@@ -6,6 +6,7 @@ import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { World, loadKit, Kit } from "./world";
+import { RigCast } from "./characters3d";
 import { InkPass, noInkFallback } from "../bridge/ink";
 import { LensBlur, GrainEffect } from "../bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../bridge/grade";
@@ -20,13 +21,16 @@ const makeBloom = () => {
 };
 const useKit = () => {
   const [kit, setKit] = useState<Kit | null>(null);
-  const [handle] = useState(() => delayRender("jangkrik procedural world"));
-  useEffect(() => { loadKit().then((k) => { setKit(k); continueRender(handle); }); }, [handle]);
-  return kit;
+  const [rig, setRig] = useState<RigCast | null>(null);
+  const [handle] = useState(() => delayRender("jangkrik procedural world + rigged GLB"));
+  useEffect(() => {
+    Promise.all([loadKit(), RigCast.load()]).then(([k, r]) => { setKit(k); setRig(r); continueRender(handle); });
+  }, [handle]);
+  return { kit, rig };
 };
-const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
+const Inner: React.FC<{ id: number; kit: Kit; rig: RigCast }> = ({ id, kit, rig }) => {
   const f = useCurrentFrame(); const { camera, scene } = useThree();
-  const world = useMemo(() => new World(kit), [kit]);
+  const world = useMemo(() => new World(kit, rig), [kit, rig]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
@@ -54,11 +58,11 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   fx.lens.cInf = d.cInf; gradeFor(fx.grade, "golden");
   return <><primitive object={world.root} dispose={null} />{post}</>;
 };
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, alpha }) =>
+const ShotView: React.FC<{ id: number; kit: Kit; rig: RigCast; alpha: number }> = ({ id, kit, rig, alpha }) =>
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1 }}
       camera={{ fov: 40, near: .2, far: 1500 }}>
-      <Inner id={id} kit={kit} />
+      <Inner id={id} kit={kit} rig={rig} />
     </ThreeCanvas>
   </AbsoluteFill>;
 /** Caption bawah frame: teks narasi persis, maks 6 kata/baris, maks 2 baris,
@@ -94,13 +98,13 @@ const Caption: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 export const JangkrikShort: React.FC = () => {
-  const f = useCurrentFrame(); const kit = useKit(); if (!kit) return null;
+  const f = useCurrentFrame(); const { kit, rig } = useKit(); if (!kit || !rig) return null;
   // Teks besar "DIAM" sebagai overlay (pola "KEDUTAN" di Kedutan.tsx:
-  // ECU shot 1 terlalu sempit untuk teks in-world). Muncul di 90 frame
+  // ECU shot 1 terlalu sempit untuk teks in-world). Muncul di 75 frame
   // pertama hook — jangkrik + bambu tetap kebaca di bawahnya.
-  const showDiam = f < 90;
+  const showDiam = f < 75;
   return <AbsoluteFill style={{ background: "#0a1424" }}>
-    {layersAt(f).map((l, i) => <ShotView key={i} id={l.id} kit={kit} alpha={l.alpha} />)}
+    {layersAt(f).map((l, i) => <ShotView key={i} id={l.id} kit={kit} rig={rig} alpha={l.alpha} />)}
     {showDiam && <AbsoluteFill style={{ alignItems: "flex-start", justifyContent: "flex-start" }}>
       <div style={{ width: "100%", textAlign: "center", marginTop: "6%", fontSize: 150, fontWeight: 900, color: "#fff4c9", textShadow: "0 6px 0 #20170f, 0 0 24px rgba(0,0,0,.45)", letterSpacing: 2 }}>DIAM</div>
     </AbsoluteFill>}
