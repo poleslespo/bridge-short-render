@@ -34,9 +34,10 @@ const makeTextTexture = (lines: string[], w = 512, h = 256, font = "bold 64px Ar
  *  Di v2 tokoh 3D digeser root-nya (glide); langkah TIDAK dianimasikan
  *  (kaki rig sobek kalau diayun) — gerak dibaca dari geser + condong. */
 const walk = (x0: number, z0: number, x1: number, z1: number, local: number, t0: number, t1: number) => {
-  const u = clamp01((local - t0) / (t1 - t0)); const s = smooth(u);
+  // v3 (1 Des 22.05): jalan 40% lebih cepat — v2 terlalu lambat, tokoh kebaca diam.
+  const u = clamp01((local - t0) / ((t1 - t0) * 0.6)); const s = smooth(u);
   const len = Math.hypot(x1 - x0, z1 - z0);
-  return { x: x0 + (x1 - x0) * s, z: z0 + (z1 - z0) * s, dist: s * len, moving: local > t0 && local < t1 };
+  return { x: x0 + (x1 - x0) * s, z: z0 + (z1 - z0) * s, dist: s * len, moving: local > t0 && local < t0 + (t1 - t0) * 0.6 };
 };
 /** Wajah GLB bertekstur TIDAK bisa digerakkan (mulut + kedip menempel di
  *  tekstur; jalur decal + muka 3D DITOLAK user 28 Nov). Ekspresi dibaca
@@ -403,13 +404,18 @@ export class World {
       puzzled: { headPitch: 0.03, leanX: 0.02, leanZ: 0.06, headYaw: 0.12 },
     };
     // Nenek (ibuDesa): condong MAKS 2 derajat (0,035 rad) — aturan user.
+    // v3 (1 Des 22.05): tokoh WAJIB hidup — napas (leanX sin) + menoleh pelan
+    // (headYaw/headPitch sin) di SEMUA shot. v2 ditolak user karena tokoh
+    // diem: gerak cuma push-in kamera + angguk kecil di beberapa shot.
     const R = (kind: RigKind, x: number, z: number, expr: keyof typeof EXPR, o: PoseO = {}) => {
       const e = EXPR[expr];
       const cap = (v: number) => kind === "ibuDesa" ? Math.max(-0.035, Math.min(0.035, v)) : v;
       this.rig.show(kind, {
         x, z, yaw: o.yaw ?? faceCam(x, z),
-        headYaw: o.headYaw ?? e.headYaw ?? 0, headPitch: o.headPitch ?? e.headPitch ?? 0,
-        leanX: cap(o.leanX ?? e.leanX ?? 0), leanZ: cap(o.leanZ ?? e.leanZ ?? 0),
+        headYaw: (o.headYaw ?? e.headYaw ?? 0) + 0.07 * Math.sin(local * 0.05 + 1.3),
+        headPitch: (o.headPitch ?? e.headPitch ?? 0) + 0.03 * Math.sin(local * 0.07 + 0.6),
+        leanX: cap((o.leanX ?? e.leanX ?? 0) + 0.028 * Math.sin(local * 0.15)),
+        leanZ: cap(o.leanZ ?? e.leanZ ?? 0),
         elbowL: o.elbowL, elbowR: o.elbowR,
       });
     };
@@ -417,7 +423,11 @@ export class World {
     // Jalan kecil: geser root + condong maju 0,06; yaw = arah gerak (atau
     // faceCam bila diberikan — mis. Pak Karto masuk halaman menghadap kamera).
     const WALK = (kind: RigKind, w: { x: number; z: number; moving: boolean }, expr: keyof typeof EXPR, x0: number, z0: number, x1: number, z1: number, o: PoseO = {}) => {
-      R(kind, w.x, w.z, expr, { ...o, leanX: (o.leanX ?? EXPR[expr].leanX ?? 0) + (w.moving ? 0.06 : 0), yaw: o.yaw ?? Math.atan2(x1 - x0, z1 - z0) });
+      // v3: ayun siku berlawanan fase saat berjalan (maks 0,35 — batas aman).
+      const sw = w.moving ? 0.14 : 0;
+      R(kind, w.x, w.z, expr, { ...o, leanX: (o.leanX ?? EXPR[expr].leanX ?? 0) + (w.moving ? 0.06 : 0), yaw: o.yaw ?? Math.atan2(x1 - x0, z1 - z0),
+        elbowR: o.elbowR ?? (sw ? -sw * Math.abs(Math.sin(local * 0.55)) : undefined),
+        elbowL: o.elbowL ?? (sw ? -sw * Math.abs(Math.cos(local * 0.55)) : undefined) });
     };
 
     if (id === 1 && local >= 63) { // Dani & Bolang kaget di depan lumbung
