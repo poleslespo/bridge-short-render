@@ -3,6 +3,8 @@
 // tiap titik subjek vs setengah-FOV horizontal/vertikal (9:16, aspect 0.5625).
 // "in"     = titik harus di dalam frame dgn margin >= 1 deg (h) / 1.5 deg (v).
 // "center" = subjek utama, harus dekat tengah frame (|x|<=7 deg, |y|<=10 deg).
+// Frame cek diskala ulang dari timing v2 Autonoe ke timing "rata" 1 Des 2026
+// (frame baru = awal-shot-baru + (frame-lama - awal-shot-lama) * rasio-durasi-shot).
 // Jalan:  node check-framing-jangkrik.mjs   (dari root repo gh-actions-render-kedutan)
 import { SHOTS, camAt, musangAt } from "./src/videos/jangkrik/story.ts";
 
@@ -31,38 +33,38 @@ const halfV = (fov) => fov / 2;
 // Titik subjek mengikuti posisi tokoh di world.ts + geometri dunia.
 const C = (label, p, mode) => ({ label, p, mode });
 const CHECKS = [
-  { id: 1, f: 42, pts: [C("jangkrik", [-3.2, 1.25, 1.62], "center"), C("bambu tengah", [-3.2, 1.8, 1.5], "in"), C("bambu bawah", [-3.2, 0.5, 1.5], "in")] },
-  { id: 1, f: 100, pts: [C("Dani tengah", [-0.9, 0.9, -1.2], "center"), C("Bolang", [0.6, 0.9, -1.2], "in"), C("lumbung", [0, 2.0, -5], "in")] },
-  { id: 2, f: 233, pts: [C("lumbung tengah", [0, 2.0, -5], "center"), C("Dani bangku", [-1.8, 0.9, -1.8], "in"), C("Bolang karung", [2.2, 0.9, -2.4], "in")] },
-  { id: 2, f: 323, pts: [C("gembok", [-0.8, 1.95, -2.9], "center"), C("dinding depan", [-0.8, 1.4, -2.94], "in")] }, // v2b: titik gembok lama y=1.0 (bawah pintu) SALAH — gembok aslinya y=1,95; target kamera ikut dibetulkan
-  { id: 3, f: 403, pts: [C("Nenek mata", [-0.8, 1.4, -1.3], "center"), C("Dani", [-1.4, 0.9, -1.1], "in")] },
-  { id: 3, f: 493, pts: [C("Dani mata", [-1.4, 1.3, -1.1], "center")] },
-  { id: 4, f: 576, pts: [C("Dani mundur", [0, 0.9, -6.4], "center"), C("gerbang", [0, 1.5, -12], "in")] },
-  { id: 4, f: 651, pts: [C("Bolang menarik", [0.3, 0.9, -3.5], "center"), C("Dani jauh", [0, 0.9, -6.5], "in")] },
-  { id: 5, f: 720, pts: [C("karung", [2.2, 0.9, -2.4], "center"), C("Dani", [1.6, 0.9, -2.2], "in")] },
-  { id: 5, f: 795, pts: [C("gerbang jauh", [0, 1.0, -12], "center"), C("Dani jalan", [0.8, 0.9, -4.6], "in")] },
-  { id: 6, f: 847, pts: [C("Karto masuk", [0.7, 0.9, -0.8], "center"), C("senter", [0.2, 1.2, -1.0], "in")] },
-  { id: 6, f: 937, pts: [C("Karto", [0.2, 0.9, -1.0], "center"), C("Dani duduk", [-0.8, 0.9, -1.4], "in")] },
-  { id: 7, f: 1041, pts: [C("jangkrik jantan", [-3.2, 1.25, 1.62], "center"), C("betina diam", [-2.85, 1.05, 1.68], "in")] },
-  { id: 7, f: 1121, pts: [C("jangkrik ECU", [-3.2, 1.25, 1.62], "center"), C("sayap", [-3.2, 1.3, 1.6], "in")] },
-  { id: 8, f: 1205, pts: [C("jangkrik sayap", [-3.2, 1.25, 1.62], "center"), C("bambu", [-3.2, 1.7, 1.5], "in")] },
-  { id: 8, f: 1300, pts: [C("Karto sisir", [0.8, 0.9, -0.5], "center"), C("sisir", [0.55, 1.05, -0.25], "in"), C("Dani meniru", [0.0, 0.9, -0.1], "in")] },
-  { id: 9, f: 1376, pts: [C("semak", [3.6, 0.8, 2.6], "center"), C("jangkrik semak", [3.5, 0.65, 2.5], "in")] },
-  { id: 9, f: 1456, pts: [C("Dani lega", [-1.2, 0.9, -1.5], "center"), C("Bolang", [0.3, 0.9, -1.3], "in")] },
-  { id: 10, f: 1532, pts: [C("Karto telinga", [0.8, 0.9, -0.5], "center"), C("Dani", [0.0, 0.9, -0.9], "in")] },
-  { id: 10, f: 1627, pts: [C("kaki Dani", [0.0, 0.3, -0.9], "center")] },
-  { id: 11, f: 1728, pts: [C("Karto hitung", [0.8, 0.9, -0.5], "center"), C("Dani hitung", [0.0, 0.9, -0.7], "in")] },
-  { id: 11, f: 1833, pts: [C("termometer", [1.6, 1.9, -2.94], "center"), C("teks hitung", [1.6, 2.75, -2.9], "in")] },
-  { id: 12, f: 1948, pts: [C("Dani beku", [-0.9, 0.9, -0.8], "center"), C("Karto", [0.8, 0.9, -0.5], "in"), C("Bolang", [0.3, 0.9, -1.3], "in")] },
-  { id: 12, f: 2038, pts: [C("kandang ayam", [4.6, 0.8, -3.5], "in")] },
-  { id: 13, f: 2142, pts: [C("musang", [4.2, 0.5, -3.0], "center"), C("kandang", [4.6, 0.8, -3.5], "in")] },
-  { id: 13, f: 2232, pts: [C("ayam gelisah", [4.6, 0.5, -3.5], "center"), C("mata musang", [4.2, 0.5, -3.0], "in")] },
-  { id: 14, f: 2301, pts: [C("Dani ayun", [1.4, 0.9, -2.2], "center")] },
-  { id: 14, f: 2391, pts: [C("semak", [3.6, 0.8, 2.6], "center"), C("jangkrik semak", [3.5, 0.65, 2.5], "in")] },
-  { id: 15, f: 2470, pts: [C("Dani senyum", [-0.5, 0.9, -0.9], "center"), C("Nenek", [-1.5, 0.9, -2.0], "in")] },
-  { id: 15, f: 2560, pts: [C("teks DIAM=ALARM", [0, 2.2, -2.0], "center"), C("lumbung", [0, 2.0, -5], "in")] },
-  { id: 16, f: 2669, pts: [C("Dani kamera", [0, 0.9, -1.0], "center"), C("Dani mata", [0, 1.3, -1.0], "in")] },
-  { id: 16, f: 2764, pts: [C("jangkrik penutup", [-3.2, 1.25, 1.62], "center"), C("bambu", [-3.2, 2.0, 1.5], "in")] },
+  { id: 1, f: 32, pts: [C("jangkrik", [-3.2, 1.25, 1.62], "center"), C("bambu tengah", [-3.2, 1.8, 1.5], "in"), C("bambu bawah", [-3.2, 0.5, 1.5], "in")] },
+  { id: 1, f: 76, pts: [C("Dani tengah", [-0.9, 0.9, -1.2], "center"), C("Bolang", [0.6, 0.9, -1.2], "in"), C("lumbung", [0, 2.0, -5], "in")] },
+  { id: 2, f: 186, pts: [C("lumbung tengah", [0, 2.0, -5], "center"), C("Dani bangku", [-1.8, 0.9, -1.8], "in"), C("Bolang karung", [2.2, 0.9, -2.4], "in")] },
+  { id: 2, f: 271, pts: [C("gembok", [-0.8, 1.95, -2.9], "center"), C("dinding depan", [-0.8, 1.4, -2.94], "in")] }, // v2b: titik gembok lama y=1.0 (bawah pintu) SALAH — gembok aslinya y=1,95; target kamera ikut dibetulkan
+  { id: 3, f: 344, pts: [C("Nenek mata", [-0.8, 1.4, -1.3], "center"), C("Dani", [-1.4, 0.9, -1.1], "in")] },
+  { id: 3, f: 422, pts: [C("Dani mata", [-1.4, 1.3, -1.1], "center")] },
+  { id: 4, f: 490, pts: [C("Dani mundur", [0, 0.9, -6.4], "center"), C("gerbang", [0, 1.5, -12], "in")] },
+  { id: 4, f: 547, pts: [C("Bolang menarik", [0.3, 0.9, -3.5], "center"), C("Dani jauh", [0, 0.9, -6.5], "in")] },
+  { id: 5, f: 609, pts: [C("karung", [2.2, 0.9, -2.4], "center"), C("Dani", [1.6, 0.9, -2.2], "in")] },
+  { id: 5, f: 679, pts: [C("gerbang jauh", [0, 1.0, -12], "center"), C("Dani jalan", [0.8, 0.9, -4.6], "in")] },
+  { id: 6, f: 720, pts: [C("Karto masuk", [0.7, 0.9, -0.8], "center"), C("senter", [0.2, 1.2, -1.0], "in")] },
+  { id: 6, f: 785, pts: [C("Karto", [0.2, 0.9, -1.0], "center"), C("Dani duduk", [-0.8, 0.9, -1.4], "in")] },
+  { id: 7, f: 862, pts: [C("jangkrik jantan", [-3.2, 1.25, 1.62], "center"), C("betina diam", [-2.85, 1.05, 1.68], "in")] },
+  { id: 7, f: 918, pts: [C("jangkrik ECU", [-3.2, 1.25, 1.62], "center"), C("sayap", [-3.2, 1.3, 1.6], "in")] },
+  { id: 8, f: 988, pts: [C("jangkrik sayap", [-3.2, 1.25, 1.62], "center"), C("bambu", [-3.2, 1.7, 1.5], "in")] },
+  { id: 8, f: 1074, pts: [C("Karto sisir", [0.8, 0.9, -0.5], "center"), C("sisir", [0.55, 1.05, -0.25], "in"), C("Dani meniru", [0.0, 0.9, -0.1], "in")] },
+  { id: 9, f: 1145, pts: [C("semak", [3.6, 0.8, 2.6], "center"), C("jangkrik semak", [3.5, 0.65, 2.5], "in")] },
+  { id: 9, f: 1221, pts: [C("Dani lega", [-1.2, 0.9, -1.5], "center"), C("Bolang", [0.3, 0.9, -1.3], "in")] },
+  { id: 10, f: 1296, pts: [C("Karto telinga", [0.8, 0.9, -0.5], "center"), C("Dani", [0.0, 0.9, -0.9], "in")] },
+  { id: 10, f: 1390, pts: [C("kaki Dani", [0.0, 0.3, -0.9], "center")] },
+  { id: 11, f: 1488, pts: [C("Karto hitung", [0.8, 0.9, -0.5], "center"), C("Dani hitung", [0.0, 0.9, -0.7], "in")] },
+  { id: 11, f: 1585, pts: [C("termometer", [1.6, 1.9, -2.94], "center"), C("teks hitung", [1.6, 2.75, -2.9], "in")] },
+  { id: 12, f: 1697, pts: [C("Dani beku", [-0.9, 0.9, -0.8], "center"), C("Karto", [0.8, 0.9, -0.5], "in"), C("Bolang", [0.3, 0.9, -1.3], "in")] },
+  { id: 12, f: 1791, pts: [C("kandang ayam", [4.6, 0.8, -3.5], "in")] },
+  { id: 13, f: 1891, pts: [C("musang", [4.2, 0.5, -3.0], "center"), C("kandang", [4.6, 0.8, -3.5], "in")] },
+  { id: 13, f: 1965, pts: [C("ayam gelisah", [4.6, 0.5, -3.5], "center"), C("mata musang", [4.2, 0.5, -3.0], "in")] },
+  { id: 14, f: 2027, pts: [C("Dani ayun", [1.4, 0.9, -2.2], "center")] },
+  { id: 14, f: 2111, pts: [C("semak", [3.6, 0.8, 2.6], "center"), C("jangkrik semak", [3.5, 0.65, 2.5], "in")] },
+  { id: 15, f: 2182, pts: [C("Dani senyum", [-0.5, 0.9, -0.9], "center"), C("Nenek", [-1.5, 0.9, -2.0], "in")] },
+  { id: 15, f: 2258, pts: [C("teks DIAM=ALARM", [0, 2.2, -2.0], "center"), C("lumbung", [0, 2.0, -5], "in")] },
+  { id: 16, f: 2355, pts: [C("Dani kamera", [0, 0.9, -1.0], "center"), C("Dani mata", [0, 1.3, -1.0], "in")] },
+  { id: 16, f: 2442, pts: [C("jangkrik penutup", [-3.2, 1.25, 1.62], "center"), C("bambu", [-3.2, 2.0, 1.5], "in")] },
 ];
 
 let fails = 0, total = 0;
