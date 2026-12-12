@@ -1,0 +1,87 @@
+name: Render Blender (farm)
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Scene name (folder scenes/<scene>/<scene>.blend)"
+        required: true
+        default: "ep19"
+      start_frame:
+        description: "Start frame (1-based, inclusive)"
+        required: true
+        default: "1"
+      end_frame:
+        description: "End frame (inclusive)"
+        required: true
+        default: "3423"
+      chunks:
+        description: "Number of parallel chunks"
+        required: true
+        default: "20"
+      crf:
+        description: "Segment encode CRF"
+        required: false
+        default: "14"
+
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.mk.outputs.matrix }}
+    steps:
+      - id: mk
+        run: |
+          python3 - <<'PY'
+          import json, os
+          start=int("${{ inputs.start_frame }}"); end=int("${{ inputs.end_frame }}"); n=int("${{ inputs.chunks }}")
+          total=end-start+1; per=(total+n-1)//n
+          inc=[]
+          for i in range(n):
+              s=start+i*per; e=min(end, s+per-1)
+              if s>end: break
+              inc.append({"chunk": i, "start": s, "end": e})
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("matrix="+json.dumps({"include":inc})+"\n")
+          print(inc)
+          PY
+
+  render:
+    needs: prep
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-4.5.16-linux-x64
+      - name: Install Blender 4.5.16
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -fsSL -o /tmp/blender.tar.xz https://download.blender.org/release/Blender4.5/blender-4.5.16-linux-x64.tar.xz
+          tar -xf /tmp/blender.tar.xz -C ~/blender --strip-components=1
+      - name: Install deps
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg libegl1 libgl1 libxkbcommon0 libsm6 libxi6 libxrender1 libxext6 libxfixes3 > /dev/null
+      - name: Render chunk ${{ matrix.chunk }} frames ${{ matrix.start }}-${{ matrix.end }}
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          mkdir -p out frames
+          xvfb-run -a ~/blender/blender -b "scenes/${{ inputs.scene }}/${{ inputs.scene }}.blend" \
+            -o "$PWD/frames/f_" -F PNG -s ${{ matrix.start }} -e ${{ matrix.end }} -a
+          ls frames | wc -l
+          ffmpeg -y -framerate 30 -start_number ${{ matrix.start }} -i frames/f_%04d.png \
+            -c:v libx264 -crf ${{ inputs.crf }} -preset medium -pix_fmt yuv420p \
+            "out/seg-${{ matrix.chunk }}-${{ matrix.start }}-${{ matrix.end }}.mp4"
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 \
+            "out/seg-${{ matrix.chunk }}-${{ matrix.start }}-${{ matrix.end }}.mp4" | head -n 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ inputs.scene }}-${{ matrix.chunk }}
+          path: out/*.mp4
+          retention-days: 1
