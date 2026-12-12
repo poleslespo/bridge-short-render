@@ -67,6 +67,12 @@ jobs:
           tar -xf /tmp/blender.tar.xz -C ~/blender --strip-components=1
       - name: Install deps
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg libegl1 libgl1 libxkbcommon0 libsm6 libxi6 libxrender1 libxext6 libxfixes3 > /dev/null
+      - name: Unpack scene
+        run: |
+          if [ -f "scenes/${{ inputs.scene }}/${{ inputs.scene }}.blend.gz" ]; then
+            gunzip -kf "scenes/${{ inputs.scene }}/${{ inputs.scene }}.blend.gz"
+          fi
+          ls -la "scenes/${{ inputs.scene }}/"
       - name: Render chunk ${{ matrix.chunk }} frames ${{ matrix.start }}-${{ matrix.end }}
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
