@@ -644,8 +644,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       // EMBER BULAT berpegangan: badan melengkung (bukan kotak), bibir elips,
       // pegangan lengkung di atas, permukaan air terlihat. Air yang dituang
       // digambar cast.ts sebagai partikel melengkung tepat ke api (bukan bilah).
-      if (hx > 300) {
-        const k = clamp(prop[1], 0, 1), cx = hx - 37 * u, top = hy - 8 * u, bw = 84 * u, bh = 70 * u, tilt = -k * 0.5;
+      if (hx > 300 + 18 * u) { // tangan kanan saja (tangan kiri ikut >300 saat sway = ember dobel)
+        // miring BERTAHAP makin dalam (ease-in): 0 -> ~49 derajat saat tuang penuh
+        const k = clamp(prop[1], 0, 1), cx = hx - 37 * u, top = hy - 8 * u, bw = 84 * u, bh = 70 * u, tilt = -0.86 * Math.pow(k, 1.15);
         const R = (pts: P2[]) => rotPts(pts, tilt, cx, top);
         // pegangan: lengkung dari bibir kiri ke kanan, terangkat saat menuang
         const handle: P2[] = [];
@@ -659,10 +660,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         // garis air + highlight melengkung mengikuti badan
         p.arc(...(R([[cx, top + bh * 0.42]])[0] as [number, number]), bw * 0.46, 9 * u, 15, 165, 5 * u, "#7fc4e8");
         p.arc(...(R([[cx - bw * 0.18, top + bh * 0.5]])[0] as [number, number]), bw * 0.3, bh * 0.42, 95, 205, 4 * u, "rgba(255,255,255,0.55)");
-        // bibir + permukaan air elips
+        // bibir + permukaan air elips: air bergeser ke bibir tuang (kiri-bawah)
+        // dan menyusut saat ember miring (isi berkurang dituang)
         const lip = R([[cx, top]])[0] as [number, number];
         p.ell(lip[0], lip[1], bw / 2, 10 * u, "#a8dcf5", 2.6 * u, 0, 360, (tilt * 180) / Math.PI);
-        p.ell(lip[0], lip[1], bw * 0.38, 6.5 * u, "#cdeffb", 0, 0, 360, (tilt * 180) / Math.PI);
+        const surf = R([[cx - k * 17 * u, top + k * 3 * u]])[0] as [number, number];
+        p.ell(surf[0], surf[1], bw * 0.38 * (1 - 0.32 * k), 6.5 * u, "#cdeffb", 0, 0, 360, (tilt * 180) / Math.PI);
       }
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "meter") {
