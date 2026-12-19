@@ -56,10 +56,10 @@ const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
 type CamDef = [Shot, Shot, "reframe" | "pan"];
 const C = (pos: V3, look: V3, fov = 47, roll = 0): Shot => ({ pos, look, fov, roll });
 const CAMS: Record<number, CamDef> = {
-  1: [C([-1.7, 0.82, 7.7], [0.55, 0.72, 3.6], 50, -0.02), C([-1.15, 0.78, 6.9], [0.65, 0.68, 3.65], 50, 0.015), "pan"], // HOOK close rendah: cangkul+emas besar, parit diagonal foreground
+  1: [C([-1.35, 1.18, 7.9], [0.85, 0.82, 3.6], 50, -0.02), C([-0.9, 1.1, 7.1], [0.92, 0.8, 3.65], 50, 0.015), "pan"], // HOOK close rendah: cangkul+emas besar, parit diagonal foreground
   2: [C([7.6, 7.6, 13.6], [-0.5, 0.6, 0.4], 46), C([6.6, 6.7, 12.4], [-0.4, 0.65, 0.6], 46, 0.012), "pan"], // aerial diagonal kampung+sawah
   3: [C([4.9, 2.25, 8.3], [0.35, 0.8, 3.7], 47, 0.015), C([4.3, 2.0, 7.7], [0.45, 0.78, 3.7], 47, -0.012), "pan"], // medium sisi kanan gali parit
-  4: [C([-1.0, 0.6, 6.9], [0.95, 0.45, 3.7], 52), C([-0.7, 0.58, 6.45], [1.0, 0.44, 3.72], 52, -0.015), "pan"], // extreme close tanah hantaman
+  4: [C([-0.85, 1.0, 7.1], [1.05, 0.62, 3.7], 52), C([-0.55, 0.95, 6.65], [1.1, 0.6, 3.72], 52, -0.015), "pan"], // extreme close tanah hantaman
   5: [C([3.7, 0.95, 7.5], [0.65, 0.55, 3.85], 50, -0.015), C([3.25, 0.9, 7.0], [0.72, 0.54, 3.85], 50), "pan"], // close kanan tulang+emas muncul
   6: [C([-6.6, 4.3, 13.6], [0.4, 0.7, 3.8], 47), C([-5.7, 3.9, 12.6], [0.45, 0.7, 3.8], 47, 0.012), "pan"], // wide kiri warga berdatangan
   7: [C([4.7, 2.7, 10.0], [1.15, 0.6, 3.35], 47), C([4.15, 2.45, 9.3], [1.2, 0.6, 3.4], 47, 0.012), "pan"], // medium-high diagonal tiga lubang
