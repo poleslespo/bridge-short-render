@@ -1,15 +1,17 @@
-// SATU-SATUNYA file timing Ep.26 full. Narasi dikerjakan paralel: begitu durasi
-// per baris final ada, cukup ubah BEAT_DUR_SEC di bawah — kamera, staging,
-// caption, dan total frame mengikuti otomatis (semua animasi relatif ke beat).
-// Estimasi sekarang: 4,2 dtk/baris x 25 = 105 dtk.
+// SATU-SATUNYA file timing Ep.26 full. Timing ASLI narasi final
+// (~/workspace/katanya-warga/ep26-api/audio/timeline-ep26.json):
+// 110,921 dtk, 3.328 frame @30fps. BEAT_START = start_frame tiap baris
+// persis dari timeline; beat berjalan sampai baris berikutnya mulai
+// (jeda antar baris ikut beat sebelumnya), beat 25 sampai frame 3328.
 export const FPS = 30;
-export const BEAT_DUR_SEC: number[] = [
-  4.2, 4.2, 4.2, 4.2, 4.2, // 1-5
-  4.2, 4.2, 4.2, 4.2, 4.2, // 6-10
-  4.2, 4.2, 4.2, 4.2, 4.2, // 11-15
-  4.2, 4.2, 4.2, 4.2, 4.2, // 16-20
-  4.2, 4.2, 4.2, 4.2, 4.2, // 21-25
+export const BEAT_START: number[] = [
+  0, 169, 362, 502, 642, // 1-5
+  779, 922, 1093, 1222, 1372, // 6-10
+  1493, 1600, 1775, 1885, 2017, // 11-15
+  2142, 2245, 2374, 2466, 2604, // 16-20
+  2716, 2837, 2940, 3052, 3183, // 21-25
 ];
+export const TOTAL = 3328;
 export const LINES: string[] = [
   "Puluhan titik api muncul sendiri di rumah ini, peneliti UGM sampai turun tangan.",
   "Kasur terbakar, sofa menyala, gorden ikut hangus, padahal tidak ada yang menyalakan.",
@@ -37,15 +39,9 @@ export const LINES: string[] = [
   "UGM menyerahkan penyelidikan pemantik itu ke BPBD Sleman dan pihak berwenang.",
   "Yang dikira api gaib dari bawah tanah, ternyata jejaknya ada di residu bakaran.",
 ];
-/** frame awal tiap beat (indeks 0 = beat 1) */
-export const BEAT_START: number[] = (() => {
-  const out: number[] = [];
-  let acc = 0;
-  for (const d of BEAT_DUR_SEC) { out.push(Math.round(acc)); acc += d * FPS; }
-  return out;
-})();
-export const BEAT_FRAMES: number[] = BEAT_DUR_SEC.map((d) => Math.round(d * FPS));
-export const TOTAL = BEAT_START[BEAT_START.length - 1] + BEAT_FRAMES[BEAT_FRAMES.length - 1];
+export const BEAT_FRAMES: number[] = BEAT_START.map(
+  (st, i) => (i + 1 < BEAT_START.length ? BEAT_START[i + 1] : TOTAL) - st,
+);
 /** beat (1-25) pada frame f */
 export const beatAt = (f: number): number => {
   let b = 1;
