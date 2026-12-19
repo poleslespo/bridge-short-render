@@ -197,14 +197,20 @@ const glassTex = (key: string, top: string, bot: string) => ctex(key, 256, 256, 
   g.fillStyle = "rgba(255,255,255,0.28)"; g.beginPath(); g.moveTo(30, 256); g.lineTo(120, 0); g.lineTo(175, 0); g.lineTo(85, 256); g.closePath(); g.fill();
   g.fillStyle = "rgba(255,255,255,0.14)"; g.beginPath(); g.moveTo(150, 256); g.lineTo(225, 0); g.lineTo(252, 0); g.lineTo(180, 256); g.closePath(); g.fill();
 });
-const calendarTex = () => ctex("ep26cal", 256, 340, (g) => {
+const calendarTex = () => ctex("ep26calv3", 256, 340, (g) => {
+  // v3: kalender tanpa tulisan/angka — kepala merah + titik-titik hari,
+  // satu hari dilingkari merah (tanggal api pertama).
   g.fillStyle = "#f7f2e4"; g.fillRect(0, 0, 256, 340);
   g.fillStyle = "#c2453a"; g.fillRect(0, 0, 256, 62);
-  g.fillStyle = "#fff"; g.font = "900 34px Arial"; g.textAlign = "center"; g.fillText("MEI 2026", 128, 42);
-  g.fillStyle = "#4a4238"; g.font = "700 21px Arial";
+  g.fillStyle = "rgba(255,255,255,0.85)";
+  g.beginPath(); g.roundRect(58, 20, 140, 22, 11); g.fill();
   let d = 1; for (let y = 0; y < 5; y++) for (let x = 0; x < 7 && d <= 31; x++, d++) {
-    if (d === 22) { g.fillStyle = "#c2453a"; g.beginPath(); g.arc(28 + x * 33, 102 + y * 42, 17, 0, 7); g.fill(); g.fillStyle = "#fff"; }
-    g.fillText(String(d), 28 + x * 33, 110 + y * 42); g.fillStyle = "#4a4238";
+    if (d === 22) {
+      g.fillStyle = "#c2453a"; g.beginPath(); g.arc(28 + x * 33, 102 + y * 42, 17, 0, 7); g.fill();
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(28 + x * 33, 102 + y * 42, 6, 0, 7); g.fill();
+    } else {
+      g.fillStyle = "#8a7f6e"; g.beginPath(); g.arc(28 + x * 33, 102 + y * 42, 6, 0, 7); g.fill();
+    }
   }
 });
 const photoTex = () => ctex("ep26photoT", 256, 192, (g) => {
