@@ -329,18 +329,58 @@ export class World {
     // parit: air coklat-biru mengalir di tengah, tepi lumpur
     const parit = lam("ep28parit", () => ({ map: seaTex(), color: "#7d9a8c" }));
     b.add(quad(V(-0.42, 0.05, 12), V(0.42, 0.05, 12), V(0.42, 0.05, -3.4), V(-0.42, 0.05, -3.4), 1, 6), parit);
-    // rumpun padi 3D berbaris di petak dekat (bukan bola hijau: kerucut pipih bertekstur daun)
-    const rice = lam("ep28rice", () => ({ map: leafTex(), color: "#b4c08e" }));
-    const rice2 = M("ep28rice2", "#7d945f");
+    // rumpun padi: bilah daun melengkung berumpun (bukan kerucut geometris),
+    // baris tanam teratur di petak dekat, tinggi/warna bervariasi
+    const rice = lam("ep28rice", () => ({ map: leafTex(), color: "#b4c08e", side: THREE.DoubleSide }));
+    const rice2 = lam("ep28rice2", () => ({ color: "#7d945f", side: THREE.DoubleSide }));
+    const rice3 = lam("ep28rice3", () => ({ color: "#9aa86e", side: THREE.DoubleSide }));
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    for (let i = 0; i < 420; i++) {
+    const blade = (h: number, bend: number) => {
+      const g = new THREE.PlaneGeometry(0.055, h, 1, 4);
+      const pos = g.attributes.position as THREE.BufferAttribute;
+      for (let v = 0; v < pos.count; v++) {
+        const y = pos.getY(v), u = (y + h / 2) / h;
+        pos.setX(v, pos.getX(v) * (1 - u * 0.85) + bend * u * u);
+        pos.setY(v, y + h / 2);
+      }
+      g.computeVertexNormals();
+      return g;
+    };
+    for (let i = 0; i < 340; i++) {
       const side = i % 2 ? 1 : -1;
-      const x = side * (1.5 + rnd() * 9.5), z = -3 + rnd() * 11.0;
-      if (Math.abs(z - 0.35) < 0.45 || Math.abs(z - 6.95) < 0.45) continue;
-      const s = 0.09 + rnd() * 0.08;
-      const cone = new THREE.ConeGeometry(s, s * 1.65, 7);
-      b.add(cone, i % 3 ? rice : rice2, new THREE.Matrix4().compose(V(x, s * 1.15, z), new THREE.Quaternion(), V(1.25, 1, 1.25)));
+      const row = Math.floor(rnd() * 14);
+      const x = side * (1.55 + row * 0.62 + (rnd() - 0.5) * 0.22), z = -2.9 + rnd() * 10.6;
+      if (Math.abs(z - 0.35) < 0.42 || Math.abs(z - 6.95) < 0.42) continue;
+      const h = 0.34 + rnd() * 0.22;
+      for (let bl = 0; bl < 5; bl++) {
+        const yaw = (bl / 5) * Math.PI * 2 + rnd() * 0.9;
+        const lean = 0.1 + rnd() * 0.22;
+        const m4 = new THREE.Matrix4().makeRotationY(yaw)
+          .multiply(new THREE.Matrix4().makeRotationZ(lean));
+        m4.setPosition(x + (rnd() - 0.5) * 0.09, 0.01, z + (rnd() - 0.5) * 0.09);
+        b.add(blade(h * (0.8 + rnd() * 0.45), 0.1 + rnd() * 0.14), bl % 3 === 0 ? rice2 : bl % 3 === 1 ? rice : rice3, m4);
+      }
+    }
+    // pagar bambu kampung + gerobak kayu + tumpukan karung (detail nyata latar)
+    const bamboo = M("ep28bambooF", "#a8945e");
+    for (let fx = -9.5; fx < 10; fx += 0.55) {
+      if (fx > 2.6 && fx < 6.0) continue;
+      box(b, bamboo, fx, 0, -4.32, fx + 0.07, 0.92 + ((fx * 7) % 3) * 0.05, -4.25);
+    }
+    box(b, bamboo, -9.5, 0.62, -4.3, 2.6, 0.7, -4.24);
+    box(b, bamboo, 6.0, 0.62, -4.3, 10, 0.7, -4.24);
+    const cartWood = MT("ep28cart", barkTex());
+    box(b, cartWood, -4.9, 0.62, -3.7, -3.5, 0.78, -2.9);
+    for (const wx of [-4.65, -3.75]) {
+      const wheel = new THREE.CylinderGeometry(0.34, 0.34, 0.09, 16);
+      b.add(wheel, cartWood, new THREE.Matrix4().compose(V(wx, 0.34, -2.86), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)), V(1, 1, 1)));
+    }
+    box(b, cartWood, -3.55, 0.72, -3.35, -2.75, 0.8, -3.25);
+    for (const [sx2, sz2, sy2] of [[-4.55, -3.3, 0.98], [-3.95, -3.25, 1.0], [-4.25, -3.28, 1.32]] as const) {
+      const sack = new THREE.SphereGeometry(0.34, 12, 9);
+      b.add(sack, MT("ep28sack", fabricTex("ep28sackF", "#c9b48a", "120,100,64")),
+        new THREE.Matrix4().compose(V(sx2, sy2, sz2), new THREE.Quaternion(), V(1.15, 0.72, 0.9)));
     }
     // kampung latar: rumah genteng lumut berderet + rumah jauh
     this.house(b, -7.6, -7.4, 5.6, "#e8d8b4", roofM);
