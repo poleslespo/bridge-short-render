@@ -4,7 +4,7 @@
 // Matahari camera-relative dibekukan per shot (lights.ts), sama seperti bridge.
 import * as THREE from "three";
 import { Batch, boxGeo, quad, V, lam, Kit } from "./build";
-import { ctex, rep, grassHD, roofHD, planksHD } from "./paint";
+import { ctex, rep, planksHD } from "./paint";
 import { LIGHTS, LOOK } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -17,14 +17,22 @@ export const loadKit = async (): Promise<Kit> => ({}); // semua set prosedural, 
 const M = (key: string, color: string) => lam(key, () => ({ color }));
 const MT = (key: string, tex: THREE.Texture) => lam(key, () => ({ map: tex }));
 
-const blanketTex = () => ctex("ep26blanket", 512, 512, (g) => {
-  const cols = ["#c2453a", "#e8a13a", "#f2e3c2", "#2f7a72", "#c2453a", "#e8a13a"];
+const blanketTex = () => ctex("ep26blanket", 512, 512, (g, r) => {
+  const cols = ["#b84a3e", "#d99a44", "#ead9b8", "#357a70", "#b84a3e", "#d99a44"];
   cols.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, (i * 512) / 6, 512, 512 / 6); });
+  g.fillStyle = "rgba(255,246,220,0.5)";
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 8; x++) { g.save(); g.translate(32 + x * 64, 42 + y * 85); g.rotate(Math.PI / 4); g.fillRect(-9, -9, 18, 18); g.restore(); }
+  for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(60,35,25,${0.04 + r() * 0.05})`; g.fillRect(r() * 512, r() * 512, 5, 2); }
   g.fillStyle = "rgba(40,20,20,0.55)"; // bekas hangus di satu sisi
   g.beginPath(); g.ellipse(120, 150, 150, 110, 0.4, 0, Math.PI * 2); g.fill();
 });
-const curtainTex = () => ctex("ep26curtain", 256, 512, (g) => {
-  for (let x = 0; x < 8; x++) { g.fillStyle = x % 2 ? "#b5653f" : "#d98a52"; g.fillRect(x * 32, 0, 32, 512); }
+const curtainTex = () => ctex("ep26curtain", 256, 512, (g, r) => {
+  for (let x = 0; x < 8; x++) { g.fillStyle = x % 2 ? "#a85c3c" : "#cf8552"; g.fillRect(x * 32, 0, 32, 512); }
+  g.fillStyle = "rgba(255,238,200,0.55)"; // motif titik+garing ala gorden kampung
+  for (let y = 24; y < 512; y += 56) for (let x = 16; x < 256; x += 42) { g.beginPath(); g.arc(x + ((y / 56) % 2) * 18, y, 5, 0, 7); g.fill(); }
+  g.fillStyle = "rgba(90,45,25,0.35)";
+  for (let y = 48; y < 512; y += 56) g.fillRect(0, y, 256, 3);
+  for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(70,35,20,${0.04 + r() * 0.05})`; g.fillRect(r() * 256, r() * 512, 3, 6); }
   g.fillStyle = "rgba(30,18,14,0.8)"; // ujung bawah hangus
   g.beginPath(); g.moveTo(0, 512);
   for (let x = 0; x <= 256; x += 32) g.lineTo(x, 400 + ((x / 32) % 2) * 46);
@@ -79,11 +87,65 @@ const clockTex2 = () => ctex("ep26clock", 256, 256, (g) => {
 // tekstur halus tidak berisik, tanpa garis tinta hitam tebal di latar.
 const plasterTex = (key: string, base: string, stain: string) => rep(ctex(key, 512, 512, (g, r) => {
   g.fillStyle = base; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${stain},${0.03 + r() * 0.05})`; g.fillRect(r() * 512, r() * 512, 7, 4); }
-  for (let i = 0; i < 26; i++) { const x = r() * 512; g.fillStyle = `rgba(${stain},0.07)`; g.fillRect(x, r() * 300, 3 + r() * 8, 60 + r() * 150); }
-  const gr = g.createLinearGradient(0, 400, 0, 512); gr.addColorStop(0, "rgba(90,70,50,0)"); gr.addColorStop(1, "rgba(90,70,50,0.20)");
-  g.fillStyle = gr; g.fillRect(0, 400, 512, 112);
+  for (let i = 0; i < 34; i++) { // bercak lembab besar lembut
+    const x = r() * 512, y = r() * 512, rad = 30 + r() * 90;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, `rgba(${stain},${0.10 + r() * 0.10})`); gr.addColorStop(1, `rgba(${stain},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 4200; i++) { g.fillStyle = `rgba(${stain},${0.05 + r() * 0.08})`; g.fillRect(r() * 512, r() * 512, 7, 4); }
+  for (let i = 0; i < 42; i++) { const x = r() * 512; g.fillStyle = `rgba(${stain},${0.10 + r() * 0.08})`; g.fillRect(x, r() * 280, 3 + r() * 9, 70 + r() * 190); }
+  g.strokeStyle = `rgba(${stain},0.28)`; g.lineWidth = 1.6; // retak rambut
+  for (let i = 0; i < 7; i++) { let x = r() * 512, y = r() * 200; g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 6; s++) { x += 14 - r() * 28; y += 22 + r() * 30; g.lineTo(x, y); } g.stroke(); }
+  const gr = g.createLinearGradient(0, 380, 0, 512); gr.addColorStop(0, "rgba(88,68,46,0)"); gr.addColorStop(1, "rgba(88,68,46,0.34)");
+  g.fillStyle = gr; g.fillRect(0, 380, 512, 132);
 }), 2, 1);
+/** rumput kampung desaturasi: patch kering/tanah, bukan hijau jenuh flat */
+const grassTex2 = () => rep(ctex("ep26grass2", 1024, 1024, (g, r) => {
+  g.fillStyle = "#77875c"; g.fillRect(0, 0, 1024, 1024);
+  const patch = ["122,138,88", "96,116,70", "140,146,92", "112,104,66", "86,108,64"];
+  for (let i = 0; i < 90; i++) {
+    const x = r() * 1024, y = r() * 1024, rad = 40 + r() * 170;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    const c = patch[i % patch.length];
+    gr.addColorStop(0, `rgba(${c},${0.28 + r() * 0.3})`); gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rad, rad * 0.62, r() * 3, 0, 7); g.fill();
+  }
+  for (let i = 0; i < 14; i++) { // petak tanah gundul
+    const x = r() * 1024, y = r() * 1024, rad = 18 + r() * 46;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, "rgba(122,96,64,0.55)"); gr.addColorStop(1, "rgba(122,96,64,0)");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rad, rad * 0.6, r() * 3, 0, 7); g.fill();
+  }
+  g.lineCap = "round";
+  for (let i = 0; i < 5200; i++) {
+    const x = r() * 1024, y = r() * 1024, h = 6 + r() * 13, lean = 4 - r() * 8;
+    g.strokeStyle = r() < 0.35 ? `rgba(168,172,104,${0.3 + r() * 0.3})` : `rgba(70,92,50,${0.35 + r() * 0.35})`;
+    g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + lean, y - h); g.stroke();
+  }
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(150,128,92,${0.15 + r() * 0.2})`; g.fillRect(r() * 1024, r() * 1024, 4, 3); }
+}), 10, 10);
+/** genteng tanah liat: baris+kolom tegas, variasi bakar, lumut tipis */
+const roofTex2 = () => rep(ctex("ep26roof2", 1024, 1024, (g, r) => {
+  g.fillStyle = "#8f4f34"; g.fillRect(0, 0, 1024, 1024);
+  const RH = 92, TW = 86;
+  for (let row = 0; row < 1024 / RH + 1; row++) {
+    const y = row * RH, off = (row % 2) * TW / 2;
+    for (let i = -1; i < 1024 / TW + 1; i++) {
+      const x = i * TW - off, t = r();
+      g.fillStyle = t < 0.18 ? "#7c422c" : t < 0.42 ? "#9c5a3a" : t < 0.72 ? "#a86640" : "#8a4c32";
+      g.fillRect(x + 2, y, TW - 4, RH);
+      const gr = g.createLinearGradient(x, 0, x + TW, 0);
+      gr.addColorStop(0, "rgba(255,226,190,0.20)"); gr.addColorStop(0.45, "rgba(255,226,190,0)"); gr.addColorStop(1, "rgba(46,20,14,0.30)");
+      g.fillStyle = gr; g.fillRect(x + 2, y, TW - 4, RH);
+      g.fillStyle = "rgba(40,18,12,0.55)"; g.fillRect(x, y, 3, RH);
+      if (r() < 0.22) { g.fillStyle = `rgba(96,112,66,${0.12 + r() * 0.16})`; g.beginPath(); g.ellipse(x + r() * TW, y + r() * RH, 12 + r() * 22, 7 + r() * 12, 0, 0, 7); g.fill(); }
+    }
+    g.fillStyle = "rgba(255,232,200,0.26)"; g.fillRect(0, y + RH - 13, 1024, 4);
+    g.fillStyle = "rgba(38,17,11,0.52)"; g.fillRect(0, y + RH - 8, 1024, 8);
+  }
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(50,26,18,${0.05 + r() * 0.09})`; g.fillRect(r() * 1024, r() * 1024, 5, 3); }
+}), 3, 2);
 const ceramicTex = (key: string, a: string, b: string) => rep(ctex(key, 512, 512, (g, r) => {
   g.fillStyle = "#a99a84"; g.fillRect(0, 0, 512, 512);
   for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
@@ -245,7 +307,7 @@ export class World {
     box(b, curt, 0.92, 1.3, -2.5, 1.38, 2.85, -2.42);
     box(b, darkWood, -0.4, 2.82, -2.52, 1.5, 2.9, -2.44); // rel gorden
     // kasur kiri: rangka kayu, kasur, selimut belang hangus, bantal
-    box(b, darkWood, -2.9, 0.12, -1.75, -0.55, 0.34, -0.25);
+    box(b, wood, -2.9, 0.12, -1.75, -0.55, 0.34, -0.25);
     box(b, darkWood, -2.9, 0.12, -1.85, -2.72, 1.15, -0.15); // kepala ranjang
     box(b, M("ep26mattress", "#f2ead8"), -2.82, 0.34, -1.68, -0.62, 0.58, -0.32);
     box(b, MT("ep26blanketM", blanketTex()), -2.5, 0.58, -1.72, -0.58, 0.68, -0.28);
@@ -263,7 +325,7 @@ export class World {
     b.add(quad(V(-1.5, 0.015, 1.5), V(1.5, 0.015, 1.5), V(1.5, 0.015, -0.4), V(-1.5, 0.015, -0.4)), MT("ep26rugM", rugTex()));
     box(b, wood, -0.35, 0.42, -2.35, 0.35, 0.5, -1.9);
     for (const [x, z] of [[-0.3, -2.3], [0.3, -2.3], [-0.3, -1.95], [0.3, -1.95]] as const) box(b, darkWood, x - 0.03, 0, z - 0.03, x + 0.03, 0.42, z + 0.03);
-    box(b, M("ep26wardrobe", "#8a5a34"), 2.95, 0, -2.55, 3.55, 2.3, -1.6);
+    box(b, MT("ep26wardrobe", planksHD()), 2.95, 0, -2.55, 3.55, 2.3, -1.6);
     box(b, frame, -2.6, 1.9, -2.6, -1.7, 2.6, -2.53);
     box(b, MT("ep26photo", photoTex()), -2.52, 1.98, -2.58, -1.78, 2.52, -2.51);
     box(b, M("ep26lampcord", "#37404d"), 1.87, 2.85, -1.2, 1.93, 4.35, -1.14);
@@ -316,16 +378,25 @@ export class World {
     box(b, frame, -0.05, 1.98, -2.52, 1.15, 2.06, -2.48);
     const bulb = new THREE.SphereGeometry(0.07, 12, 10);
     b.add(bulb, M("ep26bulb", "#ffe9b0"), new THREE.Matrix4().makeTranslation(1.9, 2.6, -1.17));
+    // cahaya jendela: petak terang miring di lantai + rak sepatu/sandal + sapu
+    b.add(quad(V(-0.1, 0.022, -0.6), V(1.35, 0.022, -0.6), V(1.95, 0.022, 1.15), V(0.35, 0.022, 1.15)), M("ep26winlight", "#e9d9ae"));
+    box(b, wood, -3.45, 0.28, 1.9, -2.55, 0.34, 2.25);
+    box(b, wood, -3.45, 0.02, 1.9, -2.55, 0.08, 2.25);
+    for (let i = 0; i < 3; i++) box(b, M("ep26sandal" + i, ["#b84a3e", "#3f6fb5", "#3fae6a"][i]), -3.38 + i * 0.3, 0.34, 1.98, -3.16 + i * 0.3, 0.4, 2.2);
+    const sapu = new THREE.CylinderGeometry(0.022, 0.022, 1.25, 8);
+    b.add(sapu, darkWood, new THREE.Matrix4().makeRotationZ(0.28).setPosition(3.28, 0.62, 0.9));
+    const sapuHead = new THREE.ConeGeometry(0.11, 0.34, 10);
+    b.add(sapuHead, M("ep26sapu", "#c9a45c"), new THREE.Matrix4().makeRotationZ(0.28 + Math.PI).setPosition(3.11, 0.18, 0.9));
     b.build(this.interior);
   }
 
   private buildExterior() {
     const b = new Batch();
-    const grass = lam("ep26grass", () => ({ map: rep(grassHD(), 14, 14), color: "#7e8f74" }));
+    const grass = lam("ep26grass", () => ({ map: grassTex2() }));
     b.add(quad(V(-40, -0.02, 34), V(40, -0.02, 34), V(40, -0.02, -26), V(-40, -0.02, -26), 14, 10), grass);
     const facade = MT("ep26facadeM", plasterTex("ep26facadeP", "#f0e2c0", "190,160,112"));
     const teal = M("ep26teal2", "#2f7a72"), cream = M("ep26cream", "#f5e6c4");
-    const roofM = MT("ep26roof", roofHD("#9c5238"));
+    const roofM = MT("ep26roof", roofTex2());
     const frame = M("ep26frame2", "#7a4b2a");
     // rumah utama: badan, atap pelana terakota, teras, pintu teal, jendela
     box(b, facade, -3.4, 0, -3.2, 3.4, 3.1, 0.4);
@@ -444,14 +515,52 @@ export class World {
     box(b, pole, 5.66, 4.32, 6.66, 4.9, 4.42, 6.76);
     const lampBall = new THREE.SphereGeometry(0.13, 12, 10);
     b.add(lampBall, M("ep26streetlamp", "#fff2c8"), new THREE.Matrix4().makeTranslation(4.92, 4.28, 6.71));
+    // --- clutter kampung v2.1: jemuran, kayu bakar, ember, semak, bayangan kontak ---
+    const shadowM = M("ep26contact", "#4c5a3e");
+    for (const [sx, sz, sr] of [[-5.2, 1.9, 1.5], [6.4, 0.9, 1.7], [4.8, 5.1, 0.9], [-3.0, 2.1, 0.4], [0.45, 2.1, 0.4], [2.9, 1.25, 0.4], [-5.6, 3.9, 0.8], [5.9, 3.5, 0.9]] as const)
+      b.add(jaggedDisc(sr, sx * 3 + sz), shadowM, new THREE.Matrix4().compose(V(sx + 0.35, 0.012, sz + 0.18), new THREE.Quaternion(), V(1.25, 1, 0.8)));
+    // jemuran samping rumah kiri: 2 tiang bambu + tali + baju warna-warni
+    for (const jx of [-5.9, -3.7]) box(b, M("ep26bamboo", "#b8a468"), jx - 0.035, 0, 2.9, jx + 0.035, 2.05, 2.97);
+    box(b, wireM, -5.9, 1.98, 2.92, -3.7, 2.01, 2.95);
+    const clothCols = ["#c25a7a", "#5a8fc2", "#e8e2d2", "#3fae6a", "#e8a13a"];
+    clothCols.forEach((cc, i) => {
+      const cx = -5.62 + i * 0.42, ch = 0.62 + (i % 3) * 0.14;
+      box(b, MT("ep26cloth" + i, fabricTex("ep26clothF" + i, cc, "40,40,50")), cx, 1.98 - ch, 2.9, cx + 0.34, 1.98, 2.96);
+    });
+    // tumpukan kayu bakar + ember + gayung dekat teras kanan
+    for (let i = 0; i < 7; i++) {
+      const log = new THREE.CylinderGeometry(0.055, 0.06, 0.85, 9); log.rotateZ(Math.PI / 2);
+      b.add(log, MT("ep26log", barkTex()), new THREE.Matrix4().makeTranslation(3.35, 0.07 + Math.floor(i / 3) * 0.11, 1.55 + (i % 3) * 0.13));
+    }
+    const ember = new THREE.CylinderGeometry(0.19, 0.15, 0.3, 14);
+    b.add(ember, M("ep26ember", "#3f7a9e"), new THREE.Matrix4().makeTranslation(2.55, 0.15, 2.15));
+    const ember2 = new THREE.CylinderGeometry(0.15, 0.12, 0.24, 14);
+    b.add(ember2, M("ep26ember2", "#b84a3e"), new THREE.Matrix4().makeTranslation(-3.35, 0.12, 2.3));
+    // semak pagar + pot tambahan berderet di tepi teras
+    for (let i = 0; i < 9; i++) {
+      const sx = -5.6 + i * 1.35; if (Math.abs(sx + 1.5) < 0.9) continue;
+      const bush = new THREE.SphereGeometry(0.34 + (i % 3) * 0.07, 12, 9);
+      b.add(bush, MT("ep26hedge", leafTex()), new THREE.Matrix4().compose(V(sx, 0.34, 5.25), new THREE.Quaternion(), V(1.2, 0.85, 0.9)));
+    }
+    for (const [px2, pz2] of [[-2.2, 1.95], [1.55, 1.95], [-3.35, 1.0]] as const) {
+      const pot = new THREE.CylinderGeometry(0.15, 0.11, 0.27, 12);
+      b.add(pot, M("ep26pot2", "#96603f"), new THREE.Matrix4().makeTranslation(px2, 0.14, pz2));
+      const bush = new THREE.SphereGeometry(0.24, 12, 9);
+      b.add(bush, MT("ep26bush2", leafTex()), new THREE.Matrix4().compose(V(px2, 0.46, pz2), new THREE.Quaternion(), V(1, 0.85, 1)));
+    }
+    // batu pijakan dari pagar ke jalan + rumput liar tepi jalan
+    for (let i = 0; i < 4; i++) {
+      const st = new THREE.CylinderGeometry(0.3, 0.34, 0.07, 10);
+      b.add(st, MT("ep26step", concreteTex("ep26conc2", "#b8ae9a")), new THREE.Matrix4().makeTranslation(-1.45 + (i % 2) * 0.22 - 0.11, 0.035, 6.15 + i * 0.42));
+    }
     b.build(this.exterior);
     // awan kartun
-    const cloudM = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.92, fog: false });
+    const cloudM = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.58, fog: false });
     for (let i = 0; i < 5; i++) {
       const g = new THREE.Group();
       for (const [dx, dy, r] of [[0, 0, 2.2], [2.0, -0.3, 1.6], [-2.0, -0.4, 1.5]] as const) {
         const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), cloudM);
-        m.position.set(dx, dy, 0); m.scale.y = 0.55; g.add(m);
+        m.position.set(dx, dy, 0); m.scale.y = 0.38; g.add(m);
       }
       g.position.set(-26 + i * 13, 15 + (i % 3) * 3, -38 - (i % 2) * 10);
       g.layers.set(NOINK);
@@ -476,7 +585,7 @@ export class World {
     }
     // permukaan: rumput desaturasi + rumah utama + rumah tetangga
     box(b, M("ep26surf", "#7d9470"), -8.5, 2.4, -0.7, 8.5, 2.56, 0.35);
-    const facade = MT("ep26facadeU", plasterTex("ep26facadeP", "#f0e2c0", "190,160,112")), roofM = MT("ep26roofU", roofHD("#9c5238"));
+    const facade = MT("ep26facadeU", plasterTex("ep26facadeP", "#f0e2c0", "190,160,112")), roofM = MT("ep26roofU", roofTex2());
     const frame = M("ep26frameU", "#7a4b2a"), teal = M("ep26tealU", "#2f7a72");
     box(b, facade, -3.4, 2.56, -0.55, 1.1, 5.15, 0.1);
     b.add(quad(V(-3.85, 5.15, 0.45), V(1.55, 5.15, 0.45), V(1.55, 6.35, -0.35), V(-3.85, 6.35, -0.35), 5, 1.6), roofM);
