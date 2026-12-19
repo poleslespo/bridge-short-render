@@ -14,7 +14,6 @@ import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { World, loadKit } from "./world";
-import { captionAt } from "./story";
 import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
@@ -103,21 +102,6 @@ const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, 
   </AbsoluteFill>
 );
 
-const Caption: React.FC<{ f: number }> = ({ f }) => {
-  const { spans, active } = captionAt(f);
-  return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 150, pointerEvents: "none" }}>
-      <div style={{ maxWidth: 920, textAlign: "center", fontFamily: "Poppins, Arial, sans-serif", fontWeight: 800, fontSize: 54, lineHeight: 1.28,
-        color: "#ffffff", textShadow: "0 3px 0 #241726, 3px 0 0 #241726, -3px 0 0 #241726, 0 -3px 0 #241726, 0 8px 22px rgba(0,0,0,0.55)" }}>
-        {spans.map((s, i) => (
-          <span key={i} style={{ color: i === active ? "#ffd23a" : "#ffffff", display: "inline-block" }}>
-            {s.w}{i < spans.length - 1 ? "\u00a0" : ""}
-          </span>
-        ))}
-      </div>
-    </AbsoluteFill>
-  );
-};
 
 export const Ep26ApiShort: React.FC = () => {
   const f = useCurrentFrame();
@@ -128,7 +112,7 @@ export const Ep26ApiShort: React.FC = () => {
     <AbsoluteFill style={{ background: "#2c2135" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
-      <Caption f={f} />
+      {/* caption karaoke dibakar dari caption-ep26.ass saat rakit akhir */}
     </AbsoluteFill>
   );
 };
