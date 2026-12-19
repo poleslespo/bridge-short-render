@@ -331,29 +331,43 @@ const beam = (out: Stage, from: V3, to: V3) => {
     x: (from[0] + to[0]) / 2, y: (from[1] + to[1]) / 2, z: (from[2] + to[2]) / 2 + 0.03,
     w: len, h: Math.min(0.85, 0.3 + len * 0.22), rot: Math.atan2(dy, dx), soft: true });
 };
-/** air partikel melengkung dari bibir ember/corong TEPAT ke titik api/tanaman */
-const drawDrop = (p: Pen) => { p.ell(30, 30, 17, 21, "rgba(127,196,232,0.92)", 3); p.ell(24, 22, 6, 8, "rgba(255,255,255,0.85)", 0); };
+/** SIRAMAN ASLI (v3): aliran KONTINU dari bibir ember — tebal menyatu di
+ *  dekat bibir, melengkung gravitasi (naik sedikit lalu jatuh makin curam),
+ *  pecah jadi tetes menyebar di ujung, TEPAT kena titik api/tanaman.
+ *  Di titik kena: percik mahkota + genangan beriak. Bukan kalung manik. */
+const drawDrop = (p: Pen) => { p.ell(30, 30, 16, 24, "rgba(110,190,235,0.94)", 2); p.ell(24, 20, 6, 10, "rgba(255,255,255,0.9)", 0); };
 const waterArc = (out: Stage, t: number, from: V3, to: V3, k = 1) => {
   if (k <= 0.03) return;
-  const n = 22;
+  const dist = Math.hypot(to[0] - from[0], to[2] - from[2]);
+  const arcH = 0.16 * k * Math.min(1, dist / 1.1);
+  const n = 42;
   for (let i = 0; i < n; i++) {
-    const u = (i / n + t * 1.15) % 1;
-    const x = from[0] + (to[0] - from[0]) * u;
-    const y = from[1] + (to[1] - from[1]) * u + Math.sin(u * Math.PI) * 0.34 * k;
+    const u = (i / n + t * 1.5) % 1;
+    // gravitasi: awal meluncur datar dari bibir, akhir jatuh curam ke api
+    const fall = u * u * (3 - 2 * u);
+    const spread = u * u * 0.045;
+    const x = from[0] + (to[0] - from[0]) * u + Math.sin(i * 37.7) * spread;
+    const y = from[1] + (to[1] - from[1]) * fall + arcH * Math.sin(Math.PI * Math.pow(u, 0.85)) + Math.cos(i * 53.3) * spread * 0.6;
     const z = from[2] + (to[2] - from[2]) * u;
-    const s = (0.062 + 0.055 * u) * k;
-    out.fx.push({ key: "drop", cw: 60, ch: 60, draw: drawDrop, x, y, z: z + 0.05, w: s, h: s * 1.25, soft: true });
+    // tebal menyatu di bibir -> menipis & memanjang saat jatuh -> pecah di ujung
+    const s = (0.088 * (1 - u) + 0.042 * u) * (0.5 + 0.5 * k);
+    out.fx.push({ key: "drop", cw: 60, ch: 60, draw: drawDrop, x, y, z: z + 0.05, w: s, h: s * (1.35 + 1.15 * u), soft: true });
   }
-  // cipratan di titik kena
-  const ph = q((t * 2.2) % 1, 16);
-  out.fx.push({ key: `splash${ph}`, cw: 300, ch: 200, draw: (p) => {
-    for (let i = 0; i < 11; i++) {
-      const a = Math.PI * (0.12 + (i / 10) * 0.76);
-      const d = 34 + 92 * ph * (0.55 + 0.45 * Math.sin(i * 2.7));
-      p.ell(150 + Math.cos(a) * d, 168 - Math.sin(a) * d * 0.82, 10 - ph * 4, 13 - ph * 5, `rgba(150,214,245,${(0.95 - ph * 0.55).toFixed(2)})`, 2);
-    }
-    p.ell(150, 172, 62 + ph * 46, 15, "rgba(127,196,232,0.55)", 0);
-  }, x: to[0], y: to[1] + 0.16, z: to[2] + 0.06, w: 0.85 * k, h: 0.57 * k, soft: true });
+  // percik mahkota dua lapis + genangan beriak di titik kena
+  for (const off of [0, 0.5]) {
+    const ph = q((t * 2.4 + off) % 1, 18);
+    out.fx.push({ key: `splash${ph}`, cw: 340, ch: 220, draw: (p) => {
+      for (let i = 0; i < 16; i++) {
+        const a = Math.PI * (0.08 + (i / 15) * 0.84);
+        const d = 26 + 118 * ph * (0.5 + 0.5 * Math.abs(Math.sin(i * 2.7)));
+        const px = 170 + Math.cos(a) * d, py = 188 - Math.sin(a) * d * 0.78 + ph * ph * 34;
+        p.ell(px, py, 8.5 - ph * 3.5, 12 - ph * 5, `rgba(150,214,245,${(0.95 - ph * 0.6).toFixed(2)})`, 2);
+      }
+      p.ell(170, 194, 58 + ph * 62, 14, "rgba(110,190,235,0.5)", 0);
+      p.arc(170, 194, 34 + ph * 74, 10 + ph * 16, 0, 360, 4, `rgba(190,232,250,${(0.8 - ph * 0.65).toFixed(2)})`);
+      p.arc(170, 194, 18 + ph * 44, 6 + ph * 10, 0, 360, 3, `rgba(230,248,255,${(0.9 - ph * 0.7).toFixed(2)})`);
+    }, x: to[0], y: to[1] + 0.17, z: to[2] + 0.06, w: 0.95 * k, h: 0.61 * k, soft: true });
+  }
 };
 /** v3 (perintah Rangga 19 Des): SEMUA label/tulisan atas in-scene DIHAPUS —
  *  caption karaoke bawah saja. Fungsi dipertahankan sebagai no-op supaya
@@ -467,20 +481,20 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1) {
     // Baris 1 HOOK: api kasur; suami kiri-depan senter->api, istri masuk kanan
     // bawa ember lalu MENYIRAM api kasur: air kena api, api mengecil + steam.
-    const pour = ramp(u, 0.52, 0.14) * (1 - ramp(u, 0.9, 0.1));
-    const douse = ramp(u, 0.58, 0.34);
-    flame(out, t, -1.42, 0.66, -0.85, 1.2, flick * (1 - 0.68 * douse), 1);
-    flame(out, t, -0.95, 0.66, -0.68, 0.82, flick * (1 - 0.78 * douse), 2);
-    smoke(out, t, -1.35, 1.55, -0.9, 3, 0.85);
-    if (pour > 0.05) smoke(out, t, -1.3, 0.95, -0.75, 3, 0.75, true);
+    const pour = ramp(u, 0.5, 0.22) * (1 - ramp(u, 0.9, 0.1));
+    const douse = ramp(u, 0.62, 0.3);
+    flame(out, t, -1.42, 0.66, -0.85, 1.2, flick * (1 - 0.72 * douse), 1);
+    flame(out, t, -0.95, 0.66, -0.68, 0.82, flick * (1 - 0.82 * douse), 2);
+    smoke(out, t, -1.35, 1.55, -0.9, 3, 0.85 * (1 - 0.5 * douse));
+    if (pour > 0.05 || douse > 0.15) smoke(out, t, -1.3, 0.95, -0.75, 4, 0.85, true);
     suami(out, cam, -1.7, 0.35, { mode: "stand", expr: u < 0.6 ? "shock" : "nervous", prop: "senter", facing: 1, look: 1, tilt: 4 + Math.sin(t * 2.4) * 1.1, headTilt: 2, blink: lidAt(t, 11) }, 0.98);
     beam(out, [-1.3, 0.96, 0.35], [-1.42, 0.82, -0.8]);
     const enter = ramp(u, 0.1, 0.34);
     const ix = 0.85 - 0.6 * enter;
     const walking = u > 0.1 && u < 0.46;
     istri(out, cam, ix, 0.12, { mode: walking ? "stroll" : "stand", phase: (t * 1.9) % 1, expr: pour > 0.1 ? "stern" : "nervous",
-      prop: ["ember", q(pour, 24)], facing: -1, look: -1, tilt: walking ? -3 : -6 * pour, blink: lidAt(t, 12) }, 0.98);
-    if (pour > 0.03) waterArc(out, t, [ix - 0.14, 0.98, 0.12], [-1.32, 0.78, -0.78], pour);
+      prop: ["ember", q(pour, 48)], facing: -1, look: -1, tilt: walking ? -3 : -6 * pour, blink: lidAt(t, 12) }, 0.98);
+    if (pour > 0.03) waterArc(out, t, [ix - 0.2, 0.88, 0.16], [-1.32, 0.72, -0.78], pour);
   } else if (id === 2) {
     // Baris 2: sofa menyala lalu gorden hangus; senter suami -> sofa, istri
     // ember turun menatap gorden saat api berpindah ke gorden.
@@ -553,16 +567,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 7) {
     // Baris 7: kain/tikar/kasur terbakar — istri menyiram api TIKAR (air kena
     // api tikar, mengecil+steam), kamera pan ke kasur hangus + kain kursi.
-    const pour = ramp(u, 0.08, 0.16) * (1 - ramp(u, 0.52, 0.14));
-    const douse = ramp(u, 0.16, 0.38);
-    flame(out, t, 1.75, 0.06, 1.08, 0.78, flick * (1 - 0.75 * douse), 13);
+    const pour = ramp(u, 0.06, 0.22) * (1 - ramp(u, 0.52, 0.14));
+    const douse = ramp(u, 0.2, 0.34);
+    flame(out, t, 1.75, 0.06, 1.08, 0.78, flick * (1 - 0.8 * douse), 13);
     flame(out, t, -2.44, 0.82, 1.0, 0.55, 0.7 * flick * ramp(u, 0.45, 0.3), 14, false);
     flame(out, t, -1.5, 0.66, -0.85, 0.7, 0.6 * flick * ramp(u, 0.55, 0.3), 15);
     smoke(out, t, 1.75, 0.75, 1.05, 2, 0.7);
-    if (pour > 0.05) smoke(out, t, 1.75, 0.35, 1.08, 3, 0.7, true);
+    if (pour > 0.05 || douse > 0.15) smoke(out, t, 1.75, 0.35, 1.08, 4, 0.8, true);
     smoke(out, t, -1.6, 1.4, -0.9, 2, 0.7);
-    istri(out, cam, 0.35, 0.95, { mode: "stand", expr: "stern", prop: ["ember", q(pour, 24)], facing: 1, look: 1, tilt: 6 * pour + 2, blink: lidAt(t, 12) }, 0.98, true);
-    if (pour > 0.03) waterArc(out, t, [0.49, 0.95, 0.92], [1.75, 0.16, 1.08], pour);
+    istri(out, cam, 0.35, 0.95, { mode: "stand", expr: "stern", prop: ["ember", q(pour, 48)], facing: 1, look: 1, tilt: 6 * pour + 2, blink: lidAt(t, 12) }, 0.98, true);
+    if (pour > 0.03) waterArc(out, t, [0.55, 0.88, 0.92], [1.75, 0.14, 1.08], pour);
     suami(out, cam, -0.55, 0.7, { mode: "stand", expr: "nervous", prop: "senter", facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 11) }, 0.98, true);
     beam(out, [-0.95, 0.96, 0.7], [-1.5, 0.8, -0.8]);
   } else if (id === 8) {
