@@ -269,11 +269,15 @@ const hole = (out: Stage, x: number, z: number, k = 1, y = 0.03, mound = 0) => {
     for (let i = 0; i < 18; i++) p.ell(50 + (i * 53) % 220, 96 + (i * 37) % 80, 14 + (i % 3) * 6, 9 + (i % 2) * 5, i % 2 ? "#8f6d48" : "#5c4230", 0);
   }, x: x + 0.55 * k, y: y + 0.2 * mound, z: z + 0.28, w: 1.05 * k, h: 0.55 * mound });
 };
-const dirt = (out: Stage, t: number, x: number, y: number, z: number, k = 1) => {
+/** bongkahan tanah muncrat SEKALI per hantaman: ph 0 = bilah kena tanah,
+ *  ph 1 = bongkahan jatuh kembali di sekitar lubang. Bukan partikel loop. */
+const dirt = (out: Stage, ph: number, x: number, y: number, z: number, k = 1) => {
+  if (ph <= 0 || ph >= 1) return;
   for (let i = 0; i < 12; i++) {
-    const u = (t * 1.5 + i / 12) % 1;
-    out.fx.push({ key: "dirt29", cw: 60, ch: 60, draw: (p) => p.ell(30, 30, 13, 10, "#75502f", 3),
-      x: x + Math.sin(i * 47.3) * 0.4 * u, y: y + (0.62 * u - 0.8 * u * u) * k, z: z + 0.1, w: 0.07, h: 0.06, soft: true });
+    const a = Math.sin(i * 47.3), b = Math.cos(i * 31.7);
+    out.fx.push({ key: "dirt29", cw: 60, ch: 60, draw: (p) => p.ell(30, 30, 13, 10, i % 2 ? "#75502f" : "#8f6d48", 3),
+      x: x + a * 0.42 * ph * k, y: y + (0.85 * ph - 0.95 * ph * ph) * (0.55 + Math.abs(b) * 0.6) * k,
+      z: z + 0.08 + b * 0.16 * ph, w: 0.075, h: 0.062, soft: true });
   }
 };
 const sparkle = (out: Stage, x: number, y: number, z: number, s: number, ph = 0) => {
@@ -577,9 +581,31 @@ const sunRays = (out: Stage, x: number, y: number, z: number, s: number, ph = 0)
     }
   }, x, y, z, w: s, h: s, soft: true });
 };
-const swingK = (t: number, speed = 0.85) => {
-  const s = (t * speed) % 1;
-  return s < 0.5 ? ramp(s, 0, 0.5) * 0.22 : s < 0.72 ? ramp(s, 0.5, 0.22) : 1 - ramp(s, 0.72, 0.28) * 0.78;
+/** Urutan menggali BERTUJUAN (bukan loop mukul-mukul): sejumlah hantaman
+ *  terhitung di jendela [a,b] progres beat — angkat pelan, hujam cepat,
+ *  diam mencungkil, angkat tanah — lalu BERHENTI, cangkul istirahat.
+ *  depth = lubang terbentuk bertahap SESUDAH tiap hantaman (sebab-akibat);
+ *  burst = fase muncrat tanah tepat sesudah bilah kena titik gali. */
+const digSeq = (u: number, a: number, b: number, strikes = 3) => {
+  if (u <= a) return { k: 0.3, depth: 0, burst: 0, done: 0 };
+  if (u >= b) return { k: 0.55, depth: 1, burst: 0, done: ramp(u, b, 0.08) };
+  const cyc = (u - a) / (b - a) * strikes;
+  const i = Math.min(strikes - 1, Math.floor(cyc)), ph = cyc - i;
+  let k: number;
+  if (ph < 0.42) k = 0.3 - ramp(ph, 0, 0.42) * 0.3;          // angkat overhead pelan
+  else if (ph < 0.58) { const q = (ph - 0.42) / 0.16; k = q * q; } // hujam cepat ease-in
+  else if (ph < 0.74) k = 1 - ramp(ph, 0.58, 0.16) * 0.1;    // diam di tanah, cungkil
+  else k = 0.9 - ramp(ph, 0.74, 0.26) * 0.6;                 // angkat tanah keluar lubang
+  const depth = (i + ramp(ph, 0.58, 0.3)) / strikes;
+  const burst = ph > 0.58 && ph < 0.95 ? (ph - 0.58) / 0.37 : 0;
+  return { k, depth, burst, done: 0 };
+};
+/** Menyapu/menimbun tanah ke pangkal bibit: bilah rendah menyeret tanah
+ *  (bukan menghantam), gundukan tumbuh selama sapuan. */
+const backfillK = (u: number, a: number, b: number) => {
+  const q = ramp(u, a, b - a);
+  const sweep = Math.sin(q * Math.PI * 3) * 0.5 + 0.5;
+  return { k: u < a ? 0.55 : u > b ? 0.55 : 0.82 + sweep * 0.16, fill: q };
 };
 /** baris tanaman kopi fx di lahan/teras (skala tumbuh g) */
 const coffeeRows = (out: Stage, g: number, fruit: number, rows: [number, number, number, number, number][]) => {
@@ -606,11 +632,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     seedling(out, PLANT[0] - 0.12 + ins * 0.12, 0.78 - ins * 0.42, PLANT[2] + 0.32, 0.66);
     partini(out, cam, PLANT[0] - 0.78, PLANT[2] + 0.42, { mode: "stand", expr: "stern", prop: "jangkau",
       facing: 1, look: 1, tilt: 7 + ins * 4, headTilt: 5, blink: lidAt(t, 31) }, 0.97);
-    const k = swingK(t + 0.3, 0.8);
-    hole(out, PLANT[0] + 1.15, PLANT[2] - 0.15, 0.55 + u * 0.35, 0.03, 0);
-    suami(out, cam, PLANT[0] + 1.38, PLANT[2] + 0.42, { mode: "stand", expr: "stern", prop: ["cangkul", q(k, 40)],
-      facing: -1, look: -1, tilt: -5 - k * 6, blink: lidAt(t, 32) }, 0.99, true);
-    if (k > 0.82) dirt(out, t, PLANT[0] + 1.35, 0.14, PLANT[2] + 0.1, 0.9);
+    // suami menggali lubang berikutnya: 3 hantaman terhitung, lubang
+    // terbentuk sesudah tiap hantaman, lalu cangkul berhenti istirahat.
+    const dig = digSeq(u, 0.04, 0.78, 3);
+    hole(out, PLANT[0] + 1.15, PLANT[2] - 0.15, 0.25 + dig.depth * 0.7, 0.03, dig.depth * 0.55);
+    suami(out, cam, PLANT[0] + 1.38, PLANT[2] + 0.42, { mode: "stand", expr: "stern", prop: ["cangkul", q(dig.k, 60)],
+      facing: -1, look: -1, tilt: -4 - dig.k * 7 + dig.done * 3, blink: lidAt(t, 32) }, 0.99, true);
+    dirt(out, dig.burst, PLANT[0] + 1.18, 0.1, PLANT[2] - 0.05, 0.9);
     warga(out, cam, 0, PLANT[0] - 1.62, PLANT[2] + 1.15, { mode: "stand", expr: "laugh", prop: "tunjuk",
       facing: 1, look: 1, tilt: 3 + Math.sin(t * 5.2) * 2.6, headTilt: Math.sin(t * 5.2) * 6, blink: lidAt(t, 40) }, 0.95);
     warga(out, cam, 2, PLANT[0] + 2.05, PLANT[2] + 1.5, { mode: "stand", expr: "nervous",
@@ -717,17 +745,22 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 10) {
     // Sampai rumah: bibit ditanam satu-satu di bawah pohon keras,
     // cangkul kena lubang, tanah ditimbun ke akar.
-    const spots: [number, number][] = [[-0.9, 1.7], [0.3, 2.6], [1.5, 1.9]];
-    spots.forEach(([x, z], i) => {
-      hole(out, x, z, 0.9, 0.03, i === 1 ? ramp(u, 0.5, 0.4) : 0.8);
-      if (i !== 1 || u > 0.3) seedling(out, x, i === 1 ? 0.72 - ramp(u, 0.1, 0.45) * 0.36 : 0.36, z + 0.3, 0.64);
-    });
+    // Urutan tanam sebab-akibat: (1) suami menggali lubang sampai
+    // terbentuk, (2) Partini menurunkan bibit MASUK lubang itu,
+    // (3) suami menyapu tanah menimbun pangkal bibit, gundukan tumbuh.
+    const dig = digSeq(u, 0.03, 0.42, 3);
+    const ins = ramp(u, 0.46, 0.22);
+    const bf = backfillK(u, 0.7, 0.97);
+    hole(out, -0.9, 1.7, 0.9, 0.03, 0.8); seedling(out, -0.9, 0.36, 2.0, 0.64); // sudah tertanam
+    hole(out, 0.3, 2.6, 0.2 + dig.depth * 0.75, 0.03, dig.depth * 0.5 + bf.fill * 0.45);
+    if (u > 0.4) seedling(out, 0.3, 0.78 - ins * 0.42, 2.9, 0.64);
+    hole(out, 1.5, 1.9, 0.9, 0.03, 0.8); seedling(out, 1.5, 0.36, 2.2, 0.64); // sudah tertanam
     partini(out, cam, -0.5, 3.05, { mode: "stand", expr: "stern", prop: "jangkau", facing: 1, look: 1,
-      tilt: 9, headTilt: 6, blink: lidAt(t, 31) }, 0.97);
-    const k = swingK(t + 0.2, 0.85);
-    suami(out, cam, 1.62, 2.7, { mode: "stand", expr: "stern", prop: ["cangkul", q(k, 40)],
-      facing: -1, look: -1, tilt: -5 - k * 6, blink: lidAt(t, 32) }, 0.99, true);
-    if (k > 0.82) dirt(out, t, 1.72, 0.14, 2.2, 0.9);
+      tilt: 6 + ins * 5, headTilt: 6, blink: lidAt(t, 31) }, 0.97);
+    const hoeK = u < 0.46 ? dig.k : u < 0.7 ? 0.55 : bf.k;
+    suami(out, cam, 1.05, 3.0, { mode: "stand", expr: "stern", prop: ["cangkul", q(hoeK, 60)],
+      facing: -1, look: -1, tilt: -4 - hoeK * 7, blink: lidAt(t, 32) }, 0.99, true);
+    dirt(out, dig.burst, 0.42, 0.1, 2.55, 0.9);
     bundle(out, -1.55, 0.48, 3.2, 0.7, 0.12);
   } else if (id === 11) {
     // Tetangga sayur: bedeng rapi vs keluarga tanam kopi — ditertawakan.
@@ -735,13 +768,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 3 + Math.sin(t * 5) * 2.4, headTilt: Math.sin(t * 5) * 6, blink: lidAt(t, 40) }, 0.95);
     warga(out, cam, 4, -2.42, 2.75, { mode: "stand", expr: "laugh", facing: 1, look: 1,
       tilt: 2.5 + Math.sin(t * 4.6 + 2) * 2.2, headTilt: Math.sin(t * 4.6 + 2) * 5, blink: lidAt(t, 44) }, 0.92);
-    hole(out, PLANT[0], PLANT[2], 1, 0.03, 0.7);
     seedling(out, PLANT[0], 0.38, PLANT[2] + 0.3, 0.68);
     partini(out, cam, PLANT[0] - 0.8, PLANT[2] + 0.45, { mode: "stand", expr: "stern", prop: "jangkau",
       facing: 1, look: 1, tilt: 8, headTilt: 5, blink: lidAt(t, 31) }, 0.97);
-    const k = swingK(t + 0.45, 0.8);
-    suami(out, cam, 1.48, 3.15, { mode: "stand", expr: "stern", prop: ["cangkul", q(k, 40)],
-      facing: -1, look: -1, tilt: -5 - k * 6, blink: lidAt(t, 32) }, 0.98, true);
+    // suami menyapu tanah menimbun pangkal bibit di lubang tanam;
+    // gundukan di pangkal tumbuh selama sapuan, lalu cangkul istirahat.
+    const bf = backfillK(u, 0.06, 0.72);
+    hole(out, PLANT[0], PLANT[2], 1, 0.03, 0.35 + bf.fill * 0.6);
+    suami(out, cam, 1.12, 3.05, { mode: "stand", expr: "stern", prop: ["cangkul", q(bf.k, 60)],
+      facing: -1, look: -1, tilt: -4 - bf.k * 6, blink: lidAt(t, 32) }, 0.98, true);
   } else if (id === 12) {
     // Kopi tumbuh subur di 1.300 mdpl+: tanaman muda membesar, kabut lereng.
     const g = 0.55 + ramp(u, 0, 0.9) * 0.55;
@@ -782,17 +817,25 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 15) {
     // Anak ikut menanam, kelompok tani hutan terbentuk: aksi beda-beda
     // tersebar di lereng, bukan barisan.
-    const k1 = swingK(t + 0.1, 0.85), k2 = swingK(t + 0.55, 0.8);
+    const dig1 = digSeq(u, 0.03, 0.62, 3), dig2 = digSeq(u, 0.18, 0.8, 3);
     partini(out, cam, -0.7, 3.1, { mode: "stand", expr: "grin", prop: "jangkau", facing: 1, look: 1,
       tilt: 8, headTilt: 5, blink: lidAt(t, 31) }, 0.96);
     hole(out, 0.15, 2.7, 0.9, 0.03, 0.6); seedling(out, 0.15, 0.38, 2.98, 0.62);
     anak(out, cam, 1.15, 3.5, { mode: "stand", expr: "grin", prop: "jangkau", facing: -1, look: -1,
       tilt: -8, headTilt: 5, blink: lidAt(t, 34) }, 0.8, true);
     hole(out, 0.72, 3.15, 0.7, 0.03, 0.5); seedling(out, 0.72, 0.34, 3.4, 0.54);
-    suami(out, cam, 2.28, 2.35, { mode: "stand", expr: "stern", prop: ["cangkul", q(k1, 40)],
-      facing: -1, look: -1, tilt: -5 - k1 * 6, blink: lidAt(t, 32) }, 0.97, true);
-    warga(out, cam, 0, -2.15, 1.95, { mode: "stand", expr: "stern", prop: ["cangkul", q(k2, 40)],
-      facing: 1, look: 1, tilt: 5 + k2 * 6, blink: lidAt(t, 40) }, 0.94);
+    // tiap penggali punya titik gali + bibit menunggu di sampingnya;
+    // lubang terbentuk sesudah hantaman, lalu cangkul berhenti.
+    hole(out, 1.72, 2.05, 0.2 + dig1.depth * 0.7, 0.03, dig1.depth * 0.5);
+    seedling(out, 1.95, 0.34, 2.75, 0.56);
+    suami(out, cam, 2.28, 2.35, { mode: "stand", expr: "stern", prop: ["cangkul", q(dig1.k, 60)],
+      facing: -1, look: -1, tilt: -4 - dig1.k * 7, blink: lidAt(t, 32) }, 0.97, true);
+    dirt(out, dig1.burst, 1.78, 0.1, 2.1, 0.85);
+    hole(out, -1.62, 1.7, 0.2 + dig2.depth * 0.7, 0.03, dig2.depth * 0.5);
+    seedling(out, -1.95, 0.34, 2.4, 0.56);
+    warga(out, cam, 0, -2.15, 1.95, { mode: "stand", expr: "stern", prop: ["cangkul", q(dig2.k, 60)],
+      facing: 1, look: 1, tilt: 4 + dig2.k * 7, blink: lidAt(t, 40) }, 0.94);
+    dirt(out, dig2.burst, -1.58, 0.1, 1.75, 0.85);
     warga(out, cam, 1, -1.42, 4.35, { mode: "stroll", phase: (t * 1.8) % 1, expr: "neutral", prop: "pegang",
       facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 41) }, 0.92);
     bundle(out, -1.44, 1.02, 4.5, 0.62);
