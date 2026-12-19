@@ -1,0 +1,44 @@
+# QC still Ep29Cibulao v2 — frame aksi cangkul bertujuan (beat 1/10/11/15)
+name: QC still Ep29Cibulao cangkul v2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  qc:
+    name: QC frame ${{ matrix.frame }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        frame: [40, 82, 120, 1301, 1345, 1381, 1450, 1921, 1981]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render 5 frame ambil terakhir
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TEMP: ${{ runner.temp }}/remotion-tmp
+          TMP: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p out qc
+          END=${{ matrix.frame }}
+          START=$(( END - 4 ))
+          npx remotion render src/ep29-index.ts Ep29Cibulao out/a.mp4 \
+            --codec h264 --crf 18 --scale=0.5 \
+            --frames=$START-$END --concurrency=1 --gl=swangle --timeout=300000
+          ffmpeg -y -v error -i out/a.mp4 -vf "select='eq(n\,4)'" -vframes 1 qc/f${{ matrix.frame }}.png
+          ls -la qc/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qc-f${{ matrix.frame }}
+          path: qc/*.png
+          retention-days: 7
