@@ -1,20 +1,14 @@
 // SATU-SATUNYA file timing Ep.26 full. Timing ASLI narasi final
 // (~/workspace/katanya-warga/ep26-api/audio/timeline-ep26.json):
-// 110,921 dtk, 3.328 frame @30fps. BEAT_START = start_frame tiap baris
+// 111,041 dtk, 3.331 frame @30fps. BEAT_START = start_frame tiap baris
 // persis dari timeline; beat berjalan sampai baris berikutnya mulai
-// (jeda antar baris ikut beat sebelumnya), beat 25 sampai frame 3328.
+// (jeda antar baris ikut beat sebelumnya), beat 25 sampai frame 3331.
 export const FPS = 30;
-export const BEAT_START: number[] = [
-  0, 169, 362, 502, 642, // 1-5
-  779, 922, 1093, 1222, 1372, // 6-10
-  1493, 1600, 1775, 1885, 2017, // 11-15
-  2142, 2245, 2374, 2466, 2604, // 16-20
-  2716, 2837, 2940, 3052, 3183, // 21-25
-];
-export const TOTAL = 3328;
+export const BEAT_START: number[] = [0, 166, 358, 488, 614, 758, 885, 1032, 1153, 1288, 1409, 1535, 1699, 1823, 1952, 2078, 2186, 2314, 2419, 2573, 2695, 2823, 2936, 3052, 3183];
+export const TOTAL = 3331;
 export const LINES: string[] = [
   "Puluhan titik api muncul sendiri di rumah ini, peneliti UGM sampai turun tangan.",
-  "Kasur terbakar, sofa menyala, gorden ikut hangus, padahal tidak ada yang menyalakan.",
+  "Kasur terbakar, sofa ikut terbakar, tirai ikut hangus, padahal tidak ada yang menyulut api.",
   "Kejadiannya di sebuah rumah warga di Seyegan, Sleman, Yogyakarta.",
   "Api pertama muncul Jumat malam, dua puluh dua Mei dua ribu dua puluh enam.",
   "Sesudah itu titik api datang lagi dan lagi, berpindah-pindah tempat di dalam rumah.",
@@ -24,14 +18,14 @@ export const LINES: string[] = [
   "Warga bertanya, ini gas dari bawah tanah, atau ada apa sebenarnya.",
   "Dugaan awalnya memang rembesan gas alam yang naik lewat lantai rumah.",
   "Tim peneliti Fakultas Teknik UGM lalu memeriksa rumah itu berminggu-minggu.",
-  "Mereka mengukur gas, medan elektromagnetik, sampai memindai bawah tanah pakai georadar.",
+  "Mereka mengukur gas, medan elektromagnetik, sampai memindai bawah tanah menggunakan georadar.",
   "Pemetaan dilakukan sampai radius dua ratus meter dari rumah tersebut.",
   "Hasilnya, api hanya muncul di rumah itu, tetangga sekitarnya bersih.",
   "Di bawah tanah memang ada retakan belasan meter, tapi tidak berisi gas alam.",
   "Tidak ditemukan gas yang bisa menyala sendiri pada suhu ruangan.",
-  "Ketua tim peneliti, Pak Alvin Tontara, memastikan bukan rembesan gas alam.",
+  "Ketua tim peneliti, Pak Alvin Tontara, menyatakan bukan rembesan gas alam.",
   "Lalu peneliti membawa residu bekas bakaran ke laboratorium.",
-  "Diuji pakai alat FTIR, ketemu jejak resin PVC di titik-titik kebakaran.",
+  "Diuji menggunakan alat FTIR, ketemu jejak resin PVC di titik-titik kebakaran.",
   "Resin PVC itu material yang mudah terbakar kalau bertemu sumber api.",
   "Saat PVC terbakar, gas yang keluar sempat terbaca alat sebagai hidrogen.",
   "Jadi dugaan gas misterius dari tanah ternyata keliru baca alat ukur.",
