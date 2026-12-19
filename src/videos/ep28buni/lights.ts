@@ -23,9 +23,9 @@ export const LIGHTS: Record<"day" | "golden", LightPreset> = {
     bias: -0.00025, normalBias: 0.015,
   },
   golden: {
-    az: 6, el: 7,
-    lit: [1.5, 0.68, 0.24], shade: [0.15, 0.15, 0.3], lift: [0.04, 0.06, 0.17], lambert: 0.35, sideK: 0.82, term: 0.07,
-    charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.80, 0.95],
+    az: 18, el: 13,
+    lit: [1.55, 0.95, 0.5], shade: [0.3, 0.28, 0.44], lift: [0.12, 0.09, 0.19], lambert: 0.35, sideK: 0.82, term: 0.07,
+    charTint: [1.0, 0.88, 0.72], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.80, 0.95],
     blob: [0.75, 0.74, 0.9], actorShadow: true,
     top: "#6a4f8c", hor: "#ffd08a", skyCurve: [0.05, 0.6, 1.0], fog: "#efb489", fogNear: 50, fogFar: 380, sunDisc: "#ffcf9e",
     sunCol: "#ffab5e", sunI: 5.5, sky: "#d8b0b8", ground: "#8a6a60", hemiI: 0.5,
