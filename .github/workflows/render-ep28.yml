@@ -1,4 +1,4 @@
-# Render FULL Ep28Buni 25 beat, 3031 frame (101,033 dtk @30fps, timing narasi asli), 20 chunk x 152
+# Render FULL Ep28Buni 25 beat, 3087 frame (102,9 dtk @30fps, timing narasi asli), 20 chunk x 155
 # frame paralel 1080x1920. Wajib --gl=swangle (runner tanpa GPU).
 # Root.tsx lokal TIDAK ikut; entry src/ep28-index.ts.
 # Kalau timing.ts berubah (total frame), sesuaikan 3331/21 chunk di sini.
@@ -27,9 +27,9 @@ jobs:
       - name: Hitung range frame chunk ini
         id: range
         run: |
-          START=$(( ${{ matrix.chunk }} * 152 ))
-          END=$(( START + 151 ))
-          if [ "$END" -gt 3030 ]; then END=3030; fi
+          START=$(( ${{ matrix.chunk }} * 155 ))
+          END=$(( START + 154 ))
+          if [ "$END" -gt 3086 ]; then END=3086; fi
           echo "start=$START" >> "$GITHUB_OUTPUT"
           echo "end=$END" >> "$GITHUB_OUTPUT"
           echo "Chunk ${{ matrix.chunk }}: frame $START-$END"
@@ -83,8 +83,8 @@ jobs:
             -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt \
             -of default=noprint_wrappers=1 visual-ep28-buni-raw.mp4
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 visual-ep28-buni-raw.mp4)
-          echo "Durasi final: $DUR detik (target 101,033 detik = 3031 frame / 30 fps)"
-          awk -v d="$DUR" 'BEGIN { if (d < 100.5 || d > 101.5) { print "DURASI SALAH: " d " detik"; exit 1 } }'
+          echo "Durasi final: $DUR detik (target 102,9 detik = 3087 frame / 30 fps)"
+          awk -v d="$DUR" 'BEGIN { if (d < 102.4 || d > 103.4) { print "DURASI SALAH: " d " detik"; exit 1 } }'
       - uses: actions/upload-artifact@v4
         with:
           name: final-video
