@@ -238,7 +238,7 @@ export class World {
 
   private buildExterior() {
     const b = new Batch();
-    const grass = lam("ep26grass", () => ({ map: rep(grassHD(), 14, 14), color: "#8b9a7d" }));
+    const grass = lam("ep26grass", () => ({ map: rep(grassHD(), 14, 14), color: "#96a68a" }));
     b.add(quad(V(-40, -0.02, 34), V(40, -0.02, 34), V(40, -0.02, -26), V(-40, -0.02, -26), 14, 10), grass);
     const facade = MT("ep26facadeM", facadeTex());
     const teal = M("ep26teal2", "#2f7a72"), cream = M("ep26cream", "#f5e6c4");
@@ -283,7 +283,7 @@ export class World {
     b.add(jaggedDisc(0.2, 29), M("ep26residue", "#2b211b"), new THREE.Matrix4().makeTranslation(0.72, 1.21, 2.27));
     for (let x = -6; x <= 6; x += 0.85) if (Math.abs(x + 1.5) > 0.8) box(b, M("ep26fence", "#f2ead8"), x, 0, 5.6, x + 0.12, 0.85, 5.72);
     box(b, M("ep26fence2", "#e8dcc0"), -6.2, 0.55, 5.62, 6.2, 0.68, 5.7);
-    const trunk = M("ep26trunk", "#7a4b2a"), leaf = M("ep26leaf", "#5d8a52"), leaf2 = M("ep26leaf2", "#719c60");
+    const trunk = M("ep26trunk", "#7a4b2a"), leaf = M("ep26leaf", "#6b8f5f"), leaf2 = M("ep26leaf2", "#7d9f6e");
     for (const [x, z, s] of [[-5.2, 1.5, 1.2], [6.4, 0.5, 1.4], [-7.5, -2, 1.6], [8, -3, 1.8], [4.8, 4.8, 0.7]] as const) {
       box(b, trunk, x - 0.13 * s, 0, z - 0.13 * s, x + 0.13 * s, 1.7 * s, z + 0.13 * s);
       const c1 = new THREE.SphereGeometry(1.15 * s, 14, 10);
@@ -291,7 +291,7 @@ export class World {
       const c2 = new THREE.SphereGeometry(0.8 * s, 12, 9);
       b.add(c2, leaf2, new THREE.Matrix4().makeTranslation(x + 0.7 * s, 2.0 * s, z + 0.3));
     }
-    for (const [x, z, col] of [[-10.5, -4, "#d9a441"], [10.5, -5, "#c25a7a"]] as const) {
+    for (const [x, z, col] of [[-8.6, -3.2, "#d9a441"], [8.6, -3.6, "#c25a7a"]] as const) {
       box(b, M("ep26nb" + col, col), x - 2.6, 0, z - 2, x + 2.6, 2.7, z + 1.4);
       b.add(quad(V(x - 3, 2.7, z + 1.8), V(x + 3, 2.7, z + 1.8), V(x + 3, 4.0, z - 0.3), V(x - 3, 4.0, z - 0.3), 4, 1.6), roofM);
     }
