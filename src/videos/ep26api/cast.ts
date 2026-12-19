@@ -801,7 +801,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       prop: hand < 0.55 ? "clipboard" : done > 0.5 ? "tunjuk" : "serah", facing: 1, look: 1,
       tilt: 3 + 2 * hand, blink: lidAt(t, 15) }, 1.02);
     bpbd(out, cam, 0.66 - 0.24 * hand, 3.05, { mode: "stand", expr: "neutral",
-      prop: hand < 0.55 ? "tunjuk" : done > 0.5 ? "sampel" : "serah", facing: -1, look: -1,
+      prop: done > 0.5 ? "sampel" : "tunjuk", facing: -1, look: -1,
       tilt: -3.5, blink: lidAt(t, 16) }, 1.0, true);
     suami(out, cam, -1.0, 2.75, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
     istri(out, cam, -1.55, 2.95, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 12) }, 0.93);
