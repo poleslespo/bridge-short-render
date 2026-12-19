@@ -527,6 +527,20 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
   type Arm = { pts: [P2, P2, P2]; front: boolean };
   const arms: Arm[] = [];
+  // CANGKUL dua tangan (port geometri Ep28 v3): bilah BENAR sampai tanah
+  // di depan saat k=1, terangkat overhead saat k=0, dan SELURUH prop
+  // terkunci di dalam kartu 600x1000 di semua fase (tidak kepotong).
+  const hoeK = Array.isArray(prop) && prop[0] === "cangkul" ? clamp(prop[1], 0, 1) : null;
+  const hoe = hoeK === null ? null : (() => {
+    const th = rad(-112 + 162 * hoeK);
+    const dir: P2 = [Math.cos(th), Math.sin(th)];
+    const up: P2 = lerp2([tcx + 0.15 * T.a, chin + 0.3 * HH], [tcx + 0.4 * T.a, chin + 1.45 * HH], hoeK);
+    const L = 1.0 * HH;
+    const tip: P2 = [up[0] + dir[0] * L, up[1] + dir[1] * L];
+    const low: P2 = [up[0] + dir[0] * L * 0.42, up[1] + dir[1] * L * 0.42];
+    const butt: P2 = [up[0] - dir[0] * 0.16 * HH, up[1] - dir[1] * 0.16 * HH];
+    return { dir, up, low, tip, butt };
+  })();
   if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
@@ -580,6 +594,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const k = clamp(prop[1], 0, 1), lift = -k * 0.22 * HH, swayX = k * 14 * u;
       arms[0] = { pts: [sh(-1), [tcx - 1.1 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 0.42 * T.a + swayX, chin + 1.02 * HH + lift]], front: true };
       arms.push({ pts: [sh(1), [tcx + 1.1 * T.a + 4 * u, sh(1)[1] + 0.5 * HH], [tcx + 0.42 * T.a + swayX, chin + 1.02 * HH + lift]], front: true });
+    } else if (hoe) { // dua tangan di gagang: kiri rendah, kanan atas
+      arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a, sh(-1)[1] + 0.3 * HH], hoe.low], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.15 * T.a + 6 * u, sh(1)[1] + 0.34 * HH], hoe.up], front: true });
     } else if (Array.isArray(prop)) {
       const S = sh(1), k = clamp(prop[1], 0, 1);
       const E = lerp2([tcx + 1.1 * T.a + 10 * u, S[1] - 0.15 * HH], [tcx + 1.2 * T.a + 10 * u, S[1] + 0.3 * HH], k);
@@ -767,13 +784,21 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "tunjuk" || prop === "dorong") {
       p.dot(hx, hy, 5.5 * u);
-    } else if (Array.isArray(prop) && prop[0] === "cangkul") {
-      // cangkul: gagang kayu panjang + bilah lebar; k=0 terangkat, k=1 menghujam tanah
-      const ang = rad(-58 + 118 * clamp(prop[1], 0, 1));
-      const Rh = (pts: P2[]) => rotPts(pts, ang, hx, hy);
-      p.band(Rh([[hx - 6 * u, hy + 26 * u], [hx + 4 * u, hy - 72 * u]]), "#8a5a34", 6.5 * u, 1.8 * u, "round");
-      p.poly(Rh([[hx - 4 * u, hy - 70 * u], [hx + 34 * u, hy - 62 * u], [hx + 38 * u, hy - 40 * u], [hx + 2 * u, hy - 48 * u]]), "#6e7680", 2.4 * u);
-      p.dot(hx, hy, 5.5 * u);
+    } else if (hoe) {
+      if (hx > tcx) { // gambar sekali dari tangan kanan; tangan kiri di gagang
+        const { dir, tip, butt } = hoe;
+        const perp: P2 = [-dir[1], dir[0]];
+        p.band([butt, tip], "#8a5a34", 6.5 * u, 1.8 * u, "round");
+        p.stroke([[butt[0] + perp[0] * 2 * u, butt[1] + perp[1] * 2 * u], [tip[0] + perp[0] * 2 * u, tip[1] + perp[1] * 2 * u]], 2.2 * u, "rgba(255,226,180,0.55)");
+        const bw = 20 * u, bd = 14 * u;
+        const b0: P2 = [tip[0] - perp[0] * bw, tip[1] - perp[1] * bw];
+        const b1: P2 = [tip[0] + perp[0] * bw, tip[1] + perp[1] * bw];
+        const b2: P2 = [b1[0] + dir[0] * bd, b1[1] + dir[1] * bd];
+        const b3: P2 = [b0[0] + dir[0] * bd, b0[1] + dir[1] * bd];
+        p.poly([b0, b1, b2, b3], "#6e7680", 2.4 * u);
+        p.stroke([b3, b2], 3.4 * u, "#c9d2da");
+        p.dot(hoe.up[0], hoe.up[1], 6 * u); p.dot(hoe.low[0], hoe.low[1], 6 * u);
+      }
     } else if (Array.isArray(prop)) {
       const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));
       const Rh = (pts: P2[]) => rotPts(pts, ang, hx, hy);
