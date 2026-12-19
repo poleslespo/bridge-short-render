@@ -1,7 +1,7 @@
 # QC still Ep26Api full: 25 beat x 2 momen (u~0.35 & u~0.75), render klip
 # 5 frame skala 0.5 lalu ambil frame terakhir (still tunggal kosong karena
-# cold-start WebGL — lihat TEST-REPORT). 126 frame/beat (4,2 dtk @30fps);
-# kalau timing.ts berubah, sesuaikan angka 126 di sini.
+# cold-start WebGL — lihat TEST-REPORT). Start frame per beat = timing narasi
+# asli (timeline-ep26.json); kalau timing.ts berubah, sesuaikan array STARTS.
 name: QC still Ep26Api (25 beat)
 
 on:
@@ -33,9 +33,12 @@ jobs:
           TMP: ${{ runner.temp }}/remotion-tmp
         run: |
           mkdir -p out qc
-          START=$(( (${{ matrix.beat }} - 1) * 126 ))
-          A0=$(( START + 40 )); A1=$(( START + 44 ))
-          B0=$(( START + 91 )); B1=$(( START + 95 ))
+          STARTS=(0 169 362 502 642 779 922 1093 1222 1372 1493 1600 1775 1885 2017 2142 2245 2374 2466 2604 2716 2837 2940 3052 3183)
+          ENDS=(169 362 502 642 779 922 1093 1222 1372 1493 1600 1775 1885 2017 2142 2245 2374 2466 2604 2716 2837 2940 3052 3183 3328)
+          START=${STARTS[$(( ${{ matrix.beat }} - 1 ))]}
+          DUR=$(( ${ENDS[$(( ${{ matrix.beat }} - 1 ))]} - START ))
+          A1=$(( START + DUR * 35 / 100 )); A0=$(( A1 - 4 ))
+          B1=$(( START + DUR * 75 / 100 )); B0=$(( B1 - 4 ))
           npx remotion render src/ep26-index.ts Ep26Api out/a.mp4 \
             --codec h264 --crf 18 --scale=0.5 \
             --frames=$A0-$A1 --concurrency=1 --gl=swangle --timeout=300000
