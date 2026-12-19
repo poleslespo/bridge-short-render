@@ -335,11 +335,11 @@ const beam = (out: Stage, from: V3, to: V3) => {
  *  dekat bibir, melengkung gravitasi (naik sedikit lalu jatuh makin curam),
  *  pecah jadi tetes menyebar di ujung, TEPAT kena titik api/tanaman.
  *  Di titik kena: percik mahkota + genangan beriak. Bukan kalung manik. */
-const drawDrop = (p: Pen) => { p.ell(30, 30, 16, 24, "rgba(110,190,235,0.94)", 2); p.ell(24, 20, 6, 10, "rgba(255,255,255,0.9)", 0); };
+const drawDrop = (p: Pen) => { p.ell(30, 30, 16, 24, "rgba(110,190,235,0.88)", 0); p.ell(24, 20, 6, 10, "rgba(255,255,255,0.9)", 0); };
 const waterArc = (out: Stage, t: number, from: V3, to: V3, k = 1) => {
   if (k <= 0.03) return;
   const dist = Math.hypot(to[0] - from[0], to[2] - from[2]);
-  const arcH = 0.16 * k * Math.min(1, dist / 1.1);
+  const arcH = 0.10 * k * Math.min(1, dist / 1.1);
   const n = 42;
   for (let i = 0; i < n; i++) {
     const u = (i / n + t * 1.5) % 1;
@@ -361,7 +361,7 @@ const waterArc = (out: Stage, t: number, from: V3, to: V3, k = 1) => {
         const a = Math.PI * (0.08 + (i / 15) * 0.84);
         const d = 26 + 118 * ph * (0.5 + 0.5 * Math.abs(Math.sin(i * 2.7)));
         const px = 170 + Math.cos(a) * d, py = 188 - Math.sin(a) * d * 0.78 + ph * ph * 34;
-        p.ell(px, py, 8.5 - ph * 3.5, 12 - ph * 5, `rgba(150,214,245,${(0.95 - ph * 0.6).toFixed(2)})`, 2);
+        p.ell(px, py, 8.5 - ph * 3.5, 12 - ph * 5, `rgba(150,214,245,${(0.95 - ph * 0.6).toFixed(2)})`, 0);
       }
       p.ell(170, 194, 58 + ph * 62, 14, "rgba(110,190,235,0.5)", 0);
       p.arc(170, 194, 34 + ph * 74, 10 + ph * 16, 0, 360, 4, `rgba(190,232,250,${(0.8 - ph * 0.65).toFixed(2)})`);
@@ -494,7 +494,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const walking = u > 0.1 && u < 0.46;
     istri(out, cam, ix, 0.12, { mode: walking ? "stroll" : "stand", phase: (t * 1.9) % 1, expr: pour > 0.1 ? "stern" : "nervous",
       prop: ["ember", q(pour, 48)], facing: -1, look: -1, tilt: walking ? -3 : -6 * pour, blink: lidAt(t, 12) }, 0.98);
-    if (pour > 0.03) waterArc(out, t, [ix - 0.2, 0.88, 0.16], [-1.32, 0.72, -0.78], pour);
+    if (pour > 0.03) waterArc(out, t, [ix - 0.22, 0.7, 0.16], [-1.32, 0.7, -0.78], pour);
   } else if (id === 2) {
     // Baris 2: sofa menyala lalu gorden hangus; senter suami -> sofa, istri
     // ember turun menatap gorden saat api berpindah ke gorden.
@@ -576,7 +576,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (pour > 0.05 || douse > 0.15) smoke(out, t, 1.75, 0.35, 1.08, 4, 0.8, true);
     smoke(out, t, -1.6, 1.4, -0.9, 2, 0.7);
     istri(out, cam, 0.35, 0.95, { mode: "stand", expr: "stern", prop: ["ember", q(pour, 48)], facing: 1, look: 1, tilt: 6 * pour + 2, blink: lidAt(t, 12) }, 0.98, true);
-    if (pour > 0.03) waterArc(out, t, [0.55, 0.88, 0.92], [1.75, 0.14, 1.08], pour);
+    if (pour > 0.03) waterArc(out, t, [0.57, 0.7, 0.92], [1.75, 0.14, 1.08], pour);
     suami(out, cam, -0.55, 0.7, { mode: "stand", expr: "nervous", prop: "senter", facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 11) }, 0.98, true);
     beam(out, [-0.95, 0.96, 0.7], [-1.5, 0.8, -0.8]);
   } else if (id === 8) {
