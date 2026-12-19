@@ -341,7 +341,7 @@ const waterArc = (out: Stage, t: number, from: V3, to: V3, k = 1) => {
     const x = from[0] + (to[0] - from[0]) * u;
     const y = from[1] + (to[1] - from[1]) * u + Math.sin(u * Math.PI) * 0.34 * k;
     const z = from[2] + (to[2] - from[2]) * u;
-    const s = (0.08 + 0.075 * u) * k;
+    const s = (0.062 + 0.055 * u) * k;
     out.fx.push({ key: "drop", cw: 60, ch: 60, draw: drawDrop, x, y, z: z + 0.05, w: s, h: s * 1.25, soft: true });
   }
   // cipratan di titik kena
@@ -590,18 +590,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // beraktivitas normal (menyiram tanaman, air kena tanaman).
     smoke(out, t, 1.8, 2.75, 0.2, 3, 0.8);
     flame(out, t, 1.8, 1.72, 0.55, 0.5, 0.65 * flick, 16, false);
-    tetanggaL(out, cam, -3.3, 2.6, { mode: "stand", expr: "smile", prop: "siram", facing: 1, look: 1, tilt: 3 + Math.sin(t * 1.8) * 1.4, blink: lidAt(t, 17) }, 0.98);
-    waterArc(out, t, [-2.88, 0.84, 2.6], [-2.62, 0.3, 2.8], 0.85);
+    tetanggaL(out, cam, -2.9, 2.6, { mode: "stand", expr: "smile", prop: "siram", facing: 1, look: 1, tilt: 3 + Math.sin(t * 1.8) * 1.4, blink: lidAt(t, 17) }, 0.98);
+    waterArc(out, t, [-2.48, 0.84, 2.6], [-2.25, 0.3, 2.8], 0.85);
     // tanaman yang disiram
     out.fx.push({ key: "plant", cw: 200, ch: 200, draw: (p) => {
       p.poly([[62, 196], [138, 196], [126, 138], [74, 138]], "#b5653f", 6);
       for (const [x, y, r] of [[100, 92, 44], [66, 116, 30], [134, 116, 30], [100, 58, 30]] as const) p.ell(x, y, r, r * 0.85, "#5d8a52", 5);
-    }, x: -2.62, y: 0.32, z: 2.8, w: 0.66, h: 0.66 });
-    tetanggaP(out, cam, 3.1, 2.4, { mode: "stroll", phase: (t * 1.6) % 1, expr: "smile", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 18) }, 0.95);
+    }, x: -2.25, y: 0.32, z: 2.8, w: 0.66, h: 0.66 });
+    tetanggaP(out, cam, 2.7, 2.4, { mode: "stroll", phase: (t * 1.6) % 1, expr: "smile", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 18) }, 0.95);
     suami(out, cam, -0.8, 1.15, { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 11) }, 0.95, false, 0.28);
     istri(out, cam, -1.35, 1.2, { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: 1.5, blink: lidAt(t, 12) }, 0.92, false, 0.28);
-    mark(out, "check", -4.6, 3.8, -1.5, 0.95);
-    mark(out, "check", 4.6, 3.8, -1.5, 0.95);
+    mark(out, "check", -3.6, 3.5, -1.5, 0.85);
+    mark(out, "check", 3.6, 3.5, -1.5, 0.85);
   } else if (id === 9) {
     // Baris 9: warga bertanya gas bawah tanah? — warga menunjuk retakan tanah,
     // gelembung tanda tanya naik dari retakan yang ditunjuk.
@@ -667,12 +667,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // bersih di rumah tetangga, ketua menunjuk rumah utama.
     flame(out, t, 1.8, 1.72, 0.55, 0.62, 0.8 * flick, 18, false);
     smoke(out, t, 1.8, 2.85, 0.2, 3, 0.85);
-    mark(out, "check", -4.6, 3.85, -1.5, 1.0);
-    mark(out, "check", 4.6, 3.85, -1.5, 1.0);
+    mark(out, "check", -3.6, 3.5, -1.5, 0.85);
+    mark(out, "check", 3.6, 3.5, -1.5, 0.85);
     mark(out, "check", -6.5, 4.2, -6.5, 0.9);
     mark(out, "check", 6.5, 4.2, -6.5, 0.9);
-    ketua(out, cam, 1.7, 4.4, { mode: "stand", expr: "stern", prop: "tunjuk", facing: -1, look: -1, tilt: -4, blink: lidAt(t, 15) }, 0.97, true);
-    penelitiP(out, cam, 2.55, 4.8, { mode: "stand", expr: "neutral", prop: "clipboard", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 14) }, 0.93, true);
+    ketua(out, cam, 1.45, 4.4, { mode: "stand", expr: "stern", prop: "tunjuk", facing: -1, look: -1, tilt: -4, blink: lidAt(t, 15) }, 0.97, true);
+    penelitiP(out, cam, 2.25, 4.8, { mode: "stand", expr: "neutral", prop: "clipboard", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 14) }, 0.93, true);
     label(out, "TETANGGA BERSIH", -2.3, 3.55, 2.2, 1.7, "#1e6e42");
   } else if (id === 15) {
     // Baris 15: retakan belasan meter tapi TIDAK berisi gas — garis ukur
@@ -684,7 +684,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       out.fx.push({ key: "measuredot", cw: 80, ch: 80, draw: (p) => p.ell(40, 40, 26, 26, "#ffd23a", 6),
         x: x + 0.42, y: y + 0.3, z: 0.3, w: 0.3, h: 0.3 });
     });
-    mark(out, "cross", 2.6, -2.4, 0.45, 0.8);
+    mark(out, "cross", 2.3, -2.3, 0.45, 0.75);
     label(out, "RETAKAN BELASAN METER", -1.05, -0.35, 0.4, 1.65, "#5a3a12");
     label(out, "TIDAK ADA GAS", 1.8, -1.5, 0.45, 1.4, "#b82a14");
   } else if (id === 16) {
@@ -748,8 +748,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // Baris 20: PVC mudah terbakar — strip PVC di nampan menyala saat disentuh
     // api kecil, peneliti kaca pembesar tepat di atas residu nampan.
     const ignite = ramp(u, 0.3, 0.22);
-    flame(out, t, -0.5, 1.12, -1.18, 0.5, ignite * flick, 19, false);
-    smoke(out, t, -0.5, 1.62, -1.2, 2, 0.5);
+    flame(out, t, -1.0, 1.12, -1.18, 0.5, ignite * flick, 19, false);
+    smoke(out, t, -1.0, 1.62, -1.2, 2, 0.5);
     // korek/api sumber kecil menyentuh ujung strip PVC sebelum menyala
     if (u < 0.42) flame(out, t, -0.28, 1.1, -1.3, 0.3, (1 - ramp(u, 0.34, 0.08)) * flick, 20, false);
     peneliti(out, cam, -0.48, -0.55, { mode: "stand", expr: "stern", prop: "kaca", facing: -1, look: -1,
@@ -803,8 +803,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     bpbd(out, cam, 0.66 - 0.24 * hand, 3.05, { mode: "stand", expr: "neutral",
       prop: hand < 0.55 ? "tunjuk" : done > 0.5 ? "sampel" : "serah", facing: -1, look: -1,
       tilt: -3.5, blink: lidAt(t, 16) }, 1.0, true);
-    suami(out, cam, -1.12, 2.75, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
-    istri(out, cam, -1.7, 2.95, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 12) }, 0.93);
+    suami(out, cam, -1.0, 2.75, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
+    istri(out, cam, -1.55, 2.95, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 12) }, 0.93);
     label(out, "DISERAHKAN KE BPBD SLEMAN", -0.25, 3.4, 2.1, 1.8, "#b84a12");
   } else if (id === 25) {
     // Baris 25 penutup: wide rumah sore -> glide ke peneliti kaca pembesar
