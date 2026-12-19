@@ -122,7 +122,7 @@ const concreteTex = (key: string, base = "#c9c2b2") => rep(ctex(key, 512, 512, (
 const asphaltTex = () => rep(ctex("ep26asphalt", 512, 512, (g, r) => {
   g.fillStyle = "#5d5c58"; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 7000; i++) { const v = 70 + r() * 110 | 0; g.fillStyle = `rgba(${v},${v},${v - 6},${0.2 + r() * 0.25})`; g.fillRect(r() * 512, r() * 512, 3, 2); }
-  for (let i = 0; i < 22; i++) { g.fillStyle = "rgba(40,40,38,0.16)"; g.beginPath(); g.ellipse(r() * 512, r() * 512, 30 + r() * 70, 14 + r() * 30, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 22; i++) { g.fillStyle = "rgba(40,40,38,0.07)"; g.beginPath(); g.ellipse(r() * 512, r() * 512, 30 + r() * 70, 14 + r() * 30, r() * 3, 0, 7); g.fill(); }
 }), 8, 1);
 const soilTex = (key: string, base: string) => rep(ctex(key, 512, 256, (g, r) => {
   g.fillStyle = base; g.fillRect(0, 0, 512, 256);
@@ -292,7 +292,7 @@ export class World {
     // detail hidup ala referensi: kalender Mei (22 dilingkari), rak toples+buku,
     // skirting, bayangan kontak (AO) di kaki dinding/perabot, isi meja, pintu lemari
     const cal = new THREE.PlaneGeometry(0.52, 0.7);
-    b.add(cal, MT("ep26calM", calendarTex()), new THREE.Matrix4().makeTranslation(-3.05, 2.55, -2.57));
+    b.add(cal, MT("ep26calM", calendarTex()), new THREE.Matrix4().makeTranslation(-2.82, 2.55, -2.57));
     box(b, darkWood, -3.55, 0, -2.58, 3.55, 0.14, -2.54);
     box(b, M("ep26ao", "#4a3d30"), -3.55, 0.005, -2.58, 3.55, 0.02, -2.3);
     box(b, M("ep26ao2", "#55463a"), -2.95, 0.005, -1.85, -0.45, 0.02, -0.15);
@@ -321,7 +321,7 @@ export class World {
 
   private buildExterior() {
     const b = new Batch();
-    const grass = lam("ep26grass", () => ({ map: rep(grassHD(), 14, 14), color: "#96a68a" }));
+    const grass = lam("ep26grass", () => ({ map: rep(grassHD(), 14, 14), color: "#7e8f74" }));
     b.add(quad(V(-40, -0.02, 34), V(40, -0.02, 34), V(40, -0.02, -26), V(-40, -0.02, -26), 14, 10), grass);
     const facade = MT("ep26facadeM", plasterTex("ep26facadeP", "#f0e2c0", "190,160,112"));
     const teal = M("ep26teal2", "#2f7a72"), cream = M("ep26cream", "#f5e6c4");
@@ -364,8 +364,8 @@ export class World {
     for (const [x, z] of [[0.4, 2.06], [1.04, 2.06], [0.4, 2.47], [1.04, 2.47]] as const) box(b, frame, x - 0.035, 0, z - 0.035, x + 0.035, 1.1, z + 0.035);
     box(b, M("ep26tray", "#c9ccd2"), 0.45, 1.16, 2.08, 0.98, 1.2, 2.45);
     b.add(jaggedDisc(0.2, 29), M("ep26residue", "#2b211b"), new THREE.Matrix4().makeTranslation(0.72, 1.21, 2.27));
-    for (let x = -6; x <= 6; x += 0.85) if (Math.abs(x + 1.5) > 0.8) box(b, M("ep26fence", "#f2ead8"), x, 0, 5.6, x + 0.12, 0.85, 5.72);
-    box(b, M("ep26fence2", "#e8dcc0"), -6.2, 0.55, 5.62, 6.2, 0.68, 5.7);
+    for (let x = -6; x <= 6; x += 0.85) if (Math.abs(x + 1.5) > 0.8) box(b, M("ep26fence", "#c9a86a"), x, 0, 5.6, x + 0.12, 0.85, 5.72);
+    box(b, M("ep26fence2", "#b8935a"), -6.2, 0.55, 5.62, 6.2, 0.68, 5.7);
     const trunk = MT("ep26trunk", barkTex()), leaf = MT("ep26leaf", leafTex()), leaf2 = M("ep26leaf2", "#66875a");
     for (const [x, z, s] of [[-5.2, 1.5, 1.2], [6.4, 0.5, 1.4], [-7.5, -2, 1.6], [8, -3, 1.8], [4.8, 4.8, 0.7]] as const) {
       box(b, trunk, x - 0.13 * s, 0, z - 0.13 * s, x + 0.13 * s, 1.7 * s, z + 0.13 * s);
@@ -404,7 +404,7 @@ export class World {
       const x0 = -9.5 + i * (19 / 16), x1 = -9.5 + (i + 1) * (19 / 16);
       const y0 = wy - Math.sin((i / 16) * Math.PI) * 0.55, y1 = wy - Math.sin(((i + 1) / 16) * Math.PI) * 0.55;
       const len = Math.hypot(x1 - x0, y1 - y0);
-      const seg = new THREE.CylinderGeometry(0.016, 0.016, len, 6);
+      const seg = new THREE.CylinderGeometry(0.009, 0.009, len, 5);
       seg.rotateZ(Math.PI / 2 - Math.atan2(y1 - y0, x1 - x0));
       b.add(seg, wireM, new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (y0 + y1) / 2, 7.09));
     }
