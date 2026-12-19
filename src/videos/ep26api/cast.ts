@@ -8,7 +8,7 @@ import {
   Pen, bodyFront, bodySide, fxShadow, fxContact,
   Outfit, FrontOpts, SideOpts,
 } from "./toon";
-import { FPS, SHOTS, smooth, clamp01 } from "./story";
+import { FPS, SHOTS, clamp01, beatLocal, ramp, V3 } from "./story";
 import { NOINK } from "./ink";
 import { cardShade, blobMaterial, CARD_K } from "./cardshade";
 
@@ -207,100 +207,615 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 };
 export type Stage = { places: Place[]; fx: FxPlace[] };
 
+
 // ---------------- tokoh Ep.26 (bean-head, outline plum #241726 dari toon.ts) ----------------
+// AUDIT TARGET (aturan user): setiap aksi WAJIB mengenai subjek baris naskah
+// yang sedang diucapkan dan subjek bereaksi (air kena api -> api mengecil +
+// steam; berkas senter ujungnya di titik api; probe meter di retakan; lensa
+// kaca pembesar tepat di atas residu; georadar di atas tanah retakan).
+// Offset prop dari pusat kartu tokoh (skala 1, mirror membalik x):
+// senter ujung (+0.40, 0.98) | meter probe (+0.42, 0.62) | antena loop
+// (+0.42, 0.92) | kaca lensa (+0.28, 1.38) | tunjuk tangan (+0.40, 1.20) |
+// siram corong (+0.42, 0.82) | ember pusat (0, bibir 0.88).
 const SUAMI: Outfit = { jacket: "#1f7a72", pants: "#3b3f52", boots: "#4a3426", hat: "peci", skin: "#f5c9a0", belt: null };
 const ISTRI: Outfit = { jacket: "#7b4a8c", dress: "#8c5aa0", gamis: true, hijab: "#e8d8f0", pants: "#5a3b6e", boots: "#4a3426", skin: "#ffe2c2" };
 const PENELITI: Outfit = { jacket: "#3f6fb5", vest: "#f08a2c", pants: "#37404d", boots: "#2b2b33", hat: "cap", cap: "#e2453c", skin: "#c99067", belt: null };
+const PENELITI_P: Outfit = { jacket: "#2f7a72", dress: "#3f8c82", gamis: true, hijab: "#f2e3c2", vest: "#f08a2c", pants: "#37404d", boots: "#2b2b33", skin: "#ffe2c2" };
+const KETUA: Outfit = { jacket: "#e8e2d2", vest: "#f08a2c", pants: "#37404d", boots: "#2b2b33", hat: "cap", cap: "#3f6fb5", skin: "#f5c9a0", belt: null };
+const BPBD: Outfit = { jacket: "#d96c1f", pants: "#37404d", boots: "#2b2b33", hat: "cap", cap: "#b84a12", skin: "#c99067", belt: null };
+const TETANGGA_L: Outfit = { jacket: "#b5653f", pants: "#4a4a3a", boots: "#4a3426", hat: "peci", skin: "#c99067", belt: null };
+const TETANGGA_P: Outfit = { jacket: "#a84a6e", dress: "#c25a7a", gamis: true, hijab: "#f7e8ee", pants: "#5a3b4a", boots: "#4a3426", skin: "#ffe2c2" };
+const WARGA: Outfit = { jacket: "#5d7a3a", pants: "#3b3f52", boots: "#4a3426", hat: "cap", cap: "#37404d", skin: "#f5c9a0", belt: null };
 
 type Who2 = { i: number; o: Outfit; okey: string };
 const addPerson = (out: Stage, cam: CamInfo, who: Who2, x: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false) => {
   out.places.push({ ...person(cam, who, x, y, z, { side: false, mirror: false }, fo, {}, scale), mirror });
   blob(out, x, y, z, scale);
 };
+const suami = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 1, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 11, o: SUAMI, okey: "suami" }, x, y, z, fo, scale, mirror);
+const istri = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 0.97, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 12, o: ISTRI, okey: "istri" }, x, y, z, fo, scale, mirror);
+const peneliti = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 1, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 13, o: PENELITI, okey: "peneliti" }, x, y, z, fo, scale, mirror);
+const penelitiP = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 0.96, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 14, o: PENELITI_P, okey: "penelitiP" }, x, y, z, fo, scale, mirror);
+const ketua = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 1.02, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 15, o: KETUA, okey: "ketua" }, x, y, z, fo, scale, mirror);
+const bpbd = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 1, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 16, o: BPBD, okey: "bpbd" }, x, y, z, fo, scale, mirror);
+const tetanggaL = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 0.98, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 17, o: TETANGGA_L, okey: "tetanggaL" }, x, y, z, fo, scale, mirror);
+const tetanggaP = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 0.95, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 18, o: TETANGGA_P, okey: "tetanggaP" }, x, y, z, fo, scale, mirror);
+const warga = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 0.98, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 19, o: WARGA, okey: "warga" }, x, y, z, fo, scale, mirror);
 
-/** api kartun: lidah api berlapis (merah->oranye->kuning) digambar Pen, fase terkuantisasi utk cache */
+/** api berlapis bergerak: 7 lidah (merah->oranye->kuning->putih-kuning),
+ *  pangkal lebar, ujung bergoyang beda fase — bukan ikon lidah tunggal. */
 export const drawFlame = (p: Pen, phase: number, seed = 0) => {
-  const tongue = (cx: number, base: number, w: number, h: number, sway: number, col: string) => {
+  const tongue = (cx: number, base: number, w: number, h: number, sway: number, col: string, ol = 4) => {
     const pts: [number, number][] = [];
-    for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push([cx - w * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - u * 0.55) + sway * u * u, base - h * u]); }
-    for (let i = 10; i >= 0; i--) { const u = i / 10; pts.push([cx + w * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - u * 0.55) + sway * u * u, base - h * u]); }
-    p.poly(pts, col, 5);
+    for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push([cx - w * Math.sin(Math.PI * Math.min(1, u * 1.12)) * (1 - u * 0.6) + sway * u * u, base - h * u]); }
+    for (let i = 12; i >= 0; i--) { const u = i / 12; pts.push([cx + w * Math.sin(Math.PI * Math.min(1, u * 1.12)) * (1 - u * 0.6) + sway * u * u, base - h * u]); }
+    p.poly(pts, col, ol);
   };
-  const s1 = Math.sin(phase * Math.PI * 2 + seed) * 26, s2 = Math.sin(phase * Math.PI * 2 + seed + 2.1) * 20;
-  tongue(150, 292, 92, 252, s1, "#e8451f");
-  tongue(112, 292, 58, 188, s2, "#f07a1f");
-  tongue(188, 292, 54, 172, -s2, "#f07a1f");
-  tongue(150, 292, 52, 168, s1 * 0.7, "#f5b81f");
-  tongue(150, 292, 26, 96, s2 * 0.6, "#ffe98a");
+  const s = (k: number) => Math.sin(phase * Math.PI * 2 + seed * 1.7 + k) * 24;
+  tongue(150, 296, 104, 262, s(0), "#d93a14");
+  tongue(96, 296, 62, 196, s(2.1), "#e85d17");
+  tongue(206, 296, 58, 182, s(4.2), "#e85d17");
+  tongue(126, 296, 56, 214, s(1.1), "#f07a1f");
+  tongue(178, 296, 50, 196, s(3.3), "#f59a1f");
+  tongue(150, 296, 44, 158, s(0.6) * 0.8, "#f5b81f");
+  tongue(150, 296, 22, 92, s(2.8) * 0.6, "#ffedb0", 3);
 };
-const flame = (out: Stage, t: number, x: number, y: number, z: number, w: number, k = 1, seed = 0) => {
+const drawGlow = (p: Pen) => {
+  const g = p.g.createRadialGradient(150, 190, 8, 150, 190, 148);
+  g.addColorStop(0, "rgba(255,166,60,0.55)");
+  g.addColorStop(0.45, "rgba(255,110,40,0.28)");
+  g.addColorStop(1, "rgba(255,90,30,0)");
+  p.g.fillStyle = g;
+  p.g.fillRect(0, 0, 300, 300);
+};
+/** hangus tak beraturan (billboard/flat): bercak bergerigi hitam-cokelat + abu */
+const drawChar = (p: Pen, seed: number) => {
+  const blobPts2: [number, number][] = [];
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const w = 0.5 + 0.62 * Math.abs(Math.sin(seed * 12.9 + i * 2.39));
+    blobPts2.push([150 + Math.cos(a) * 132 * w, 150 + Math.sin(a) * 96 * w]);
+  }
+  p.poly(blobPts2, "#2b211b", 5);
+  for (let i = 0; i < 9; i++) {
+    const x = 80 + ((i * 53 + seed * 31) % 140), y = 95 + ((i * 37 + seed * 17) % 105);
+    p.ell(x, y, 13 + (i % 3) * 7, 8 + (i % 2) * 5, i % 2 ? "#57453a" : "#17100c", 0);
+  }
+};
+const flame = (out: Stage, t: number, x: number, y: number, z: number, w: number, k = 1, seed = 0, char = true) => {
   if (k <= 0.03) return;
-  const ph = q((t * 2.6 + seed * 0.37) % 1, 24);
+  const ph = q((t * 2.7 + seed * 0.37) % 1, 24);
+  // glow di belakang api (bloom emissive terbantu), hangus di pangkal
+  out.fx.push({ key: "glow", cw: 300, ch: 300, draw: drawGlow, x, y: y + 0.42 * w * k, z: z - 0.04, w: w * 1.75 * k, h: w * 1.75 * k, soft: true });
+  if (char) out.fx.push({ key: `char${seed}`, cw: 300, ch: 300, draw: (p) => drawChar(p, seed + 2), x, y: y + 0.02, z, w: w * 0.95, h: w * 0.62, flat: true, rot: seed * 0.7 });
   out.fx.push({ key: `flame${seed}|${ph}`, cw: 300, ch: 300, draw: (p) => drawFlame(p, ph, seed), x, y: y + 0.5 * w * k, z, w: w * (0.55 + 0.45 * k), h: w * k });
 };
-const drawSmoke = (p: Pen, t: number) => {
-  for (let i = 0; i < 6; i++) {
-    const a = (160 + i * 55) * Math.PI / 180, d = 26 + 62 * t, r = (40 + 22 * (i % 2)) * (1 - 0.45 * t);
-    p.ell(150 + d * Math.cos(a), 165 + d * 0.42 * Math.sin(a), r, r * 0.78, `rgba(96,92,104,${(0.34 * (1 - t)).toFixed(3)})`, 0);
+const drawSmoke = (p: Pen, t: number, steam = false) => {
+  for (let i = 0; i < 7; i++) {
+    const a = (150 + i * 52) * Math.PI / 180, d = 24 + 66 * t, r = (38 + 24 * (i % 2)) * (1 - 0.4 * t);
+    p.ell(150 + d * Math.cos(a), 168 + d * 0.4 * Math.sin(a), r, r * 0.76,
+      steam ? `rgba(245,250,252,${(0.5 * (1 - t)).toFixed(3)})` : `rgba(82,78,92,${(0.38 * (1 - t)).toFixed(3)})`, 0);
   }
 };
-const smoke = (out: Stage, t: number, x: number, y: number, z: number, n = 3, k = 1) => {
+const smoke = (out: Stage, t: number, x: number, y: number, z: number, n = 3, k = 1, steam = false) => {
   for (let i = 0; i < n; i++) {
-    const u = ((t * 0.32 + i / n) % 1);
+    const u = (t * (steam ? 0.5 : 0.3) + i / n) % 1;
     const ph = q(u, 20);
-    out.fx.push({ key: `puff${ph}`, cw: 300, ch: 300, draw: (p) => drawSmoke(p, ph), x: x + Math.sin(u * 5 + i) * 0.14, y: y + u * 1.15, z, w: (0.5 + u * 0.9) * k, h: (0.5 + u * 0.9) * k, soft: true });
+    out.fx.push({ key: `${steam ? "steam" : "puff"}${ph}`, cw: 300, ch: 300, draw: (p) => drawSmoke(p, ph, steam),
+      x: x + Math.sin(u * 5 + i) * 0.13, y: y + u * (steam ? 0.85 : 1.2), z, w: (0.45 + u * 0.95) * k, h: (0.45 + u * 0.95) * k, soft: true });
   }
+};
+/** berkas senter: segitiga gradasi dari ujung senter TEPAT ke subjek */
+const drawBeam = (p: Pen) => {
+  const g = p.g.createLinearGradient(0, 100, 400, 100);
+  g.addColorStop(0, "rgba(255,240,170,0.85)");
+  g.addColorStop(1, "rgba(255,230,150,0.16)");
+  p.g.fillStyle = g;
+  p.g.beginPath();
+  p.g.moveTo(2, 100); p.g.lineTo(398, 26); p.g.lineTo(398, 174); p.g.closePath(); p.g.fill();
+  p.ell(392, 100, 26, 72, "rgba(255,246,190,0.5)", 0);
+};
+const beam = (out: Stage, from: V3, to: V3) => {
+  const dx = to[0] - from[0], dy = to[1] - from[1];
+  const len = Math.hypot(dx, dy);
+  out.fx.push({ key: "beam", cw: 400, ch: 200, draw: drawBeam,
+    x: (from[0] + to[0]) / 2, y: (from[1] + to[1]) / 2, z: (from[2] + to[2]) / 2 + 0.03,
+    w: len, h: Math.min(0.85, 0.3 + len * 0.22), rot: Math.atan2(dy, dx), soft: true });
+};
+/** air partikel melengkung dari bibir ember/corong TEPAT ke titik api/tanaman */
+const drawDrop = (p: Pen) => { p.ell(30, 30, 17, 21, "rgba(127,196,232,0.92)", 3); p.ell(24, 22, 6, 8, "rgba(255,255,255,0.85)", 0); };
+const waterArc = (out: Stage, t: number, from: V3, to: V3, k = 1) => {
+  if (k <= 0.03) return;
+  const n = 16;
+  for (let i = 0; i < n; i++) {
+    const u = (i / n + t * 1.15) % 1;
+    const x = from[0] + (to[0] - from[0]) * u;
+    const y = from[1] + (to[1] - from[1]) * u + Math.sin(u * Math.PI) * 0.34 * k;
+    const z = from[2] + (to[2] - from[2]) * u;
+    const s = (0.055 + 0.05 * u) * k;
+    out.fx.push({ key: "drop", cw: 60, ch: 60, draw: drawDrop, x, y, z: z + 0.05, w: s, h: s * 1.25, soft: true });
+  }
+  // cipratan di titik kena
+  const ph = q((t * 2.2) % 1, 16);
+  out.fx.push({ key: `splash${ph}`, cw: 300, ch: 200, draw: (p) => {
+    for (let i = 0; i < 11; i++) {
+      const a = Math.PI * (0.12 + (i / 10) * 0.76);
+      const d = 34 + 92 * ph * (0.55 + 0.45 * Math.sin(i * 2.7));
+      p.ell(150 + Math.cos(a) * d, 168 - Math.sin(a) * d * 0.82, 10 - ph * 4, 13 - ph * 5, `rgba(150,214,245,${(0.95 - ph * 0.55).toFixed(2)})`, 2);
+    }
+    p.ell(150, 172, 62 + ph * 46, 15, "rgba(127,196,232,0.55)", 0);
+  }, x: to[0], y: to[1] + 0.16, z: to[2] + 0.06, w: 0.85 * k, h: 0.57 * k, soft: true });
+};
+/** label in-scene pendek (papan/nama alat/angka kunci baris) */
+const label = (out: Stage, text: string, x: number, y: number, z: number, w = 1.5, col = "#241726", bg = "#fff6da") => {
+  const key = `label|${text}|${col}|${bg}`;
+  out.fx.push({ key, cw: 640, ch: 170, draw: (p) => {
+    const g = p.g;
+    g.fillStyle = bg; g.strokeStyle = "#241726"; g.lineWidth = 9;
+    g.beginPath(); g.roundRect(10, 10, 620, 150, 34); g.fill(); g.stroke();
+    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = `900 ${text.length > 14 ? 58 : text.length > 9 ? 72 : 88}px Poppins, Arial, sans-serif`;
+    g.fillText(text, 320, 88);
+  }, x, y, z, w, h: w * (170 / 640) });
+};
+const mark = (out: Stage, kind: "check" | "cross" | "q", x: number, y: number, z: number, s = 0.55) => {
+  out.fx.push({ key: `mark${kind}`, cw: 200, ch: 200, draw: (p) => {
+    if (kind === "check") {
+      p.ell(100, 100, 84, 84, "#2f9e5f", 7);
+      p.stroke([[52, 104], [86, 138], [150, 62]], 20, "#ffffff");
+    } else if (kind === "cross") {
+      p.ell(100, 100, 84, 84, "#e2453c", 7);
+      p.stroke([[62, 62], [138, 138]], 20, "#ffffff");
+      p.stroke([[138, 62], [62, 138]], 20, "#ffffff");
+    } else {
+      p.ell(100, 100, 84, 84, "#ffd23a", 7);
+      const g = p.g; g.fillStyle = "#241726"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "900 128px Poppins, Arial, sans-serif"; g.fillText("?", 100, 106);
+    }
+  }, x, y, z, w: s, h: s });
+};
+/** gelembung gas naik dari titik asal (retakan/sampel) */
+const bubbles = (out: Stage, t: number, x: number, y: number, z: number, n = 7, rise = 1.1, k = 1) => {
+  for (let i = 0; i < n; i++) {
+    const u = (t * 0.42 + i / n) % 1;
+    const s = (0.09 + 0.1 * u) * k;
+    out.fx.push({ key: "bubble", cw: 100, ch: 100, draw: (p) => {
+      p.ell(50, 50, 38, 38, "rgba(168,220,245,0.4)", 5);
+      p.ell(36, 34, 11, 8, "rgba(255,255,255,0.9)", 0);
+    }, x: x + Math.sin(u * 7 + i * 2.1) * 0.12, y: y + u * rise, z, w: s, h: s, soft: true });
+  }
+};
+/** cincin radius di tanah (aerial pemetaan) */
+const ringFlat = (out: Stage, x: number, y: number, z: number, r: number, col = "#ffd23a") => {
+  out.fx.push({ key: `ring${col}`, cw: 400, ch: 400, draw: (p) => {
+    p.arc(200, 200, 182, 182, 0, 360, 13, col);
+    p.arc(200, 200, 182, 182, 0, 360, 4, "#241726");
+  }, x, y, z, w: r * 2, h: r * 2, flat: true, soft: true });
+};
+/** grafik FTIR tepat di layar mesin; puncak PVC / label hidrogen */
+const ftirGraph = (out: Stage, mode: "scan" | "pvc" | "h2" | "cross", x: number, y: number, z: number, u: number) => {
+  const ph = mode === "scan" ? q(u, 12) : 1;
+  out.fx.push({ key: `ftir${mode}${ph}`, cw: 420, ch: 300, draw: (p) => {
+    const g = p.g;
+    g.fillStyle = "#16242f"; g.fillRect(0, 0, 420, 300);
+    g.strokeStyle = "rgba(127,196,232,0.35)"; g.lineWidth = 2;
+    for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(44, i * 52); g.lineTo(396, i * 52); g.stroke(); }
+    g.strokeStyle = "#7fc4e8"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(44, 24); g.lineTo(44, 252); g.lineTo(396, 252); g.stroke();
+    const peak = (cx: number, h: number, w: number, col: string) => {
+      g.strokeStyle = col; g.lineWidth = 7; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(cx - w, 252); g.lineTo(cx, 252 - h); g.lineTo(cx + w, 252); g.stroke();
+    };
+    const reveal = mode === "scan" ? ph : 1;
+    peak(120, 90 * reveal, 34, "#7fc4e8");
+    peak(215, 205 * reveal, 40, mode === "pvc" || mode === "cross" ? "#ffd23a" : "#7fc4e8");
+    peak(312, 130 * reveal, 36, "#7fc4e8");
+    g.textAlign = "center"; g.textBaseline = "middle";
+    if (mode === "pvc" || mode === "cross") {
+      g.fillStyle = "#ffd23a"; g.font = "900 54px Poppins, Arial, sans-serif";
+      g.fillText("PVC", 215, 34);
+    }
+    if (mode === "h2" || mode === "cross") {
+      g.fillStyle = "#ff9a8a"; g.font = "900 40px Poppins, Arial, sans-serif";
+      g.fillText("HIDROGEN?", 215, 282);
+    }
+    if (mode === "cross") {
+      g.strokeStyle = "#e2453c"; g.lineWidth = 11; g.lineCap = "round";
+      g.beginPath(); g.moveTo(105, 258); g.lineTo(325, 262); g.stroke();
+    }
+    if (mode === "scan") {
+      g.fillStyle = "#bfe3f5"; g.font = "900 42px Poppins, Arial, sans-serif";
+      g.fillText("FTIR", 215, 34);
+    }
+  }, x, y, z, w: 0.68, h: 0.49 });
+};
+/** georadar: badan + roda di atas tanah, gagang ke tangan peneliti pendorong */
+const georadar = (out: Stage, x: number, z: number, dir: 1 | -1, t: number) => {
+  const ph = q((t * 1.6) % 1, 12);
+  out.fx.push({ key: `georadar${ph}`, cw: 520, ch: 340, draw: (p) => {
+    // gagang miring ke kiri-atas (ke tangan), badan kotak, layar, roda
+    p.band([[196, 128], [52, 36]], "#37404d", 13, 3, "round");
+    p.band([[52, 36], [118, 30]], "#37404d", 13, 3, "round");
+    p.poly([[190, 118], [392, 118], [412, 238], [176, 238]], "#f08a2c", 7);
+    p.poly([[222, 136], [330, 136], [338, 196], [216, 196]], "#16242f", 5);
+    // gelombang radar di layar + panah ke bawah (memindai tanah di bawahnya)
+    for (let i = 0; i < 3; i++) p.arc(277, 150, 26 + i * 24 + ph * 14, 16 + i * 13 + ph * 8, 18, 162, 6, "#7fc4e8");
+    p.poly([[258, 246], [296, 246], [277, 292]], "#ffd23a", 5);
+    for (const wx of [222, 368]) {
+      p.ell(wx, 272, 40, 40, "#2b2b33", 6);
+      p.ell(wx, 272, 15, 15, "#c9ccd2", 4);
+    }
+    p.ell(295, 128, 9, 9, "#e2453c", 3);
+  }, x, y: 0.52, z, w: 1.55 * dir, h: 1.02 });
+};
+/** sendok sampel: gagang dari tangan, ujung tepat di residu */
+const spoon = (out: Stage, from: V3, to: V3) => {
+  const dx = to[0] - from[0], dy = to[1] - from[1];
+  const len = Math.hypot(dx, dy);
+  out.fx.push({ key: "spoon", cw: 400, ch: 120, draw: (p) => {
+    p.band([[18, 60], [330, 60]], "#7d848c", 13, 3, "round");
+    p.ell(362, 60, 34, 22, "#c9ccd2", 5);
+    p.ell(362, 56, 22, 13, "#33261e", 0);
+  }, x: (from[0] + to[0]) / 2, y: (from[1] + to[1]) / 2, z: (from[2] + to[2]) / 2 + 0.05,
+    w: len, h: len * 0.3, rot: Math.atan2(dy, dx) });
 };
 
-/** staging per shot; t = detik global. Semua tokoh BERAKSI mengikuti baris naskah. */
+/** staging per beat; peta 1:1 baris naskah -> adegan (lihat laporan).
+ *  Tokoh selalu samping/3-4 menghadap subjek baris itu, bukan barisan ke kamera. */
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light;
   findSun(cam, SUN);
   const f = Math.round(t * FPS);
+  const { lf, u } = beatLocal(f);
+  const flick = 0.82 + 0.18 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
+  void lf;
+
   if (id === 1) {
-    // kasur kiri terbakar; suami mundur kaget menyorot senter; istri masuk dari kanan bawa ember lalu menyiram
-    const flare = 0.75 + 0.25 * Math.sin(t * 7) * Math.sin(t * 3.1);
-    const pour = smooth((f - 96) / 18) * (1 - smooth((f - 138) / 12));
-    const douse = smooth((f - 104) / 34);
-    flame(out, t, -1.4, 0.66, -0.85, 1.15, flare * (1 - 0.72 * douse), 1);
-    flame(out, t, -0.95, 0.66, -0.7, 0.8, flare * (1 - 0.8 * douse), 2);
-    smoke(out, t, -1.4, 1.5, -0.9, 3, 0.8 + douse * 0.7);
-    const recoil = Math.sin(Math.PI * clamp01((f - 6) / 30)) * 0.16;
-    addPerson(out, cam, { i: 11, o: SUAMI, okey: "suami" }, -0.4 + recoil, 0, 0.15,
-      { mode: "stand", expr: f < 70 ? "shock" : "nervous", prop: "senter", facing: -1, look: -1, tilt: -4 + Math.sin(t * 2.2) * 1.2, headTilt: -3, blink: lidAt(t, 11) }, 1.02, true);
-    const enter = smooth((f - 26) / 48);
-    const ix = 2.3 - 1.75 * enter, walking = f > 26 && f < 80;
-    addPerson(out, cam, { i: 12, o: ISTRI, okey: "istri" }, ix, walking ? Math.abs(Math.sin(t * 9)) * 0.035 : 0, 0.05,
-      { mode: walking ? "stroll" : "stand", phase: (t * 1.9) % 1, expr: f < 96 ? "nervous" : "stern", prop: ["ember", q(pour, 24)], facing: -1, look: -1, tilt: walking ? -3 : -5 * pour, blink: lidAt(t, 12) }, 0.98);
+    // Baris 1 HOOK: api kasur; suami kiri-depan senter->api, istri masuk kanan
+    // bawa ember lalu MENYIRAM api kasur: air kena api, api mengecil + steam.
+    const pour = ramp(u, 0.52, 0.14) * (1 - ramp(u, 0.9, 0.1));
+    const douse = ramp(u, 0.58, 0.34);
+    flame(out, t, -1.42, 0.66, -0.85, 1.2, flick * (1 - 0.68 * douse), 1);
+    flame(out, t, -0.95, 0.66, -0.68, 0.82, flick * (1 - 0.78 * douse), 2);
+    smoke(out, t, -1.35, 1.55, -0.9, 3, 0.85);
+    if (pour > 0.05) smoke(out, t, -1.3, 0.95, -0.75, 3, 0.75, true);
+    suami(out, cam, -2.28, 0.95, { mode: "stand", expr: u < 0.6 ? "shock" : "nervous", prop: "senter", facing: 1, look: 1, tilt: 4 + Math.sin(t * 2.4) * 1.1, headTilt: 2, blink: lidAt(t, 11) }, 0.98);
+    beam(out, [-1.88, 0.96, 0.95], [-1.42, 0.82, -0.8]);
+    const enter = ramp(u, 0.1, 0.34);
+    const ix = 1.55 - 1.5 * enter;
+    const walking = u > 0.1 && u < 0.46;
+    istri(out, cam, ix, 0.12, { mode: walking ? "stroll" : "stand", phase: (t * 1.9) % 1, expr: pour > 0.1 ? "stern" : "nervous",
+      prop: ["ember", q(pour, 24)], facing: -1, look: -1, tilt: walking ? -3 : -6 * pour, blink: lidAt(t, 12) }, 0.98);
+    if (pour > 0.03) waterArc(out, t, [ix - 0.14, 0.98, 0.12], [-1.32, 0.78, -0.78], pour);
   } else if (id === 2) {
-    // sofa kanan menyala, gorden jendela belakang ikut hangus; suami-istri mundur ke kiri, api berpindah titik
-    const local = f - 150;
-    const sofaK = 0.55 + 0.45 * smooth(local / 40);
-    const curtainK = smooth((local - 62) / 30);
-    flame(out, t, 1.55, 0.6, -1.15, 0.95, sofaK * (1 - 0.25 * curtainK), 3);
-    flame(out, t, 2.15, 0.6, -1.05, 0.75, sofaK * 0.85, 4);
-    flame(out, t, 1.12, 1.42, -2.35, 0.8, curtainK, 5);
-    smoke(out, t, 1.7, 1.7, -1.2, 3, 1);
-    if (curtainK > 0.1) smoke(out, t, 1.12, 2.5, -2.4, 2, 0.7);
-    const back = smooth(local / 55) * 0.35;
-    addPerson(out, cam, { i: 11, o: SUAMI, okey: "suami" }, -0.3 - back * 0.6, 0, 0.3,
-      { mode: "stand", expr: "shock", prop: "senter", facing: 1, look: 1, tilt: -3 + Math.sin(t * 2.6) * 1.4, blink: lidAt(t, 11) }, 1.0);
-    addPerson(out, cam, { i: 12, o: ISTRI, okey: "istri" }, -1.02 - back * 0.4, 0, 0.55,
-      { mode: "stand", expr: "nervous", prop: ["ember", 0], facing: 1, look: 1, tilt: -2, blink: lidAt(t, 12) }, 0.96);
-  } else {
-    // wide rumah warga; peneliti memeriksa tanah halaman dgn kaca pembesar, suami-istri di teras
-    const local = f - 300;
-    const bend = smooth((local - 55) / 35);
-    addPerson(out, cam, { i: 13, o: PENELITI, okey: "peneliti" }, 1.15, 0, 2.6,
-      { mode: "stand", expr: bend > 0.5 ? "stern" : "neutral", prop: "kaca", facing: -1, look: -1, tilt: -9 * bend + Math.sin(t * 1.8) * 0.8, headTilt: -6 * bend, blink: lidAt(t, 13) }, 1.0, true);
-    addPerson(out, cam, { i: 11, o: SUAMI, okey: "suami" }, -1.5, 0.28, 0.9,
-      { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: Math.sin(t * 1.5) * 1.0, blink: lidAt(t, 11) }, 0.97);
-    addPerson(out, cam, { i: 12, o: ISTRI, okey: "istri" }, -2.35, 0.28, 0.95,
-      { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: Math.sin(t * 1.3 + 1) * 0.9, blink: lidAt(t, 12) }, 0.94);
-    // bekas bakaran di tanah dekat peneliti + asap tipis
-    smoke(out, t, 0.55, 0.35, 2.75, 2, 0.45);
+    // Baris 2: sofa menyala lalu gorden hangus; senter suami -> sofa, istri
+    // ember turun menatap gorden saat api berpindah ke gorden.
+    const sofaK = 0.55 + 0.45 * ramp(u, 0, 0.3);
+    const curtainK = ramp(u, 0.48, 0.26);
+    flame(out, t, 1.62, 0.56, -1.12, 0.98, sofaK * flick * (1 - 0.3 * curtainK), 3);
+    flame(out, t, 2.22, 0.56, -1.0, 0.76, sofaK * 0.85 * flick, 4);
+    flame(out, t, 1.14, 1.38, -2.38, 0.82, curtainK * flick, 5, false);
+    smoke(out, t, 1.8, 1.55, -1.15, 3, 1);
+    if (curtainK > 0.1) smoke(out, t, 1.14, 2.35, -2.4, 2, 0.7);
+    const back = ramp(u, 0.45, 0.4) * 0.3;
+    suami(out, cam, 0.08 - back, 0.42, { mode: "stand", expr: "shock", prop: "senter", facing: 1, look: 1, tilt: 3.5 + Math.sin(t * 2.6) * 1.2, blink: lidAt(t, 11) }, 1.0);
+    beam(out, [0.48 - back, 0.98, 0.42], [1.66, 0.78, -1.05]);
+    istri(out, cam, -0.92 - back * 0.6, 0.6, { mode: "stand", expr: "nervous", prop: ["ember", 0], facing: 1, look: 1, tilt: 2.5, headTilt: -4 * curtainK, blink: lidAt(t, 12) }, 0.96);
+  } else if (id === 3) {
+    // Baris 3: wide rumah warga Seyegan; peneliti jalan masuk gerbang menuju
+    // rumah, suami-istri di teras menghadap peneliti; papan SEYEGAN.
+    const walk = ramp(u, 0.05, 0.8);
+    const px = 3.4 - 1.7 * walk, pz = 6.4 - 2.5 * walk;
+    peneliti(out, cam, px, pz, { mode: "stroll", phase: (t * 1.8) % 1, expr: "neutral", prop: "sampel", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 13) }, 0.98, true);
+    suami(out, cam, -1.55, 1.05, { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: 2 + Math.sin(t * 1.5), blink: lidAt(t, 11) }, 0.97, false, 0.28);
+    istri(out, cam, -2.35, 1.1, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 1.5 + Math.sin(t * 1.3 + 1), blink: lidAt(t, 12) }, 0.94, false, 0.28);
+    label(out, "SEYEGAN, SLEMAN", -3.1, 1.62, 5.55, 2.3);
+    smoke(out, t, 1.8, 2.7, 0.2, 2, 0.55);
+  } else if (id === 4) {
+    // Baris 4: Jumat malam api pertama; suami duduk tepi kasur terbangun
+    // menatap api kecil yang membesar, istri masuk bawa ember, jam dinding.
+    const grow = 0.3 + 0.7 * ramp(u, 0.15, 0.55);
+    flame(out, t, -1.72, 0.66, -0.92, 1.05, grow * flick, 6);
+    smoke(out, t, -1.72, 1.45, -0.95, 3, 0.8);
+    suami(out, cam, -0.82, -0.28, { mode: "sit", expr: u < 0.45 ? "dazed" : "shock", facing: -1, look: -1, tilt: -5 - 3 * ramp(u, 0.4, 0.3), headTilt: -3, blink: lidAt(t, 11) }, 0.98, true, 0.6);
+    const enter = ramp(u, 0.35, 0.4);
+    const ix = 1.7 - 1.05 * enter;
+    istri(out, cam, ix, 0.35, { mode: u > 0.35 && u < 0.78 ? "stroll" : "stand", phase: (t * 1.9) % 1, expr: "shock",
+      prop: ["ember", 0], facing: -1, look: -1, tilt: -3, blink: lidAt(t, 12) }, 0.97);
+    label(out, "JUMAT MALAM • 22 MEI", 0.55, 3.35, -2.45, 2.5);
+  } else if (id === 5) {
+    // Baris 5: titik api berpindah kasur -> tikar -> sofa -> gorden; suami
+    // berputar, berkas senter SELALU tepat di titik api yang sedang menyala.
+    const spots: V3[] = [[-1.5, 0.78, -0.85], [1.9, 0.22, 1.05], [1.75, 0.72, -1.1], [1.14, 1.62, -2.38]];
+    const idx = Math.min(3, Math.floor(u * 4));
+    const local = u * 4 - idx;
+    const k = ramp(local, 0, 0.22) * (1 - ramp(local, 0.82, 0.18) * 0.75);
+    const sp = spots[idx];
+    flame(out, t, sp[0], sp[1] - 0.12, sp[2], idx === 1 ? 0.72 : 0.9, k * flick, 7 + idx, idx !== 3);
+    smoke(out, t, sp[0], sp[1] + 0.75, sp[2], 2, 0.75);
+    const dir = sp[0] < 0 ? -1 : 1;
+    suami(out, cam, -0.15, 0.55, { mode: "stand", expr: "shock", prop: "senter", facing: dir as -1 | 1, look: dir as -1 | 1,
+      tilt: dir * 4 + Math.sin(t * 3) * 1.2, blink: lidAt(t, 11) }, 1.0, dir < 0);
+    beam(out, [-0.15 + dir * 0.4, 0.98, 0.55], sp);
+    istri(out, cam, -1.15, 0.95, { mode: "stand", expr: "nervous", prop: ["ember", 0], facing: dir as -1 | 1, look: dir as -1 | 1, tilt: dir * 2.5, blink: lidAt(t, 12) }, 0.95);
+  } else if (id === 6) {
+    // Baris 6: 57 titik — bekas hangus bermunculan di dinding/lantai, suami
+    // menghitung dgn clipboard menunjuk bekas, label 57 TITIK API.
+    const n = 2 + Math.floor(ramp(u, 0.05, 0.8) * 6);
+    const patches: [number, number, number][] = [
+      [-2.3, 1.7, -2.5], [-1.2, 2.3, -2.5], [0.1, 1.55, -2.5], [2.2, 1.9, -2.5],
+      [-1.9, 0.03, 0.45], [0.35, 0.03, -1.7], [1.95, 0.03, 0.1], [-0.5, 2.75, -2.5],
+    ];
+    patches.slice(0, n).forEach(([x, y, z], i) => {
+      const flat = y < 0.1;
+      out.fx.push({ key: `charpatch${i}`, cw: 300, ch: 300, draw: (p) => drawChar(p, i + 4),
+        x, y: flat ? y : y, z, w: 0.62, h: flat ? 0.45 : 0.5, flat, rot: i * 0.8 });
+    });
+    flame(out, t, -1.45, 0.66, -0.85, 0.62, 0.55 * flick, 12);
+    suami(out, cam, 0.85, 0.35, { mode: "stand", expr: "stern", prop: "clipboard", facing: -1, look: -1, tilt: -3, headTilt: -2 + Math.sin(t * 2.2) * 1.6, blink: lidAt(t, 11) }, 1.0, true);
+    istri(out, cam, 1.75, 0.75, { mode: "stand", expr: "nervous", prop: "tunjuk", facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 12) }, 0.95, true);
+    const count = Math.round(9 + ramp(u, 0.1, 0.75) * 48);
+    label(out, `${count} TITIK API`, -1.15, 3.3, -2.4, 2.35, "#b82a14");
+  } else if (id === 7) {
+    // Baris 7: kain/tikar/kasur terbakar — istri menyiram api TIKAR (air kena
+    // api tikar, mengecil+steam), kamera pan ke kasur hangus + kain kursi.
+    const pour = ramp(u, 0.08, 0.16) * (1 - ramp(u, 0.52, 0.14));
+    const douse = ramp(u, 0.16, 0.38);
+    flame(out, t, 1.92, 0.06, 1.08, 0.78, flick * (1 - 0.75 * douse), 13);
+    flame(out, t, -2.44, 0.82, 1.0, 0.55, 0.7 * flick * ramp(u, 0.45, 0.3), 14, false);
+    flame(out, t, -1.5, 0.66, -0.85, 0.7, 0.6 * flick * ramp(u, 0.55, 0.3), 15);
+    smoke(out, t, 1.92, 0.75, 1.05, 2, 0.7);
+    if (pour > 0.05) smoke(out, t, 1.92, 0.35, 1.08, 3, 0.7, true);
+    smoke(out, t, -1.6, 1.4, -0.9, 2, 0.7);
+    istri(out, cam, 0.92, 1.25, { mode: "stand", expr: "stern", prop: ["ember", q(pour, 24)], facing: 1, look: 1, tilt: 6 * pour + 2, blink: lidAt(t, 12) }, 0.98, true);
+    if (pour > 0.03) waterArc(out, t, [1.06, 0.98, 1.22], [1.92, 0.18, 1.08], pour);
+    suami(out, cam, -0.35, 0.75, { mode: "stand", expr: "nervous", prop: "senter", facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 11) }, 0.98, true);
+    beam(out, [-0.75, 0.96, 0.75], [-1.5, 0.8, -0.8]);
+  } else if (id === 8) {
+    // Baris 8: rumah tetangga bersih — asap hanya dari rumah utama; tetangga
+    // beraktivitas normal (menyiram tanaman, air kena tanaman).
+    smoke(out, t, 1.8, 2.75, 0.2, 3, 0.8);
+    flame(out, t, 1.8, 1.72, 0.55, 0.5, 0.65 * flick, 16, false);
+    tetanggaL(out, cam, -6.4, 3.4, { mode: "stand", expr: "smile", prop: "siram", facing: 1, look: 1, tilt: 3 + Math.sin(t * 1.8) * 1.4, blink: lidAt(t, 17) }, 0.98);
+    waterArc(out, t, [-5.98, 0.84, 3.4], [-5.35, 0.28, 3.55], 0.85);
+    // tanaman yang disiram
+    out.fx.push({ key: "plant", cw: 200, ch: 200, draw: (p) => {
+      p.poly([[62, 196], [138, 196], [126, 138], [74, 138]], "#b5653f", 6);
+      for (const [x, y, r] of [[100, 92, 44], [66, 116, 30], [134, 116, 30], [100, 58, 30]] as const) p.ell(x, y, r, r * 0.85, "#5d8a52", 5);
+    }, x: -5.35, y: 0.32, z: 3.55, w: 0.66, h: 0.66 });
+    tetanggaP(out, cam, 6.6, 3.1, { mode: "stroll", phase: (t * 1.6) % 1, expr: "smile", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 18) }, 0.95);
+    suami(out, cam, -1.55, 1.05, { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 11) }, 0.95, false, 0.28);
+    istri(out, cam, -2.35, 1.1, { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: 1.5, blink: lidAt(t, 12) }, 0.92, false, 0.28);
+    mark(out, "check", -10.5, 5.1, -3.4, 0.95);
+    mark(out, "check", 10.5, 5.1, -4.4, 0.95);
+  } else if (id === 9) {
+    // Baris 9: warga bertanya gas bawah tanah? — warga menunjuk retakan tanah,
+    // gelembung tanda tanya naik dari retakan yang ditunjuk.
+    warga(out, cam, -1.5, 3.3, { mode: "stand", expr: "nervous", prop: "tunjuk", facing: 1, look: 1, tilt: 4, headTilt: 3, blink: lidAt(t, 19) }, 1.0);
+    tetanggaL(out, cam, 2.35, 3.55, { mode: "stand", expr: "nervous", facing: -1, look: -1, tilt: -3 + Math.sin(t * 1.7), blink: lidAt(t, 17) }, 0.97, true);
+    tetanggaP(out, cam, 3.25, 3.0, { mode: "stand", expr: "nervous", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 18) }, 0.94, true);
+    suami(out, cam, -2.5, 2.6, { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
+    bubbles(out, t, 0.42, 0.12, 3.35, 6, 0.95, 0.9);
+    mark(out, "q", 0.42, 1.62 + Math.sin(t * 2.4) * 0.06, 3.35, 0.62);
+    label(out, "GAS DARI TANAH?", 0.42, 2.55, 3.3, 2.3, "#7a4a12");
+  } else if (id === 10) {
+    // Baris 10: dugaan rembesan gas — penampang: gelembung naik lewat retakan
+    // menembus lantai ke jendela api rumah (visual dugaan, label DUGAAN).
+    bubbles(out, t, 0.75, -0.7, 0.25, 8, 2.9, 1.15);
+    bubbles(out, t, -0.35, 1.5, 0.25, 5, 1.5, 0.95);
+    flame(out, t, -0.12, 3.85, 0.35, 0.72, 0.85 * flick, 17, false);
+    smoke(out, t, -0.12, 4.75, 0.3, 2, 0.6);
+    label(out, "DUGAAN: GAS NAIK", -3.9, 0.55, 0.4, 2.7, "#7a4a12");
+    mark(out, "q", 4.6, 3.9, 0.3, 0.7);
+  } else if (id === 11) {
+    // Baris 11: tim UGM memeriksa berminggu-minggu — 3 peneliti beraksi beda:
+    // georadar di tanah, meter di retakan, clipboard mencatat; kalender label.
+    const gx = -1.9 + ramp(u, 0, 0.9) * 1.5;
+    peneliti(out, cam, gx, 3.15, { mode: "stroll", phase: (t * 1.7) % 1, expr: "stern", prop: "dorong", facing: 1, look: 1, tilt: 5, blink: lidAt(t, 13) }, 0.98);
+    georadar(out, gx + 0.85, 3.15, 1, t);
+    penelitiP(out, cam, 1.55, 2.75, { mode: "stand", expr: "stern", prop: "meter", facing: -1, look: -1, tilt: -6, headTilt: -4, blink: lidAt(t, 14) }, 0.96, true);
+    ketua(out, cam, 3.15, 3.3, { mode: "stand", expr: "neutral", prop: "clipboard", facing: -1, look: -1, tilt: -2.5, headTilt: Math.sin(t * 1.9) * 2, blink: lidAt(t, 15) }, 1.0, true);
+    suami(out, cam, -1.55, 1.05, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 11) }, 0.94, false, 0.28);
+    istri(out, cam, -2.35, 1.1, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 1.5, blink: lidAt(t, 12) }, 0.91, false, 0.28);
+    label(out, "TIM UGM • BERMINGGU-MINGGU", 0.3, 4.35, 1.2, 3.6, "#1f4a7a");
+  } else if (id === 12) {
+    // Baris 12: ukur gas (probe meter tepat di retakan), medan EM (loop antena
+    // mengarah dinding rumah), georadar memindai tanah di atas retakan.
+    penelitiP(out, cam, 1.35, 3.0, { mode: "stand", expr: "stern", prop: "meter", facing: -1, look: -1, tilt: -7, headTilt: -5, blink: lidAt(t, 14) }, 0.98, true);
+    // probe di (1.35-0.42, 0.62) -> sorot titik retakan di bawahnya
+    mark(out, "q", 0.93, 0.32, 3.15, 0.34);
+    peneliti(out, cam, -2.15, 2.5, { mode: "stand", expr: "stern", prop: "antena", facing: -1, look: -1, tilt: -4, blink: lidAt(t, 13) }, 0.98, true);
+    // gelombang EM dari loop antena ke dinding rumah
+    for (let i = 0; i < 3; i++) {
+      const ph = (t * 0.9 + i / 3) % 1;
+      out.fx.push({ key: `emwave${q(ph, 12)}`, cw: 200, ch: 200, draw: (p) => {
+        p.arc(100, 100, 34 + ph * 52, 34 + ph * 52, 130, 230, 7, `rgba(63,111,181,${(0.85 - ph * 0.6).toFixed(2)})`);
+      }, x: -2.75 - ph * 0.55, y: 0.95, z: 2.2, w: 0.75, h: 0.75, soft: true });
+    }
+    const gx = 3.1 - ramp(u, 0, 0.9) * 1.4;
+    ketua(out, cam, gx, 3.85, { mode: "stroll", phase: (t * 1.7) % 1, expr: "stern", prop: "dorong", facing: -1, look: -1, tilt: -5, blink: lidAt(t, 15) }, 0.98, true);
+    georadar(out, gx - 0.85, 3.85, -1, t);
+    label(out, "GAS • ELEKTROMAGNETIK • GEORADAR", 0.1, 4.2, 1.0, 4.1, "#1f4a7a");
+  } else if (id === 13) {
+    // Baris 13: pemetaan radius 200 m — aerial kampung, cincin radius membesar
+    // dari rumah utama, titik ukur peneliti di jalan, label RADIUS 200 m.
+    const r = 3.5 + ramp(u, 0.05, 0.8) * 10.5;
+    ringFlat(out, 0, 0.06, -0.8, r);
+    ringFlat(out, 0, 0.05, -0.8, r * 0.62, "#7fc4e8");
+    peneliti(out, cam, -6.5, 8.6, { mode: "stand", expr: "stern", prop: "meter", facing: 1, look: 1, tilt: 5, blink: lidAt(t, 13) }, 0.95);
+    penelitiP(out, cam, 6.8, 8.2, { mode: "stand", expr: "stern", prop: "clipboard", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 14) }, 0.92, true);
+    ketua(out, cam, 0.6, 4.6, { mode: "stand", expr: "stern", prop: "tunjuk", facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 15) }, 0.95, true);
+    smoke(out, t, 1.8, 3.0, 0.2, 2, 0.7);
+    label(out, "RADIUS 200 METER", 0, 6.4, -6.5, 4.4, "#1f4a7a");
+  }
+  else if (id === 14) {
+    // Baris 14: api hanya di rumah itu — titik api+asap rumah utama, tanda cek
+    // bersih di rumah tetangga, ketua menunjuk rumah utama.
+    flame(out, t, 1.8, 1.72, 0.55, 0.62, 0.8 * flick, 18, false);
+    smoke(out, t, 1.8, 2.85, 0.2, 3, 0.85);
+    mark(out, "check", -10.5, 5.2, -3.4, 1.05);
+    mark(out, "check", 10.5, 5.2, -4.4, 1.05);
+    mark(out, "check", -13, 5.4, -10.4, 1.0);
+    mark(out, "check", 13, 5.4, -10.4, 1.0);
+    ketua(out, cam, 3.6, 5.2, { mode: "stand", expr: "stern", prop: "tunjuk", facing: -1, look: -1, tilt: -4, blink: lidAt(t, 15) }, 0.97, true);
+    penelitiP(out, cam, 4.7, 5.6, { mode: "stand", expr: "neutral", prop: "clipboard", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 14) }, 0.93, true);
+    label(out, "TETANGGA BERSIH", -7.6, 3.6, 2.5, 3.2, "#1e6e42");
+  } else if (id === 15) {
+    // Baris 15: retakan belasan meter tapi TIDAK berisi gas — garis ukur
+    // sepanjang retakan, kantong kosong diberi silang, nol gelembung.
+    const pts: [number, number][] = [[-0.75, 2.42], [-0.25, 1.55], [0.45, 1.05], [0.7, 0.25], [1.45, -0.35], [1.9, -1.25], [2.75, -1.8], [3.35, -2.65]];
+    const reveal = ramp(u, 0.05, 0.75);
+    pts.forEach(([x, y], i) => {
+      if (i / (pts.length - 1) > reveal) return;
+      out.fx.push({ key: "measuredot", cw: 80, ch: 80, draw: (p) => p.ell(40, 40, 26, 26, "#ffd23a", 6),
+        x: x + 0.42, y: y + 0.3, z: 0.3, w: 0.3, h: 0.3 });
+    });
+    mark(out, "cross", 3.7, -2.8, 0.45, 0.85);
+    label(out, "RETAKAN BELASAN METER", -3.6, -0.6, 0.4, 3.9, "#5a3a12");
+    label(out, "TIDAK ADA GAS", 3.7, -1.55, 0.45, 2.6, "#b82a14");
+  } else if (id === 16) {
+    // Baris 16: gas tak menyala suhu ruang — probe meter tepat di bekas hangus
+    // lantai, layar nol, tanda silang di gelembung, label 0 / SUHU RUANG.
+    penelitiP(out, cam, 1.05, 0.55, { mode: "stand", expr: "stern", prop: "meter", facing: -1, look: -1, tilt: -8, headTilt: -6, blink: lidAt(t, 14) }, 1.0, true);
+    // probe di (0.63, 0.62) mengarah bekas hangus lantai (0.35,-1.7)-> titik ukur dekat
+    out.fx.push({ key: "charpatch16", cw: 300, ch: 300, draw: (p) => drawChar(p, 8),
+      x: 0.45, y: 0.03, z: -0.35, w: 0.85, h: 0.6, flat: true, rot: 0.5 });
+    label(out, "0", 0.35, 1.28, -0.2, 0.62, "#b82a14");
+    bubbles(out, t, 0.45, 0.15, -0.3, 4, 0.55, 0.7);
+    mark(out, "cross", 0.45, 0.95, -0.25, 0.42);
+    ketua(out, cam, 2.05, 0.95, { mode: "stand", expr: "neutral", prop: "clipboard", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 15) }, 0.98, true);
+    label(out, "SUHU RUANG: TIDAK MENYALA", -0.9, 2.95, -2.35, 3.4, "#1f4a7a");
+  } else if (id === 17) {
+    // Baris 17: ketua tim Pak Alvin memastikan bukan gas — ketua bicara
+    // menghadap suami-istri, gelembung gas dicoret silang di sampingnya.
+    ketua(out, cam, 0.55, 2.35, { mode: "stand", expr: "stern", prop: "clipboard", facing: -1, look: -1,
+      tilt: -3 + Math.sin(t * 2.1) * 1.3, headTilt: Math.sin(t * 2.1) * 2.2, blink: lidAt(t, 15) }, 1.03, true);
+    suami(out, cam, -1.35, 2.1, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2.5, headTilt: Math.sin(t * 1.6) * 1.6, blink: lidAt(t, 11) }, 0.98);
+    istri(out, cam, -2.2, 2.35, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 12) }, 0.94);
+    bubbles(out, t, 1.85, 0.55, 2.5, 5, 1.15, 0.95);
+    mark(out, "cross", 1.85, 1.75, 2.55, 0.66);
+    label(out, "BUKAN REMBESAN GAS ALAM", 0.2, 3.75, 1.0, 4.0, "#b82a14");
+  } else if (id === 18) {
+    // Baris 18: residu dibawa ke lab — sendok tepat menyendok residu hangus
+    // kasur ke wadah sampel, lalu peneliti jalan membawa wadah keluar frame.
+    const scoop = ramp(u, 0.08, 0.34);
+    const carry = ramp(u, 0.55, 0.4);
+    out.fx.push({ key: "charpatch18", cw: 300, ch: 300, draw: (p) => drawChar(p, 3),
+      x: -1.42, y: 0.7, z: -0.8, w: 0.95, h: 0.5, flat: true, rot: 0.4 });
+    smoke(out, t, -1.42, 1.05, -0.85, 2, 0.45);
+    if (carry < 0.05) {
+      peneliti(out, cam, -0.28, 0.25, { mode: "stand", expr: "stern", prop: "tunjuk", facing: -1, look: -1,
+        tilt: -7 * scoop - 2, headTilt: -5 * scoop, blink: lidAt(t, 13) }, 1.0, true);
+      // tangan tunjuk di (-0.68,1.2); sendok dari tangan ke residu kasur
+      spoon(out, [-0.68, 1.18, 0.25], [-1.42 + 0.25 * (1 - scoop), 0.78 + 0.3 * scoop, -0.72]);
+      penelitiP(out, cam, 0.75, 0.55, { mode: "stand", expr: "neutral", prop: "sampel", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 14) }, 0.95, true);
+    } else {
+      const px = -0.28 + carry * 2.5, pz = 0.25 + carry * 0.9;
+      peneliti(out, cam, px, pz, { mode: "stroll", phase: (t * 1.9) % 1, expr: "stern", prop: "sampel", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 13) }, 1.0);
+      penelitiP(out, cam, 0.75 + carry * 1.1, 0.55 + carry * 0.5, { mode: "stroll", phase: (t * 1.8) % 1, expr: "neutral", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 14) }, 0.95);
+    }
+    label(out, "RESIDU BEKAS BAKARAN", -1.35, 2.5, -1.9, 3.1, "#5a3a12");
+  } else if (id === 19) {
+    // Baris 19: FTIR ketemu resin PVC — nampan residu masuk slot FTIR, layar
+    // memindai lalu puncak PVC menyala; peneliti menunjuk layar.
+    const insert = ramp(u, 0.08, 0.34);
+    const trayX = 0.05 + insert * 0.62;
+    out.fx.push({ key: "tray19", cw: 300, ch: 160, draw: (p) => {
+      p.poly([[24, 104], [276, 104], [252, 142], [48, 142]], "#c9ccd2", 6);
+      p.ell(150, 96, 74, 30, "#2b211b", 5);
+      p.ell(118, 88, 26, 15, "#57453a", 0);
+    }, x: trayX, y: 1.24, z: -0.78, w: 0.62, h: 0.33 });
+    ftirGraph(out, u < 0.55 ? "scan" : "pvc", 1.33, 1.66, -0.86, ramp(u, 0.3, 0.35));
+    peneliti(out, cam, -0.55, 0.15, { mode: "stand", expr: "stern", prop: u < 0.5 ? "tunjuk" : "tunjuk", facing: 1, look: 1,
+      tilt: 5 - 2 * insert, headTilt: 2, blink: lidAt(t, 13) }, 1.0);
+    penelitiP(out, cam, 2.25, 0.35, { mode: "stand", expr: u > 0.6 ? "shock" : "neutral", prop: "clipboard", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 14) }, 0.94, true);
+    label(out, "FTIR", 1.12, 2.42, -1.5, 1.15, "#1f4a7a");
+  } else if (id === 20) {
+    // Baris 20: PVC mudah terbakar — strip PVC di nampan menyala saat disentuh
+    // api kecil, peneliti kaca pembesar tepat di atas residu nampan.
+    const ignite = ramp(u, 0.3, 0.22);
+    flame(out, t, -0.62, 1.12, -1.18, 0.52, ignite * flick, 19, false);
+    smoke(out, t, -0.62, 1.65, -1.2, 2, 0.5);
+    // korek/api sumber kecil menyentuh ujung strip PVC sebelum menyala
+    if (u < 0.42) flame(out, t, -0.28, 1.1, -1.3, 0.3, (1 - ramp(u, 0.34, 0.08)) * flick, 20, false);
+    peneliti(out, cam, 0.62, -0.05, { mode: "stand", expr: "stern", prop: "kaca", facing: -1, look: -1,
+      tilt: -6, headTilt: -5, blink: lidAt(t, 13) }, 1.0, true);
+    // lensa di (0.62-0.28, 1.38)=(0.34,1.38); residu diperbesar di dalam lensa
+    out.fx.push({ key: "lensres", cw: 160, ch: 160, draw: (p) => {
+      p.ell(80, 84, 52, 40, "#2b211b", 5);
+      p.ell(62, 72, 17, 12, "#57453a", 0);
+      p.ell(98, 94, 13, 10, "#6e5a4a", 0);
+    }, x: 0.34, y: 1.36, z: 0.02, w: 0.21, h: 0.21, soft: true });
+    penelitiP(out, cam, -1.85, 0.25, { mode: "stand", expr: "nervous", prop: "clipboard", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 14) }, 0.94);
+    label(out, "RESIN PVC MUDAH TERBAKAR", -0.55, 2.75, -2.2, 3.7, "#b82a14");
+  } else if (id === 21) {
+    // Baris 21: gas PVC terbaca hidrogen — gelembung dari sampel menyala naik
+    // ke sensor FTIR, layar menampilkan HIDROGEN?, peneliti menunjuk layar.
+    flame(out, t, -0.05, 1.12, -1.25, 0.5, 0.85 * flick, 21, false);
+    bubbles(out, t, 0.12, 1.45, -1.1, 7, 0.85, 0.9);
+    ftirGraph(out, u < 0.35 ? "scan" : "h2", 1.33, 1.66, -0.86, ramp(u, 0.05, 0.3));
+    peneliti(out, cam, 0.35, 0.25, { mode: "stand", expr: "shock", prop: "tunjuk", facing: 1, look: 1, tilt: 4, headTilt: 2, blink: lidAt(t, 13) }, 1.0);
+    ketua(out, cam, 2.3, 0.45, { mode: "stand", expr: "stern", prop: "clipboard", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 15) }, 0.97, true);
+    label(out, "TERBACA: HIDROGEN?", 0.75, 2.8, -2.2, 3.3, "#b85a14");
+  } else if (id === 22) {
+    // Baris 22: keliru baca alat — label hidrogen di layar dicoret, puncak PVC
+    // yang benar; ketua geleng menunjuk grafik PVC.
+    ftirGraph(out, "cross", 1.33, 1.66, -0.86, 1);
+    ketua(out, cam, 0.15, 0.3, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1,
+      tilt: 4, headTilt: Math.sin(t * 3.4) * 4.5, blink: lidAt(t, 15) }, 1.02);
+    peneliti(out, cam, -1.25, 0.55, { mode: "stand", expr: "relief", prop: "clipboard", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 13) }, 0.96);
+    mark(out, "cross", 2.05, 2.25, -1.3, 0.55);
+    label(out, "KELIRU BACA ALAT UKUR", 0.55, 3.0, -2.25, 3.6, "#b82a14");
+  } else if (id === 23) {
+    // Baris 23: pemantik belum ketemu — interior senyap, senter menyorot bekas
+    // hangus KOSONG (nol api), tanda tanya, ember turun.
+    out.fx.push({ key: "charpatch23", cw: 300, ch: 300, draw: (p) => drawChar(p, 6),
+      x: -1.42, y: 0.7, z: -0.8, w: 1.0, h: 0.52, flat: true, rot: 0.3 });
+    smoke(out, t, -1.42, 0.95, -0.85, 2, 0.4);
+    suami(out, cam, -0.15, 0.45, { mode: "stand", expr: "nervous", prop: "senter", facing: -1, look: -1, tilt: -4, headTilt: -3, blink: lidAt(t, 11) }, 1.0, true);
+    beam(out, [-0.55, 0.96, 0.45], [-1.42, 0.76, -0.78]);
+    istri(out, cam, 0.85, 0.7, { mode: "stand", expr: "nervous", prop: ["ember", 0], facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 12) }, 0.96);
+    mark(out, "q", -1.42, 1.85 + Math.sin(t * 2.2) * 0.05, -0.9, 0.6);
+    label(out, "PEMANTIKNYA BELUM KETEMU", -0.55, 3.15, -2.4, 3.8, "#5a3a6e");
+  } else if (id === 24) {
+    // Baris 24: serah terima ke BPBD — ketua menyerahkan map+wadah sampel,
+    // tangan petugas BPBD menerima tepat di map; keluarga menyaksikan samping.
+    const hand = ramp(u, 0.25, 0.35);
+    ketua(out, cam, -0.55, 2.5, { mode: "stand", expr: "neutral", prop: "clipboard", facing: 1, look: 1,
+      tilt: 3 + 2 * hand, blink: lidAt(t, 15) }, 1.02);
+    bpbd(out, cam, 0.95, 2.5, { mode: "stand", expr: "neutral", prop: hand > 0.55 ? "sampel" : "tunjuk", facing: -1, look: -1,
+      tilt: -3.5, blink: lidAt(t, 16) }, 1.0, true);
+    suami(out, cam, -1.95, 2.15, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
+    istri(out, cam, -2.75, 2.4, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 12) }, 0.93);
+    label(out, "DISERAHKAN KE BPBD SLEMAN", 0.15, 3.85, 0.9, 4.2, "#b84a12");
+  } else if (id === 25) {
+    // Baris 25 penutup: wide rumah sore -> glide ke peneliti kaca pembesar
+    // tepat di atas nampan residu meja teras; keluarga menghadap peneliti.
+    peneliti(out, cam, 1.55, 2.75, { mode: "stand", expr: "stern", prop: "kaca", facing: -1, look: -1,
+      tilt: -7, headTilt: -6, blink: lidAt(t, 13) }, 0.98, true);
+    // lensa di (1.55-0.28*0.98, 1.38*0.98)=(1.28,1.35); nampan residu meja di
+    // (0.72,1.21) — residu diperbesar digambar di dalam lensa, garis pandang
+    // peneliti->lensa->nampan segaris di layar saat kamera mendekat.
+    out.fx.push({ key: "lensres25", cw: 160, ch: 160, draw: (p) => {
+      p.ell(80, 84, 52, 40, "#2b211b", 5);
+      p.ell(62, 72, 17, 12, "#57453a", 0);
+      p.ell(98, 94, 13, 10, "#6e5a4a", 0);
+    }, x: 1.28, y: 1.33, z: 2.82, w: 0.21, h: 0.21, soft: true });
+    suami(out, cam, -1.55, 1.05, { mode: "stand", expr: "relief", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 11) }, 0.96, false, 0.28);
+    istri(out, cam, -2.35, 1.1, { mode: "stand", expr: "relief", facing: 1, look: 1, tilt: 1.5, blink: lidAt(t, 12) }, 0.93, false, 0.28);
+    smoke(out, t, 1.8, 2.8, 0.2, 2, 0.4);
+    if (u > 0.55) label(out, "JEJAKNYA DI RESIDU BAKARAN", 0.35, 3.3, 0.9, 4.0, "#5a3a12");
   }
   return out;
 };
