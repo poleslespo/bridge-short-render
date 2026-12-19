@@ -493,8 +493,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     flame(out, t, -0.95, 0.66, -0.68, 0.82, flick * (1 - 0.78 * douse), 2);
     smoke(out, t, -1.35, 1.55, -0.9, 3, 0.85);
     if (pour > 0.05) smoke(out, t, -1.3, 0.95, -0.75, 3, 0.75, true);
-    suami(out, cam, -1.72, 0.6, { mode: "stand", expr: u < 0.6 ? "shock" : "nervous", prop: "senter", facing: 1, look: 1, tilt: 4 + Math.sin(t * 2.4) * 1.1, headTilt: 2, blink: lidAt(t, 11) }, 0.98);
-    beam(out, [-1.32, 0.96, 0.6], [-1.42, 0.82, -0.8]);
+    suami(out, cam, -1.55, 0.6, { mode: "stand", expr: u < 0.6 ? "shock" : "nervous", prop: "senter", facing: 1, look: 1, tilt: 4 + Math.sin(t * 2.4) * 1.1, headTilt: 2, blink: lidAt(t, 11) }, 0.98);
+    beam(out, [-1.15, 0.96, 0.6], [-1.42, 0.82, -0.8]);
     const enter = ramp(u, 0.1, 0.34);
     const ix = 1.3 - 1.25 * enter;
     const walking = u > 0.1 && u < 0.46;
@@ -514,7 +514,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const back = ramp(u, 0.45, 0.4) * 0.3;
     suami(out, cam, 0.08 - back, 0.42, { mode: "stand", expr: "shock", prop: "senter", facing: 1, look: 1, tilt: 3.5 + Math.sin(t * 2.6) * 1.2, blink: lidAt(t, 11) }, 1.0);
     beam(out, [0.48 - back, 0.98, 0.42], [1.66, 0.78, -1.05]);
-    istri(out, cam, -0.55 - back * 0.6, 0.6, { mode: "stand", expr: "nervous", prop: ["ember", 0], facing: 1, look: 1, tilt: 2.5, headTilt: -4 * curtainK, blink: lidAt(t, 12) }, 0.96);
+    istri(out, cam, -0.35 - back * 0.6, 0.6, { mode: "stand", expr: "nervous", prop: ["ember", 0], facing: 1, look: 1, tilt: 2.5, headTilt: -4 * curtainK, blink: lidAt(t, 12) }, 0.96);
   } else if (id === 3) {
     // Baris 3: wide rumah warga Seyegan; peneliti jalan masuk gerbang menuju
     // rumah, suami-istri di teras menghadap peneliti; papan SEYEGAN.
@@ -536,7 +536,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const ix = 1.45 - 1.0 * enter;
     istri(out, cam, ix, 0.35, { mode: u > 0.35 && u < 0.78 ? "stroll" : "stand", phase: (t * 1.9) % 1, expr: "shock",
       prop: ["ember", 0], facing: -1, look: -1, tilt: -3, blink: lidAt(t, 12) }, 0.97);
-    label(out, "JUMAT MALAM • 22 MEI", -0.15, 3.05, -2.45, 1.7);
+    label(out, "JUMAT MALAM • 22 MEI", -0.4, 3.0, -2.45, 1.65);
   } else if (id === 5) {
     // Baris 5: titik api berpindah kasur -> tikar -> sofa -> gorden; suami
     // berputar, berkas senter SELALU tepat di titik api yang sedang menyala.
@@ -567,7 +567,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     });
     flame(out, t, -1.45, 0.66, -0.85, 0.62, 0.55 * flick, 12);
     suami(out, cam, 0.35, 0.2, { mode: "stand", expr: "stern", prop: "clipboard", facing: -1, look: -1, tilt: -3, headTilt: -2 + Math.sin(t * 2.2) * 1.6, blink: lidAt(t, 11) }, 1.0, true);
-    istri(out, cam, 1.0, 0.55, { mode: "stand", expr: "nervous", prop: "tunjuk", facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 12) }, 0.95, true);
+    istri(out, cam, 0.8, 0.55, { mode: "stand", expr: "nervous", prop: "tunjuk", facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 12) }, 0.95, true);
     const count = Math.round(9 + ramp(u, 0.1, 0.75) * 48);
     label(out, `${count} TITIK API`, -0.9, 3.12, -2.4, 1.9, "#b82a14");
   } else if (id === 7) {
@@ -605,10 +605,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 9) {
     // Baris 9: warga bertanya gas bawah tanah? — warga menunjuk retakan tanah,
     // gelembung tanda tanya naik dari retakan yang ditunjuk.
-    warga(out, cam, -0.95, 3.3, { mode: "stand", expr: "nervous", prop: "tunjuk", facing: 1, look: 1, tilt: 4, headTilt: 3, blink: lidAt(t, 19) }, 1.0);
+    warga(out, cam, -0.8, 3.3, { mode: "stand", expr: "nervous", prop: "tunjuk", facing: 1, look: 1, tilt: 4, headTilt: 3, blink: lidAt(t, 19) }, 1.0);
     tetanggaL(out, cam, 1.25, 3.55, { mode: "stand", expr: "nervous", facing: -1, look: -1, tilt: -3 + Math.sin(t * 1.7), blink: lidAt(t, 17) }, 0.97, true);
-    tetanggaP(out, cam, 1.9, 3.0, { mode: "stand", expr: "nervous", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 18) }, 0.94, true);
-    suami(out, cam, -1.6, 2.4, { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
+    tetanggaP(out, cam, 1.65, 3.0, { mode: "stand", expr: "nervous", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 18) }, 0.94, true);
+    suami(out, cam, -1.4, 2.4, { mode: "stand", expr: "nervous", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
     bubbles(out, t, 0.42, 0.12, 3.35, 6, 0.95, 0.9);
     mark(out, "q", 0.42, 1.62 + Math.sin(t * 2.4) * 0.06, 3.35, 0.62);
     label(out, "GAS DARI TANAH?", 0.3, 2.45, 3.3, 1.95, "#7a4a12");
@@ -619,7 +619,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     bubbles(out, t, -0.35, 1.5, 0.25, 5, 1.5, 0.95);
     flame(out, t, -0.12, 3.85, 0.35, 0.72, 0.85 * flick, 17, false);
     smoke(out, t, -0.12, 4.75, 0.3, 2, 0.6);
-    label(out, "DUGAAN: GAS NAIK", -2.0, 0.15, 0.4, 1.9, "#7a4a12");
+    label(out, "DUGAAN: GAS NAIK", -1.55, 0.15, 0.4, 1.85, "#7a4a12");
     mark(out, "q", 3.4, 3.7, 0.3, 0.7);
   } else if (id === 11) {
     // Baris 11: tim UGM memeriksa berminggu-minggu — 3 peneliti beraksi beda:
@@ -685,8 +685,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         x: x + 0.42, y: y + 0.3, z: 0.3, w: 0.3, h: 0.3 });
     });
     mark(out, "cross", 3.7, -2.8, 0.45, 0.85);
-    label(out, "RETAKAN BELASAN METER", -1.9, -0.55, 0.4, 1.95, "#5a3a12");
-    label(out, "TIDAK ADA GAS", 2.7, -1.45, 0.45, 1.55, "#b82a14");
+    label(out, "RETAKAN BELASAN METER", -1.45, -0.55, 0.4, 1.9, "#5a3a12");
+    label(out, "TIDAK ADA GAS", 2.25, -1.45, 0.45, 1.5, "#b82a14");
   } else if (id === 16) {
     // Baris 16: gas tak menyala suhu ruang — probe meter tepat di bekas hangus
     // lantai, layar nol, tanda silang di gelembung, label 0 / SUHU RUANG.
@@ -698,7 +698,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     bubbles(out, t, 0.45, 0.15, -0.3, 4, 0.55, 0.7);
     mark(out, "cross", 0.45, 0.95, -0.25, 0.42);
     ketua(out, cam, 1.55, 0.8, { mode: "stand", expr: "neutral", prop: "clipboard", facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 15) }, 0.98, true);
-    label(out, "SUHU RUANG: TIDAK MENYALA", -0.4, 2.72, -2.35, 1.75, "#1f4a7a");
+    label(out, "SUHU RUANG: TIDAK MENYALA", -0.25, 2.62, -2.35, 1.7, "#1f4a7a");
   } else if (id === 17) {
     // Baris 17: ketua tim Pak Alvin memastikan bukan gas — ketua bicara
     // menghadap suami-istri, gelembung gas dicoret silang di sampingnya.
@@ -724,11 +724,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       spoon(out, [-0.68, 1.18, 0.25], [-1.42 + 0.25 * (1 - scoop), 0.78 + 0.3 * scoop, -0.72]);
       penelitiP(out, cam, 0.55, 0.55, { mode: "stand", expr: "neutral", prop: "sampel", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 14) }, 0.95, true);
     } else {
-      const px = -0.45 + carry * 1.3, pz = 0.25 + carry * 0.6;
+      const px = -0.45 + carry * 1.05, pz = 0.25 + carry * 0.55;
       peneliti(out, cam, px, pz, { mode: "stroll", phase: (t * 1.9) % 1, expr: "stern", prop: "sampel", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 13) }, 1.0);
       penelitiP(out, cam, 0.55 + carry * 0.75, 0.55 + carry * 0.45, { mode: "stroll", phase: (t * 1.8) % 1, expr: "neutral", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 14) }, 0.95);
     }
-    label(out, "RESIDU BEKAS BAKARAN", -0.8, 2.32, -1.9, 1.75, "#5a3a12");
+    label(out, "RESIDU BEKAS BAKARAN", -0.95, 2.3, -1.9, 1.7, "#5a3a12");
   } else if (id === 19) {
     // Baris 19: FTIR ketemu resin PVC — nampan residu masuk slot FTIR, layar
     // memindai lalu puncak PVC menyala; peneliti menunjuk layar.
@@ -752,14 +752,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     smoke(out, t, -0.62, 1.65, -1.2, 2, 0.5);
     // korek/api sumber kecil menyentuh ujung strip PVC sebelum menyala
     if (u < 0.42) flame(out, t, -0.28, 1.1, -1.3, 0.3, (1 - ramp(u, 0.34, 0.08)) * flick, 20, false);
-    peneliti(out, cam, 0.25, -0.05, { mode: "stand", expr: "stern", prop: "kaca", facing: -1, look: -1,
+    peneliti(out, cam, 0.05, -0.05, { mode: "stand", expr: "stern", prop: "kaca", facing: -1, look: -1,
       tilt: -6, headTilt: -5, blink: lidAt(t, 13) }, 1.0, true);
     // lensa di (0.62-0.28, 1.38)=(0.34,1.38); residu diperbesar di dalam lensa
     out.fx.push({ key: "lensres", cw: 160, ch: 160, draw: (p) => {
       p.ell(80, 84, 52, 40, "#2b211b", 5);
       p.ell(62, 72, 17, 12, "#57453a", 0);
       p.ell(98, 94, 13, 10, "#6e5a4a", 0);
-    }, x: -0.03, y: 1.36, z: 0.02, w: 0.21, h: 0.21, soft: true });
+    }, x: -0.23, y: 1.36, z: 0.02, w: 0.21, h: 0.21, soft: true });
     penelitiP(out, cam, -1.55, 0.25, { mode: "stand", expr: "nervous", prop: "clipboard", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 14) }, 0.94);
     label(out, "RESIN PVC MUDAH TERBAKAR", -0.4, 2.58, -2.2, 1.8, "#b82a14");
   } else if (id === 21) {
@@ -790,7 +790,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     beam(out, [-0.55, 0.96, 0.45], [-1.42, 0.76, -0.78]);
     istri(out, cam, 0.5, 0.7, { mode: "stand", expr: "nervous", prop: ["ember", 0], facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 12) }, 0.96);
     mark(out, "q", -1.42, 1.85 + Math.sin(t * 2.2) * 0.05, -0.9, 0.6);
-    label(out, "PEMANTIKNYA BELUM KETEMU", -0.4, 2.95, -2.4, 1.9, "#5a3a6e");
+    label(out, "PEMANTIKNYA BELUM KETEMU", -0.55, 2.9, -2.4, 1.85, "#5a3a6e");
   } else if (id === 24) {
     // Baris 24: serah terima ke BPBD — ketua menyerahkan map+wadah sampel,
     // tangan petugas BPBD menerima tepat di map; keluarga menyaksikan samping.
@@ -799,13 +799,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 3 + 2 * hand, blink: lidAt(t, 15) }, 1.02);
     bpbd(out, cam, 0.85, 3.15, { mode: "stand", expr: "neutral", prop: hand > 0.55 ? "sampel" : "tunjuk", facing: -1, look: -1,
       tilt: -3.5, blink: lidAt(t, 16) }, 1.0, true);
-    suami(out, cam, -1.35, 2.7, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
-    istri(out, cam, -2.0, 2.9, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 12) }, 0.93);
+    suami(out, cam, -1.05, 2.7, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 11) }, 0.96);
+    istri(out, cam, -1.65, 2.9, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 12) }, 0.93);
     label(out, "DISERAHKAN KE BPBD SLEMAN", -0.15, 3.6, 0.9, 1.95, "#b84a12");
   } else if (id === 25) {
     // Baris 25 penutup: wide rumah sore -> glide ke peneliti kaca pembesar
     // tepat di atas nampan residu meja teras; keluarga menghadap peneliti.
-    peneliti(out, cam, 1.0, 2.8, { mode: "stand", expr: "stern", prop: "kaca", facing: -1, look: -1,
+    peneliti(out, cam, 0.85, 2.8, { mode: "stand", expr: "stern", prop: "kaca", facing: -1, look: -1,
       tilt: -7, headTilt: -6, blink: lidAt(t, 13) }, 0.98, true);
     // lensa di (1.55-0.28*0.98, 1.38*0.98)=(1.28,1.35); nampan residu meja di
     // (0.72,1.21) — residu diperbesar digambar di dalam lensa, garis pandang
@@ -814,7 +814,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       p.ell(80, 84, 52, 40, "#2b211b", 5);
       p.ell(62, 72, 17, 12, "#57453a", 0);
       p.ell(98, 94, 13, 10, "#6e5a4a", 0);
-    }, x: 0.73, y: 1.33, z: 2.87, w: 0.21, h: 0.21, soft: true });
+    }, x: 0.58, y: 1.33, z: 2.87, w: 0.21, h: 0.21, soft: true });
     suami(out, cam, -1.55, 1.05, { mode: "stand", expr: "relief", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 11) }, 0.96, false, 0.28);
     istri(out, cam, -2.35, 1.1, { mode: "stand", expr: "relief", facing: 1, look: 1, tilt: 1.5, blink: lidAt(t, 12) }, 0.93, false, 0.28);
     smoke(out, t, 1.8, 2.8, 0.2, 2, 0.4);
