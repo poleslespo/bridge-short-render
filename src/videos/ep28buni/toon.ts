@@ -527,14 +527,19 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
   type Arm = { pts: [P2, P2, P2]; front: boolean };
   const arms: Arm[] = [];
-  // CANGKUL dua tangan: gagang panjang, bilah BENAR sampai tanah di depan
-  // saat k=1 (ujung ~sole), terangkat overhead ke belakang saat k=0.
+  // CANGKUL dua tangan: bilah BENAR sampai tanah di depan saat k=1,
+  // terangkat overhead ke belakang saat k=0. Geometri v3 DIKUNCI di dalam
+  // kartu 600x1000 di SEMUA fase ayunan (termasuk tilt badan): gagang lama
+  // 1,55*HH membuat ujung keluar kartu kanan saat ayunan tengah dan bilah
+  // keluar bawah kartu saat menghujam (kepotong, keluhan 19 Des). Sekarang
+  // gagang 1,0*HH + jangkar tangan lebih ke tengah-rendah: bbox terhitung
+  // x 155..587, y 231..994 untuk k 0..1 (bilah tetap menyentuh tanah).
   const hoeK = Array.isArray(prop) && prop[0] === "cangkul" ? clamp(prop[1], 0, 1) : null;
   const hoe = hoeK === null ? null : (() => {
-    const th = rad(-118 + 178 * hoeK); // arah gagang: overhead-belakang -> depan-bawah
+    const th = rad(-112 + 162 * hoeK); // arah gagang: overhead-belakang -> depan-bawah
     const dir: P2 = [Math.cos(th), Math.sin(th)];
-    const up: P2 = lerp2([tcx + 0.5 * T.a, chin + 0.32 * HH], [tcx + 0.72 * T.a, chin + 1.12 * HH], hoeK);
-    const L = 1.55 * HH;
+    const up: P2 = lerp2([tcx + 0.15 * T.a, chin + 0.3 * HH], [tcx + 0.4 * T.a, chin + 1.45 * HH], hoeK);
+    const L = 1.0 * HH;
     const tip: P2 = [up[0] + dir[0] * L, up[1] + dir[1] * L];
     const low: P2 = [up[0] + dir[0] * L * 0.42, up[1] + dir[1] * L * 0.42];
     const butt: P2 = [up[0] - dir[0] * 0.16 * HH, up[1] - dir[1] * 0.16 * HH];
@@ -783,8 +788,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         const perp: P2 = [-dir[1], dir[0]];
         p.band([butt, tip], "#8a5a34", 6.5 * u, 1.8 * u, "round");
         p.stroke([[butt[0] + perp[0] * 2 * u, butt[1] + perp[1] * 2 * u], [tip[0] + perp[0] * 2 * u, tip[1] + perp[1] * 2 * u]], 2.2 * u, "rgba(255,226,180,0.55)");
-        // bilah lebar tegak lurus gagang di ujung, sisi tajam menghadap tanah
-        const bw = 30 * u, bd = 20 * u;
+        // bilah tegak lurus gagang di ujung, sisi tajam menghadap tanah;
+        // lebar dikecilkan (30->20u) supaya sudut bilah tidak keluar kartu
+        const bw = 20 * u, bd = 14 * u;
         const b0: P2 = [tip[0] - perp[0] * bw, tip[1] - perp[1] * bw];
         const b1: P2 = [tip[0] + perp[0] * bw, tip[1] + perp[1] * bw];
         const b2: P2 = [b1[0] + dir[0] * bd, b1[1] + dir[1] * bd];
