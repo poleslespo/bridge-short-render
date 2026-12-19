@@ -441,7 +441,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | "senter" | ["ember", number] | "kaca";
+export type Prop = null | "icecream" | "shako" | ["hammer", number] | "senter" | ["ember", number] | "kaca" | "meter" | "antena" | "clipboard" | "sampel" | "tunjuk" | "dorong" | "siram";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -546,6 +546,21 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "kaca") { // tangan kanan naik setinggi dada, kaca pembesar di depan wajah bawah
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.12 * T.a + 6 * u, S[1] + 0.38 * HH], [tcx + 0.72 * T.a, S[1] + 0.18 * HH]], front: true });
+    } else if (prop === "meter" || prop === "antena") { // tangan kanan maju ke bawah: ujung alat mengarah ke titik yang diukur
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.12 * T.a + 7 * u, S[1] + 0.44 * HH], [tcx + 1.22 * T.a + 14 * u, S[1] + 0.66 * HH]], front: true });
+    } else if (prop === "tunjuk") { // lengan kanan lurus menunjuk subjek (sejajar bahu, bukan ke atas)
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.35 * T.a + 10 * u, S[1] + 0.1 * HH], [tcx + 1.85 * T.a + 20 * u, S[1] + 0.16 * HH]], front: true });
+    } else if (prop === "clipboard" || prop === "sampel") { // dua tangan memegang di depan dada/perut
+      arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a - 3 * u, sh(-1)[1] + 0.46 * HH], [tcx - 0.38 * T.a, chin + 0.82 * HH]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.05 * T.a + 3 * u, sh(1)[1] + 0.46 * HH], [tcx + 0.38 * T.a, chin + 0.82 * HH]], front: true });
+    } else if (prop === "dorong") { // dua tangan maju ke bawah memegang gagang georadar
+      arms[0] = { pts: [sh(-1), [tcx - 0.95 * T.a, sh(-1)[1] + 0.4 * HH], [tcx + 0.55 * T.a, chin + 0.95 * HH]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.05 * T.a + 4 * u, sh(1)[1] + 0.42 * HH], [tcx + 0.85 * T.a, chin + 0.98 * HH]], front: true });
+    } else if (prop === "siram") { // tangan kanan memegang gembor menyiram ke depan-bawah
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.15 * T.a + 8 * u, S[1] + 0.42 * HH], [tcx + 1.3 * T.a + 16 * u, S[1] + 0.6 * HH]], front: true });
     } else if (Array.isArray(prop) && prop[0] === "ember") { // dua tangan memegang ember di depan perut; k=tuang
       const k = clamp(prop[1], 0, 1), lift = -k * 0.22 * HH, swayX = k * 14 * u;
       arms[0] = { pts: [sh(-1), [tcx - 1.1 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 0.42 * T.a + swayX, chin + 1.02 * HH + lift]], front: true };
@@ -610,12 +625,10 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.ell(hx, hy - 19 * u, 11 * u, 10 * u, "#f7c6d9", 2.2 * u);
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "senter") {
-      // berkas cahaya dulu (transparan), lalu badan senter miring ke bawah-kanan
-      const g = p.g; g.save(); g.globalAlpha = 0.5;
-      p.poly([[hx + 16 * u, hy + 10 * u], [hx + 185 * u, hy + 78 * u], [hx + 150 * u, hy + 158 * u]], "#ffe9a3", 0);
-      g.restore();
-      p.band([[hx - 6 * u, hy - 8 * u], [hx + 14 * u, hy + 8 * u]], "#37404d", 11 * u, 2 * u, "round");
-      p.ell(hx + 16 * u, hy + 10 * u, 8 * u, 6 * u, "#fff3b0", 2 * u, 0, 360, 38);
+      // badan senter saja; berkas cahaya digambar cast.ts di dunia supaya
+      // ujung berkas TEPAT mengenai subjek yang dibicarakan (audit target).
+      p.band([[hx - 7 * u, hy - 9 * u], [hx + 15 * u, hy + 9 * u]], "#37404d", 12 * u, 2 * u, "round");
+      p.ell(hx + 17 * u, hy + 11 * u, 8.5 * u, 6.5 * u, "#fff3b0", 2 * u, 0, 360, 38);
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "kaca") {
       // kaca pembesar: gagang ke tangan, cincin besar + kaca biru muda transparan
@@ -628,20 +641,74 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.stroke([[hx + 13 * u, hy - 53 * u], [hx + 24 * u, hy - 64 * u]], 3 * u, "#ffffff");
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop) && prop[0] === "ember") {
-      // ember hanya digambar sekali (di tangan kanan); tangan kiri cukup dot
+      // EMBER BULAT berpegangan: badan melengkung (bukan kotak), bibir elips,
+      // pegangan lengkung di atas, permukaan air terlihat. Air yang dituang
+      // digambar cast.ts sebagai partikel melengkung tepat ke api (bukan bilah).
       if (hx > 300) {
-        const k = clamp(prop[1], 0, 1), cx = hx - 37 * u, top = hy - 6 * u, bw = 78 * u, bh = 64 * u, tilt = -k * 0.45;
+        const k = clamp(prop[1], 0, 1), cx = hx - 37 * u, top = hy - 8 * u, bw = 84 * u, bh = 70 * u, tilt = -k * 0.5;
         const R = (pts: P2[]) => rotPts(pts, tilt, cx, top);
-        if (k > 0.15) { // air tumpah ke kanan-bawah saat menuang
-          const g = p.g; g.save(); g.globalAlpha = 0.75;
-          p.poly([[cx - bw / 2 + 4 * u, top + 2 * u], [cx - bw / 2 - 100 * u * k, top + 122 * u], [cx - bw / 2 - 52 * u * k, top + 134 * u], [cx - bw / 2 + 16 * u, top + 22 * u]], "#7fc4e8", 0);
-          g.restore();
-        }
-        p.poly(R([[cx - bw / 2, top], [cx + bw / 2, top], [cx + bw / 2 - 14 * u, top + bh], [cx - bw / 2 + 14 * u, top + bh]]), "#2f7fc4", 2.4 * u);
-        p.band(R([[cx - bw / 2 + 6 * u, top + bh * 0.45], [cx + bw / 2 - 6 * u, top + bh * 0.45]]), "#7fc4e8", 5 * u, 1.2 * u);
-        p.ell(...(R([[cx, top]])[0] as [number, number]), bw / 2, 8 * u, "#a8dcf5", 2.2 * u, 0, 360, (tilt * 180) / Math.PI);
-        p.arc(cx, top - 2 * u, bw / 2 - 4 * u, 26 * u, 180, 360, 3 * u, "#37404d");
+        // pegangan: lengkung dari bibir kiri ke kanan, terangkat saat menuang
+        const handle: P2[] = [];
+        for (let i = 0; i <= 16; i++) { const a = Math.PI * (i / 16); handle.push([cx - Math.cos(a) * (bw / 2 - 3 * u), top - Math.sin(a) * (30 * u) * (1 - k * 0.55)]); }
+        p.stroke(R(handle), 4.2 * u, "#37404d");
+        // badan bulat: sisi melengkung keluar lalu menyempit ke dasar elips
+        const body: P2[] = [];
+        for (let i = 0; i <= 12; i++) { const t = i / 12; body.push([cx - (bw / 2) * (1 - 0.22 * t * t) - Math.sin(t * Math.PI) * 4 * u, top + bh * t]); }
+        for (let i = 12; i >= 0; i--) { const t = i / 12; body.push([cx + (bw / 2) * (1 - 0.22 * t * t) + Math.sin(t * Math.PI) * 4 * u, top + bh * t]); }
+        p.poly(R(body), "#2f7fc4", 2.6 * u);
+        // garis air + highlight melengkung mengikuti badan
+        p.arc(...(R([[cx, top + bh * 0.42]])[0] as [number, number]), bw * 0.46, 9 * u, 15, 165, 5 * u, "#7fc4e8");
+        p.arc(...(R([[cx - bw * 0.18, top + bh * 0.5]])[0] as [number, number]), bw * 0.3, bh * 0.42, 95, 205, 4 * u, "rgba(255,255,255,0.55)");
+        // bibir + permukaan air elips
+        const lip = R([[cx, top]])[0] as [number, number];
+        p.ell(lip[0], lip[1], bw / 2, 10 * u, "#a8dcf5", 2.6 * u, 0, 360, (tilt * 180) / Math.PI);
+        p.ell(lip[0], lip[1], bw * 0.38, 6.5 * u, "#cdeffb", 0, 0, 360, (tilt * 180) / Math.PI);
       }
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "meter") {
+      // alat ukur gas: kotak kuning, layar, probe menjulur ke bawah-depan ke titik ukur
+      p.band([[hx + 8 * u, hy + 12 * u], [hx + 34 * u, hy + 52 * u]], "#37404d", 4.5 * u, 1.4 * u, "round");
+      p.dot(hx + 36 * u, hy + 55 * u, 4.5 * u, "#e2453c");
+      p.poly([[hx - 13 * u, hy - 20 * u], [hx + 15 * u, hy - 14 * u], [hx + 13 * u, hy + 16 * u], [hx - 15 * u, hy + 10 * u]], "#f2b81f", 2.4 * u);
+      p.poly([[hx - 8 * u, hy - 14 * u], [hx + 10 * u, hy - 10 * u], [hx + 9 * u, hy + 1 * u], [hx - 9 * u, hy - 3 * u]], "#bfe3f5", 1.8 * u);
+      p.dot(hx, hy + 7 * u, 3.5 * u, "#e2453c");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "antena") {
+      // alat ukur medan elektromagnetik: kotak + antena loop mengarah ke subjek
+      p.arc(hx + 34 * u, hy + 6 * u, 17 * u, 21 * u, 0, 360, 4.5 * u, "#37404d");
+      p.band([[hx + 10 * u, hy + 2 * u], [hx + 22 * u, hy + 4 * u]], "#37404d", 4 * u, 1.2 * u, "round");
+      p.poly([[hx - 14 * u, hy - 18 * u], [hx + 14 * u, hy - 18 * u], [hx + 14 * u, hy + 18 * u], [hx - 14 * u, hy + 18 * u]], "#3f6fb5", 2.4 * u);
+      p.poly([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u], [hx + 9 * u, hy], [hx - 9 * u, hy]], "#bfe3f5", 1.8 * u);
+      p.dot(hx, hy + 8 * u, 3.5 * u, "#ffd23a");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "clipboard") {
+      if (hx > 300) { // papan + kertas + jepit, digambar sekali di tengah
+        const cx = hx - 34 * u, cy = hy - 6 * u;
+        p.poly([[cx - 30 * u, cy - 42 * u], [cx + 30 * u, cy - 42 * u], [cx + 30 * u, cy + 44 * u], [cx - 30 * u, cy + 44 * u]], "#8a5a34", 2.4 * u);
+        p.poly([[cx - 24 * u, cy - 34 * u], [cx + 24 * u, cy - 34 * u], [cx + 24 * u, cy + 38 * u], [cx - 24 * u, cy + 38 * u]], "#f7f2e4", 1.6 * u);
+        p.poly([[cx - 11 * u, cy - 48 * u], [cx + 11 * u, cy - 48 * u], [cx + 11 * u, cy - 34 * u], [cx - 11 * u, cy - 34 * u]], "#7d848c", 1.8 * u);
+        for (let i = 0; i < 4; i++) p.stroke([[cx - 17 * u, cy - 18 * u + i * 13 * u], [cx + (i === 3 ? 4 : 17) * u, cy - 18 * u + i * 13 * u]], 3 * u, "#9aa4ae");
+        p.stroke([[cx - 14 * u, cy + 28 * u], [cx - 6 * u, cy + 36 * u], [cx + 14 * u, cy + 16 * u]], 4.5 * u, "#2f9e5f");
+      }
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "sampel") {
+      if (hx > 300) { // wadah sampel bening berisi residu hangus + tutup merah
+        const cx = hx - 34 * u, cy = hy - 2 * u;
+        p.poly([[cx - 19 * u, cy - 26 * u], [cx + 19 * u, cy - 26 * u], [cx + 16 * u, cy + 30 * u], [cx - 16 * u, cy + 30 * u]], "rgba(191,227,245,0.75)", 2.4 * u);
+        p.poly([[cx - 15 * u, cy + 8 * u], [cx + 15 * u, cy + 4 * u], [cx + 16 * u, cy + 30 * u], [cx - 16 * u, cy + 30 * u]], "#33261e", 0);
+        p.ell(cx - 6 * u, cy + 14 * u, 5 * u, 4 * u, "#57453a", 0);
+        p.ell(cx + 7 * u, cy + 20 * u, 4 * u, 3.5 * u, "#6e5a4a", 0);
+        p.poly([[cx - 21 * u, cy - 38 * u], [cx + 21 * u, cy - 38 * u], [cx + 21 * u, cy - 25 * u], [cx - 21 * u, cy - 25 * u]], "#e2453c", 2.2 * u);
+      }
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "siram") {
+      // gembor: badan bulat, corong panjang ke depan-bawah (air partikel dari cast.ts)
+      p.band([[hx + 12 * u, hy + 8 * u], [hx + 44 * u, hy + 30 * u]], "#2f9e5f", 7 * u, 1.8 * u, "round");
+      p.ell(hx + 48 * u, hy + 33 * u, 8 * u, 6 * u, "#2f9e5f", 2 * u, 0, 360, 35);
+      p.ell(hx, hy + 12 * u, 20 * u, 17 * u, "#3fae6a", 2.4 * u);
+      p.arc(hx - 2 * u, hy - 2 * u, 15 * u, 12 * u, 180, 360, 4 * u, "#237a45");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "tunjuk" || prop === "dorong") {
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop)) {
       const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));
