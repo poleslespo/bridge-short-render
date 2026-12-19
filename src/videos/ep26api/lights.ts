@@ -15,7 +15,7 @@ export type LightPreset = {
 export const LIGHTS: Record<"day" | "golden", LightPreset> = {
   day: {
     az: 75, el: 48,
-    lit: [1.62, 1.54, 1.36], shade: [0.44, 0.4, 0.42], lift: [0.07, 0.06, 0.08], lambert: 0.35, sideK: 0.84, term: 0.2,
+    lit: [1.5, 1.44, 1.3], shade: [0.52, 0.5, 0.54], lift: [0.09, 0.08, 0.1], lambert: 0.55, sideK: 0.88, term: 0.45,
     charTint: [1.0, 0.94, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.90, 0.96],
     blob: [0.62, 0.58, 0.58], actorShadow: false,
     top: "#3e7fd2", hor: "#b8d0ec", skyCurve: [0.0, 0.5, 0.6], fog: "#b8d0ec", fogNear: 25, fogFar: 300, sunDisc: "#000000",
@@ -49,7 +49,7 @@ export const LOOK: Record<"day" | "golden", WorldLook> = {
     water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
     cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
     bounce: [0, 0, 0],
-    sat: 1.08,
+    sat: 0.94,
   },
   golden: {
     // sunset, not dusk: #ffd08a horizon, peach/orange through ~10 deg, warm rose at 20, muted warm mauve only near the top
