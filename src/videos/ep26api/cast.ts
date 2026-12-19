@@ -355,20 +355,11 @@ const waterArc = (out: Stage, t: number, from: V3, to: V3, k = 1) => {
     p.ell(150, 172, 62 + ph * 46, 15, "rgba(127,196,232,0.55)", 0);
   }, x: to[0], y: to[1] + 0.16, z: to[2] + 0.06, w: 0.85 * k, h: 0.57 * k, soft: true });
 };
-/** label in-scene pendek (papan/nama alat/angka kunci baris) */
+/** v3 (perintah Rangga 19 Des): SEMUA label/tulisan atas in-scene DIHAPUS —
+ *  caption karaoke bawah saja. Fungsi dipertahankan sebagai no-op supaya
+ *  semua panggilan label(...) di beat tidak menggambar apa pun. */
 const label = (out: Stage, text: string, x: number, y: number, z: number, w = 1.5, col = "#241726", bg = "#fff6da") => {
-  const key = `label|${text}|${col}|${bg}`;
-  out.fx.push({ key, cw: 640, ch: 170, draw: (p) => {
-    const g = p.g;
-    g.fillStyle = bg; g.strokeStyle = "#241726"; g.lineWidth = 9;
-    g.beginPath(); g.roundRect(10, 10, 620, 150, 34); g.fill(); g.stroke();
-    g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle";
-    let fs = text.length > 14 ? 58 : text.length > 9 ? 72 : 88;
-    g.font = `900 ${fs}px Poppins, Arial, sans-serif`;
-    const tw = g.measureText(text).width;
-    if (tw > 572) { fs = Math.floor(fs * 572 / tw); g.font = `900 ${fs}px Poppins, Arial, sans-serif`; }
-    g.fillText(text, 320, 88);
-  }, x, y, z, w, h: w * (170 / 640) });
+  void out; void text; void x; void y; void z; void w; void col; void bg;
 };
 const mark = (out: Stage, kind: "check" | "cross" | "q", x: number, y: number, z: number, s = 0.55) => {
   out.fx.push({ key: `mark${kind}`, cw: 200, ch: 200, draw: (p) => {
@@ -422,22 +413,11 @@ const ftirGraph = (out: Stage, mode: "scan" | "pvc" | "h2" | "cross", x: number,
     peak(120, 90 * reveal, 34, "#7fc4e8");
     peak(215, 205 * reveal, 40, mode === "pvc" || mode === "cross" ? "#ffd23a" : "#7fc4e8");
     peak(312, 130 * reveal, 36, "#7fc4e8");
-    g.textAlign = "center"; g.textBaseline = "middle";
-    if (mode === "pvc" || mode === "cross") {
-      g.fillStyle = "#ffd23a"; g.font = "900 54px Poppins, Arial, sans-serif";
-      g.fillText("PVC", 215, 34);
-    }
-    if (mode === "h2" || mode === "cross") {
-      g.fillStyle = "#ff9a8a"; g.font = "900 40px Poppins, Arial, sans-serif";
-      g.fillText("HIDROGEN?", 215, 282);
-    }
+    // v3: tanpa tulisan di layar mesin (FTIR/PVC/HIDROGEN dihapus) —
+    // grafik puncak saja; puncak kuning = PVC, coretan merah = keliru baca.
     if (mode === "cross") {
       g.strokeStyle = "#e2453c"; g.lineWidth = 11; g.lineCap = "round";
       g.beginPath(); g.moveTo(105, 258); g.lineTo(325, 262); g.stroke();
-    }
-    if (mode === "scan") {
-      g.fillStyle = "#bfe3f5"; g.font = "900 42px Poppins, Arial, sans-serif";
-      g.fillText("FTIR", 215, 34);
     }
   }, x, y, z, w: 0.68, h: 0.49 });
 };
