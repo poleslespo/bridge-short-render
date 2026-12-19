@@ -94,7 +94,7 @@ const plasterTex = (key: string, base: string, stain: string) => rep(ctex(key, 5
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
   }
   for (let i = 0; i < 4200; i++) { g.fillStyle = `rgba(${stain},${0.05 + r() * 0.08})`; g.fillRect(r() * 512, r() * 512, 7, 4); }
-  for (let i = 0; i < 42; i++) { const x = r() * 512; g.fillStyle = `rgba(${stain},${0.10 + r() * 0.08})`; g.fillRect(x, r() * 280, 3 + r() * 9, 70 + r() * 190); }
+  for (let i = 0; i < 42; i++) { const x = r() * 512; g.fillStyle = `rgba(${stain},${0.05 + r() * 0.05})`; g.fillRect(x, r() * 280, 3 + r() * 9, 50 + r() * 120); }
   g.strokeStyle = `rgba(${stain},0.28)`; g.lineWidth = 1.6; // retak rambut
   for (let i = 0; i < 7; i++) { let x = r() * 512, y = r() * 200; g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 6; s++) { x += 14 - r() * 28; y += 22 + r() * 30; g.lineTo(x, y); } g.stroke(); }
   const gr = g.createLinearGradient(0, 380, 0, 512); gr.addColorStop(0, "rgba(88,68,46,0)"); gr.addColorStop(1, "rgba(88,68,46,0.34)");
@@ -124,7 +124,7 @@ const grassTex2 = () => rep(ctex("ep26grass2", 1024, 1024, (g, r) => {
     g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + lean, y - h); g.stroke();
   }
   for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(150,128,92,${0.15 + r() * 0.2})`; g.fillRect(r() * 1024, r() * 1024, 4, 3); }
-}), 10, 10);
+}), 2, 2);
 /** genteng tanah liat: baris+kolom tegas, variasi bakar, lumut tipis */
 const roofTex2 = () => rep(ctex("ep26roof2", 1024, 1024, (g, r) => {
   g.fillStyle = "#8f4f34"; g.fillRect(0, 0, 1024, 1024);
@@ -145,7 +145,7 @@ const roofTex2 = () => rep(ctex("ep26roof2", 1024, 1024, (g, r) => {
     g.fillStyle = "rgba(38,17,11,0.52)"; g.fillRect(0, y + RH - 8, 1024, 8);
   }
   for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(50,26,18,${0.05 + r() * 0.09})`; g.fillRect(r() * 1024, r() * 1024, 5, 3); }
-}), 3, 2);
+}), 1, 1);
 const ceramicTex = (key: string, a: string, b: string) => rep(ctex(key, 512, 512, (g, r) => {
   g.fillStyle = "#a99a84"; g.fillRect(0, 0, 512, 512);
   for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
@@ -437,7 +437,7 @@ export class World {
     b.add(jaggedDisc(0.2, 29), M("ep26residue", "#2b211b"), new THREE.Matrix4().makeTranslation(0.72, 1.21, 2.27));
     for (let x = -6; x <= 6; x += 0.85) if (Math.abs(x + 1.5) > 0.8) box(b, M("ep26fence", "#c9a86a"), x, 0, 5.6, x + 0.12, 0.85, 5.72);
     box(b, M("ep26fence2", "#b8935a"), -6.2, 0.55, 5.62, 6.2, 0.68, 5.7);
-    const trunk = MT("ep26trunk", barkTex()), leaf = MT("ep26leaf", leafTex()), leaf2 = M("ep26leaf2", "#66875a");
+    const trunk = MT("ep26trunk", barkTex()), leaf = lam("ep26leaf", () => ({ map: leafTex(), color: "#93a184" })), leaf2 = M("ep26leaf2", "#66875a");
     for (const [x, z, s] of [[-5.2, 1.5, 1.2], [6.4, 0.5, 1.4], [-7.5, -2, 1.6], [8, -3, 1.8], [4.8, 4.8, 0.7]] as const) {
       box(b, trunk, x - 0.13 * s, 0, z - 0.13 * s, x + 0.13 * s, 1.7 * s, z + 0.13 * s);
       const c1 = new THREE.SphereGeometry(1.15 * s, 14, 10);
@@ -497,7 +497,7 @@ export class World {
       const pot = new THREE.CylinderGeometry(0.17, 0.13, 0.3, 12);
       b.add(pot, M("ep26pot", "#a85f3f"), new THREE.Matrix4().makeTranslation(px2, 0.15, pz2));
       const bush = new THREE.SphereGeometry(0.27, 12, 9);
-      b.add(bush, MT("ep26bush", leafTex()), new THREE.Matrix4().compose(V(px2, 0.52, pz2), new THREE.Quaternion(), V(1, 0.82, 1)));
+      b.add(bush, lam("ep26bush", () => ({ map: leafTex(), color: "#8f9a80" })), new THREE.Matrix4().compose(V(px2, 0.52, pz2), new THREE.Quaternion(), V(1, 0.82, 1)));
     }
     box(b, M("ep26gutter", "#7d848c"), -3.95, 3.02, 0.86, 3.95, 3.14, 0.98);
     const down = new THREE.CylinderGeometry(0.045, 0.045, 3.0, 8);
@@ -539,19 +539,14 @@ export class World {
     // semak pagar + pot tambahan berderet di tepi teras
     for (let i = 0; i < 9; i++) {
       const sx = -5.6 + i * 1.35; if (Math.abs(sx + 1.5) < 0.9) continue;
-      const bush = new THREE.SphereGeometry(0.34 + (i % 3) * 0.07, 12, 9);
-      b.add(bush, MT("ep26hedge", leafTex()), new THREE.Matrix4().compose(V(sx, 0.34, 5.25), new THREE.Quaternion(), V(1.2, 0.85, 0.9)));
+      const bush = new THREE.SphereGeometry(0.25 + (i % 3) * 0.05, 12, 9);
+      b.add(bush, lam("ep26hedge", () => ({ map: leafTex(), color: "#8f9a80" })), new THREE.Matrix4().compose(V(sx, 0.26, 5.35), new THREE.Quaternion(), V(1.2, 0.85, 0.9)));
     }
     for (const [px2, pz2] of [[-2.2, 1.95], [1.55, 1.95], [-3.35, 1.0]] as const) {
       const pot = new THREE.CylinderGeometry(0.15, 0.11, 0.27, 12);
       b.add(pot, M("ep26pot2", "#96603f"), new THREE.Matrix4().makeTranslation(px2, 0.14, pz2));
       const bush = new THREE.SphereGeometry(0.24, 12, 9);
-      b.add(bush, MT("ep26bush2", leafTex()), new THREE.Matrix4().compose(V(px2, 0.46, pz2), new THREE.Quaternion(), V(1, 0.85, 1)));
-    }
-    // batu pijakan dari pagar ke jalan + rumput liar tepi jalan
-    for (let i = 0; i < 4; i++) {
-      const st = new THREE.CylinderGeometry(0.3, 0.34, 0.07, 10);
-      b.add(st, MT("ep26step", concreteTex("ep26conc2", "#b8ae9a")), new THREE.Matrix4().makeTranslation(-1.45 + (i % 2) * 0.22 - 0.11, 0.035, 6.15 + i * 0.42));
+      b.add(bush, lam("ep26bush2", () => ({ map: leafTex(), color: "#8f9a80" })), new THREE.Matrix4().compose(V(px2, 0.46, pz2), new THREE.Quaternion(), V(1, 0.85, 1)));
     }
     b.build(this.exterior);
     // awan kartun
