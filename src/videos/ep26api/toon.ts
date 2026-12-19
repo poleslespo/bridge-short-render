@@ -441,7 +441,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | "senter" | ["ember", number] | "kaca" | "meter" | "antena" | "clipboard" | "sampel" | "tunjuk" | "dorong" | "siram";
+export type Prop = null | "icecream" | "shako" | ["hammer", number] | "senter" | ["ember", number] | "kaca" | "meter" | "antena" | "clipboard" | "sampel" | "tunjuk" | "dorong" | "siram" | "serah";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -543,13 +543,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "senter") { // tangan kanan maju ke bawah, menyorot api di depan
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.15 * T.a + 8 * u, S[1] + 0.42 * HH], [tcx + 1.25 * T.a + 16 * u, S[1] + 0.62 * HH]], front: true });
-    } else if (prop === "kaca") { // tangan kanan naik setinggi dada, kaca pembesar di depan wajah bawah
+    } else if (prop === "kaca") { // tangan kanan maju-rendah: lensa tepat di atas nampan residu (offset lensa +0,34 m, y 1,09 m)
       const S = sh(1);
-      arms.push({ pts: [S, [tcx + 1.12 * T.a + 6 * u, S[1] + 0.38 * HH], [tcx + 0.72 * T.a, S[1] + 0.18 * HH]], front: true });
+      arms.push({ pts: [S, [tcx + 1.12 * T.a + 6 * u, S[1] + 0.44 * HH], [tcx + 0.95 * T.a, S[1] + 0.42 * HH]], front: true });
     } else if (prop === "meter" || prop === "antena") { // tangan kanan maju ke bawah: ujung alat mengarah ke titik yang diukur
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.12 * T.a + 7 * u, S[1] + 0.44 * HH], [tcx + 1.22 * T.a + 14 * u, S[1] + 0.66 * HH]], front: true });
-    } else if (prop === "tunjuk") { // lengan kanan lurus menunjuk subjek (sejajar bahu, bukan ke atas)
+    } else if (prop === "tunjuk" || prop === "serah") { // lengan kanan lurus ke subjek/penerima (sejajar bahu)
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.35 * T.a + 10 * u, S[1] + 0.1 * HH], [tcx + 1.85 * T.a + 20 * u, S[1] + 0.16 * HH]], front: true });
     } else if (prop === "clipboard" || prop === "sampel") { // dua tangan memegang di depan dada/perut
@@ -632,13 +632,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "kaca") {
       // kaca pembesar: gagang ke tangan, cincin besar + kaca biru muda transparan
-      p.band([[hx, hy], [hx + 14 * u, hy - 14 * u]], "#7a4b2a", 6 * u, 1.6 * u, "round");
-      const g = p.g; g.save(); g.globalAlpha = 0.4;
-      p.ell(hx + 28 * u, hy - 38 * u, 26 * u, 26 * u, "#bfe3f5", 0);
+      p.band([[hx, hy], [hx + 16 * u, hy - 12 * u]], "#7a4b2a", 6 * u, 1.6 * u, "round");
+      const g = p.g; g.save(); g.globalAlpha = 0.38;
+      p.ell(hx + 30 * u, hy - 30 * u, 27 * u, 27 * u, "#bfe3f5", 0);
       g.restore();
-      p.arc(hx + 28 * u, hy - 38 * u, 26 * u, 26 * u, 0, 360, 6 * u, "#37404d");
-      p.arc(hx + 28 * u, hy - 38 * u, 29.5 * u, 29.5 * u, 0, 360, 1.8 * u);
-      p.stroke([[hx + 13 * u, hy - 53 * u], [hx + 24 * u, hy - 64 * u]], 3 * u, "#ffffff");
+      p.arc(hx + 30 * u, hy - 30 * u, 27 * u, 27 * u, 0, 360, 6 * u, "#37404d");
+      p.arc(hx + 30 * u, hy - 30 * u, 30.5 * u, 30.5 * u, 0, 360, 1.8 * u);
+      p.stroke([[hx + 15 * u, hy - 45 * u], [hx + 26 * u, hy - 56 * u]], 3 * u, "#ffffff");
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop) && prop[0] === "ember") {
       // EMBER BULAT berpegangan: badan melengkung (bukan kotak), bibir elips,
@@ -707,6 +707,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.ell(hx + 48 * u, hy + 33 * u, 8 * u, 6 * u, "#2f9e5f", 2 * u, 0, 360, 35);
       p.ell(hx, hy + 12 * u, 20 * u, 17 * u, "#3fae6a", 2.4 * u);
       p.arc(hx - 2 * u, hy - 2 * u, 15 * u, 12 * u, 180, 360, 4 * u, "#237a45");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "serah") {
+      // map berkas di ujung tangan: tepi map menyentuh tangan penerima di seberang
+      p.poly([[hx - 6 * u, hy - 34 * u], [hx + 40 * u, hy - 28 * u], [hx + 40 * u, hy + 30 * u], [hx - 6 * u, hy + 36 * u]], "#e8c45a", 2.6 * u);
+      p.poly([[hx - 6 * u, hy - 34 * u], [hx + 16 * u, hy - 34 * u], [hx + 16 * u, hy - 22 * u], [hx - 6 * u, hy - 22 * u]], "#c2453a", 2 * u);
+      p.stroke([[hx + 2 * u, hy - 8 * u], [hx + 32 * u, hy - 4 * u]], 3.4 * u, "#8a6a2a");
+      p.stroke([[hx + 2 * u, hy + 6 * u], [hx + 32 * u, hy + 10 * u]], 3.4 * u, "#8a6a2a");
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "tunjuk" || prop === "dorong") {
       p.dot(hx, hy, 5.5 * u);
