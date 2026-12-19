@@ -270,14 +270,6 @@ const hole = (out: Stage, x: number, z: number, k = 1, moundSide = 1) => {
     for (let i = 0; i < 16; i++) p.ell(52 + (i * 47) % 200, 92 + (i * 31) % 84, 13 + (i % 3) * 6, 9 + (i % 2) * 5, i % 2 ? "#7d5c3e" : "#543c28", 0);
   }, x: x + moundSide * 1.0 * k, y: 0.32 * k, z: z + 0.3, w: 1.2 * k, h: 0.64 * k });
 };
-const dirt = (out: Stage, t: number, x: number, y: number, z: number, k = 1) => {
-  for (let i = 0; i < 14; i++) {
-    const u = (t * 1.4 + i / 14) % 1;
-    out.fx.push({ key: "dirt28", cw: 60, ch: 60, draw: (p) => p.ell(30, 30, 13, 10, "#6e4f36", 3),
-      x: x + Math.sin(i * 47.3) * 0.55 * u, y: y + (0.75 * u - 0.95 * u * u) * k, z: z + 0.12,
-      w: 0.07, h: 0.06, soft: true });
-  }
-};
 const sparkle = (out: Stage, x: number, y: number, z: number, s: number, ph = 0) => {
   const k = 0.65 + 0.35 * Math.sin(ph * Math.PI * 2);
   out.fx.push({ key: "spark28", cw: 120, ch: 120, draw: (p) => {
@@ -480,10 +472,34 @@ const pecahan = (out: Stage, x: number, y: number, z: number, s: number, seed: n
   }, x, y, z, w: s, h: s * 0.66 });
 };
 
-/** ayunan cangkul: k 0 terangkat -> 1 menghujam; jeda di tanah */
+/** ayunan cangkul natural: angkat pelan (0-.4), hujam cepat ease-in
+ * (.4-.58), diam di tanah (.58-.72), cungkil/angkat (.72-1). k=0 overhead,
+ * k=1 bilah di tanah. Tanah muncrat TEPAT sesudah s=0.58 (dirtBurst). */
 const swingK = (t: number, speed = 0.85) => {
-  const s = (t * speed) % 1;
-  return s < 0.5 ? ramp(s, 0, 0.5) * 0.22 : s < 0.72 ? ramp(s, 0.5, 0.22) : 1 - ramp(s, 0.72, 0.28) * 0.78;
+  const s = ((t * speed) % 1 + 1) % 1;
+  if (s < 0.4) return 0.55 * (1 - ramp(s, 0, 0.4));
+  if (s < 0.58) { const u = (s - 0.4) / 0.18; return u * u; }
+  if (s < 0.72) return 1;
+  return 1 - ramp(s, 0.72, 0.28) * 0.45;
+};
+const dirtBurst = (out: Stage, t: number, speed: number, x: number, z: number, k = 1) => {
+  const s = ((t * speed) % 1 + 1) % 1;
+  const age = (s - 0.58) / speed; // detik sejak bilah kena tanah
+  if (age < 0 || age > 0.6) return;
+  for (let i = 0; i < 16; i++) {
+    const a = i * 2.39996, sp = (0.35 + ((i * 37) % 10) / 14) * k;
+    const vx = Math.cos(a) * sp * 0.55, vz = Math.sin(a) * sp * 0.3, vy = (1.5 + ((i * 53) % 10) / 6) * k;
+    const px = x + vx * age, py = 0.06 + vy * age - 3.4 * age * age, pz = z + vz * age;
+    if (py < 0.02) continue;
+    const sz = (0.045 + ((i * 29) % 5) * 0.014) * k;
+    out.fx.push({ key: "dirt28", cw: 60, ch: 60, draw: (p) => p.ell(30, 30, 14, 10, i % 3 ? "#6e4f36" : "#4a3626", 3),
+      x: px, y: py, z: pz, w: sz, h: sz * 0.8, soft: true });
+  }
+  // debu tanah membubung di titik kena
+  const dk = Math.min(1, age / 0.35);
+  out.fx.push({ key: "dust28", cw: 200, ch: 120, draw: (p) => {
+    p.ell(100, 78, 72, 34, "rgba(150,122,88,0.5)", 0); p.ell(66, 62, 42, 26, "rgba(170,142,104,0.45)", 0); p.ell(136, 64, 46, 28, "rgba(140,112,80,0.45)", 0);
+  }, x, y: 0.16 + dk * 0.22, z: z + 0.05, w: (0.55 + dk * 0.75) * k, h: (0.34 + dk * 0.4) * k, soft: true });
 };
 
 /** staging per beat; peta 1:1 baris naskah -> adegan. Tokoh menghadap
@@ -502,15 +518,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // gelang emas berkilau muncul di tanah, penggali kaget.
     hole(out, DIG[0], DIG[2], 0.85);
     const k = swingK(t + 0.42, 0.7);
-    penggali(out, cam, DIG[0] - 0.85, DIG[2] + 0.35, { mode: "stand", expr: k > 0.8 ? "shock" : "stern", prop: ["cangkul", q(k, 40)],
-      facing: 1, look: 1, tilt: 5 + k * 7, blink: lidAt(t, 11) }, 1.0);
+    penggali(out, cam, DIG[0] - 0.85, DIG[2] + 0.35, { mode: "stand", expr: k > 0.8 ? "shock" : "stern", prop: ["cangkul", k],
+      facing: 1, look: 1, tilt: -3 + k * 15, blink: lidAt(t, 11) }, 1.0);
     const rev = ramp(u, 0.25, 0.5);
     if (rev > 0.05) {
-      art(out, "gelangEmas", DIG[0] + 0.18, 0.16 + rev * 0.22, DIG[2] + 0.42, 0.34 + rev * 0.3, -0.25);
-      sparkle(out, DIG[0] + 0.18, 0.62, DIG[2] + 0.5, 0.42, t * 1.3);
+      art(out, "gelangEmas", DIG[0] + 0.18, 0.16 + rev * 0.3, DIG[2] + 0.42, 0.52 + rev * 0.48, -0.25);
+      sparkle(out, DIG[0] + 0.18, 0.78, DIG[2] + 0.5, 0.58, t * 1.3);
       sparkle(out, DIG[0] - 0.25, 0.4, DIG[2] + 0.55, 0.3, t * 1.3 + 0.5);
     }
-    if (k > 0.82) dirt(out, t, DIG[0] - 0.1, 0.16, DIG[2] + 0.3, 0.9);
+    dirtBurst(out, t + 0.42, 0.7, DIG[0] + 0.05, DIG[2] + 0.35, 1.15);
   } else if (id === 2) {
     // Aerial Babelan Bekasi 1958: kampung + petak sawah + parit, warga
     // berjalan di pematang menuju sawahnya.
@@ -525,9 +541,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // pematang, tanah beterbangan tiap hujaman, air parit mengalir.
     hole(out, DIG[0], DIG[2], 0.4 + u * 0.4);
     const k = swingK(t + 0.3, 0.9);
-    penggali(out, cam, DIG[0] - 0.85, DIG[2] + 0.35, { mode: "stand", expr: "stern", prop: ["cangkul", q(k, 40)],
-      facing: 1, look: 1, tilt: 5 + k * 7, blink: lidAt(t, 11) }, 1.0);
-    if (k > 0.8) dirt(out, t, DIG[0] - 0.1, 0.16, DIG[2] + 0.3, 1);
+    penggali(out, cam, DIG[0] - 0.85, DIG[2] + 0.35, { mode: "stand", expr: "stern", prop: ["cangkul", k],
+      facing: 1, look: 1, tilt: -3 + k * 15, blink: lidAt(t, 11) }, 1.0);
+    dirtBurst(out, t + 0.3, 0.9, DIG[0] + 0.05, DIG[2] + 0.35, 1);
     warga(out, cam, 0, -2.3, 5.2, { mode: "stroll", phase: (t * 1.8) % 1, expr: "neutral", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 20) }, 0.92);
   } else if (id === 4) {
     // Cangkul menghantam benda keras: ayunan berhenti mendadak di titik
@@ -535,8 +551,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     hole(out, DIG[0], DIG[2], 0.8);
     const hit = ramp(u, 0.3, 0.14);
     const k = u < 0.3 ? ramp(u, 0.05, 0.25) : 1 - ramp(u, 0.44, 0.3) * 0.45;
-    penggali(out, cam, DIG[0] - 0.85 - hit * 0.14, DIG[2] + 0.35, { mode: "stand", expr: hit > 0.4 ? "shock" : "stern", prop: ["cangkul", q(k, 40)],
-      facing: 1, look: 1, tilt: 5 + k * 7 - hit * 4, blink: lidAt(t, 11) }, 1.0);
+    penggali(out, cam, DIG[0] - 0.85 - hit * 0.14, DIG[2] + 0.35, { mode: "stand", expr: hit > 0.4 ? "shock" : "stern", prop: ["cangkul", k],
+      facing: 1, look: 1, tilt: -3 + k * 15 - hit * 4, blink: lidAt(t, 11) }, 1.0);
     if (u > 0.3 && u < 0.78) impact(out, DIG[0] - 0.05, 0.34, DIG[2] + 0.45, 0.85 - ramp(u, 0.5, 0.28) * 0.35);
     // benda keras samar di dalam tanah: tepi gerabah/emas mengintip
     art(out, "gelangEmas", DIG[0] + 0.12, 0.2, DIG[2] + 0.4, 0.4, -0.3);
@@ -545,14 +561,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // Digali pelan-pelan: cangkul kecil-kecil, tulang + gelang emas
     // muncul bertahap dari lubang yang sama.
     hole(out, DIG[0], DIG[2], 0.95);
-    const k = 0.55 + Math.sin(t * 2.6) * 0.22;
-    penggali(out, cam, DIG[0] - 0.8, DIG[2] + 0.4, { mode: "stand", expr: "shock", prop: ["cangkul", q(k, 40)],
+    const k = 0.35 + swingK(t, 0.62) * 0.6;
+    penggali(out, cam, DIG[0] - 0.8, DIG[2] + 0.4, { mode: "stand", expr: "shock", prop: ["cangkul", k],
       facing: 1, look: 1, tilt: 9, headTilt: 5, blink: lidAt(t, 11) }, 1.0);
     const rev = ramp(u, 0.15, 0.7);
     art(out, "tulang", DIG[0] - 0.28, 0.14 + rev * 0.3, DIG[2] + 0.48, 0.55 + rev * 0.35, 0.15);
     art(out, "gelangEmas", DIG[0] + 0.42, 0.16 + rev * 0.34, DIG[2] + 0.5, 0.42 + rev * 0.3, -0.2);
     if (rev > 0.5) sparkle(out, DIG[0] + 0.42, 0.78, DIG[2] + 0.58, 0.36, t * 1.2);
-    dirt(out, t, DIG[0] - 0.05, 0.14, DIG[2] + 0.35, 0.55);
+    dirtBurst(out, t, 0.62, DIG[0] + 0.05, DIG[2] + 0.4, 0.6);
   } else if (id === 6) {
     // Kabar menyebar: warga dari berbagai arah datang bawa cangkul
     // menuju titik gali.
@@ -560,7 +576,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     art(out, "gelangEmas", DIG[0] + 0.2, 0.42, DIG[2] + 0.45, 0.55, -0.2);
     sparkle(out, DIG[0] + 0.2, 0.85, DIG[2] + 0.52, 0.4, t * 1.2);
     penggali(out, cam, DIG[0] - 0.95, DIG[2] + 0.5, { mode: "stand", expr: "nervous", prop: ["cangkul", 0.15], facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 11) }, 0.97);
-    const starts: [number, number][] = [[-4.6, 6.8], [4.8, 6.4], [-3.8, 0.4], [4.4, 0.8], [0.2, 8.6], [-5.2, 3.6]];
+    const starts: [number, number][] = [[-3.6, 6.4], [3.9, 6.0], [-3.0, 1.2], [3.6, 1.4], [0.2, 7.8], [-4.0, 3.8]];
     starts.forEach(([sx, sz], i) => {
       const k = ramp(u, i * 0.06, 0.8);
       const targets: [number, number][] = [[-0.7, 4.7], [2.7, 4.9], [-1.5, 3.3], [3.3, 3.5], [2.0, 5.7], [-2.5, 5.0]];
@@ -582,8 +598,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         if (rev > 0.6) sparkle(out, x + 0.15, 0.95, z + 0.52, 0.36, t * 1.3 + i * 0.4);
       }
       const k = swingK(t + i * 0.33, 0.8);
-      warga(out, cam, i * 2, x - 0.85, z + 0.55, { mode: "stand", expr: rev > 0.6 ? "grin" : "stern", prop: ["cangkul", q(k, 40)],
-        facing: 1, look: 1, tilt: 5 + k * 6, blink: lidAt(t, 20 + i * 2) }, 0.95);
+      warga(out, cam, i * 2, x - 0.85, z + 0.55, { mode: "stand", expr: rev > 0.6 ? "grin" : "stern", prop: ["cangkul", k],
+        facing: 1, look: 1, tilt: -3 + k * 14, blink: lidAt(t, 20 + i * 2) }, 0.95);
+      dirtBurst(out, t + i * 0.33, 0.8, x + 0.05, z + 0.4, 0.85);
     });
   } else if (id === 8) {
     // Pasar Emas: lapak tepi kampung, jual beli temuan — gelang emas
@@ -652,7 +669,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     art(out, "gerabah", -0.4, 0.44, 3.35, 0.8, 0.05);
     art(out, "gerabah", 0.35, 0.38, 3.5, 0.66, -0.06);
     kuno2(out, cam, 1.0, 3.7, { mode: "stroll", phase: (t * 1.6) % 1, expr: "neutral", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 16) }, 0.93, true);
-    warga(out, cam, 3, 1.95, 4.4, { mode: "stand", expr: "neutral", facing: -1, look: -1, tilt: -2.5 + sway, blink: lidAt(t, 23) }, 0.9, true);
+    warga(out, cam, 3, 1.72, 4.4, { mode: "stand", expr: "neutral", facing: -1, look: -1, tilt: -2.5 + sway, blink: lidAt(t, 23) }, 0.9, true);
     perahu(out, -4.2, 1.15, -5.4, 3.6, Math.sin(t * 1.3) * 0.08);
   } else if (id === 15) {
     // Jauh sebelum Tarumanegara: kampung kuno hidup di depan, siluet
@@ -692,10 +709,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     for (let i = 0; i < 4; i++) {
       const [x, z] = spots[i * 2 % spots.length];
       const k = swingK(t + i * 0.27, 1.0);
-      warga(out, cam, i, x - 0.85, z + 0.55, { mode: "stand", expr: "stern", prop: ["cangkul", q(k, 40)],
-        facing: 1, look: 1, tilt: 5 + k * 6, blink: lidAt(t, 20 + i) }, 0.93);
+      warga(out, cam, i, x - 0.85, z + 0.55, { mode: "stand", expr: "stern", prop: ["cangkul", k],
+        facing: 1, look: 1, tilt: -3 + k * 14, blink: lidAt(t, 20 + i) }, 0.93);
+      dirtBurst(out, t + i * 0.27, 1.0, x + 0.05, z + 0.4, 0.9);
     }
-    arkeolog(out, cam, -3.0, 4.6, { mode: "stand", expr: "nervous", prop: "tunjuk", facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 13) }, 0.95);
+    arkeolog(out, cam, -2.65, 4.6, { mode: "stand", expr: "nervous", prop: "tunjuk", facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 13) }, 0.95);
   } else if (id === 19) {
     // Temuan dijual dan hilang: kotak temuan diangkut pergi dari lapak,
     // artefak di meja berkurang, pecahan tercerai di tanah.
@@ -703,8 +721,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (gone < 0.55) art(out, "gelangEmas", LAPAK[0] - 0.55, 1.12, LAPAK[2] + 0.55, 0.5, -0.15);
     if (gone < 0.8) art(out, "gerabah", LAPAK[0] + 0.1, 1.18, LAPAK[2] + 0.55, 0.58, 0.05);
     art(out, "manikWarna", LAPAK[0] + 0.68, 1.1, LAPAK[2] + 0.55, 0.46, 0);
-    kotak(out, LAPAK[0] + 0.4 + gone * 1.5, 0.42, LAPAK[2] + 1.15 + gone * 0.9, 0.95, 0.25);
-    warga(out, cam, 5, LAPAK[0] + 1.15 + gone * 1.5, LAPAK[2] + 1.35 + gone * 0.9,
+    kotak(out, LAPAK[0] + 0.4 + gone * 0.95, 0.42, LAPAK[2] + 1.15 + gone * 0.55, 0.95, 0.25);
+    warga(out, cam, 5, LAPAK[0] + 1.05 + gone * 0.95, LAPAK[2] + 1.3 + gone * 0.55,
       { mode: "stroll", phase: (t * 1.8) % 1, expr: "neutral", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 25) }, 0.94);
     warga(out, cam, 2, LAPAK[0] - 0.35, LAPAK[2] - 0.75, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2.5 + sway, blink: lidAt(t, 22) }, 0.95);
     pecahan(out, LAPAK[0] - 1.3, 0.2, LAPAK[2] + 1.5, 0.95, 2);
@@ -725,7 +743,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     penggali(out, cam, -2.4 + k * 2.2, 5.8 - k * 1.6, { mode: "stroll", phase: (t * 1.7) % 1, expr: "neutral", prop: ["cangkul", 0.12],
       facing: 1, look: 1, tilt: 3, blink: lidAt(t, 11) }, 0.94);
     warga(out, cam, 1, 2.6, 2.2, { mode: "stand", expr: "neutral", facing: -1, look: -1, tilt: -2.5 + sway, blink: lidAt(t, 21) }, 0.92, true);
-    warga(out, cam, 4, -3.2, 1.4, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2 + sway, blink: lidAt(t, 24) }, 0.9);
+    warga(out, cam, 4, -2.9, 1.4, { mode: "stand", expr: "neutral", facing: 1, look: 1, tilt: 2 + sway, blink: lidAt(t, 24) }, 0.9);
     hole(out, DIG[0], DIG[2], 0.7);
     sparkle(out, DIG[0] + 0.15, 0.5, DIG[2] + 0.45, 0.34, t * 0.9);
   } else if (id === 22) {
