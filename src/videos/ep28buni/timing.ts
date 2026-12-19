@@ -1,11 +1,11 @@
-// Timing ASLI narasi final Ep.28 take-d Zephyr (timeline-ep28.json):
-// 101,041 dtk, 3.031 frame @30fps. BEAT_START = start_frame tiap baris.
+// Timing ASLI narasi final Ep.28 take-g Zephyr (timeline-ep28.json):
+// 102,9 dtk, 3.087 frame @30fps. BEAT_START = start_frame tiap baris.
 // Naskah 25 baris persis ~/workspace/katanya-warga/riset-ep28-segar.md
 // (judul: Gali Sawah Kena Emas, Ternyata Kampung Ini Sudah Dagang dengan
 // India 2.000 Tahun Lalu #shorts; nama generik seorang warga).
 export const FPS = 30;
-export const BEAT_START: number[] = [0, 197, 341, 446, 559, 691, 821, 931, 1063, 1152, 1273, 1418, 1534, 1664, 1800, 1889, 2011, 2121, 2252, 2375, 2476, 2599, 2717, 2834, 2940];
-export const TOTAL = 3031;
+export const BEAT_START: number[] = [0, 187, 347, 449, 571, 707, 835, 958, 1099, 1190, 1318, 1469, 1593, 1718, 1862, 1949, 2074, 2186, 2321, 2443, 2535, 2672, 2786, 2896, 3005];
+export const TOTAL = 3087;
 export const LINES: string[] = [
   "Cangkul warga ini kena emas di sawah, ternyata di bawah kampungnya ada peradaban dua ribu tahun.",
   "Kejadiannya tahun seribu sembilan ratus lima puluh delapan, di Babelan, Bekasi.",
@@ -22,10 +22,10 @@ export const LINES: string[] = [
   "Artinya warga pesisir sini dulu sudah berdagang sampai ke seberang lautan.",
   "Peradaban ini disebut Kebudayaan Buni, hidup sekitar empat ratus sebelum Masehi.",
   "Jauh sebelum kerajaan Tarumanegara berdiri di tanah Jawa.",
-  "Orang-orang Buni menguburkan jenazah dengan bekal perhiasan dan gerabah.",
+  "Orang-orang Buni mengubur jenazah dengan bekal perhiasan dan gerabah.",
   "Makanya emas-emas itu ditemukan berdekatan dengan tulang manusia.",
   "Sayangnya, bertahun-tahun penggalian liar merusak situsnya sebelum sempat dilindungi.",
-  "Banyak temuan dijual dan hilang, konteks sejarahnya ikut tercerai-berai.",
+  "Banyak temuan dijual dan hilang, cerita sejarahnya ikut tercerai-berai.",
   "Sebagian sisa temuan kini disimpan dan diteliti para arkeolog.",
   "Kampung sawah yang kelihatan biasa ternyata menyimpan bab awal sejarah Bekasi.",
   "Bukan kerajaan besar, tapi komunitas pesisir yang sudah terhubung dunia.",
