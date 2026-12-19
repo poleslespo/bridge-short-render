@@ -331,9 +331,9 @@ export class World {
     b.add(quad(V(-0.42, 0.05, 12), V(0.42, 0.05, 12), V(0.42, 0.05, -3.4), V(-0.42, 0.05, -3.4), 1, 6), parit);
     // rumpun padi: bilah daun melengkung berumpun (bukan kerucut geometris),
     // baris tanam teratur di petak dekat, tinggi/warna bervariasi
-    const rice = lam("ep28rice", () => ({ map: leafTex(), color: "#b4c08e", side: THREE.DoubleSide }));
-    const rice2 = lam("ep28rice2", () => ({ color: "#7d945f", side: THREE.DoubleSide }));
-    const rice3 = lam("ep28rice3", () => ({ color: "#9aa86e", side: THREE.DoubleSide }));
+    const rice = lam("ep28rice", () => ({ map: leafTex(), color: "#8fa36a", side: THREE.DoubleSide }));
+    const rice2 = lam("ep28rice2", () => ({ color: "#5f7a48", side: THREE.DoubleSide }));
+    const rice3 = lam("ep28rice3", () => ({ color: "#7c9459", side: THREE.DoubleSide }));
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const blade = (h: number, bend: number) => {
