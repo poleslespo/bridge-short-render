@@ -343,15 +343,33 @@ export class World {
 
 
 
-  /** bukit hijau pesisir + teluk laut di latar (Ambon) */
-  private backdrop(b: Batch, seaY = -0.4) {
-    for (const [hx, hz, hr, hc] of [[-38, -52, 24, "#5d7f5e"], [34, -55, 26, "#55765c"], [0, -72, 34, "#6b8a66"]] as const) {
+  /** Gunungpati PEDALAMAN: bukit hijau berlapis + lembah kampung, NOL laut (v2) */
+  private backdrop(b: Batch, _seaY = -0.4) {
+    // lembah hijau jauh (pengganti bidang laut v1)
+    b.add(quad(V(-110, -0.35, -30), V(110, -0.35, -30), V(110, -0.35, -140), V(-110, -0.35, -140), 8, 4),
+      lam("ep32valley", () => ({ map: grassTex2(), color: "#7d9c66" })));
+    // punggung bukit berlapis makin jauh makin pucat (lereng Gunungpati/Ungaran)
+    for (const [hx, hz, hr, hc] of [
+      [-30, -44, 20, "#5d7f52"], [28, -46, 22, "#55764e"], [0, -58, 30, "#64855c"],
+      [-42, -70, 30, "#6f8f68"], [40, -74, 32, "#67855f"], [0, -92, 42, "#7c9a74"],
+    ] as const) {
       const hill = new THREE.SphereGeometry(hr, 20, 12);
       b.add(hill, lam("ep32hill" + hc, () => ({ map: grassTex2(), color: hc })),
-        new THREE.Matrix4().compose(V(hx, -hr * 0.62, hz), new THREE.Quaternion(), V(1.4, 0.62, 1)));
+        new THREE.Matrix4().compose(V(hx, -hr * 0.58, hz), new THREE.Quaternion(), V(1.45, 0.66, 1)));
     }
-    b.add(quad(V(-90, seaY, -34), V(90, seaY, -34), V(90, seaY, -120), V(-90, seaY, -120), 6, 3),
-      lam("ep32sea", () => ({ map: seaTex() })));
+    // gerombol pohon di lereng + atap kampung jauh di lembah
+    for (let i = 0; i < 26; i++) {
+      const tx = -34 + (i * 53 % 68), tz = -34 - (i * 29 % 26), ts = 1.6 + (i % 4) * 0.5;
+      const g = new THREE.SphereGeometry(ts, 10, 8);
+      b.add(g, lam("ep32slopeTree", () => ({ map: leafTex(), color: "#8aa678" })),
+        new THREE.Matrix4().compose(V(tx, ts * 0.55, tz), new THREE.Quaternion(), V(1.3, 0.72, 1)));
+    }
+    const roofM = lam("ep32roofFar", () => ({ map: roofTex2(), color: "#c9b69c", side: THREE.DoubleSide }));
+    for (let i = 0; i < 9; i++) {
+      const hx2 = -26 + i * 6.4 + (i % 3) * 1.3, hz2 = -33 - (i % 4) * 3.2;
+      if (Math.abs(hx2) < 5) continue; // jangan tutup jalan tengah
+      this.house(b, hx2, hz2, 4.6, "#e0cca6", roofM, 0);
+    }
   }
   /** pohon kelapa: batang miring beruas + pelepah melengkung + buah */
   private palm(b: Batch, x: number, z: number, s: number, lean = 0.14) {
