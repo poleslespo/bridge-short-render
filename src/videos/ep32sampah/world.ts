@@ -531,6 +531,8 @@ export class World {
     box(b, MT("v4wallS" + wallCol, plasterTex("v4plS" + wallCol, wallCol, "150,128,96")), -5.6, 0, wallZ, -5.35, 3.55, wallZ + 4.6);
     box(b, MT("v4wallS2" + wallCol, plasterTex("v4plS2" + wallCol, wallCol, "150,128,96")), 5.35, 0, wallZ, 5.6, 3.55, wallZ + 4.6);
     this.locBox(b, accent, -7, 3.32, wallZ - 0.1, 7, 3.55, wallZ + 0.12); // lis atas
+    this.locBox(b, "#f2ead8", -7, 3.55, wallZ - 0.2, 7, 3.72, wallZ + 10.5); // plafon (nol langit di interior)
+    for (let i = 0; i < 4; i++) this.locBox(b, "#d8cbb2", -7, 3.42, wallZ + 1.2 + i * 2.4, 7, 3.56, wallZ + 1.42 + i * 2.4);
     this.locBox(b, accent, -7, 0, wallZ, 7, 0.16, wallZ + 0.08); // skirting
     // jendela dua sisi + gorden
     for (const wx of [-3.9, 3.9]) {
@@ -655,12 +657,12 @@ export class World {
     } else if (name === "simpan") {
       this.interior(b, -1.3, "#e8ddc8", "#cbbfa4", "#e0d4bc", "#8a6a44");
       // brankas besar + lemari
-      this.locBox(b, "#37404d", -3.9, 0, -1.25, -2.5, 1.95, -0.55);
-      this.locBox(b, "#4a5566", -3.72, 0.18, -0.55, -2.68, 1.78, -0.48);
+      this.locBox(b, "#37404d", -3.3, 0, -1.25, -1.95, 1.95, -0.55);
+      this.locBox(b, "#4a5566", -3.12, 0.18, -0.55, -2.13, 1.78, -0.48);
       const wheel = new THREE.TorusGeometry(0.3, 0.05, 8, 22);
-      b.add(wheel, M("v4wheel", "#c9ccd2"), new THREE.Matrix4().makeTranslation(-3.2, 1.05, -0.42));
-      this.locBox(b, "#c9ccd2", -3.24, 0.72, -0.46, -3.16, 1.38, -0.4);
-      this.locBox(b, "#c9ccd2", -3.52, 1.01, -0.46, -2.88, 1.09, -0.4);
+      b.add(wheel, M("v4wheel", "#c9ccd2"), new THREE.Matrix4().makeTranslation(-2.62, 1.05, -0.42));
+      this.locBox(b, "#c9ccd2", -2.66, 0.72, -0.46, -2.58, 1.38, -0.4);
+      this.locBox(b, "#c9ccd2", -2.94, 1.01, -0.46, -2.3, 1.09, -0.4);
       this.locBox(b, "#6e4f36", 2.5, 0, -1.28, 4.3, 2.5, -0.75);
       this.locBox(b, "#8a6a44", 2.62, 0.15, -0.75, 3.32, 2.35, -0.68);
       this.locBox(b, "#8a6a44", 3.48, 0.15, -0.75, 4.18, 2.35, -0.68);
@@ -844,7 +846,7 @@ export class World {
       this.backdrop(b);
       box(b, MT("v4concPos", concreteTex("v4concPosT", "#c0b8a6")), -6.5, -0.02, 0.4, 6.5, 0.03, 11);
       // dinding belakang rendah + spanduk simbol daun/emas
-      box(b, MT("v4posWall", plasterTex("v4posP", "#e8e4d2", "150,140,110")), -5.4, 0, 0.55, 5.4, 1.15, 0.8);
+      box(b, MT("v4posWall", plasterTex("v4posP", "#e8e4d2", "150,140,110")), -5.4, 0, 0.55, 5.4, 3.6, 0.8);
       this.locBox(b, "#2f7a5a", -3.4, 2.15, 0.62, 3.4, 3.05, 0.78);
       const leafG = new THREE.SphereGeometry(0.34, 12, 9);
       b.add(leafG, M("v4posLeaf", "#7ac74f"), new THREE.Matrix4().compose(V(-2.2, 2.6, 0.85), new THREE.Quaternion(), V(0.75, 1.25, 0.3)));
