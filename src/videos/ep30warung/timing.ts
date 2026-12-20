@@ -1,15 +1,12 @@
-// Timing PLACEHOLDER Ep.30 Warung Kejujuran Merapi: timeline audio
-// (~/workspace/katanya-warga/ep30-warung/audio/timeline-ep30.json) BELUM ada
-// saat visual dibuat (20 Des 2026 pagi; audio baru teks-tts). Estimasi
-// proporsional kata @2,58 kata/dtk (tempo Ep.29) + jeda, total 3042 frame
-// = 101,4 dtk @30fps. GANTI BEAT_START/TOTAL saja dari timeline asli;
-// struktur beatLocal/u jangan diubah (semua aksi pakai progres u).
+// Timing ASLI Ep.30 dari timeline-ep30.json (audio final 102,300 dtk =
+// 3069 frame @30fps, suara Kore atempo 1.12). BEAT_START = start_frame
+// tiap baris; beat terakhir menahan slogan sampai 3069.
 // Naskah 25 baris persis ~/workspace/katanya-warga/riset-ep30-warga.md
 // (judul: Warung Ini Buka 24 Jam Tanpa Penjaga, Belasan Tahun Tidak Pernah
 // Rugi #shorts; nama samaran Pak Sarjiman, Bu Supriati).
 export const FPS = 30;
-export const BEAT_START: number[] = [0, 162, 277, 392, 519, 680, 819, 957, 1084, 1199, 1314, 1429, 1533, 1671, 1787, 1890, 2017, 2144, 2270, 2374, 2477, 2569, 2719, 2846, 2973];
-export const TOTAL = 3042;
+export const BEAT_START: number[] = [0, 135, 257, 389, 555, 695, 825, 957, 1099, 1242, 1366, 1496, 1602, 1725, 1834, 1939, 2062, 2178, 2305, 2407, 2515, 2613, 2726, 2831, 2970];
+export const TOTAL = 3069;
 export const LINES: string[] = [
   "Warung ini buka dua puluh empat jam, tapi tidak ada penjaganya sama sekali.",
   "Pembeli datang, ambil barang sendiri, lalu pergi begitu saja.",
