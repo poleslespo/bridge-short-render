@@ -1,7 +1,6 @@
 # QC still Ep30Warung 25 beat x 2 momen (u~0.35 & u~0.75), klip 5 frame
 # skala 0.5 ambil frame terakhir (still tunggal kosong cold-start WebGL).
-# STARTS = timing placeholder ep30 (timeline audio belum ada); sesuaikan
-# kalau timing.ts diganti timeline asli.
+# STARTS = timing asli timeline-ep30.json (3069 frame).
 name: QC still Ep30Warung (25 beat)
 
 on:
@@ -33,8 +32,8 @@ jobs:
           TMP: ${{ runner.temp }}/remotion-tmp
         run: |
           mkdir -p out qc
-          STARTS=(0 162 277 392 519 680 819 957 1084 1199 1314 1429 1533 1671 1787 1890 2017 2144 2270 2374 2477 2569 2719 2846 2973)
-          ENDS=(162 277 392 519 680 819 957 1084 1199 1314 1429 1533 1671 1787 1890 2017 2144 2270 2374 2477 2569 2719 2846 2973 3042)
+          STARTS=(0 135 257 389 555 695 825 957 1099 1242 1366 1496 1602 1725 1834 1939 2062 2178 2305 2407 2515 2613 2726 2831 2970)
+          ENDS=(135 257 389 555 695 825 957 1099 1242 1366 1496 1602 1725 1834 1939 2062 2178 2305 2407 2515 2613 2726 2831 2970 3069)
           START=${STARTS[$(( ${{ matrix.beat }} - 1 ))]}
           DUR=$(( ${ENDS[$(( ${{ matrix.beat }} - 1 ))]} - START ))
           A1=$(( START + DUR * 35 / 100 )); A0=$(( A1 - 4 ))
