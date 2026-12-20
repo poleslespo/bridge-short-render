@@ -653,16 +653,17 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const k = clamp(prop[1], 0, 1), lift = -k * 0.22 * HH, swayX = k * 14 * u;
       arms[0] = { pts: [sh(-1), [tcx - 1.1 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 30 * u + swayX, chin + 1.02 * HH + lift]], front: true };
       arms.push({ pts: [sh(1), [tcx + 1.1 * T.a + 4 * u, sh(1)[1] + 0.5 * HH], [tcx + 30 * u + swayX, chin + 1.02 * HH + lift]], front: true });
-    } else if (Array.isArray(prop) && prop[0] === "karung") { // dua tangan di mulut karung depan perut; k=angkat
-      const k = clamp(prop[1], 0, 1), lift = -k * 0.3 * HH;
-      arms[0] = { pts: [sh(-1), [tcx - 1.12 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 26 * u, chin + 0.98 * HH + lift]], front: true };
-      arms.push({ pts: [sh(1), [tcx + 1.12 * T.a + 4 * u, sh(1)[1] + 0.5 * HH], [tcx + 26 * u, chin + 0.98 * HH + lift]], front: true });
-    } else if (prop === "bukutab" || prop === "kardus") { // dua tangan memegang buku/kardus depan dada
-      arms[0] = { pts: [sh(-1), [tcx - 1.1 * T.a - 4 * u, sh(-1)[1] + 0.48 * HH], [tcx - 30 * u, chin + 0.96 * HH]], front: true };
-      arms.push({ pts: [sh(1), [tcx + 1.1 * T.a + 4 * u, sh(1)[1] + 0.48 * HH], [tcx + 30 * u, chin + 0.96 * HH]], front: true });
-    } else if (prop === "batangan") { // tangan kanan menengadah memegang batangan emas
+    } else if (Array.isArray(prop) && prop[0] === "karung") { // karung GEMBUNG miring di SAMPING badan (v2 anti-apron):
+      // tangan kanan menggenggam leher karung yg terikat, tangan kiri menyangga perut karung dari bawah-samping; k=angkat
+      const k = clamp(prop[1], 0, 1), lift = -k * 0.26 * HH;
+      arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a - 2 * u, sh(-1)[1] + 0.52 * HH], [tcx + 24 * u, chin + 1.42 * HH + lift]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.18 * T.a + 6 * u, sh(1)[1] + 0.42 * HH], [tcx + 58 * u, chin + 0.92 * HH + lift]], front: true });
+    } else if (prop === "bukutab" || prop === "kardus") { // dua tangan di TEPI buku/kardus depan dada
+      arms[0] = { pts: [sh(-1), [tcx - 1.1 * T.a - 4 * u, sh(-1)[1] + 0.48 * HH], [tcx - 40 * u, chin + 0.98 * HH]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.1 * T.a + 4 * u, sh(1)[1] + 0.48 * HH], [tcx + 40 * u, chin + 0.98 * HH]], front: true });
+    } else if (prop === "batangan") { // tangan kanan menengadah jauh dari badan, batangan BESAR di telapak
       const S = sh(1);
-      arms.push({ pts: [S, [tcx + 1.08 * T.a + 4 * u, S[1] + 0.48 * HH], [tcx + 0.62 * T.a, S[1] + 0.46 * HH]], front: true });
+      arms.push({ pts: [S, [tcx + 1.12 * T.a + 5 * u, S[1] + 0.5 * HH], [tcx + 0.95 * T.a, S[1] + 0.44 * HH]], front: true });
     } else if (Array.isArray(prop) && prop[0] === "pilah") { // tangan kanan turun-naik memasukkan botol ke wadah; k=phase
       const k = prop[1], dy = Math.sin(k * two) * 0.16 * HH, dx = Math.cos(k * two) * 10 * u;
       const S = sh(1);
@@ -670,11 +671,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "kaleng") { // tangan kanan memegang kaleng di samping
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.16 * T.a + 8 * u, S[1] + 0.48 * HH], [tcx + 1.26 * T.a + 13 * u, S[1] + 0.74 * HH]], front: true });
-    } else if (Array.isArray(prop) && prop[0] === "tulis") { // tangan kanan menulis di buku meja; k=phase coret
+    } else if (Array.isArray(prop) && prop[0] === "tulis") { // tangan kanan MENJANGKAU buku di meja, pulpen menyentuh halaman; k=phase coret
       const k = prop[1], dx = Math.sin(k * two) * 7 * u;
       const S = sh(1);
-      arms[0] = { pts: [sh(-1), [tcx - 1.08 * T.a - 3 * u, sh(-1)[1] + 0.48 * HH], [tcx - 0.42 * T.a, chin + 0.94 * HH]], front: true };
-      arms.push({ pts: [S, [tcx + 1.1 * T.a + 5 * u, S[1] + 0.5 * HH], [tcx + 0.34 * T.a + dx, chin + 0.92 * HH]], front: true });
+      arms[0] = { pts: [sh(-1), [tcx - 1.08 * T.a - 3 * u, sh(-1)[1] + 0.48 * HH], [tcx - 0.55 * T.a, chin + 1.0 * HH]], front: true };
+      arms.push({ pts: [S, [tcx + 1.14 * T.a + 6 * u, S[1] + 0.52 * HH], [tcx + 1.18 * T.a + dx, chin + 1.04 * HH]], front: true });
     } else if (hoe) { // dua tangan di gagang: kiri rendah, kanan atas
       arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a, sh(-1)[1] + 0.3 * HH], hoe.low], front: true };
       arms.push({ pts: [sh(1), [tcx + 1.15 * T.a + 6 * u, sh(1)[1] + 0.34 * HH], hoe.up], front: true });
@@ -963,28 +964,49 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "tunjuk" || prop === "dorong") {
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop) && prop[0] === "karung") {
-      if (hx > tcx) { // karung besar di dua genggaman, isi nongol di mulut karung
-        const cx = tcx, topY = hy - 6 * u;
-        // isi: botol, kaleng, kardus nongol
-        p.poly([[cx - 30 * u, topY - 26 * u], [cx - 14 * u, topY - 26 * u], [cx - 12 * u, topY + 8 * u], [cx - 32 * u, topY + 8 * u]], "rgba(190,228,248,0.9)", 2.2 * u);
-        p.poly([[cx - 27 * u, topY - 34 * u], [cx - 17 * u, topY - 34 * u], [cx - 17 * u, topY - 25 * u], [cx - 27 * u, topY - 25 * u]], "#e2453c", 1.8 * u);
-        p.poly([[cx - 6 * u, topY - 30 * u], [cx + 12 * u, topY - 30 * u], [cx + 12 * u, topY + 8 * u], [cx - 6 * u, topY + 8 * u]], "#c9ccd2", 2.2 * u);
-        p.stroke([[cx - 6 * u, topY - 16 * u], [cx + 12 * u, topY - 16 * u]], 3.4 * u, "#e2453c");
-        p.poly([[cx + 16 * u, topY - 22 * u], [cx + 38 * u, topY - 28 * u], [cx + 36 * u, topY + 8 * u], [cx + 15 * u, topY + 8 * u]], "#b98a5a", 2.2 * u);
-        // badan karung
-        p.poly([[cx - 34 * u, topY], [cx + 34 * u, topY], [cx + 44 * u, topY + 52 * u], [cx + 38 * u, topY + 104 * u],
-          [cx - 38 * u, topY + 104 * u], [cx - 44 * u, topY + 52 * u]], "#e6ddc8", 2.8 * u);
-        p.clip([[cx - 34 * u, topY], [cx + 34 * u, topY], [cx + 44 * u, topY + 52 * u], [cx + 38 * u, topY + 104 * u], [cx - 38 * u, topY + 104 * u], [cx - 44 * u, topY + 52 * u]], () => {
-          for (let i = 0; i < 6; i++) p.stroke([[cx + (-36 + i * 15) * u, topY + 4 * u], [cx + (-32 + i * 14) * u, topY + 102 * u]], 3 * u, "rgba(160,145,110,0.55)");
-          p.poly([[cx - 44 * u, topY + 40 * u], [cx + 44 * u, topY + 40 * u], [cx + 44 * u, topY + 58 * u], [cx - 44 * u, topY + 58 * u]], "rgba(63,122,110,0.75)", 0);
-          p.poly([[cx - 40 * u, topY + 6 * u], [cx - 18 * u, topY + 6 * u], [cx - 22 * u, topY + 100 * u], [cx - 36 * u, topY + 100 * u]], "rgba(255,255,255,0.45)", 0);
+      if (hx > tcx + 40 * u) { // KARUNG v2 (sekali, dari genggaman kanan): gembung miring di samping badan, leher sempit terikat di genggaman kanan,
+        // perut menonjol KELUAR siluet gamis, dasar membulat melorot; isi botol/kaleng/kardus nongol miring.
+        // hx,hy = genggaman kanan di leher karung. Badan karung di bawah-kanan titik itu.
+        const nx = hx, ny = hy; // leher
+        // isi nongol dari mulut terbuka di atas leher, miring keluar
+        p.poly([[nx - 26 * u, ny - 44 * u], [nx - 10 * u, ny - 50 * u], [nx - 2 * u, ny - 8 * u], [nx - 18 * u, ny - 4 * u]], "rgba(170,220,248,0.92)", 2.2 * u); // botol miring
+        p.poly([[nx - 29 * u, ny - 54 * u], [nx - 16 * u, ny - 57 * u], [nx - 13 * u, ny - 46 * u], [nx - 26 * u, ny - 43 * u]], "#e2453c", 1.8 * u); // tutup botol
+        p.poly([[nx + 2 * u, ny - 46 * u], [nx + 20 * u, ny - 40 * u], [nx + 16 * u, ny - 4 * u], [nx - 1 * u, ny - 8 * u]], "#c9ccd2", 2.2 * u); // kaleng miring
+        p.stroke([[nx + 1 * u, ny - 30 * u], [nx + 18 * u, ny - 25 * u]], 3.6 * u, "#e2453c");
+        p.poly([[nx + 18 * u, ny - 34 * u], [nx + 40 * u, ny - 44 * u], [nx + 42 * u, ny - 10 * u], [nx + 20 * u, ny - 4 * u]], "#b98a5a", 2.2 * u); // kardus nongol
+        // badan karung: siluet gembung asimetris (leher sempit -> perut lebar -> dasar bulat melorot ke kanan)
+        const body: P2[] = [
+          [nx - 13 * u, ny - 2 * u], [nx + 15 * u, ny - 4 * u],           // mulut/leher
+          [nx + 30 * u, ny + 18 * u], [nx + 44 * u, ny + 48 * u],          // bahu kanan menonjol
+          [nx + 46 * u, ny + 82 * u], [nx + 36 * u, ny + 112 * u],         // perut kanan -> bawah
+          [nx + 14 * u, ny + 128 * u], [nx - 16 * u, ny + 126 * u],        // dasar membulat melorot
+          [nx - 34 * u, ny + 108 * u], [nx - 38 * u, ny + 72 * u],         // sisi kiri (menempel kaki)
+          [nx - 30 * u, ny + 34 * u], [nx - 20 * u, ny + 12 * u],
+        ];
+        p.poly(body, "#ddd0ae", 2.9 * u);
+        p.clip(body, () => {
+          // anyaman karung: garis silang miring dua arah
+          for (let i = -4; i < 9; i++) p.stroke([[nx + (-44 + i * 13) * u, ny + 2 * u], [nx + (-20 + i * 13) * u, ny + 132 * u]], 2.6 * u, "rgba(150,130,92,0.5)");
+          for (let i = 0; i < 8; i++) p.stroke([[nx - 44 * u, ny + (14 + i * 16) * u], [nx + 50 * u, ny + (2 + i * 16) * u]], 2.6 * u, "rgba(150,130,92,0.42)");
+          // strip hijau MIRING mengikuti perut (bukan garis lurus apron)
+          p.poly([[nx - 40 * u, ny + 62 * u], [nx + 48 * u, ny + 40 * u], [nx + 48 * u, ny + 58 * u], [nx - 40 * u, ny + 82 * u]], "rgba(47,122,90,0.8)", 0);
+          // bayangan sisi kanan + highlight perut kiri: volume gembung
+          p.poly([[nx + 26 * u, ny + 14 * u], [nx + 48 * u, ny + 44 * u], [nx + 48 * u, ny + 96 * u], [nx + 28 * u, ny + 126 * u], [nx + 20 * u, ny + 70 * u]], "rgba(120,100,64,0.35)", 0);
+          p.ell(nx - 12 * u, ny + 58 * u, 15 * u, 34 * u, "rgba(255,252,240,0.5)", 0, 0, 360, 12);
+          // lipatan/kerutan dari leher menyebar ke perut
+          for (const dx of [-22, -8, 8, 24]) p.stroke([[nx + dx * 0.4 * u, ny + 6 * u], [nx + dx * u, ny + 52 * u]], 2.8 * u, "rgba(130,112,76,0.55)");
         });
-        p.poly([[cx - 36 * u, topY - 8 * u], [cx + 36 * u, topY - 8 * u], [cx + 34 * u, topY + 4 * u], [cx - 34 * u, topY + 4 * u]], "#cfc3a6", 2.2 * u);
-        p.dot(cx - 26 * u, hy, 6 * u); p.dot(cx + 26 * u, hy, 6 * u);
+        p.poly(body, "rgba(0,0,0,0)", 2.9 * u); // outline ulang di atas tekstur
+        // leher terikat: simpul + ujung tali di genggaman
+        p.poly([[nx - 16 * u, ny - 10 * u], [nx + 17 * u, ny - 12 * u], [nx + 15 * u, ny + 3 * u], [nx - 13 * u, ny + 5 * u]], "#c4b28a", 2.4 * u);
+        p.stroke([[nx - 14 * u, ny - 4 * u], [nx + 16 * u, ny - 6 * u]], 4.5 * u, "#8a6a3a");
+        p.poly([[nx + 12 * u, ny - 8 * u], [nx + 26 * u, ny - 18 * u], [nx + 28 * u, ny - 6 * u], [nx + 15 * u, ny + 2 * u]], "#c4b28a", 2.2 * u); // ujung mulut karung melipat
+        p.dot(nx, ny, 6.5 * u); // genggaman kanan DI leher
+        p.dot(tcx + 24 * u, ny + 50 * u, 6 * u); // tangan kiri menyangga perut karung (titik arm kiri)
       }
     } else if (prop === "bukutab") {
       if (hx > 300) { // buku tabungan hijau terbuka dua halaman + garis saldo + lingkaran emas
-        const cx = hx - 30 * u, cy = hy - 8 * u;
+        const cx = hx - 40 * u, cy = hy - 8 * u;
         p.poly([[cx - 42 * u, cy - 34 * u], [cx, cy - 26 * u], [cx, cy + 40 * u], [cx - 42 * u, cy + 32 * u]], "#f7f2e4", 2.2 * u);
         p.poly([[cx + 42 * u, cy - 34 * u], [cx, cy - 26 * u], [cx, cy + 40 * u], [cx + 42 * u, cy + 32 * u]], "#fffaf0", 2.2 * u);
         p.poly([[cx - 46 * u, cy - 38 * u], [cx - 42 * u, cy - 34 * u], [cx - 42 * u, cy + 32 * u], [cx - 46 * u, cy + 36 * u]], "#2f7a5a", 2 * u);
@@ -999,18 +1021,23 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "kardus") {
       if (hx > 300) { // kardus coklat dua tangan, flap + lakban
-        const cx = hx - 30 * u, cy = hy - 4 * u;
+        const cx = hx - 40 * u, cy = hy - 4 * u;
         p.poly([[cx - 40 * u, cy - 30 * u], [cx + 40 * u, cy - 30 * u], [cx + 40 * u, cy + 42 * u], [cx - 40 * u, cy + 42 * u]], "#b98a5a", 2.6 * u);
         p.poly([[cx - 40 * u, cy - 30 * u], [cx, cy - 44 * u], [cx + 40 * u, cy - 30 * u], [cx, cy - 18 * u]], "#cfa06e", 2.4 * u);
         p.stroke([[cx, cy - 44 * u], [cx, cy + 42 * u]], 7 * u, "rgba(230,221,200,0.8)");
         p.stroke([[cx - 40 * u, cy + 6 * u], [cx + 40 * u, cy + 6 * u]], 3 * u, "rgba(120,84,48,0.6)");
       }
       p.dot(hx, hy, 5.5 * u);
-    } else if (prop === "batangan") { // batangan emas di telapak tangan kanan
-      p.poly([[hx - 32 * u, hy - 4 * u], [hx + 32 * u, hy - 4 * u], [hx + 21 * u, hy - 26 * u], [hx - 21 * u, hy - 26 * u]], "#f2c94c", 2.6 * u);
-      p.poly([[hx - 21 * u, hy - 26 * u], [hx + 21 * u, hy - 26 * u], [hx + 13 * u, hy - 37 * u], [hx - 13 * u, hy - 37 * u]], "#ffe08a", 2.4 * u);
-      p.stroke([[hx - 12 * u, hy - 12 * u], [hx + 12 * u, hy - 12 * u]], 3 * u, "#c9930a");
-      p.dot(hx, hy + 2 * u, 5.5 * u);
+    } else if (prop === "batangan") { // batangan emas BESAR di telapak tangan kanan + kilau
+      p.poly([[hx - 46 * u, hy - 2 * u], [hx + 46 * u, hy - 2 * u], [hx + 31 * u, hy - 34 * u], [hx - 31 * u, hy - 34 * u]], "#f2c94c", 3 * u);
+      p.poly([[hx - 31 * u, hy - 34 * u], [hx + 31 * u, hy - 34 * u], [hx + 19 * u, hy - 50 * u], [hx - 19 * u, hy - 50 * u]], "#ffe08a", 2.8 * u);
+      p.poly([[hx - 46 * u, hy - 2 * u], [hx - 31 * u, hy - 34 * u], [hx - 19 * u, hy - 50 * u], [hx - 30 * u, hy - 2 * u]], "rgba(255,246,200,0.55)", 0);
+      p.stroke([[hx - 18 * u, hy - 16 * u], [hx + 18 * u, hy - 16 * u]], 4 * u, "#c9930a");
+      p.ell(hx, hy - 42 * u, 9 * u, 5 * u, "#fff3b0", 2 * u);
+      // kilau bintang di sudut batangan
+      for (const [sx, sy, sr] of [[hx + 40 * u, hy - 52 * u, 13 * u], [hx - 42 * u, hy - 40 * u, 9 * u]] as const)
+        p.poly([[sx, sy - sr], [sx + sr * 0.28, sy - sr * 0.28], [sx + sr, sy], [sx + sr * 0.28, sy + sr * 0.28], [sx, sy + sr], [sx - sr * 0.28, sy + sr * 0.28], [sx - sr, sy], [sx - sr * 0.28, sy - sr * 0.28]], "#fff0a0", 1.8 * u);
+      p.dot(hx, hy + 3 * u, 6 * u);
     } else if (Array.isArray(prop) && prop[0] === "pilah") { // botol plastik di genggaman, siap masuk wadah
       p.poly([[hx - 7 * u, hy - 30 * u], [hx + 7 * u, hy - 30 * u], [hx + 13 * u, hy - 12 * u], [hx + 13 * u, hy + 26 * u], [hx - 13 * u, hy + 26 * u], [hx - 13 * u, hy - 12 * u]], "rgba(190,228,248,0.85)", 2.2 * u);
       p.poly([[hx - 8 * u, hy - 38 * u], [hx + 8 * u, hy - 38 * u], [hx + 8 * u, hy - 29 * u], [hx - 8 * u, hy - 29 * u]], "#2f9e5f", 2 * u);
@@ -1023,8 +1050,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.stroke([[hx - 8 * u, hy - 20 * u], [hx - 8 * u, hy + 18 * u]], 3.4 * u, "rgba(255,255,255,0.8)");
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop) && prop[0] === "tulis") { // pulpen di tangan kanan, ujung menyentuh buku meja
-      p.band([[hx - 4 * u, hy - 26 * u], [hx + 8 * u, hy + 10 * u]], "#2f4a7a", 7 * u, 1.8 * u, "round");
-      p.dot(hx + 9 * u, hy + 12 * u, 3 * u, "#241726");
+      p.band([[hx - 6 * u, hy - 32 * u], [hx + 10 * u, hy + 14 * u]], "#2f4a7a", 8 * u, 1.8 * u, "round");
+      p.poly([[hx + 6 * u, hy + 10 * u], [hx + 16 * u, hy + 16 * u], [hx + 10 * u, hy + 22 * u]], "#e8c45a", 1.8 * u);
+      p.dot(hx + 11 * u, hy + 20 * u, 3.2 * u, "#241726");
       p.dot(hx, hy, 5.5 * u);
     } else if (hoe) {
       if (hx > tcx) { // gambar sekali dari tangan kanan; tangan kiri di gagang
