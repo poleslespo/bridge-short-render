@@ -529,7 +529,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       facing: 1, look: 1, tilt: 2.5, blink: lidAt(t, 82) }, 0.96);
     ibu(out, cam, 3, 1.5 + k * 0.45, 4.3, { mode: "stroll", phase: (t * 1.8 + 0.7) % 1, expr: "grin", prop: "kaleng",
       facing: -1, look: -1, tilt: -2.5, blink: lidAt(t, 83) }, 0.94, true);
-    karungFx(out, -1.8, 0.44, 2.7, 0.9);
+    karungFx(out, -1.65, 0.44, 2.7, 0.9);
     kardusFx(out, 2.1, 0.36, 3.0, 0.85);
   } else if (id === 3) {
     // ditimbang (jarum bergerak) + dicatat buku meja
@@ -578,7 +578,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     wadahFx(out, 0.85, 0.38, 3.2, "#2f9e5f", 0, 0.78);
     ibu(out, cam, 2, 1.6, 3.8, { mode: "stand", expr: "neutral", prop: "botol", facing: -1, look: -1,
       tilt: -2.5, headTilt: 4, blink: lidAt(t, 82) }, 0.96, true);
-    ibu(out, cam, 4, -1.8, 4.0, { mode: "stand", expr: "grin", prop: "kaleng", facing: 1, look: 1,
+    ibu(out, cam, 4, -1.6, 4.0, { mode: "stand", expr: "grin", prop: "kaleng", facing: 1, look: 1,
       tilt: 2, blink: lidAt(t, 84) }, 0.93);
   } else if (id === 8) {
     // pilah 4 wadah: plastik/kertas/kaleng/kardus, tangan masuk wadah
@@ -612,7 +612,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 4.5, headTilt: 5, blink: lidAt(t, 81) }, 0.97);
     ibu(out, cam, 3, 1.0, 4.15, { mode: "stand", expr: "neutral", prop: ["karung", 0.15], facing: -1, look: -1,
       tilt: -3, blink: lidAt(t, 83) }, 0.94, true);
-    ibu(out, cam, 5, 1.8, 4.55, { mode: "stand", expr: "grin", prop: "kardus", facing: -1, look: -1,
+    ibu(out, cam, 5, 1.6, 4.55, { mode: "stand", expr: "grin", prop: "kardus", facing: -1, look: -1,
       tilt: -2.5, blink: lidAt(t, 85) }, 0.92, true);
     petugas(out, cam, 0.55, 2.7, { mode: "stand", expr: "neutral", prop: "tunjuk", facing: -1, look: -1,
       tilt: -2, headTilt: 4, blink: lidAt(t, 72) }, 0.97, true);
@@ -722,7 +722,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 3, blink: lidAt(t, 81) }, 0.94);
   } else if (id === 21) {
     // terkumpul 25 gram: tumpukan emas besar di meja, warga kagum
-    mejaBukuFx(out, -1.25, 0.6, 3.2, 6, 1.3);
+    mejaBukuFx(out, -1.1, 0.6, 3.2, 6, 1.3);
     emasFx(out, 0.35, 0.85, 3.45, 4 + u * 6, 1.85);
     ibu(out, cam, 0, 1.4, 3.7, { mode: "stand", expr: "laugh", prop: "batangan", facing: -1, look: -1,
       tilt: -2.5, blink: lidAt(t, 80) }, 0.98);
@@ -767,7 +767,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 25) {
     // penutup variatif TANPA slogan: aerial pull-back, warga + karung + papan,
     // emas berkilau di pendopo — dari karung lahir tabungan emas sekampung.
-    papanFx(out, -2.1, 1.2, 2.4, 2.0);
+    papanFx(out, -1.9, 1.2, 2.4, 1.9);
     emasFx(out, 0.15, 0.62, 4.9, 8, 1.9);
     for (let i = 0; i < 8; i++) {
       const x = -2.25 + (i % 4) * 1.35, z = 3.4 + Math.floor(i / 4) * 1.7;
