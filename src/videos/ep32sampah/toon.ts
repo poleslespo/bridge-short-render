@@ -1007,8 +1007,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "batangan") { // batangan emas di telapak tangan kanan
-      p.poly([[hx - 24 * u, hy - 4 * u], [hx + 24 * u, hy - 4 * u], [hx + 16 * u, hy - 20 * u], [hx - 16 * u, hy - 20 * u]], "#f2c94c", 2.4 * u);
-      p.poly([[hx - 16 * u, hy - 20 * u], [hx + 16 * u, hy - 20 * u], [hx + 10 * u, hy - 28 * u], [hx - 10 * u, hy - 28 * u]], "#ffe08a", 2.2 * u);
+      p.poly([[hx - 32 * u, hy - 4 * u], [hx + 32 * u, hy - 4 * u], [hx + 21 * u, hy - 26 * u], [hx - 21 * u, hy - 26 * u]], "#f2c94c", 2.6 * u);
+      p.poly([[hx - 21 * u, hy - 26 * u], [hx + 21 * u, hy - 26 * u], [hx + 13 * u, hy - 37 * u], [hx - 13 * u, hy - 37 * u]], "#ffe08a", 2.4 * u);
       p.stroke([[hx - 12 * u, hy - 12 * u], [hx + 12 * u, hy - 12 * u]], 3 * u, "#c9930a");
       p.dot(hx, hy + 2 * u, 5.5 * u);
     } else if (Array.isArray(prop) && prop[0] === "pilah") { // botol plastik di genggaman, siap masuk wadah
