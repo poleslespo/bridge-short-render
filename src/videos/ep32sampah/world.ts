@@ -247,11 +247,12 @@ export class World {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     R.add(this.hemi, this.sun, this.sun.target);
-    for (const n of ["kampung", "baileo", "rumahsoa", "parigi", "jalan", "gereja", "pelabuhan"]) {
+    for (const n of ["kampung","baileo","rumahsoa","parigi","jalan","gereja","pelabuhan","dapur","gang","pos","teras","arisan","halaman","gudang","admin","pengepul","simpan","loket","kantor","taman","gudang2","teras2","loket2"]) {
       this.sets[n] = new THREE.Group(); R.add(this.sets[n]);
     }
     this.buildJalan(); this.buildKampung(); this.buildBaileo(); this.buildRumahSoa();
     this.buildParigi(); this.buildGereja(); this.buildPelabuhan();
+    for (const n of ["dapur","gang","pos","teras","arisan","halaman","gudang","admin","pengepul","simpan","loket","kantor","taman","gudang2","teras2","loket2"]) this.buildLoc(n);
   }
 
   private house(b: Batch, x: number, z: number, w: number, col: string, roofM: THREE.Material, yb = 0) {
@@ -517,6 +518,351 @@ export class World {
       b.add(quad(V(sx * (w + 0.12) - 0.22, -0.07, 16), V(sx * (w + 0.12) + 0.22, -0.07, 16), V(sx * (w + 0.12) + 0.22, -0.07, -20), V(sx * (w + 0.12) - 0.22, -0.07, -20), 1, 12),
         lam("ep32ditchwater", () => ({ map: seaTex(), color: "#9ab8a8" })));
     }
+  }
+
+  // ===== v4: lokasi BEDA tiap beat (user: jangan cuma zoom in/out) =====
+  private locBox(b: Batch, col: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
+    box(b, M("v4" + col, col), x0, y0, z0, x1, y1, z1);
+  }
+  private interior(b: Batch, wallZ: number, wallCol: string, floorA: string, floorB: string, accent: string) {
+    const floor = MT("v4floor" + floorA + floorB, ceramicTex("v4cer" + floorA, floorA, floorB));
+    box(b, floor, -7, -0.06, wallZ - 0.2, 7, 0, wallZ + 10);
+    box(b, MT("v4wall" + wallCol, plasterTex("v4pl" + wallCol, wallCol, "150,128,96")), -7, 0, wallZ - 0.25, 7, 3.55, wallZ);
+    box(b, MT("v4wallS" + wallCol, plasterTex("v4plS" + wallCol, wallCol, "150,128,96")), -5.6, 0, wallZ, -5.35, 3.55, wallZ + 4.6);
+    box(b, MT("v4wallS2" + wallCol, plasterTex("v4plS2" + wallCol, wallCol, "150,128,96")), 5.35, 0, wallZ, 5.6, 3.55, wallZ + 4.6);
+    this.locBox(b, accent, -7, 3.32, wallZ - 0.1, 7, 3.55, wallZ + 0.12); // lis atas
+    this.locBox(b, accent, -7, 0, wallZ, 7, 0.16, wallZ + 0.08); // skirting
+    // jendela dua sisi + gorden
+    for (const wx of [-3.9, 3.9]) {
+      this.locBox(b, "#7a4b2a", wx - 0.75, 1.55, wallZ, wx + 0.75, 2.95, wallZ + 0.09);
+      box(b, MT("ep32glass", glassTex("ep32glassT", "#cfe6f2", "#7fb8d8")), wx - 0.63, 1.67, wallZ + 0.06, wx + 0.63, 2.83, wallZ + 0.12);
+      this.locBox(b, "#7a4b2a", wx - 0.04, 1.6, wallZ + 0.1, wx + 0.04, 2.9, wallZ + 0.14);
+      this.locBox(b, accent, wx - 0.95, 1.5, wallZ + 0.1, wx - 0.68, 3.0, wallZ + 0.2);
+      this.locBox(b, accent, wx + 0.68, 1.5, wallZ + 0.1, wx + 0.95, 3.0, wallZ + 0.2);
+    }
+    // lampu gantung tengah
+    this.locBox(b, "#37404d", -0.03, 2.95, wallZ + 2.6, 0.03, 3.55, wallZ + 2.66);
+    const lamp = new THREE.ConeGeometry(0.34, 0.3, 14);
+    b.add(lamp, M("v4lamp" + accent, accent), new THREE.Matrix4().makeTranslation(0, 2.88, wallZ + 2.63));
+    const bulb = new THREE.SphereGeometry(0.11, 10, 8);
+    b.add(bulb, M("v4bulb", "#ffe9a8"), new THREE.Matrix4().makeTranslation(0, 2.72, wallZ + 2.63));
+  }
+  private shelf(b: Batch, x: number, z: number, w: number, rows: number, col: string, jars: string[]) {
+    for (const sx of [x - w / 2, x + w / 2 - 0.08]) this.locBox(b, col, sx, 0, z, sx + 0.08, 0.45 + rows * 0.52, z + 0.42);
+    for (let r = 0; r <= rows; r++) {
+      const y = 0.42 + r * 0.52;
+      this.locBox(b, col, x - w / 2, y, z, x + w / 2, y + 0.06, z + 0.44);
+      if (r < rows) for (let i = 0; i < 5; i++) {
+        const jx = x - w / 2 + 0.28 + i * (w - 0.5) / 4, jh = 0.26 + ((i + r) % 3) * 0.07;
+        const jar = new THREE.CylinderGeometry(0.1, 0.11, jh, 10);
+        b.add(jar, M("v4jar" + jars[(i + r) % jars.length], jars[(i + r) % jars.length]),
+          new THREE.Matrix4().makeTranslation(jx, y + 0.06 + jh / 2, z + 0.22));
+        this.locBox(b, "#8a6a44", jx - 0.1, y + 0.06 + jh, z + 0.12, jx + 0.1, y + 0.12 + jh, z + 0.32);
+      }
+    }
+  }
+  private sackStack(b: Batch, x: number, z: number, n: number) {
+    for (let i = 0; i < n; i++) {
+      const sx = x + (i % 3 - 1) * 0.62, sy = Math.floor(i / 3) * 0.52;
+      const g = new THREE.SphereGeometry(0.42, 12, 9);
+      b.add(g, MT("v4sack", fabricTex("v4sackF", "#ddd0ae", "140,120,84")),
+        new THREE.Matrix4().compose(V(sx, sy + 0.3, z + (i % 2) * 0.18), new THREE.Quaternion(), V(0.95, 0.72, 0.8)));
+      this.locBox(b, "#2f7a5a", sx - 0.36, sy + 0.3, z + 0.3 + (i % 2) * 0.18, sx + 0.36, sy + 0.42, z + 0.36 + (i % 2) * 0.18);
+    }
+  }
+  private drum(b: Batch, x: number, z: number, col: string) {
+    const g = new THREE.CylinderGeometry(0.34, 0.34, 0.95, 14);
+    b.add(g, M("v4drum" + col, col), new THREE.Matrix4().makeTranslation(x, 0.48, z));
+    const rim = new THREE.TorusGeometry(0.34, 0.035, 8, 20);
+    b.add(rim, M("v4drumR" + col, col), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, 0.78, z));
+  }
+  private buildLoc(name: string) {
+    const b = new Batch();
+    const roofM = lam("ep32roof", () => ({ map: roofTex2(), color: "#c9b69c", side: THREE.DoubleSide }));
+    if (name === "dapur") {
+      this.interior(b, 1.35, "#e8e0cc", "#b8c8b0", "#e4e8d8", "#3f8a72");
+      // backsplash keramik hijau + counter + kompor + wastafel
+      this.locBox(b, "#7fb8a4", -4.6, 0.95, 1.36, 4.6, 1.85, 1.44);
+      for (let i = 0; i < 12; i++) this.locBox(b, "#5d9a86", -4.6 + i * 0.78, 0.95, 1.44, -4.54 + i * 0.78, 1.85, 1.47);
+      this.locBox(b, "#8a6a44", -4.6, 0, 1.4, 4.6, 0.92, 2.05);
+      this.locBox(b, "#d8d2c2", -4.7, 0.92, 1.36, 4.7, 1.0, 2.12);
+      for (const dx of [-3.4, -1.7, 0, 1.7, 3.4]) this.locBox(b, "#6e4f36", dx - 0.68, 0.14, 2.05, dx + 0.68, 0.8, 2.1);
+      this.locBox(b, "#37404d", -3.3, 1.0, 1.5, -1.9, 1.1, 2.0); // kompor
+      for (const [px, pz] of [[-3.0, 1.68], [-2.2, 1.68], [-3.0, 1.9], [-2.2, 1.9]] as const) {
+        const ring = new THREE.CylinderGeometry(0.15, 0.15, 0.04, 14);
+        b.add(ring, M("v4burner", "#1e2229"), new THREE.Matrix4().makeTranslation(px, 1.12, pz));
+      }
+      const pot = new THREE.CylinderGeometry(0.24, 0.2, 0.26, 14);
+      b.add(pot, M("v4pot", "#c9ccd2"), new THREE.Matrix4().makeTranslation(-3.0, 1.27, 1.68));
+      this.locBox(b, "#9aa4ae", 0.4, 0.94, 1.52, 1.9, 1.02, 2.0); // wastafel
+      this.locBox(b, "#6b7680", 0.55, 0.96, 1.62, 1.75, 1.03, 1.92);
+      this.locBox(b, "#c9ccd2", 1.08, 1.02, 1.5, 1.22, 1.42, 1.58);
+      this.locBox(b, "#c9ccd2", 1.08, 1.36, 1.5, 1.22, 1.44, 1.86);
+      this.shelf(b, 3.35, 1.42, 2.0, 3, "#8a6a44", ["#e8b4c2", "#f2c94c", "#7ac74f", "#bfe3f5"]);
+      this.shelf(b, -3.9, 1.42, 1.5, 2, "#8a6a44", ["#f2e3c2", "#e86e8a", "#3f9a72"]);
+      // kulkas kanan
+      this.locBox(b, "#dfe6ea", 4.85, 0, 1.5, 5.6, 2.15, 2.2);
+      this.locBox(b, "#b8c4cc", 4.85, 1.45, 2.2, 5.6, 1.52, 2.24);
+      this.locBox(b, "#e2453c", 5.0, 1.7, 2.24, 5.18, 1.88, 2.27);
+      this.locBox(b, "#3f9a72", 5.28, 1.62, 2.24, 5.44, 1.78, 2.27);
+    } else if (name === "arisan") {
+      this.interior(b, -1.5, "#f0e2d2", "#d8b8a8", "#e8d8c8", "#c25a7a");
+      // sofa panjang + bantal
+      this.locBox(b, "#8c5a8a", -3.6, 0.28, -1.45, 0.4, 0.78, -0.55);
+      this.locBox(b, "#7a4a7a", -3.6, 0.78, -1.45, 0.4, 1.35, -1.1);
+      this.locBox(b, "#8c5a8a", -3.85, 0.28, -1.45, -3.5, 1.05, -0.5);
+      this.locBox(b, "#8c5a8a", 0.3, 0.28, -1.45, 0.65, 1.05, -0.5);
+      for (const [px, cc] of [[-2.9, "#e8c45a"], [-1.8, "#3f8a72"], [-0.7, "#e86e8a"]] as const)
+        this.locBox(b, cc, px - 0.32, 0.72, -1.08, px + 0.32, 1.28, -0.82);
+      // TV di dinding + meja TV
+      this.locBox(b, "#2b2b33", 1.6, 1.35, -1.48, 3.9, 2.65, -1.36);
+      box(b, MT("v4tv", glassTex("v4tvT", "#9fd8e8", "#3f7a9a")), 1.72, 1.47, -1.38, 3.78, 2.53, -1.32);
+      this.locBox(b, "#6e4f36", 1.5, 0, -1.45, 4.0, 0.62, -0.95);
+      // tikar + meja rendah tengah
+      b.add(quad(V(-2.6, 0.02, 2.6), V(2.6, 0.02, 2.6), V(2.6, 0.02, -0.6), V(-2.6, 0.02, -0.6), 3, 2),
+        lam("ep32tikar", () => ({ map: fabricTex("ep32tikarF", "#c9a86a", "120,92,52") })));
+      this.locBox(b, "#8a6a44", -0.85, 0.3, 0.55, 0.85, 0.38, 1.25);
+      for (const [lx, lz] of [[-0.75, 0.65], [0.65, 0.65], [-0.75, 1.1], [0.65, 1.1]] as const)
+        this.locBox(b, "#6e4f36", lx, 0, lz, lx + 0.1, 0.3, lz + 0.1);
+      const bowl = new THREE.CylinderGeometry(0.3, 0.18, 0.16, 14);
+      b.add(bowl, M("v4bowl", "#c2453a"), new THREE.Matrix4().makeTranslation(0, 0.46, 0.9));
+      this.shelf(b, -4.6, -1.45, 1.4, 3, "#8a6a44", ["#e8b4c2", "#bfe3f5", "#f2c94c"]);
+    } else if (name === "admin") {
+      this.interior(b, 1.35, "#e2e8dc", "#c2cbc0", "#dde4d6", "#2f7a5a");
+      // rak arsip buku warna-warni
+      for (const rx of [-3.6, 3.6]) {
+        this.locBox(b, "#5a6b5a", rx - 1.05, 0, 1.4, rx + 1.05, 2.7, 1.78);
+        for (let r = 0; r < 4; r++) {
+          const y = 0.32 + r * 0.6;
+          this.locBox(b, "#44543f", rx - 0.95, y, 1.78, rx + 0.95, y + 0.06, 1.84);
+          const cols = ["#c2453a", "#3f6fb5", "#f2c94c", "#3f9a72", "#e8e2d2", "#8c5a8a"];
+          for (let i = 0; i < 9; i++) {
+            const bx = rx - 0.88 + i * 0.2;
+            this.locBox(b, cols[(i + r * 2) % 6], bx, y + 0.06, 1.8, bx + 0.15, y + 0.48, 1.86);
+          }
+        }
+      }
+      // papan grafik dinding tengah (simbol batang)
+      this.locBox(b, "#f7f2e4", -1.15, 1.6, 1.38, 1.15, 3.0, 1.46);
+      this.locBox(b, "#8a6a44", -1.22, 1.53, 1.36, 1.22, 1.62, 1.44);
+      [0.35, 0.55, 0.72, 0.95].forEach((h, i) =>
+        this.locBox(b, i === 3 ? "#f2c94c" : "#3f9a72", -0.85 + i * 0.48, 1.78, 1.46, -0.55 + i * 0.48, 1.78 + h, 1.52));
+      // lemari arsip + jam dinding
+      this.locBox(b, "#9aa4ae", -5.1, 0, 1.45, -4.35, 1.9, 1.95);
+      for (let i = 0; i < 4; i++) this.locBox(b, "#6b7680", -4.95, 0.32 + i * 0.42, 1.95, -4.5, 0.38 + i * 0.42, 1.99);
+      const clock = new THREE.CylinderGeometry(0.34, 0.34, 0.07, 20);
+      b.add(clock, M("v4clock", "#f7f2e4"), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(2.05, 2.85, 1.45));
+    } else if (name === "simpan") {
+      this.interior(b, -1.3, "#e8ddc8", "#cbbfa4", "#e0d4bc", "#8a6a44");
+      // brankas besar + lemari
+      this.locBox(b, "#37404d", -3.9, 0, -1.25, -2.5, 1.95, -0.55);
+      this.locBox(b, "#4a5566", -3.72, 0.18, -0.55, -2.68, 1.78, -0.48);
+      const wheel = new THREE.TorusGeometry(0.3, 0.05, 8, 22);
+      b.add(wheel, M("v4wheel", "#c9ccd2"), new THREE.Matrix4().makeTranslation(-3.2, 1.05, -0.42));
+      this.locBox(b, "#c9ccd2", -3.24, 0.72, -0.46, -3.16, 1.38, -0.4);
+      this.locBox(b, "#c9ccd2", -3.52, 1.01, -0.46, -2.88, 1.09, -0.4);
+      this.locBox(b, "#6e4f36", 2.5, 0, -1.28, 4.3, 2.5, -0.75);
+      this.locBox(b, "#8a6a44", 2.62, 0.15, -0.75, 3.32, 2.35, -0.68);
+      this.locBox(b, "#8a6a44", 3.48, 0.15, -0.75, 4.18, 2.35, -0.68);
+      this.sackStack(b, -4.7, -0.7, 6);
+      this.shelf(b, 0.1, -1.28, 1.9, 3, "#8a6a44", ["#f2c94c", "#e8e2d2", "#3f9a72"]);
+    } else if (name === "loket" || name === "loket2") {
+      const acc = name === "loket" ? "#2f7a5a" : "#3f6fb5";
+      const wz = name === "loket" ? 1.45 : -1.35;
+      this.interior(b, wz, name === "loket" ? "#e4ecdf" : "#dfe8f2", "#c8d4c4", "#e2eadc", acc);
+      // counter panjang + kaca partisi + lubang serah
+      this.locBox(b, acc, -4.4, 0, wz + 0.35, 4.4, 1.08, wz + 0.95);
+      this.locBox(b, "#f7f2e4", -4.5, 1.08, wz + 0.3, 4.5, 1.16, wz + 1.0);
+      box(b, MT("v4glassP", glassTex("v4glassPT", "#d8eef5", "#a8c8d8")), -4.4, 1.16, wz + 0.62, 4.4, 2.55, wz + 0.7);
+      for (const px of [-4.4, -2.2, 0, 2.2, 4.4]) this.locBox(b, "#37404d", px - 0.05, 1.1, wz + 0.58, px + 0.05, 2.6, wz + 0.74);
+      this.locBox(b, "#37404d", -4.45, 2.55, wz + 0.58, 4.45, 2.65, wz + 0.74);
+      this.locBox(b, "#2b2b33", -0.85, 1.1, wz + 0.55, 0.85, 1.34, wz + 0.78); // lubang serah gelap
+      // tiang antrian + tali
+      for (const qx of [-2.6, 2.6]) {
+        const post = new THREE.CylinderGeometry(0.05, 0.07, 0.95, 10);
+        b.add(post, M("v4qpost", "#c9a84c"), new THREE.Matrix4().makeTranslation(qx, 0.48, wz + 3.4));
+        const ball = new THREE.SphereGeometry(0.09, 10, 8);
+        b.add(ball, M("v4qball", "#f2c94c"), new THREE.Matrix4().makeTranslation(qx, 0.99, wz + 3.4));
+      }
+      this.locBox(b, acc, -2.6, 0.82, wz + 3.36, 2.6, 0.9, wz + 3.44);
+      if (name === "loket2") { // poster sekolah simbol tas+buku
+        this.locBox(b, "#f7f2e4", -3.6, 1.7, wz + 0.02, -2.5, 3.0, wz + 0.1);
+        this.locBox(b, "#c2453a", -3.35, 1.95, wz + 0.1, -2.75, 2.65, wz + 0.16);
+        this.locBox(b, "#e8c45a", -3.35, 2.3, wz + 0.16, -2.75, 2.45, wz + 0.2);
+      }
+    } else if (name === "gudang" || name === "gudang2") {
+      const wz = name === "gudang" ? -1.6 : -1.8;
+      this.interior(b, wz, "#d8d2c2", "#b8b0a0", "#ccc4b2", "#5a6b7a");
+      // dinding seng bergelombang garis vertikal
+      for (let i = 0; i < 18; i++) this.locBox(b, "#aeb6ba", -6.3 + i * 0.74, 0.2, wz + 0.02, -6.18 + i * 0.74, 3.3, wz + 0.08);
+      // rak besi bertingkat karung/kardus
+      for (const rx of [-3.9, 3.9]) {
+        for (const sx of [rx - 1.5, rx + 1.42]) this.locBox(b, "#3f6fb5", sx, 0, wz + 0.15, sx + 0.1, 2.9, wz + 0.85);
+        for (let r = 0; r < 3; r++) {
+          const y = 0.35 + r * 0.85;
+          this.locBox(b, "#5a84c9", rx - 1.5, y, wz + 0.15, rx + 1.52, y + 0.08, wz + 0.88);
+          for (let i = 0; i < 3; i++) {
+            const bx = rx - 1.05 + i * 1.0;
+            if ((i + r) % 2) this.locBox(b, "#b98a5a", bx - 0.42, y + 0.08, wz + 0.25, bx + 0.42, y + 0.72, wz + 0.8);
+            else {
+              const g = new THREE.SphereGeometry(0.42, 12, 9);
+              b.add(g, MT("v4sack", fabricTex("v4sackF", "#ddd0ae", "140,120,84")),
+                new THREE.Matrix4().compose(V(bx, y + 0.38, wz + 0.52), new THREE.Quaternion(), V(0.95, 0.72, 0.8)));
+            }
+          }
+        }
+      }
+      this.drum(b, -5.3, wz + 1.5, "#3f6fb5"); this.drum(b, 5.3, wz + 1.5, "#c2453a");
+      this.drum(b, -4.55, wz + 1.7, "#3f9a72");
+      if (name === "gudang2") { this.sackStack(b, -2.6, 1.6, 9); this.sackStack(b, 3.4, 1.2, 6); }
+    } else if (name === "gang") {
+      this.ground(b, "v4grassGang");
+      this.backdrop(b);
+      // paving gang sempit
+      box(b, MT("v4paving", concreteTex("v4pavingT", "#b8b0a0")), -1.9, -0.02, -14, 1.9, 0.02, 14);
+      for (let z = -13; z < 14; z += 1.1) this.locBox(b, "#8d8578", -1.9, 0.02, z, 1.9, 0.045, z + 0.08);
+      // dinding rumah rapat dua sisi + pagar + jemuran melintang
+      const cols = ["#e8d8b4", "#dcc8a0", "#e4c8b4", "#d8e0c8"];
+      for (let i = 0; i < 4; i++) {
+        this.house(b, -5.6, 7.5 - i * 5.6, 5.2, cols[i % 4], roofM, 0);
+        this.house(b, 5.6, 4.8 - i * 5.6, 5.2, cols[(i + 2) % 4], roofM, 0);
+      }
+      this.fence(b, -3.4, -2.0, 0, 6.2); this.fence(b, 2.0, 3.4, 0, 6.2);
+      this.clutter(b, -3.3, 0, 1.2); this.clutter(b, 1.9, 0, -2.6);
+      this.banana(b, -3.1, 4.6, 1.05); this.banana(b, 3.2, 0.4, 1.0);
+      this.bush(b, -2.7, 0, 7.8, 0.95); this.bush(b, 2.8, 0, 5.4, 0.95, "#8b9a76");
+      // gerbang hijau terbuka di ujung gang
+      this.locBox(b, "#2f7a5a", -2.05, 0, -6.5, -1.9, 2.3, -6.35);
+      this.locBox(b, "#2f7a5a", 1.9, 0, -6.5, 2.05, 2.3, -6.35);
+      this.locBox(b, "#2f7a5a", -2.05, 2.15, -6.5, 2.05, 2.32, -6.35);
+    } else if (name === "halaman" || name === "teras" || name === "teras2") {
+      const wz = name === "halaman" ? 0.9 : -1.7;
+      const wallCol = name === "halaman" ? "#f0dfbc" : name === "teras" ? "#e6dcc4" : "#dfe8d2";
+      const acc = name === "halaman" ? "#c2453a" : name === "teras" ? "#3f8a72" : "#b5653f";
+      this.ground(b, "v4grass" + name);
+      this.backdrop(b);
+      box(b, MT("v4yard" + name, soilTex("v4yardT" + name, "#b89a6e")), -7, -0.02, wz, 7, 0.02, wz + 11);
+      // fasad rumah + atap genteng + teras berkanopi
+      box(b, MT("v4fac" + name, plasterTex("v4facP" + name, wallCol, "170,148,108")), -6.4, 0, wz - 0.3, 6.4, 3.5, wz);
+      b.add(quad(V(-7.0, 3.5, wz + 0.9), V(7.0, 3.5, wz + 0.9), V(7.0, 5.1, wz - 1.6), V(-7.0, 5.1, wz - 1.6), 5, 1.6), roofM);
+      this.locBox(b, acc, -3.4, 0, wz, -2.5, 2.35, wz + 0.12); // pintu
+      this.locBox(b, "#f2c94c", -2.68, 1.1, wz + 0.12, -2.56, 1.22, wz + 0.18);
+      for (const wx of [-1.2, 1.6, 3.9]) {
+        this.locBox(b, "#7a4b2a", wx - 0.7, 1.35, wz, wx + 0.7, 2.75, wz + 0.1);
+        box(b, MT("ep32glass", glassTex("ep32glassT", "#cfe6f2", "#7fb8d8")), wx - 0.58, 1.47, wz + 0.07, wx + 0.58, 2.63, wz + 0.13);
+        this.locBox(b, acc, wx - 0.92, 1.3, wz + 0.1, wx - 0.66, 2.85, wz + 0.2);
+        this.locBox(b, acc, wx + 0.66, 1.3, wz + 0.1, wx + 0.92, 2.85, wz + 0.2);
+      }
+      // kanopi teras + tiang + bangku + pot
+      b.add(quad(V(-4.6, 3.05, wz + 2.5), V(4.6, 3.05, wz + 2.5), V(4.6, 3.45, wz), V(-4.6, 3.45, wz), 5, 1.2),
+        lam("v4canopy" + acc, () => ({ map: fabricTex("v4canF" + acc, acc, "40,50,44"), side: THREE.DoubleSide })));
+      for (const px of [-4.3, 4.3]) {
+        const post = new THREE.CylinderGeometry(0.08, 0.09, 3.05, 10);
+        b.add(post, MT("ep32wood", barkTex()), new THREE.Matrix4().makeTranslation(px, 1.52, wz + 2.35));
+      }
+      this.locBox(b, "#8a6a44", -4.2, 0.42, wz + 0.5, -2.6, 0.55, wz + 1.05); // bangku
+      this.locBox(b, "#6e4f36", -4.15, 0, wz + 0.55, -4.0, 0.42, wz + 1.0);
+      this.locBox(b, "#6e4f36", -2.8, 0, wz + 0.55, -2.65, 0.42, wz + 1.0);
+      this.clutter(b, 4.9, 0, wz + 1.6);
+      this.bush(b, -5.2, 0, wz + 2.6, 1.15); this.bush(b, 5.3, 0, wz + 3.4, 1.1, "#8b9a76");
+      this.tallTree(b, -6.6, 0, wz + 4.6, 1.25); this.banana(b, 6.4, wz + 5.2, 1.1);
+      this.fence(b, -7, -4.6, 0, wz + 7.6); this.fence(b, 4.6, 7, 0, wz + 7.6);
+    } else if (name === "pengepul") {
+      this.ground(b, "v4grassPengepul");
+      this.backdrop(b);
+      box(b, MT("v4concP", concreteTex("v4concPT", "#b2aa98")), -8, -0.02, -2, 8, 0.02, 12);
+      // gudang pengepul: fasad seng + pintu geser besar terbuka gelap
+      box(b, MT("v4whWall", fabricTex("v4whF", "#a8b4ba", "90,104,112")), -7.2, 0, -2.2, 7.2, 4.3, -1.9);
+      for (let i = 0; i < 20; i++) this.locBox(b, "#8d9aa2", -7.2 + i * 0.74, 0, -1.9, -7.08 + i * 0.74, 4.3, -1.84);
+      this.locBox(b, "#2e3438", -2.6, 0, -1.92, 2.6, 3.3, -1.8);
+      this.locBox(b, "#5a6b7a", -5.4, 0, -1.86, -2.6, 3.3, -1.74);
+      this.locBox(b, "#5a6b7a", 2.6, 0, -1.86, 5.4, 3.3, -1.74);
+      for (let i = 0; i < 6; i++) this.locBox(b, "#44525e", -5.4 + i * 0.48, 0, -1.74, -5.3 + i * 0.48, 3.3, -1.7);
+      b.add(quad(V(-7.8, 4.3, 0.4), V(7.8, 4.3, 0.4), V(7.8, 5.4, -2.6), V(-7.8, 5.4, -2.6), 6, 1.4),
+        lam("v4whRoof", () => ({ map: fabricTex("v4whRF", "#7a8a92", "70,84,92"), side: THREE.DoubleSide })));
+      this.sackStack(b, -4.6, 0.6, 9); this.sackStack(b, 4.8, 0.2, 6);
+      this.drum(b, -6.2, 1.6, "#c2453a"); this.drum(b, 6.3, 1.8, "#3f6fb5"); this.drum(b, 5.5, 2.4, "#3f9a72");
+      // tumpukan kardus terikat
+      for (let i = 0; i < 4; i++) this.locBox(b, "#b98a5a", -6.4, i * 0.34, 3.4, -5.2, i * 0.34 + 0.3, 4.3);
+    } else if (name === "kantor") {
+      this.ground(b, "v4grassKantor");
+      this.backdrop(b);
+      box(b, MT("v4concK", concreteTex("v4concKT", "#c2bcac")), -8, -0.02, 0, 8, 0.02, 12);
+      // fasad kantor hijau + kaca + tangga
+      box(b, MT("v4offWall", plasterTex("v4offP", "#eef0e4", "150,150,130")), -6.8, 0, 0.7, 6.8, 4.6, 1.1);
+      this.locBox(b, "#2f7a5a", -6.8, 3.55, 1.1, 6.8, 4.6, 1.22);
+      const coin = new THREE.CylinderGeometry(0.42, 0.42, 0.1, 22);
+      b.add(coin, M("v4coin", "#f2c94c"), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 4.08, 1.28));
+      for (const wx of [-4.6, -2.3, 2.3, 4.6]) {
+        this.locBox(b, "#37404d", wx - 0.85, 1.15, 1.1, wx + 0.85, 3.2, 1.2);
+        box(b, MT("v4offGlass", glassTex("v4offGT", "#cfe8f2", "#6fa8c8")), wx - 0.74, 1.27, 1.16, wx + 0.74, 3.08, 1.24);
+      }
+      this.locBox(b, "#37404d", -1.05, 0.35, 1.1, 1.05, 3.25, 1.2);
+      box(b, MT("v4offGlass", glassTex("v4offGT", "#cfe8f2", "#6fa8c8")), -0.92, 0.48, 1.16, -0.08, 3.12, 1.24);
+      box(b, MT("v4offGlass", glassTex("v4offGT", "#cfe8f2", "#6fa8c8")), 0.08, 0.48, 1.16, 0.92, 3.12, 1.24);
+      for (let i = 0; i < 3; i++) this.locBox(b, "#b2aa98", -1.7 + i * 0.22, i * 0.12, 2.5 - i * 0.42, 1.7 - i * 0.22, i * 0.12 + 0.12, 2.92 - i * 0.42);
+      this.bush(b, -5.6, 0, 2.6, 1.2); this.bush(b, 5.6, 0, 2.6, 1.2, "#8b9a76");
+      this.tallTree(b, -7.4, 0, 4.2, 1.3); this.tallTree(b, 7.4, 0, 4.2, 1.28);
+      // tiang bendera
+      this.locBox(b, "#c9ccd2", 3.4, 0, 3.6, 3.48, 5.2, 3.68);
+      this.locBox(b, "#c2453a", 3.48, 4.62, 3.6, 4.55, 4.92, 3.66);
+      this.locBox(b, "#f7f2e4", 3.48, 4.32, 3.6, 4.55, 4.62, 3.66);
+    } else if (name === "taman") {
+      this.ground(b, "v4grassTaman");
+      this.backdrop(b);
+      // jalan setapak lengkung paving + bangku taman + lampu
+      box(b, MT("v4path", concreteTex("v4pathT", "#c9bda6")), -1.5, -0.02, -8, 1.5, 0.02, 12);
+      for (const [bx, bz] of [[-3.4, 2.2], [3.4, 2.2]] as const) {
+        this.locBox(b, "#8a6a44", bx - 0.95, 0.45, bz - 0.28, bx + 0.95, 0.56, bz + 0.28);
+        this.locBox(b, "#8a6a44", bx - 0.95, 0.72, bz - 0.42, bx + 0.95, 1.05, bz - 0.3);
+        this.locBox(b, "#37404d", bx - 0.85, 0, bz - 0.2, bx - 0.72, 0.45, bz + 0.2);
+        this.locBox(b, "#37404d", bx + 0.72, 0, bz - 0.2, bx + 0.85, 0.45, bz + 0.2);
+      }
+      for (const [lx, lz] of [[-2.6, 5.6], [2.6, 5.6], [-2.6, -1.6], [2.6, -1.6]] as const) {
+        this.locBox(b, "#37404d", lx - 0.05, 0, lz - 0.05, lx + 0.05, 2.7, lz + 0.05);
+        const g = new THREE.SphereGeometry(0.17, 12, 9);
+        b.add(g, M("v4parklamp", "#ffe9a8"), new THREE.Matrix4().makeTranslation(lx, 2.82, lz));
+      }
+      this.tallTree(b, -5.2, 0, 0.6, 1.45); this.tallTree(b, 5.4, 0, 0.2, 1.4);
+      this.tallTree(b, -4.6, 0, 6.8, 1.25); this.tallTree(b, 4.8, 0, 7.2, 1.3);
+      this.bush(b, -3.2, 0, 4.4, 1.25); this.bush(b, 3.3, 0, 4.6, 1.2, "#8b9a76");
+      this.bush(b, -3.4, 0, -0.4, 1.15, "#a8b494"); this.bush(b, 3.5, 0, -0.6, 1.18);
+      // petak bunga warna
+      for (const fx of [-3.3, 3.3]) {
+        this.locBox(b, "#6e4f36", fx - 1.0, 0, 5.9, fx + 1.0, 0.22, 6.9);
+        const cols = ["#e86e8a", "#f2c94c", "#c2453a", "#f7f2e4"];
+        for (let i = 0; i < 14; i++) {
+          const g = new THREE.SphereGeometry(0.1, 8, 6);
+          b.add(g, M("v4flower" + cols[i % 4], cols[i % 4]),
+            new THREE.Matrix4().makeTranslation(fx - 0.85 + (i % 7) * 0.28, 0.36, 6.1 + Math.floor(i / 7) * 0.45));
+        }
+      }
+      this.house(b, -9.5, -5.5, 5.6, "#e8d8b4", roofM, 0);
+      this.house(b, 9.8, -6.0, 5.8, "#dcc8a0", roofM, 0);
+    } else if (name === "pos") {
+      this.ground(b, "v4grassPos");
+      this.backdrop(b);
+      box(b, MT("v4concPos", concreteTex("v4concPosT", "#c0b8a6")), -6.5, -0.02, 0.4, 6.5, 0.03, 11);
+      // dinding belakang rendah + spanduk simbol daun/emas
+      box(b, MT("v4posWall", plasterTex("v4posP", "#e8e4d2", "150,140,110")), -5.4, 0, 0.55, 5.4, 1.15, 0.8);
+      this.locBox(b, "#2f7a5a", -3.4, 2.15, 0.62, 3.4, 3.05, 0.78);
+      const leafG = new THREE.SphereGeometry(0.34, 12, 9);
+      b.add(leafG, M("v4posLeaf", "#7ac74f"), new THREE.Matrix4().compose(V(-2.2, 2.6, 0.85), new THREE.Quaternion(), V(0.75, 1.25, 0.3)));
+      this.locBox(b, "#f2c94c", 1.55, 2.32, 0.8, 2.75, 2.62, 0.88);
+      this.locBox(b, "#ffe08a", 1.8, 2.62, 0.8, 2.5, 2.82, 0.88);
+      // atap seng hijau miring + tiang baja
+      b.add(quad(V(-5.9, 3.55, 6.4), V(5.9, 3.55, 6.4), V(5.9, 4.25, 0.2), V(-5.9, 4.25, 0.2), 6, 2),
+        lam("v4posRoof", () => ({ map: fabricTex("v4posRF", "#3f8a72", "36,80,64"), side: THREE.DoubleSide })));
+      for (const [px, pz] of [[-5.2, 5.9], [5.2, 5.9], [-5.2, 1.1], [5.2, 1.1]] as const)
+        this.locBox(b, "#5a6b7a", px - 0.07, 0, pz - 0.07, px + 0.07, pz > 3 ? 3.62 : 4.18, pz + 0.07);
+      this.sackStack(b, -4.5, 1.9, 6); this.sackStack(b, 4.6, 1.7, 6);
+      this.drum(b, -5.6, 4.6, "#3f9a72"); this.drum(b, 5.7, 4.8, "#e8a13a");
+      this.tallTree(b, -8.2, 0, 3.4, 1.3); this.tallTree(b, 8.4, 0, 3.0, 1.28);
+      this.house(b, -10.5, -3.5, 5.8, "#e8d8b4", roofM, 0);
+      this.house(b, 10.8, -4.0, 6.0, "#dcc8a0", roofM, 0);
+    }
+    b.build(this.sets[name]);
+    if (!["dapur", "arisan", "admin", "simpan", "loket", "loket2", "gudang", "gudang2"].includes(name)) this.clouds(this.sets[name]);
   }
 
   /** jalan kampung: rumah dua sisi, baileo jauh, kelapa, bukit+teluk */
