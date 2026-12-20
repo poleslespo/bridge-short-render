@@ -633,8 +633,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     deni(out, cam, 0.75, 3.75, { mode: "stand", expr: point2 > 0.5 ? "relief" : "neutral", facing: -1, look: -1,
       tilt: -3.5, headTilt: 4, blink: lidAt(t, 72) }, 1.0, true);
     suitcaseFx(out, 1.45, 0.55, 4.05, 0.58);
-    leafPileFx(out, 1.95, 0.2, 2.75, 0.95);
-    trashBagFx(out, 2.35, 0.42, 3.55, 0.6);
+    leafPileFx(out, 1.5, 0.2, 2.7, 0.95);
+    trashBagFx(out, 1.85, 0.42, 3.45, 0.6);
     bucketFx(out, -1.95, 0.3, 3.7, "#2f7fc4", 0.46);
     broomFx(out, -1.62, 0.62, 3.95, 0.42, 0.95);
     if (point2 > 0.3) sparkle(out, -0.2, 2.6, 0.6, 0.55, t * 1.1);
@@ -663,7 +663,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     opa(out, cam, -0.2, -0.35, { mode: "sit", expr: praying ? "relief" : "grin",
       prop: praying ? "doa" : "tunjuk", facing: 1, look: 1,
       tilt: praying ? 5 : 3 + Math.sin(t * 2.4) * 2, headTilt: praying ? 10 : 2, blink: lidAt(t, 71) }, 1.0, false, 0.37);
-    const folks: [number, number, boolean][] = [[1.3, 0.45, true], [-1.7, 0.55, false], [2.15, 1.5, true], [-2.3, 1.65, false]];
+    const folks: [number, number, boolean][] = [[1.25, 0.45, true], [-1.6, 0.55, false], [1.85, 1.5, true], [-1.95, 1.65, false]];
     folks.forEach(([fx, fz, mir], i) => {
       if (i % 2) bapak(out, cam, i, fx, fz, { mode: "sit", expr: praying ? "relief" : "grin",
         prop: praying ? "doa" : undefined, facing: mir ? -1 : 1, look: mir ? -1 : 1,
@@ -709,7 +709,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // Sepanjang jalan bernyanyi lagu bahasa setempat: mulut terbuka,
     // kepala bergoyang seirama, not musik melayang dari rombongan.
     const k = ramp(u, 0, 0.95);
-    const singers: [number, number, number][] = [[-1.9, 4.4, 0], [-0.55, 3.7, 1], [0.85, 4.5, 2], [2.05, 3.9, 3], [-1.25, 5.9, 4], [0.35, 6.3, 5]];
+    const singers: [number, number, number][] = [[-1.9, 4.2, 0], [-0.55, 3.5, 1], [0.85, 4.3, 2], [2.0, 3.7, 3], [-1.25, 5.3, 4], [0.35, 5.6, 5]];
     singers.forEach(([cx, cz, v], i) => {
       const x = cx + k * 0.9, bob = Math.abs(Math.sin(t * 3.4 + i * 1.3)) * 0.05;
       if (i % 2) ibu(out, cam, v, x, cz, { mode: "stroll", phase: (t * 1.9 + i * 0.2) % 1,
@@ -720,7 +720,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         tilt: 3 + Math.sin(t * 3.4 + i * 1.3) * 2.4, headTilt: Math.sin(t * 3.4 + i) * 5, blink: lidAt(t, 120 + v) }, 0.97, false, bob);
       if (i % 2 === 0) noteMusicFx(out, x + 0.55, 2.15 + (i % 3) * 0.22, cz + 0.2, 0.34, t * 0.8 + i * 0.3);
     });
-    opa(out, cam, -2.6 + k * 0.9, 5.2, { mode: "stroll", phase: (t * 1.7) % 1, expr: "laugh", prop: "ulur",
+    opa(out, cam, -2.45 + k * 0.9, 4.9, { mode: "stroll", phase: (t * 1.7) % 1, expr: "laugh", prop: "ulur",
       facing: 1, look: 1, tilt: 3 + Math.sin(t * 3.4) * 2, blink: lidAt(t, 71) }, 0.95);
     noteMusicFx(out, -1.9 + k * 0.9, 2.45, 5.4, 0.4, t * 0.8 + 0.15);
   } else if (id === 9) {
@@ -734,7 +734,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: -6 + Math.sin(t * 5.2 + 2) * 4, headTilt: 4, blink: lidAt(t, 122) }, 0.97, true);
     tifaFx(out, 0.32, 0.58, 3.7, Math.abs(Math.sin(t * 5.2 + 2)), 0.84, -0.06);
     // penari: langkah menyamping + tangan terangkat bergantian (wave)
-    const dancers: [number, number, number][] = [[-2.15, 4.9, 1], [1.95, 4.8, 3], [-0.15, 5.6, 0]];
+    const dancers: [number, number, number][] = [[-1.95, 4.7, 1], [1.8, 4.6, 3], [-0.15, 5.2, 0]];
     dancers.forEach(([cx, cz, v], i) => {
       const step = Math.sin(t * 3.6 + i * 2.1);
       muda(out, cam, v, cx + step * 0.34, cz, { mode: "stroll", phase: (t * 2.2 + i * 0.33) % 1,
@@ -797,7 +797,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 5, headTilt: 5, blink: lidAt(t, 100) }, 0.98);
     ropeFx(out, 0, 2.48, 1.35 + lift * 0.75, 0.15);
     timbaFx(out, 0, 0.95 + lift * 0.75, 0.15, lift > 0.35, 0.52);
-    ibu(out, cam, 0, 1.85, 1.7, { mode: "stand", expr: "neutral", prop: "jangkau", facing: -1, look: -1,
+    ibu(out, cam, 0, 1.7, 1.7, { mode: "stand", expr: "neutral", prop: "jangkau", facing: -1, look: -1,
       tilt: -7 + Math.sin(t * 3.0) * 3, headTilt: 6, blink: lidAt(t, 80) }, 0.96, true);
     brushFx(out, 1.28 + Math.sin(t * 3.0) * 0.09, 0.82, 1.35, -0.5 + Math.sin(t * 3.0) * 0.16, 0.44);
     ibu(out, cam, 3, -2.55, 3.1, { mode: "stand", expr: "neutral", prop: "jangkau", facing: 1, look: 1,
@@ -806,7 +806,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     deni(out, cam, 2.65, 3.3, { mode: "stroll", phase: (t * 1.85) % 1, expr: "grin", prop: "pegang",
       facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 72) }, 0.96, true);
     bucketFx(out, 2.15, 0.62, 3.6, "#2f7fc4", 0.46);
-    opa(out, cam, -0.85, 3.9, { mode: "stand", expr: "grin", prop: "tunjuk", facing: 1, look: 1,
+    opa(out, cam, -2.45, 3.7, { mode: "stand", expr: "grin", prop: "tunjuk", facing: 1, look: 1,
       tilt: 3.5, blink: lidAt(t, 71) }, 0.94);
   } else if (id === 13) {
     // Air ditimba (timba naik penuh, tumpah), lumut dinding dikerok:
@@ -817,7 +817,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     ropeFx(out, 0, 2.48, 1.5 + lift * 0.62, 0.2);
     timbaFx(out, 0, 1.08 + lift * 0.62, 0.2, lift > 0.3, 0.56);
     if (lift > 0.55) pourFx(out, 0.32, 1.55 + lift * 0.62, 0.95, 0.35, 0.75, t, 7);
-    ibu(out, cam, 2, 1.95, 1.85, { mode: "stand", expr: "neutral", prop: "jangkau", facing: -1, look: -1,
+    ibu(out, cam, 2, 1.72, 1.85, { mode: "stand", expr: "neutral", prop: "jangkau", facing: -1, look: -1,
       tilt: -8 + Math.sin(t * 3.4) * 3.5, headTilt: 7, blink: lidAt(t, 82) }, 1.0, true);
     scraperFx(out, 1.32 + Math.sin(t * 3.4) * 0.1, 0.72 + Math.cos(t * 3.4) * 0.07, 1.42, -0.55 + Math.sin(t * 3.4) * 0.14, 0.46);
     // lumut jatuh dari titik kerok
@@ -829,11 +829,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // petak bersih terang membesar di dinding sumur sisi kanan
     const cleanS = 0.3 + scrape * 0.75;
     out.fx.push({ key: "clean31_" + q(scrape, 12), cw: 260, ch: 300, draw: (p) => {
-      p.ell(130, 150, 112, 132, "rgba(232,224,204,0.92)", 0);
-      p.ell(105, 120, 66, 84, "rgba(247,242,226,0.95)", 0);
-    }, x: 1.08, y: 0.66, z: 0.92, w: cleanS, h: cleanS * 1.15, soft: true });
+      p.ell(130, 150, 112, 132, "rgba(232,224,204,0.55)", 0);
+      p.ell(105, 120, 66, 84, "rgba(247,242,226,0.6)", 0);
+    }, x: 1.14, y: 0.66, z: 0.62, w: cleanS, h: cleanS * 1.15, soft: true });
     if (scrape > 0.6) sparkle(out, 1.15, 1.05, 1.25, 0.42, t * 1.3);
-    deni(out, cam, -2.5, 3.2, { mode: "stand", expr: "grin", prop: ["ember", 0.12], facing: 1, look: 1,
+    deni(out, cam, -2.15, 3.2, { mode: "stand", expr: "grin", prop: ["ember", 0.12], facing: 1, look: 1,
       tilt: 4, headTilt: 4, blink: lidAt(t, 72) }, 0.95);
     wetFx(out, 0.9, 2.3, 2.0, 0.4);
   } else if (id === 14) {
@@ -914,7 +914,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     deni(out, cam, 0.15, 3.75, { mode: "stand", expr: "grin", prop: "pegang", facing: -1, look: -1,
       tilt: -5 - liftK * 3, headTilt: 4, blink: lidAt(t, 72) }, 0.98, true);
     trashBagFx(out, -0.6, 0.55 + liftK * 0.3, 4.05, 0.78);
-    ibu(out, cam, 0, 1.75, 3.1, { mode: "stand", expr: "neutral", prop: "jangkau", facing: -1, look: -1,
+    ibu(out, cam, 0, 1.6, 3.1, { mode: "stand", expr: "neutral", prop: "jangkau", facing: -1, look: -1,
       tilt: -7 + Math.sin(t * 2.6) * 3, headTilt: 6, blink: lidAt(t, 80) }, 0.95, true);
     sweepBroom(out, 1.2, 3.1, t * 0.42 + 0.2, true);
     opa(out, cam, -2.65, 4.6, { mode: "stand", expr: "grin", prop: ["ember", 0.15], facing: 1, look: 1,
@@ -922,9 +922,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     anak(out, cam, 2.55, 4.7, { mode: "stroll", phase: (t * 2.1) % 1, expr: "grin", prop: "pegang",
       facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 74) }, 0.76, true);
     bucketFx(out, 2.1, 0.5, 5.0, "#3f7a6e", 0.38);
-    yos(out, cam, -0.35, 5.5, { mode: "stand", expr: "grin", prop: "pegang", facing: 1, look: 1,
+    yos(out, cam, -0.2, 5.1, { mode: "stand", expr: "grin", prop: "pegang", facing: 1, look: 1,
       tilt: 2.5 + sway * 0.5, blink: lidAt(t, 73) }, 0.92);
-    trayFx(out, -0.3, 1.12, 5.88, 0.62);
+    trayFx(out, -0.15, 1.12, 5.48, 0.62);
     heart(out, -0.6, 2.35 + Math.sin(t * 2.0) * 0.05, 3.4, 0.44, t * 0.9);
   } else if (id === 18) {
     // Kata Opa: yang dicuci bukan cuma sumur dan jalan — Opa bicara di
@@ -945,9 +945,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // Hati dibersihkan dari dendam: dua warga berjabat tangan erat,
     // yang lain tersenyum, Opa merangkul bahu, hati kecil melayang.
     const shake = ramp(u, 0.18, 0.4);
-    bapak(out, cam, 0, -0.95 + shake * 0.22, 3.6, { mode: "stand", expr: shake > 0.5 ? "grin" : "neutral",
+    bapak(out, cam, 0, -0.78 + shake * 0.2, 3.6, { mode: "stand", expr: shake > 0.5 ? "grin" : "neutral",
       prop: "ulur", facing: 1, look: 1, tilt: 4, headTilt: 3, blink: lidAt(t, 100) }, 1.0);
-    bapak(out, cam, 3, 0.95 - shake * 0.22, 3.75, { mode: "stand", expr: shake > 0.5 ? "grin" : "neutral",
+    bapak(out, cam, 3, 0.78 - shake * 0.2, 3.75, { mode: "stand", expr: shake > 0.5 ? "grin" : "neutral",
       prop: "ulur", facing: -1, look: -1, tilt: -4, headTilt: 3, blink: lidAt(t, 103) }, 1.0, true);
     if (shake > 0.55) {
       heart(out, 0, 2.25 + Math.sin(t * 2.2) * 0.06, 3.55, 0.52, t * 0.9);
@@ -958,7 +958,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     yos(out, cam, 2.2, 4.45, { mode: "stand", expr: "grin", prop: "pegang", facing: -1, look: -1,
       tilt: -3, blink: lidAt(t, 73) }, 0.93, true);
     trayFx(out, 2.15, 1.12, 4.83, 0.62);
-    deni(out, cam, 0.1, 5.35, { mode: "stand", expr: "grin", facing: 1, look: 1,
+    deni(out, cam, 1.95, 5.15, { mode: "stand", expr: "grin", facing: 1, look: 1,
       tilt: 2.5 + sway * 0.5, blink: lidAt(t, 72) }, 0.95);
     ibu(out, cam, 1, -1.7, 5.5, { mode: "stand", expr: "grin", facing: 1, look: 1,
       tilt: 3 + sway * 0.5, blink: lidAt(t, 81) }, 0.92);
@@ -1046,7 +1046,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // menatap kampung bersih berlampu, Opa di samping, hati melayang.
     deni(out, cam, -0.55, 3.3, { mode: "stand", expr: "relief", prop: "pegang", facing: 1, look: 1,
       tilt: 2.5 + sway * 0.5, headTilt: -3, blink: lidAt(t, 72) }, 1.04);
-    opa(out, cam, 0.95, 3.7, { mode: "stand", expr: "grin", prop: "ulur", facing: -1, look: -1,
+    opa(out, cam, 0.8, 3.7, { mode: "stand", expr: "grin", prop: "ulur", facing: -1, look: -1,
       tilt: -3, blink: lidAt(t, 71) }, 0.98, true);
     yos(out, cam, -2.05, 4.2, { mode: "stand", expr: "grin", prop: "pegang", facing: 1, look: 1,
       tilt: 2.5, blink: lidAt(t, 73) }, 0.93);
