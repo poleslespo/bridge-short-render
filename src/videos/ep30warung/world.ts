@@ -356,13 +356,6 @@ export class World {
     }
     cone.computeVertexNormals();
     b.add(cone, slope, new THREE.Matrix4().makeTranslation(x, h / 2 - 1.2, z));
-    // alur lava gelap menuruni lereng menghadap kamera
-    for (const [off, w] of [[-0.16, 0.05], [0.02, 0.075], [0.2, 0.045]] as const) {
-      const g = new THREE.ConeGeometry(r * w * 2.2, h * 0.82, 10, 1, true);
-      b.add(g, M("ep30lava", "#5d554c"), new THREE.Matrix4().compose(
-        V(x + off * r, h * 0.4 - 1.0, z + r * (0.52 - Math.abs(off) * 0.55)),
-        new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), off * 0.55), V(1, 1, 0.32)));
-    }
     const crater = new THREE.CylinderGeometry(r * 0.13, r * 0.2, h * 0.07, 20, 1, true);
     b.add(crater, M("ep30crater", "#6b6156"), new THREE.Matrix4().makeTranslation(x, h - 1.25, z));
     // vegetasi hijau di kaki gunung
@@ -386,9 +379,16 @@ export class World {
         b.add(cyl, M("ep30good" + col, col), new THREE.Matrix4().makeTranslation(x + w / 2, y + h / 2, z));
         const lid = new THREE.CylinderGeometry(w * 0.44, w * 0.44, 0.035, 12);
         b.add(lid, M("ep30lid", "#c9ccd2"), new THREE.Matrix4().makeTranslation(x + w / 2, y + h + 0.018, z));
+      } else if ((i + seed) % 4 === 1) {
+        const bot = new THREE.CylinderGeometry(w * 0.4, w * 0.44, h * 0.78, 12);
+        b.add(bot, M("ep30good" + col, col), new THREE.Matrix4().makeTranslation(x + w / 2, y + h * 0.39, z));
+        const neck = new THREE.CylinderGeometry(w * 0.16, w * 0.3, h * 0.26, 10);
+        b.add(neck, M("ep30good" + col, col), new THREE.Matrix4().makeTranslation(x + w / 2, y + h * 0.9, z));
+        const cap = new THREE.CylinderGeometry(w * 0.18, w * 0.18, 0.045, 10);
+        b.add(cap, M("ep30cap", "#a84a3a"), new THREE.Matrix4().makeTranslation(x + w / 2, y + h * 1.04, z));
       } else {
         box(b, M("ep30good" + col, col), x, y, z - 0.14, x + w, y + h, z + 0.14);
-        box(b, M("ep30goodBand", "#f0e8d8"), x + 0.015, y + h * 0.42, z + 0.135, x + w - 0.015, y + h * 0.72, z + 0.15);
+        if ((i + seed) % 3) box(b, M("ep30goodBand", "#f0e8d8"), x + w * 0.22, y + h * 0.3, z + 0.135, x + w * 0.78, y + h * 0.68, z + 0.15);
       }
       x += w + 0.045;
       i++;
@@ -399,13 +399,13 @@ export class World {
    *  halaman depan. Kursi kosong di belakang counter = tidak ada penjaga. */
   private buildWarung() {
     const b = new Batch();
-    const roofM = lam("ep30roof", () => ({ map: roofTex2(), color: "#e2d2bc", side: THREE.DoubleSide }));
+    const roofM = lam("ep30roof", () => ({ map: roofTex2(), color: "#c9b69c", side: THREE.DoubleSide }));
     const wood = MT("ep30wood", barkTex());
     const woodDark = M("ep30woodDark", "#6e4f36");
     // halaman + path depan warung
     b.add(quad(V(-46, -0.06, 34), V(46, -0.06, 34), V(46, -0.06, -30), V(-46, -0.06, -30), 16, 12),
       lam("ep30grass", () => ({ map: grassTex2() })));
-    b.add(quad(V(-0.95, 0.0, 10.5), V(0.95, 0.0, 10.5), V(1.15, 0.0, 3.1), V(-1.15, 0.0, 3.1), 1, 4),
+    b.add(quad(V(-0.8, 0.0, 9.0), V(0.8, 0.0, 9.0), V(1.05, 0.0, 3.1), V(-1.05, 0.0, 3.1), 1, 4),
       lam("ep30path", () => ({ map: soilTex("ep30pathT", "#a8895e") })));
     // lantai keramik warung + teras beton
     b.add(quad(V(-4.7, 0.02, 3.3), V(4.7, 0.02, 3.3), V(4.7, 0.02, -1.7), V(-4.7, 0.02, -1.7), 4, 2),
@@ -444,6 +444,9 @@ export class World {
     box(b, woodDark, 0.15, 1.3, -0.35, 0.75, 1.42, -0.23);
     for (const [lx, lz] of [[0.2, -0.2], [0.58, -0.2], [0.2, 0.1], [0.58, 0.1]] as const)
       box(b, woodDark, lx, 0, lz, lx + 0.09, 0.48, lz + 0.09);
+    // plafon papan kayu (sisi bawah atap bukan genteng)
+    b.add(quad(V(-4.7, 3.52, 3.0), V(4.7, 3.52, 3.0), V(4.7, 3.52, -1.7), V(-4.7, 3.52, -1.7), 5, 2.5),
+      lam("ep30ceiling", () => ({ map: barkTex(), color: "#d8c4a4", side: THREE.DoubleSide })));
     // balok atap + genteng overhang depan + tiang teras
     for (const bx of [-3.4, -1.15, 1.15, 3.4]) box(b, woodDark, bx - 0.07, 3.34, -1.6, bx + 0.07, 3.48, 2.55);
     b.add(quad(V(-5.3, 3.62, 3.25), V(5.3, 3.62, 3.25), V(5.3, 4.55, -0.6), V(-5.3, 4.55, -0.6), 5.5, 2.2), roofM);
@@ -483,7 +486,7 @@ export class World {
     // rumah tetangga genteng lumut jauh samping-belakang + Merapi mengintip
     this.house(b, -11.5, -6.5, 6.2, "#e8d8b4", roofM, 0);
     this.house(b, 11.8, -6.8, 6.4, "#dcc8a0", roofM, 0);
-    this.merapi(b, -13, -52, 30, 25);
+    this.merapi(b, -20, -82, 36, 29);
     b.build(this.warung);
     this.clouds(this.warung);
   }
@@ -492,7 +495,7 @@ export class World {
    *  path, halaman rumput desaturasi, kerucut Merapi besar latar */
   private buildKampung() {
     const b = new Batch();
-    const roofM = lam("ep30roof", () => ({ map: roofTex2(), color: "#e2d2bc", side: THREE.DoubleSide }));
+    const roofM = lam("ep30roof", () => ({ map: roofTex2(), color: "#c9b69c", side: THREE.DoubleSide }));
     const wood = MT("ep30wood", barkTex());
     b.add(quad(V(-60, -0.06, 40), V(60, -0.06, 40), V(60, -0.06, -46), V(-60, -0.06, -46), 20, 14),
       lam("ep30grassK", () => ({ map: grassTex2() })));
@@ -504,7 +507,7 @@ export class World {
       box(b, terrace, -34, 0, z0, 34, y, z1);
       box(b, retain, -34, y - 0.34, z1 - 0.04, 34, y, z1 + 0.06);
     }
-    this.merapi(b, -7, -58, 34, 30);
+    this.merapi(b, -15, -88, 40, 32);
     for (const [hx, hz, hr, hc] of [[-34, -38, 18, "#6e8f68"], [30, -36, 17, "#64846a"]] as const) {
       const hill = new THREE.SphereGeometry(hr, 20, 12);
       b.add(hill, M("ep30hill" + hc, hc), new THREE.Matrix4().compose(V(hx, -hr * 0.6, hz), new THREE.Quaternion(), V(1.35, 0.62, 1)));
@@ -549,7 +552,7 @@ export class World {
     this.fence(b, -9.5, -4.6, 0, 2.6);
     this.fence(b, 4.6, 9.5, 0, 2.6);
     // path tanah ke warung + petak kebun samping
-    b.add(quad(V(-1.35, 0.012, 15), V(1.35, 0.012, 15), V(1.05, 0.012, 0.4), V(-1.05, 0.012, 0.4), 1, 6),
+    b.add(quad(V(-0.85, 0.012, 15), V(0.85, 0.012, 15), V(0.95, 0.012, 0.4), V(-0.95, 0.012, 0.4), 1, 6),
       lam("ep30pathK", () => ({ map: soilTex("ep30pathKT", "#a8895e") })));
     const bedSoil = lam("ep30bed", () => ({ map: soilTex("ep30bedT", "#5f4630") }));
     const crop = lam("ep30crop", () => ({ map: leafTex(), color: "#9ab87a" }));
@@ -573,7 +576,7 @@ export class World {
   /** ladang lereng: teras kebun, baris tanaman, gubuk, Merapi latar */
   private buildLadang() {
     const b = new Batch();
-    const roofM = lam("ep30roof", () => ({ map: roofTex2(), color: "#e2d2bc", side: THREE.DoubleSide }));
+    const roofM = lam("ep30roof", () => ({ map: roofTex2(), color: "#c9b69c", side: THREE.DoubleSide }));
     b.add(quad(V(-56, -0.06, 38), V(56, -0.06, 38), V(56, -0.06, -42), V(-56, -0.06, -42), 18, 13),
       lam("ep30grassL", () => ({ map: grassTex2(), color: "#c8d0ac" })));
     const terrace = lam("ep30terraceL", () => ({ map: grassTex2(), color: "#b4c096" }));
@@ -583,7 +586,7 @@ export class World {
       box(b, terrace, -30, 0, z0, 30, y, z1);
       box(b, retain, -30, y - 0.34, z1 - 0.04, 30, y, z1 + 0.06);
     }
-    this.merapi(b, 9, -56, 32, 28);
+    this.merapi(b, 16, -84, 38, 30);
     // baris tanaman kebun di lahan depan + teras
     const bedSoil = lam("ep30bed", () => ({ map: soilTex("ep30bedT", "#5f4630") }));
     const crop = lam("ep30crop", () => ({ map: leafTex(), color: "#9ab87a" }));
@@ -621,12 +624,12 @@ export class World {
   /** kandang sapi: atap genteng tiang kayu, pagar bambu, jerami, rumput */
   private buildKandang() {
     const b = new Batch();
-    const roofM = lam("ep30roof", () => ({ map: roofTex2(), color: "#e2d2bc", side: THREE.DoubleSide }));
+    const roofM = lam("ep30roof", () => ({ map: roofTex2(), color: "#c9b69c", side: THREE.DoubleSide }));
     const wood = MT("ep30wood", barkTex());
     const woodDark = M("ep30woodDark", "#6e4f36");
     b.add(quad(V(-52, -0.06, 38), V(52, -0.06, 38), V(52, -0.06, -40), V(-52, -0.06, -40), 18, 13),
       lam("ep30grassS", () => ({ map: grassTex2() })));
-    this.merapi(b, -16, -54, 30, 26);
+    this.merapi(b, -24, -82, 36, 28);
     // lantai tanah kandang
     b.add(quad(V(-4.6, 0.015, 2.6), V(3.4, 0.015, 2.6), V(3.4, 0.015, -2.8), V(-4.6, 0.015, -2.8), 3, 2),
       lam("ep30dirtS", () => ({ map: soilTex("ep30dirtST", "#8a7050") })));
