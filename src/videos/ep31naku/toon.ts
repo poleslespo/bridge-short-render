@@ -441,7 +441,12 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | "senter" | ["ember", number] | "kaca" | "meter" | "antena" | "clipboard" | "sampel" | "tunjuk" | "dorong" | "siram" | "serah" | "botol" | "jeriken" | "galon" | "doa" | "kunci" | "pegang" | "ulur" | "jangkau" | "kepala" | ["cangkul", number];
+export type Prop = null | "icecream" | "shako" | ["hammer", number] | "senter" | ["ember", number] | "kaca" | "meter" | "antena" | "clipboard" | "sampel" | "tunjuk" | "dorong" | "siram" | "serah" | "botol" | "jeriken" | "galon" | "doa" | "kunci" | "pegang" | "ulur" | "jangkau" | "kepala" | ["cangkul", number]
+  // Ep.31 v2: prop DIBAWA digambar di kartu tokoh, nempel genggaman
+  // (fx dunia terpisah terbaca melayang — koreksi user 20 Des 2026).
+  | ["sapu", number] | "sapubawa" | "nampan" | ["tifa", number]
+  | ["sikat", number] | ["sikatatas", number] | ["kerok", number]
+  | "koperansel" | "kepalaransel" | "sampah" | "embermerah" | "emberhijau";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -541,7 +546,28 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const butt: P2 = [up[0] - dir[0] * 0.16 * HH, up[1] - dir[1] * 0.16 * HH];
     return { dir, up, low, tip, butt };
   })();
-  if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  // ---- geometri prop dibawa Ep.31 v2 (tangan = titik di prop) ----
+  const sapuK = Array.isArray(prop) && prop[0] === "sapu" ? prop[1] : null;
+  const sapu = sapuK === null ? null : (() => {
+    const swy = Math.sin(sapuK * two) * 13 * u;
+    const head: P2 = [tcx + 54 * u + swy, sole - 13 * u];
+    const top: P2 = [tcx + 6 * u + swy * 0.35, chin + 0.58 * HH];
+    return { head, top, h1: lerp2(top, head, 0.3), h2: lerp2(top, head, 0.58) };
+  })();
+  const tifaK = Array.isArray(prop) && prop[0] === "tifa" ? prop[1] : null;
+  const scrubK = Array.isArray(prop) && (prop[0] === "sikat" || prop[0] === "kerok" || prop[0] === "sikatatas") ? prop[1] : null;
+  const scrub = scrubK === null ? null : {
+    dx: Math.sin(scrubK * two) * 7 * u, dy: Math.cos(scrubK * two) * 5 * u,
+  };
+  if (mode === "sit") {
+    for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+    if (prop === "jangkau" || prop === "ulur") // tangan kanan menjangkau hidangan di tikar depan
+      arms[1] = { pts: [sh(1), [tcx + 1.08 * T.a + 5 * u, sh(1)[1] + 0.42 * HH], [tcx + 0.72 * T.a, torsoBot + 0.1 * HH]], front: true };
+    else if (prop === "doa") {
+      arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a - 3 * u, sh(-1)[1] + 0.44 * HH], [tcx - 0.06 * T.a, chin + 0.66 * HH]], front: true };
+      arms[1] = { pts: [sh(1), [tcx + 1.05 * T.a + 3 * u, sh(1)[1] + 0.44 * HH], [tcx + 0.06 * T.a, chin + 0.66 * HH]], front: true };
+    }
+  }
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
     arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
@@ -590,10 +616,41 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "siram") { // tangan kanan memegang gembor menyiram ke depan-bawah
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.15 * T.a + 8 * u, S[1] + 0.42 * HH], [tcx + 1.3 * T.a + 16 * u, S[1] + 0.6 * HH]], front: true });
+    } else if (sapu) { // dua tangan di gagang sapu, lidi menyentuh tanah
+      arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a, sh(-1)[1] + 0.42 * HH], sapu.h1], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.12 * T.a + 5 * u, sh(1)[1] + 0.46 * HH], sapu.h2], front: true });
+    } else if (prop === "sapubawa") { // sapu dibawa tegak, gagang di genggaman kanan
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.18 * T.a + 8 * u, S[1] + 0.48 * HH], [tcx + 1.32 * T.a + 12 * u, chin + 1.02 * HH]], front: true });
+    } else if (prop === "nampan") { // dua tangan di bawah tepi nampan depan dada
+      arms[0] = { pts: [sh(-1), [tcx - 1.15 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 34 * u, chin + 0.94 * HH]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.15 * T.a + 4 * u, sh(1)[1] + 0.5 * HH], [tcx + 34 * u, chin + 0.94 * HH]], front: true });
+    } else if (tifaK !== null) { // dua tangan memukul kulit tifa bergantian
+      const liftL = Math.max(0, Math.sin(tifaK * two)) * 11 * u, liftR = Math.max(0, -Math.sin(tifaK * two)) * 11 * u;
+      arms[0] = { pts: [sh(-1), [tcx - 1.12 * T.a - 4 * u, sh(-1)[1] + 0.44 * HH], [tcx - 17 * u, chin + 1.0 * HH - liftL]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.12 * T.a + 4 * u, sh(1)[1] + 0.44 * HH], [tcx + 17 * u, chin + 1.0 * HH - liftR]], front: true });
+    } else if (Array.isArray(prop) && prop[0] === "sikatatas") { // tangan kanan terangkat menggosok jendela/dinding atas
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.25 * T.a + 10 * u, S[1] - 0.05 * HH], [tcx + 1.05 * T.a + (scrub?.dx ?? 0), chin + 0.02 * HH + (scrub?.dy ?? 0)]], front: true });
+    } else if (Array.isArray(prop) && (prop[0] === "sikat" || prop[0] === "kerok")) { // tangan kanan menggosok/mengerok di depan-bawah
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.14 * T.a + 7 * u, S[1] + 0.5 * HH], [tcx + 1.08 * T.a + 8 * u + (scrub?.dx ?? 0), chin + 1.02 * HH + (scrub?.dy ?? 0)]], front: true });
+    } else if (prop === "koperansel") { // tangan kanan menggenggam gagang teleskopik koper di samping
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.18 * T.a + 8 * u, S[1] + 0.48 * HH], [tcx + 1.3 * T.a + 12 * u, chin + 1.04 * HH]], front: true });
+    } else if (prop === "kepalaransel") { // satu tangan di kepala heran, ransel tetap di punggung
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.35 * T.a + 12 * u, S[1] - 0.18 * HH], [tcx + 0.82 * T.a, crown + 0.3 * HH]], front: true });
+    } else if (prop === "sampah") { // dua tangan mengangkat kantong sampah di depan
+      arms[0] = { pts: [sh(-1), [tcx - 1.12 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 13 * u, chin + 0.92 * HH]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.12 * T.a + 4 * u, sh(1)[1] + 0.5 * HH], [tcx + 13 * u, chin + 0.92 * HH]], front: true });
+    } else if (prop === "embermerah" || prop === "emberhijau") { // ember dibawa dua tangan di depan perut
+      arms[0] = { pts: [sh(-1), [tcx - 1.1 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 30 * u, chin + 1.02 * HH]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.1 * T.a + 4 * u, sh(1)[1] + 0.5 * HH], [tcx + 30 * u, chin + 1.02 * HH]], front: true });
     } else if (Array.isArray(prop) && prop[0] === "ember") { // dua tangan memegang ember di depan perut; k=tuang
       const k = clamp(prop[1], 0, 1), lift = -k * 0.22 * HH, swayX = k * 14 * u;
-      arms[0] = { pts: [sh(-1), [tcx - 1.1 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 0.42 * T.a + swayX, chin + 1.02 * HH + lift]], front: true };
-      arms.push({ pts: [sh(1), [tcx + 1.1 * T.a + 4 * u, sh(1)[1] + 0.5 * HH], [tcx + 0.42 * T.a + swayX, chin + 1.02 * HH + lift]], front: true });
+      arms[0] = { pts: [sh(-1), [tcx - 1.1 * T.a - 4 * u, sh(-1)[1] + 0.5 * HH], [tcx - 30 * u + swayX, chin + 1.02 * HH + lift]], front: true };
+      arms.push({ pts: [sh(1), [tcx + 1.1 * T.a + 4 * u, sh(1)[1] + 0.5 * HH], [tcx + 30 * u + swayX, chin + 1.02 * HH + lift]], front: true });
     } else if (hoe) { // dua tangan di gagang: kiri rendah, kanan atas
       arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a, sh(-1)[1] + 0.3 * HH], hoe.low], front: true };
       arms.push({ pts: [sh(1), [tcx + 1.15 * T.a + 6 * u, sh(1)[1] + 0.34 * HH], hoe.up], front: true });
@@ -672,34 +729,131 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.arc(hx + 30 * u, hy - 30 * u, 30.5 * u, 30.5 * u, 0, 360, 1.8 * u);
       p.stroke([[hx + 15 * u, hy - 45 * u], [hx + 26 * u, hy - 56 * u]], 3 * u, "#ffffff");
       p.dot(hx, hy, 5.5 * u);
-    } else if (Array.isArray(prop) && prop[0] === "ember") {
+    } else if ((Array.isArray(prop) && prop[0] === "ember") || prop === "embermerah" || prop === "emberhijau") {
       // EMBER BULAT berpegangan: badan melengkung (bukan kotak), bibir elips,
       // pegangan lengkung di atas, permukaan air terlihat. Air yang dituang
       // digambar cast.ts sebagai partikel melengkung tepat ke api (bukan bilah).
-      if (hx > 300 + 18 * u) { // tangan kanan saja (tangan kiri ikut >300 saat sway = ember dobel)
+      // v2: lebar ember = jarak dua genggaman (tangan TEPAT di tepi bibir).
+      if (hx > 300 + 8 * u) { // tangan kanan saja (gambar sekali)
         // miring BERTAHAP makin dalam (ease-in): 0 -> ~49 derajat saat tuang penuh
-        const k = clamp(prop[1], 0, 1), cx = hx - 37 * u, top = hy - 8 * u, bw = 84 * u, bh = 70 * u, tilt = -0.86 * Math.pow(k, 1.15);
+        const k = Array.isArray(prop) ? clamp(prop[1], 0, 1) : 0;
+        const col = prop === "embermerah" ? "#c2453a" : prop === "emberhijau" ? "#3f7a6e" : "#2f7fc4";
+        const cx = hx - 30 * u, top = hy - 4 * u, bw = 60 * u, bh = 46 * u, tilt = -0.86 * Math.pow(k, 1.15);
         const R = (pts: P2[]) => rotPts(pts, tilt, cx, top);
         // pegangan: lengkung dari bibir kiri ke kanan, terangkat saat menuang
         const handle: P2[] = [];
-        for (let i = 0; i <= 16; i++) { const a = Math.PI * (i / 16); handle.push([cx - Math.cos(a) * (bw / 2 - 3 * u), top - Math.sin(a) * (30 * u) * (1 - k * 0.55)]); }
+        for (let i = 0; i <= 16; i++) { const a = Math.PI * (i / 16); handle.push([cx - Math.cos(a) * (bw / 2 - 3 * u), top - Math.sin(a) * (20 * u) * (1 - k * 0.55)]); }
         p.stroke(R(handle), 4.2 * u, "#37404d");
         // badan bulat: sisi melengkung keluar lalu menyempit ke dasar elips
         const body: P2[] = [];
         for (let i = 0; i <= 12; i++) { const t = i / 12; body.push([cx - (bw / 2) * (1 - 0.22 * t * t) - Math.sin(t * Math.PI) * 4 * u, top + bh * t]); }
         for (let i = 12; i >= 0; i--) { const t = i / 12; body.push([cx + (bw / 2) * (1 - 0.22 * t * t) + Math.sin(t * Math.PI) * 4 * u, top + bh * t]); }
-        p.poly(R(body), "#2f7fc4", 2.6 * u);
+        p.poly(R(body), col, 2.6 * u);
         // garis air + highlight melengkung mengikuti badan
-        p.arc(...(R([[cx, top + bh * 0.42]])[0] as [number, number]), bw * 0.46, 9 * u, 15, 165, 5 * u, "#7fc4e8");
+        p.arc(...(R([[cx, top + bh * 0.42]])[0] as [number, number]), bw * 0.46, 4.5 * u, 15, 165, 5 * u, "#7fc4e8");
         p.arc(...(R([[cx - bw * 0.18, top + bh * 0.5]])[0] as [number, number]), bw * 0.3, bh * 0.42, 95, 205, 4 * u, "rgba(255,255,255,0.55)");
         // bibir + permukaan air elips: air bergeser ke bibir tuang (kiri-bawah)
         // dan menyusut saat ember miring (isi berkurang dituang)
         const lip = R([[cx, top]])[0] as [number, number];
-        p.ell(lip[0], lip[1], bw / 2, 10 * u, "#a8dcf5", 2.6 * u, 0, 360, (tilt * 180) / Math.PI);
-        const surf = R([[cx - k * 17 * u, top + k * 3 * u]])[0] as [number, number];
-        p.ell(surf[0], surf[1], bw * 0.38 * (1 - 0.32 * k), 6.5 * u, "#cdeffb", 0, 0, 360, (tilt * 180) / Math.PI);
+        p.ell(lip[0], lip[1], bw / 2, 5 * u, "#a8dcf5", 2.6 * u, 0, 360, (tilt * 180) / Math.PI);
+        const surf = R([[cx - k * 14 * u, top + k * 3 * u]])[0] as [number, number];
+        p.ell(surf[0], surf[1], bw * 0.38 * (1 - 0.32 * k), 3.5 * u, "#cdeffb", 0, 0, 360, (tilt * 180) / Math.PI);
       }
       p.dot(hx, hy, 5.5 * u);
+    } else if (sapu) {
+      if (hx > tcx) { // gambar sekali: gagang lewat dua genggaman, lidi di tanah
+        p.band([sapu.top, [sapu.head[0], sapu.head[1] - 16 * u]], "#8a6a44", 5 * u, 1.6 * u, "round");
+        for (let i = 0; i < 11; i++) {
+          const dx = (-20 + i * 4) * u;
+          p.stroke([[sapu.head[0], sapu.head[1] - 18 * u], [sapu.head[0] + dx, sole - 2 * u]], 3.4 * u, i % 2 ? "#c9b06a" : "#a8895e");
+        }
+        p.poly([[sapu.head[0] - 11 * u, sapu.head[1] - 24 * u], [sapu.head[0] + 11 * u, sapu.head[1] - 24 * u],
+          [sapu.head[0] + 13 * u, sapu.head[1] - 12 * u], [sapu.head[0] - 13 * u, sapu.head[1] - 12 * u]], "#8c3b4a", 2 * u);
+        p.dot(sapu.h1[0], sapu.h1[1], 6 * u); p.dot(sapu.h2[0], sapu.h2[1], 6 * u);
+      }
+    } else if (prop === "sapubawa") { // gagang tegak di genggaman, lidi di atas
+      p.band([[hx, sole - 6 * u], [hx, hy - 34 * u]], "#8a6a44", 5 * u, 1.6 * u, "round");
+      for (let i = 0; i < 11; i++) {
+        const dx = (-18 + i * 3.6) * u;
+        p.stroke([[hx, hy - 36 * u], [hx + dx, hy - 72 * u]], 3.2 * u, i % 2 ? "#c9b06a" : "#a8895e");
+      }
+      p.poly([[hx - 10 * u, hy - 42 * u], [hx + 10 * u, hy - 42 * u], [hx + 12 * u, hy - 30 * u], [hx - 12 * u, hy - 30 * u]], "#8c3b4a", 2 * u);
+      p.dot(hx, hy, 6 * u);
+    } else if (prop === "nampan") {
+      if (hx > tcx) { // nampan anyaman sirih-pinang, dua tangan di tepi bawahnya
+        const cx = tcx, cy = hy - 2 * u;
+        for (const [lx, ly, a] of [[-19, -15, -28], [-6, -20, -6], [9, -17, 20], [-12, -8, -12], [4, -7, 10]] as const) {
+          p.ell(cx + lx * u, cy + ly * u, 11 * u, 6.5 * u, "#3f7a3a", 2 * u, 0, 360, a);
+          p.ell(cx + (lx - 3) * u, cy + (ly - 2) * u, 8 * u, 4 * u, "#5a9a52", 0, 0, 360, a);
+        }
+        for (const [fx, fy] of [[22, -13], [30, -6], [19, -4]] as const) {
+          p.ell(cx + fx * u, cy + fy * u, 7.5 * u, 9.5 * u, "#d97a3a", 2 * u);
+          p.ell(cx + (fx - 2) * u, cy + (fy - 3) * u, 2.6 * u, 3.6 * u, "rgba(255,240,210,0.85)", 0);
+        }
+        p.poly([[cx - 34 * u, cy - 4 * u], [cx - 23 * u, cy - 4 * u], [cx - 25 * u, cy + 7 * u], [cx - 32 * u, cy + 7 * u]], "#b8b0a0", 1.8 * u);
+        p.ell(cx - 28.5 * u, cy - 4 * u, 5.5 * u, 2.4 * u, "#f7f2e2", 1.6 * u);
+        p.poly([[cx - 39 * u, cy + 2 * u], [cx + 39 * u, cy + 2 * u], [cx + 31 * u, cy + 17 * u], [cx - 31 * u, cy + 17 * u]], "#c9a86a", 2.4 * u);
+        for (let i = 0; i < 7; i++) p.stroke([[cx + (-31 + i * 10.3) * u, cy + 3 * u], [cx + (-26 + i * 8.7) * u, cy + 16 * u]], 2.4 * u, "rgba(140,106,60,0.65)");
+        p.ell(cx, cy + 2 * u, 39 * u, 5 * u, "#e2c98e", 2 * u);
+        p.dot(tcx - 34 * u, hy, 6 * u); p.dot(hx, hy, 6 * u);
+      }
+    } else if (tifaK !== null) {
+      if (hx > tcx) { // tifa berdiri di tanah depan pemain, kulit di bawah dua tangan
+        const cx = tcx, topY = chin + 1.02 * HH;
+        p.poly([[cx - 30 * u, topY], [cx + 30 * u, topY], [cx + 22 * u, sole - 14 * u], [cx - 22 * u, sole - 14 * u]], "#8c5a34", 2.6 * u);
+        for (let i = 0; i < 3; i++) {
+          const yy = topY + (26 + i * 34) * u;
+          p.poly([[cx - 26 * u, yy], [cx, yy - 13 * u], [cx + 26 * u, yy], [cx, yy + 13 * u]], i % 2 ? "rgba(232,196,90,0.8)" : "rgba(140,59,46,0.75)", 1.8 * u);
+        }
+        p.poly([[cx - 24 * u, sole - 14 * u], [cx + 24 * u, sole - 14 * u], [cx + 28 * u, sole - 2 * u], [cx - 28 * u, sole - 2 * u]], "#6e4a2a", 2.2 * u);
+        p.ell(cx, topY, 31 * u, 9 * u, "#e8d8b4", 2.4 * u);
+        p.ell(cx, topY - 1 * u, 20 * u, 5.5 * u, "#f2e6c8", 0);
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * two;
+          p.stroke([[cx + Math.cos(a) * 28 * u, topY + 3 * u], [cx + Math.cos(a) * 24 * u, topY + 16 * u]], 2.4 * u, "#5a4632");
+        }
+        const liftL = Math.max(0, Math.sin(tifaK * two)) * 11 * u, liftR = Math.max(0, -Math.sin(tifaK * two)) * 11 * u;
+        p.dot(cx - 17 * u, topY - 2 * u - liftL, 6.5 * u); p.dot(cx + 17 * u, topY - 2 * u - liftR, 6.5 * u);
+      }
+    } else if (Array.isArray(prop) && (prop[0] === "sikat" || prop[0] === "sikatatas")) { // sikat di genggaman, bulu menghadap target
+      p.poly([[hx - 15 * u, hy - 5 * u], [hx + 15 * u, hy - 5 * u], [hx + 15 * u, hy + 5 * u], [hx - 15 * u, hy + 5 * u]], "#c2453a", 2 * u);
+      for (let i = 0; i < 8; i++) p.stroke([[hx + (-12 + i * 3.4) * u, hy + 5 * u], [hx + (-13 + i * 3.4) * u, hy + 14 * u]], 2.8 * u, "#e8d8a8");
+      p.poly([[hx - 7 * u, hy - 13 * u], [hx + 7 * u, hy - 13 * u], [hx + 9 * u, hy - 5 * u], [hx - 9 * u, hy - 5 * u]], "#a83a30", 1.8 * u);
+      p.dot(hx, hy - 8 * u, 6 * u);
+    } else if (Array.isArray(prop) && prop[0] === "kerok") { // kerokan lumut di genggaman, bilah ke dinding
+      p.band([[hx + 4 * u, hy - 2 * u], [hx + 24 * u, hy - 10 * u]], "#8a6a44", 6 * u, 1.8 * u, "round");
+      p.poly([[hx - 26 * u, hy - 9 * u], [hx + 8 * u, hy - 9 * u], [hx + 12 * u, hy + 12 * u], [hx - 22 * u, hy + 12 * u]], "#9aa0a8", 2.2 * u);
+      p.ell(hx - 12 * u, hy + 6 * u, 7 * u, 4 * u, "#5d7a4a", 0);
+      p.ell(hx + 1 * u, hy + 8 * u, 5.5 * u, 3.4 * u, "#6e8c56", 0);
+      p.dot(hx + 14 * u, hy - 6 * u, 6 * u);
+    } else if (prop === "koperansel" || prop === "kepalaransel") {
+      // ransel di punggung: tonjolan sisi + tali bahu (terlihat dari depan)
+      for (const s of [-1, 1]) {
+        p.poly([[tcx + s * 0.82 * T.a, chin + 0.18 * HH], [tcx + s * 1.22 * T.a, chin + 0.3 * HH],
+          [tcx + s * 1.18 * T.a, chin + 0.92 * HH], [tcx + s * 0.8 * T.a, chin + 0.98 * HH]], "#c2453a", 2.2 * u);
+        p.band([[tcx + s * 0.55 * T.a, chin + 0.1 * HH], [tcx + s * 0.72 * T.a, chin + 0.72 * HH]], "#8c3b2e", 6 * u, 1.6 * u, "round");
+      }
+      if (prop === "koperansel") { // koper: gagang teleskopik dari genggaman, roda di tanah
+        p.band([[hx - 5 * u, hy], [hx - 5 * u, hy + 34 * u]], "#37404d", 3.4 * u, 1.2 * u, "round");
+        p.band([[hx + 5 * u, hy], [hx + 5 * u, hy + 34 * u]], "#37404d", 3.4 * u, 1.2 * u, "round");
+        p.stroke([[hx - 7 * u, hy], [hx + 7 * u, hy]], 5 * u, "#37404d");
+        const kx = hx, ky = hy + 34 * u;
+        p.poly([[kx - 26 * u, ky], [kx + 26 * u, ky], [kx + 26 * u, sole - 8 * u], [kx - 26 * u, sole - 8 * u]], "#3f6fb5", 2.6 * u);
+        for (let i = 0; i < 4; i++) p.stroke([[kx + (-16 + i * 10.5) * u, ky + 3 * u], [kx + (-16 + i * 10.5) * u, sole - 11 * u]], 2.6 * u, "rgba(40,70,120,0.65)");
+        p.ell(kx + 12 * u, ky + 18 * u, 8 * u, 6 * u, "#e8c45a", 1.8 * u);
+        p.ell(kx - 12 * u, ky + 44 * u, 7 * u, 5.5 * u, "#c2453a", 1.8 * u);
+        for (const wx of [-17, 17]) p.ell(kx + wx * u, sole - 5 * u, 5.5 * u, 5.5 * u, "#2b2b33", 1.8 * u);
+      }
+      p.dot(hx, hy, 6 * u);
+    } else if (prop === "sampah") {
+      if (hx > tcx) { // kantong sampah terangkat dua tangan di leher kantong
+        const cx = tcx, topY = hy - 4 * u;
+        p.poly([[cx - 14 * u, topY], [cx + 14 * u, topY], [cx + 30 * u, topY + 34 * u], [cx + 26 * u, topY + 78 * u],
+          [cx - 26 * u, topY + 78 * u], [cx - 30 * u, topY + 34 * u]], "#3a3f45", 2.6 * u);
+        p.poly([[cx - 26 * u, topY + 30 * u], [cx - 8 * u, topY + 24 * u], [cx - 12 * u, topY + 74 * u], [cx - 24 * u, topY + 74 * u]], "rgba(255,255,255,0.2)", 0);
+        p.poly([[cx - 15 * u, topY - 9 * u], [cx + 15 * u, topY - 9 * u], [cx + 14 * u, topY + 2 * u], [cx - 14 * u, topY + 2 * u]], "#2b2f35", 2 * u);
+        p.dot(cx - 13 * u, hy, 6 * u); p.dot(cx + 13 * u, hy, 6 * u);
+      }
     } else if (prop === "meter") {
       // alat ukur gas: kotak kuning, layar, probe menjulur ke bawah-depan ke titik ukur
       p.band([[hx + 8 * u, hy + 12 * u], [hx + 34 * u, hy + 52 * u]], "#37404d", 4.5 * u, 1.4 * u, "round");
