@@ -580,6 +580,17 @@ const lampGlowFx = (out: Stage, x: number, y: number, z: number, s = 2.6) => {
       p.ell(150, 150, r, r, `rgba(255,214,140,${a})`, 0);
   }, x, y, z, w: s, h: s, soft: true });
 };
+const hoeFx = (out: Stage, x: number, y: number, z: number, k: number, flip = false) => {
+  const kk = q(k, 20);
+  out.fx.push({ key: `hoe30_${kk}_${flip ? 1 : 0}`, cw: 360, ch: 560, draw: (p) => {
+    const F = (px: number) => (flip ? 360 - px : px);
+    const ang = -0.95 + kk * 1.35, hx = 150, hy = 90;
+    const tx = hx + Math.sin(ang) * 390, ty = hy + Math.cos(ang) * 390;
+    p.stroke([[F(hx - Math.sin(ang) * 55), hy - Math.cos(ang) * 55], [F(tx), ty]], 22, "#8a6a44");
+    p.poly([[F(tx - 72), ty - 18], [F(tx + 58), ty + 26], [F(tx + 30), ty + 78], [F(tx - 88), ty + 34]], "#6e7278", 9);
+    p.poly([[F(tx - 72), ty - 18], [F(tx + 58), ty + 26], [F(tx + 44), ty + 48], [F(tx - 80), ty + 8]], "#9aa0a8", 0);
+  }, x, y, z, w: 0.78, h: 1.22 });
+};
 const hayFx = (out: Stage, x: number, y: number, z: number, s = 0.62, rot = 0) => {
   out.fx.push({ key: "hay30", cw: 320, ch: 260, draw: (p) => {
     for (let i = 0; i < 22; i++) {
@@ -854,6 +865,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const dig1 = Math.sin(t * 2.6) * 0.5 + 0.5, dig2 = Math.sin(t * 2.3 + 2) * 0.5 + 0.5;
     ibu(out, cam, 5, -1.15, 4.55, { mode: "stand", expr: "stern", prop: ["cangkul", q(0.18 + dig1 * 0.8, 40)],
       facing: 1, look: 1, tilt: 5 + dig1 * 7, headTilt: 5, blink: lidAt(t, 65) }, 1.04);
+    hoeFx(out, -0.48, 0.78, 5.05, dig1);
+    hoeFx(out, 1.55, 0.72, 3.85, dig2, true);
     if (dig1 > 0.82) for (let i = 0; i < 6; i++) {
       const fall = (t * 2.4 + i / 6) % 1;
       out.fx.push({ key: "clod30", cw: 44, ch: 44, draw: (p) => p.ell(22, 22, 13, 10, "#6e5136", 3),
@@ -1061,11 +1074,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     sarjiman(out, cam, -2.15, 3.3, { mode: "stand", expr: "grin", prop: "ulur",
       facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 52) }, 0.97);
     envelopeFx(out, -1.52, 1.3, 3.6, 0.42, 0.06);
-    bapak(out, cam, 0, -3.15, 4.1, { mode: "stand", expr: "grin", prop: "pegang",
+    bapak(out, cam, 0, -2.65, 4.1, { mode: "stand", expr: "grin", prop: "pegang",
       facing: 1, look: 1, tilt: 3, blink: lidAt(t, 80) }, 0.95);
-    ibu(out, cam, 3, 2.75, 3.7, { mode: "stand", expr: "grin", prop: "pegang",
+    ibu(out, cam, 3, 2.4, 3.7, { mode: "stand", expr: "grin", prop: "pegang",
       facing: -1, look: -1, tilt: -3, blink: lidAt(t, 63) }, 0.93, true);
-    envelopeFx(out, 2.68, 1.02, 3.98, 0.4, -0.05);
+    envelopeFx(out, 2.34, 1.02, 3.98, 0.4, -0.05);
     anak(out, cam, 0.55, 4.5, { mode: "stand", expr: "grin", facing: -1, look: -1,
       tilt: -2.5 + Math.sin(t * 3.4) * 1.6, blink: lidAt(t, 54) }, 0.76, true);
     ibu(out, cam, 5, -1.5, 4.7, { mode: "stand", expr: "grin", facing: 1, look: 1,
