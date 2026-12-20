@@ -582,10 +582,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 2, blink: lidAt(t, 84) }, 0.93);
   } else if (id === 8) {
     // pilah 4 wadah: plastik/kertas/kaleng/kardus, tangan masuk wadah
-    wadahFx(out, -2.0, 0.4, 1.05, "#3f6fb5", 1, 0.8);
-    wadahFx(out, -0.68, 0.4, 1.15, "#2f9e5f", 0, 0.8);
-    wadahFx(out, 0.65, 0.4, 1.15, "#e8a13a", 2, 0.8);
-    wadahFx(out, 1.95, 0.4, 1.05, "#b5653f", 3, 0.8);
+    wadahFx(out, -2.0, 0.4, 1.05, "#3f6fb5", 1, 0.98);
+    wadahFx(out, -0.68, 0.4, 1.15, "#2f9e5f", 0, 0.98);
+    wadahFx(out, 0.65, 0.4, 1.15, "#e8a13a", 2, 0.98);
+    wadahFx(out, 1.95, 0.4, 1.05, "#b5653f", 3, 0.98);
     ibu(out, cam, 0, -1.08, 0.35, { mode: "stand", expr: "neutral", prop: ["pilah", t * 0.55], facing: 1, look: 1,
       tilt: 4, headTilt: 6, blink: lidAt(t, 80) }, 0.96, false, 0);
     ibu(out, cam, 3, 0.05, 0.3, { mode: "stand", expr: "neutral", prop: "kaleng", facing: 1, look: 1,
@@ -682,7 +682,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 3, headTilt: 8, blink: lidAt(t, 72) }, 0.99);
     ibu(out, cam, 3, 0.85, 3.7, { mode: "stand", expr: "laugh", prop: "bukutab", facing: -1, look: -1,
       tilt: -2.5, blink: lidAt(t, 83) }, 0.96, true);
-    ibu(out, cam, 5, -1.7, 3.85, { mode: "stand", expr: "grin", prop: ["karung", 0.3], facing: 1, look: 1,
+    ibu(out, cam, 5, -1.32, 3.85, { mode: "stand", expr: "grin", prop: ["karung", 0.3], facing: 1, look: 1,
       tilt: 3, blink: lidAt(t, 85) }, 0.94);
     sparkle(out, 2.2, 1.45, 3.55, 0.38, t * 1.3);
   } else if (id === 18) {
