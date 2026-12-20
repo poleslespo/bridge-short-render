@@ -576,7 +576,7 @@ const moonFx = (out: Stage, x: number, y: number, z: number, s = 0.9) => {
 };
 const lampGlowFx = (out: Stage, x: number, y: number, z: number, s = 2.6) => {
   out.fx.push({ key: "glow30", cw: 300, ch: 300, draw: (p) => {
-    for (const [r, a] of [[146, 0.045], [108, 0.06], [70, 0.09], [38, 0.14]] as const)
+    for (const [r, a] of [[120, 0.018], [86, 0.026], [54, 0.04], [30, 0.07]] as const)
       p.ell(150, 150, r, r, `rgba(255,214,140,${a})`, 0);
   }, x, y, z, w: s, h: s, soft: true });
 };
@@ -737,14 +737,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     counterSet(out, { jarFill: 0.55 });
     wallDecor(out);
     const take = ramp(u, 0.15, 0.42), leave = ramp(u, 0.66, 0.32);
-    const bx = -1.05 + leave * 3.1, bz = 2.05 + leave * 1.7;
+    const bx = -1.05 + leave * 2.15, bz = 2.05 + leave * 1.35;
     ibu(out, cam, 0, bx, bz, {
       mode: leave > 0.04 && leave < 0.96 ? "stroll" : "stand", phase: (t * 1.85) % 1,
       expr: "neutral", prop: take < 0.9 ? "ulur" : "pegang",
       facing: 1, look: take < 0.6 ? 1 : 0, tilt: 4, blink: lidAt(t, 60),
     }, 0.96);
-    const ix = -0.45 + take * 0.05 + leave * 3.1, iy = 1.42 - take * 0.26 + Math.sin(take * Math.PI) * 0.18;
-    const iz = -0.95 + take * 2.75 + leave * 1.7;
+    const ix = -0.45 + take * 0.05 + leave * 2.15, iy = 1.42 - take * 0.26 + Math.sin(take * Math.PI) * 0.18;
+    const iz = -0.95 + take * 2.75 + leave * 1.35;
     if (take < 0.94) item(out, "minyak", ix, iy, iz, 0.42, -take * 0.1);
     bagFx(out, bx - 0.55, 0.62, bz + 0.3, take > 0.88 ? 1 : 0.3, 0.54);
   } else if (id === 3) {
@@ -773,8 +773,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 5) {
     // 2010 sesudah pengungsian erupsi: tenda pengungsian dibongkar/ditinggal,
     // warga pulang membawa buntelan menuju rumah + warung.
-    tentFx(out, -4.7, 1.0, 2.9, 3.0, "#7a94a8");
-    tentFx(out, 5.0, 0.85, 1.9, 2.5, "#a8a06a");
+    tentFx(out, -3.55, 0.95, 2.55, 2.75, "#7a94a8");
+    tentFx(out, 3.55, 0.82, 1.75, 2.3, "#a8a06a");
     const walk = ramp(u, 0.05, 0.9);
     supriati(out, cam, -3.4 + walk * 3.1, 4.6 - walk * 2.4, { mode: "stroll", phase: (t * 1.75) % 1,
       expr: "relief", prop: "pegang", facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 51) }, 0.95);
@@ -852,9 +852,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // Ibu-ibu petani: mencangkul, memikul keranjang, menanam — sibuk di
     // ladang, tidak bisa menjaga warung (kursi kosong bukan di sini).
     const dig1 = Math.sin(t * 2.6) * 0.5 + 0.5, dig2 = Math.sin(t * 2.3 + 2) * 0.5 + 0.5;
-    ibu(out, cam, 5, -2.5, 3.6, { mode: "stand", expr: "stern", prop: ["cangkul", q(0.25 + dig1 * 0.7, 40)],
-      facing: 1, look: 1, tilt: 5 + dig1 * 6, headTilt: 5, blink: lidAt(t, 65) }, 0.95);
-    ibu(out, cam, 1, 0.6, 4.3, { mode: "stand", expr: "stern", prop: ["cangkul", q(0.25 + dig2 * 0.7, 40)],
+    ibu(out, cam, 5, -1.15, 4.55, { mode: "stand", expr: "stern", prop: ["cangkul", q(0.18 + dig1 * 0.8, 40)],
+      facing: 1, look: 1, tilt: 5 + dig1 * 7, headTilt: 5, blink: lidAt(t, 65) }, 1.04);
+    if (dig1 > 0.82) for (let i = 0; i < 6; i++) {
+      const fall = (t * 2.4 + i / 6) % 1;
+      out.fx.push({ key: "clod30", cw: 44, ch: 44, draw: (p) => p.ell(22, 22, 13, 10, "#6e5136", 3),
+        x: -0.42 + Math.sin(i * 9.1) * 0.22, y: 0.16 + Math.sin(fall * Math.PI) * 0.34, z: 4.95, w: 0.09, h: 0.08, soft: true });
+    }
+    ibu(out, cam, 1, 2.15, 3.35, { mode: "stand", expr: "stern", prop: ["cangkul", q(0.18 + dig2 * 0.8, 40)],
       facing: -1, look: -1, tilt: -5 - dig2 * 6, headTilt: 5, blink: lidAt(t, 61) }, 0.94, true);
     const carry = ramp(u, 0, 0.95);
     supriati(out, cam, -4.6 + carry * 3.4, 5.4 - carry * 1.2, { mode: "stroll", phase: (t * 1.7) % 1,
@@ -869,9 +874,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     counterSet(out, { jarFill: 0.5 });
     wallDecor(out);
     const go = ramp(u, 0.05, 0.85);
-    supriati(out, cam, 1.9 + go * 2.9, 2.6 + go * 2.2, { mode: "stroll", phase: (t * 1.75) % 1,
+    supriati(out, cam, 1.75 + go * 2.15, 2.6 + go * 1.7, { mode: "stroll", phase: (t * 1.75) % 1,
       expr: "relief", prop: "jangkau", facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 51) }, 0.95);
-    broomFx(out, 2.42 + go * 2.9, 0.62, 2.85 + go * 2.2, 0.34, 0.9);
+    broomFx(out, 2.27 + go * 2.15, 0.62, 2.85 + go * 1.7, 0.34, 0.9);
     const take = ramp(u, 0.3, 0.42);
     bapak(out, cam, 2, -1.25, 2.05, { mode: "stand", expr: "neutral", prop: "ulur",
       facing: 1, look: 1, tilt: 4, blink: lidAt(t, 82) }, 0.97);
@@ -936,7 +941,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const check = ramp(u, 0.45, 0.5);
     counterSet(out, { jarFill: 0.78, bookLines: 0.85, bookTicks: Math.round(ramp(u, 0.1, 0.35) * 5) });
     wallDecor(out, 5.6);
-    lampGlowFx(out, 0.4, 2.62, 1.15, 2.1);
+    lampGlowFx(out, 0.4, 2.62, 1.15, 1.45);
     moonFx(out, -4.05, 3.05, 1.4, 0.72);
     supriati(out, cam, 0.95 - check * 1.7, 0.35 - check * 0.55, { mode: check > 0.04 && check < 0.96 ? "stroll" : "stand",
       phase: (t * 1.6) % 1, expr: "stern", prop: check > 0.1 ? "ulur" : "clipboard",
@@ -957,37 +962,37 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     ibu(out, cam, 1, 2.35, -0.2, { mode: "stand", expr: "stern", prop: "jangkau",
       facing: 1, look: 1, tilt: 7, headTilt: 6, blink: lidAt(t, 61) }, 0.94, false, 0.32);
     crateFx(out, 2.95, 0.4, 0.55, true, 0.76);
-    ibu(out, cam, 2, -3.15, 2.5, { mode: "stand", expr: "neutral", prop: "jangkau",
+    ibu(out, cam, 2, -2.75, 2.5, { mode: "stand", expr: "neutral", prop: "jangkau",
       facing: 1, look: 1, tilt: 6 + Math.sin(t * 2.4) * 2.5, headTilt: 5, blink: lidAt(t, 62) }, 0.93);
-    broomFx(out, -2.62 + Math.sin(t * 2.4) * 0.16, 0.58, 2.85, 0.42 + Math.sin(t * 2.4) * 0.12, 0.95);
+    broomFx(out, -2.22 + Math.sin(t * 2.4) * 0.16, 0.58, 2.85, 0.42 + Math.sin(t * 2.4) * 0.12, 0.95);
     const carry = (t * 0.14) % 1;
     ibu(out, cam, 3, -1.9 + carry * 3.4, 3.6, { mode: "stroll", phase: (t * 1.75) % 1,
       expr: "neutral", prop: "pegang", facing: 1, look: 1, tilt: 4, blink: lidAt(t, 63) }, 0.93);
     crateFx(out, -1.85 + carry * 3.4, 0.9, 3.88, true, 0.68);
-    ibu(out, cam, 4, 3.3, 2.6, { mode: "stand", expr: "grin", prop: "pegang",
+    ibu(out, cam, 4, 2.85, 2.6, { mode: "stand", expr: "grin", prop: "pegang",
       facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 64) }, 0.93, true);
-    bagFx(out, 3.22, 0.62, 2.9, 1, 0.52);
+    bagFx(out, 2.78, 0.62, 2.9, 1, 0.52);
     ibu(out, cam, 5, -0.9, 2.3, { mode: "stand", expr: "neutral", prop: "ulur",
       facing: 1, look: 1, tilt: 4, headTilt: 4, blink: lidAt(t, 65) }, 0.94);
     ibu(out, cam, 1, 1.55, 2.5, { mode: "stand", expr: "grin", facing: -1, look: -1,
       tilt: -3 + sway * 0.5, blink: lidAt(t, 66) }, 0.92, true);
-    ibu(out, cam, 0, -4.15, 0.9, { mode: "stand", expr: "neutral", facing: 1, look: 1,
+    ibu(out, cam, 0, -3.25, 0.9, { mode: "stand", expr: "neutral", facing: 1, look: 1,
       tilt: 3, blink: lidAt(t, 67) }, 0.9);
-    ibu(out, cam, 4, 4.25, 1.0, { mode: "stand", expr: "neutral", prop: "jangkau",
+    ibu(out, cam, 4, 3.3, 1.0, { mode: "stand", expr: "neutral", prop: "jangkau",
       facing: -1, look: -1, tilt: -6, headTilt: 5, blink: lidAt(t, 68) }, 0.9, true);
   } else if (id === 16) {
     // Barang makin lengkap: kamera pan rak sembako -> kebutuhan tani
     // (karung pupuk, sprayer, cangkul) di sisi kanan.
     counterSet(out, { jarFill: 0.75, bookLines: 0.8 });
     wallDecor(out);
-    fertSackFx(out, 3.0, 0.52, 2.35, 0.78);
-    sprayerFx(out, 2.25, 0.5, 2.7, 0.64);
-    riceSackFx(out, -3.05, 0.6, 2.2, 0.8);
+    fertSackFx(out, 2.35, 0.52, 2.35, 0.78);
+    sprayerFx(out, 1.72, 0.5, 2.75, 0.64);
+    riceSackFx(out, -2.55, 0.6, 2.2, 0.8);
     supriati(out, cam, -0.4, 2.15, { mode: "stand", expr: "grin", prop: "tunjuk",
       facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 51) }, 0.96);
-    bapak(out, cam, 3, 1.65, 2.45, { mode: "stand", expr: "neutral", prop: ["cangkul", 0.55],
+    bapak(out, cam, 3, 1.02, 2.5, { mode: "stand", expr: "neutral", prop: ["cangkul", 0.55],
       facing: -1, look: -1, tilt: -4, blink: lidAt(t, 83) }, 0.96, true);
-    ibu(out, cam, 3, -2.15, 2.55, { mode: "stand", expr: "neutral", prop: "pegang",
+    ibu(out, cam, 3, -1.95, 2.55, { mode: "stand", expr: "neutral", prop: "pegang",
       facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 63) }, 0.93);
     bagFx(out, -2.08, 0.62, 2.82, 1, 0.54);
   } else if (id === 17) {
@@ -1011,17 +1016,17 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     sarjiman(out, cam, -0.7, 3.1, { mode: "stand", expr: "grin", prop: "ulur",
       facing: 1, look: 1, tilt: 3.5 + Math.sin(t * 2.0) * 1.4, blink: lidAt(t, 52) }, 0.98);
     heart(out, 0.05, 2.2 + Math.sin(t * 2.0) * 0.05, 3.0, 0.4, t * 0.9);
-    ibu(out, cam, 0, 0.85, 3.9, { mode: "sit", expr: "grin", facing: -1, look: -1,
+    ibu(out, cam, 0, 0.68, 3.9, { mode: "sit", expr: "grin", facing: -1, look: -1,
       tilt: -3, blink: lidAt(t, 60) }, 0.94, true);
-    bapak(out, cam, 1, 2.0, 3.4, { mode: "stand", expr: "neutral", facing: -1, look: -1,
+    bapak(out, cam, 1, 1.78, 3.4, { mode: "stand", expr: "neutral", facing: -1, look: -1,
       tilt: -3 + sway * 0.5, blink: lidAt(t, 81) }, 0.96, true);
-    ibu(out, cam, 4, -2.3, 3.8, { mode: "sit", expr: "neutral", facing: 1, look: 1,
+    ibu(out, cam, 4, -1.85, 3.8, { mode: "sit", expr: "neutral", facing: 1, look: 1,
       tilt: 3, blink: lidAt(t, 64) }, 0.93);
     anak(out, cam, 1.15, 4.9, { mode: "sit", expr: "grin", facing: -1, look: -1,
       tilt: -2.5, blink: lidAt(t, 54) }, 0.76, true);
-    ibu(out, cam, 2, 3.15, 4.4, { mode: "stand", expr: "neutral", prop: "pegang",
+    ibu(out, cam, 2, 2.45, 4.4, { mode: "stand", expr: "neutral", prop: "pegang",
       facing: -1, look: -1, tilt: -3.5, blink: lidAt(t, 62) }, 0.92, true);
-    bagFx(out, 3.08, 0.62, 4.68, 1, 0.5);
+    bagFx(out, 2.4, 0.62, 4.68, 1, 0.5);
   } else if (id === 19) {
     // Modal dari warga -> keuntungan kembali: fase 1 iuran masuk stoples,
     // fase 2 tas sembako diserahkan kembali ke keluarga warga.
@@ -1077,14 +1082,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 3, blink: lidAt(t, 52) }, 0.96);
     ibu(out, cam, 4, 1.45, 3.2, { mode: "sit", expr: "neutral", prop: "jangkau",
       facing: -1, look: -1, tilt: -5, headTilt: 4, blink: lidAt(t, 64) }, 0.93, true);
-    bapak(out, cam, 1, 3.3, 5.2, { mode: "stand", expr: "grin", prop: "jangkau",
+    bapak(out, cam, 1, 2.55, 5.15, { mode: "stand", expr: "grin", prop: "jangkau",
       facing: -1, look: -1, tilt: -4, blink: lidAt(t, 81) }, 0.95, true);
-    anak(out, cam, 2.15, 5.9, { mode: "stroll", phase: (t * 2.2) % 1, expr: "grin",
-      facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 54) }, 0.76);
-    ballFx(out, 2.85 + Math.sin(t * 2.2) * 0.3, 0.26 + Math.abs(Math.sin(t * 4.4)) * 0.38, 6.2, 0.42);
-    ibu(out, cam, 2, -3.5, 4.6, { mode: "stand", expr: "grin", prop: "pegang",
+    anak(out, cam, 0.82 + Math.sin(t * 1.1) * 0.35, 6.05, { mode: "stroll", phase: (t * 2.2) % 1, expr: "grin",
+      facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 54) }, 0.8);
+    ballFx(out, 1.55 + Math.sin(t * 1.1) * 0.35, 0.26 + Math.abs(Math.sin(t * 4.4)) * 0.38, 6.35, 0.46);
+    ibu(out, cam, 2, -2.95, 4.6, { mode: "stand", expr: "grin", prop: "pegang",
       facing: 1, look: 1, tilt: 3.5, blink: lidAt(t, 62) }, 0.93);
-    crateFx(out, -3.45, 0.92, 4.9, true, 0.66);
+    crateFx(out, -2.9, 0.92, 4.9, true, 0.66);
   } else if (id === 22) {
     // Aset >50 juta dari iuran lima ribu: rak penuh melimpah, stoples
     // menggunung, tumpukan koin tumbuh, karung + peti menumpuk.
@@ -1107,15 +1112,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // Dua sapi hasil warung: ibu memberi rumput, sapi makan dari tangannya,
     // sapi kedua mengibas ekor di palung. Dua-duanya utuh dalam frame.
     const eat = ramp(u, 0.25, 0.45);
-    cowFx(out, -1.85, 0.95, 0.7, 0.25 + eat * 0.55 + Math.sin(t * 2.4) * 0.05, t * 0.55, false, 2.25);
-    cowFx(out, 2.05, 0.9, -0.55, 0.72 + Math.sin(t * 1.9 + 2) * 0.07, t * 0.45 + 0.4, true, 2.05);
+    cowFx(out, -1.5, 0.9, 0.7, 0.25 + eat * 0.55 + Math.sin(t * 2.4) * 0.05, t * 0.55, false, 2.0);
+    cowFx(out, 1.62, 0.86, -0.55, 0.72 + Math.sin(t * 1.9 + 2) * 0.07, t * 0.45 + 0.4, true, 1.85);
     supriati(out, cam, 0.35, 2.15, { mode: "stand", expr: "grin", prop: "ulur",
       facing: -1, look: -1, tilt: -4, headTilt: 3, blink: lidAt(t, 51) }, 0.96, true);
     hayFx(out, -0.32, 1.05, 1.55, 0.62, 0.55);
-    ibu(out, cam, 5, 3.55, 2.1, { mode: "stand", expr: "neutral", prop: "jangkau",
+    ibu(out, cam, 5, 2.85, 2.1, { mode: "stand", expr: "neutral", prop: "jangkau",
       facing: -1, look: -1, tilt: -6, headTilt: 5, blink: lidAt(t, 65) }, 0.93, true);
-    hayFx(out, 3.05, 0.52, 2.55, 0.56, -0.2);
-    anak(out, cam, -3.55, 2.7, { mode: "stand", expr: "grin", prop: "tunjuk",
+    hayFx(out, 2.42, 0.52, 2.55, 0.56, -0.2);
+    anak(out, cam, -2.85, 2.7, { mode: "stand", expr: "grin", prop: "tunjuk",
       facing: 1, look: 1, tilt: 3, blink: lidAt(t, 54) }, 0.76);
   } else if (id === 24) {
     // Dikira habis dicuri, ternyata dijaga kejujuran: malam hari pembeli
@@ -1123,7 +1128,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const pay = ramp(u, 0.25, 0.45);
     counterSet(out, { jarFill: 0.82, lid: pay > 0.05 && pay < 0.95, bookLines: 0.9, bookTicks: 5 });
     wallDecor(out, 5.9);
-    lampGlowFx(out, 0.4, 2.62, 1.15, 2.2);
+    lampGlowFx(out, 0.4, 2.62, 1.15, 1.5);
     moonFx(out, 4.15, 3.15, 1.6, 0.8);
     bapak(out, cam, 3, 0.0, 2.1, { mode: "stand", expr: "neutral", prop: "ulur",
       facing: 1, look: 1, tilt: 4, headTilt: 3, blink: lidAt(t, 83) }, 0.97);
