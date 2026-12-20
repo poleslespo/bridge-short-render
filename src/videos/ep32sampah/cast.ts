@@ -536,7 +536,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       tilt: 2, blink: lidAt(t, 71) }, 1.02);
     ibu(out, cam, 0, 0.55, 3.3, { mode: "stand", expr: "grin", prop: "batangan", facing: -1, look: -1,
       tilt: -2, blink: lidAt(t, 80) }, 1.0);
-    dropSeq(out, "botol", -0.45, 1.05, -1.9, 0.85, 3.35, u, 3, 0.42);
+    dropSeq(out, "botol", -1.2, 0.92, -1.9, 0.85, 3.35, u, 3, 0.42);
     sparkle(out, 0.62, 1.05, 3.85, 0.36, t * 1.3);
     sparkle(out, -0.72, 1.05, 3.8, 0.3, t * 1.1 + 0.4);
   } else if (id === 2) {
