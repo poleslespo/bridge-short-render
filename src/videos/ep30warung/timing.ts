@@ -1,11 +1,11 @@
-// Timing ASLI Ep.30 dari timeline-ep30.json (audio final 102,300 dtk =
+// Timing ASLI Ep.30 dari timeline-ep30-v2.json (audio v2 take-k final 102,300 dtk =
 // 3069 frame @30fps, suara Kore atempo 1.12). BEAT_START = start_frame
 // tiap baris; beat terakhir menahan slogan sampai 3069.
 // Naskah 25 baris persis ~/workspace/katanya-warga/riset-ep30-warga.md
 // (judul: Warung Ini Buka 24 Jam Tanpa Penjaga, Belasan Tahun Tidak Pernah
 // Rugi #shorts; nama samaran Pak Sarjiman, Bu Supriati).
 export const FPS = 30;
-export const BEAT_START: number[] = [0, 135, 257, 389, 555, 695, 825, 957, 1099, 1242, 1366, 1496, 1602, 1725, 1834, 1939, 2062, 2178, 2305, 2407, 2515, 2613, 2726, 2831, 2970];
+export const BEAT_START: number[] = [0, 162, 294, 435, 619, 784, 903, 1032, 1167, 1308, 1444, 1554, 1662, 1787, 1895, 1993, 2119, 2233, 2342, 2442, 2545, 2636, 2743, 2842, 2972];
 export const TOTAL = 3069;
 export const LINES: string[] = [
   "Warung ini buka dua puluh empat jam, tapi tidak ada penjaganya sama sekali.",
