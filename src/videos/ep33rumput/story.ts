@@ -33,28 +33,28 @@ const LIGHTS_BEAT: Light[] = [
 // hanya 19/24/25, tiap beat beda skala/sudut/lokasi/cahaya dari tetangga.
 const SETS_BEAT: SetName[] = [
   "tikLebat",   //1 hook medium babat
-  "gang",       //2 kerja sendiri di gang kampung orang
+  "tikLebatB",  //2 kerja sendiri bahu jalan raya tikungan
   "pasar",      //3 pasar pagi pedagang sayur
-  "kebun",      //4 jalan lurus kebun kelapa low-angle
+  "tikSedang",  //4 close parang di tikungan jalan raya
   "tikLebatB",  //5 POV berhenti di tikungan semak
-  "jalan",      //6 CU pengendara menoleh
+  "tikLebatB",  //6 CU pengendara menoleh di tikungan
   "teras",      //7 two-shot dialog teras warung
-  "kampung",    //8 aerial jauh dari rumah
+  "tikSedang",  //8 aerial tikungan jalan raya jauh dari rumah
   "tikLebat",   //9 CU wajah dendam
   "tikSedang",  //10 ECU parang tanah menyusuri
   "tikGot",     //11 flashback golden parit
   "tikLebatB",  //12 ECU tangan menyibak semak
   "tikGot",     //13 ECU roda terperosok
-  "jalan",      //14 kembaran jalan lurus
+  "tikLebat",   //14 kembaran masuk tikungan jalan raya
   "tikLebatB",  //15 kembaran jatuh golden
   "tikLebat",   //16 CU sapi balik semak
   "tikGot",     //17 wide tabrak sapi golden
   "tikLebat",   //18 low-angle semak menjulang
   "tikSedang",  //19 reveal titik buta terbuka
-  "kampung",    //20 aerial Solea 7km
-  "kampung",    //21 crane kerja bareng
+  "tikSedang",  //20 aerial jalan raya Solea 7km melengkung
+  "tikSedang",  //21 crane grup kerja di tikungan jalan raya
   "tikBersih",  //22 CU parang manual
-  "taman",      //23 ECU ular/lebah di semak taman
+  "tikLebat",   //23 ECU ular/lebah semak tepi jalan raya
   "tikBersih",  //24 papasan aman
   "tikBersih",  //25 wide sore penutup
 ];
