@@ -215,8 +215,8 @@ export type Stage = { places: Place[]; fx: FxPlace[] };
 const HINDU: Outfit[] = [
   { jacket: "#f2ead8", pants: "#7a4a6e", boots: "#4a3426", hat: "cap", cap: "#f7f2e4", sash: "#e8c45a", skin: "#a8744e", belt: null },
   { jacket: "#f2c94c", pants: "#5a3a5e", boots: "#4a3426", hat: "cap", cap: "#e8dcc2", sash: "#c2453a", skin: "#c99067", belt: null },
-  { jacket: "#f7f2e4", dress: "#8a4a7a", pants: "#5a3a5e", boots: "#4a3426", hat: "hair", hair: "#241a14", sash: "#e8c45a", skin: "#c99067" },
-  { jacket: "#e8843a", dress: "#6e3a5e", pants: "#5a3a5e", boots: "#4a3426", hat: "hair", hair: "#241a14", sash: "#f2c94c", skin: "#a8744e" },
+  { jacket: "#f7f2e4", dress: "#8a4a7a", pants: "#5a3a5e", boots: "#4a3426", hat: "hair", hair: "#241a14", skin: "#c99067", belt: null },
+  { jacket: "#e8843a", dress: "#6e3a5e", pants: "#5a3a5e", boots: "#4a3426", hat: "hair", hair: "#241a14", skin: "#a8744e", belt: null },
 ];
 const SASAK: Outfit[] = [
   { jacket: "#3f7a5a", pants: "#4a4238", boots: "#2b2b33", hat: "peci", skin: "#a8744e", belt: null },
@@ -276,7 +276,7 @@ const ketupatScatter = (out: Stage, x: number, z: number, count: number, w = 3.0
     const rnd = (i: number, k: number) => { const v = Math.sin(i * 127.1 + seed * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
     for (let i = 0; i < n; i++) {
       const px = 44 + rnd(i, 1) * 592, py = 66 + rnd(i, 2) * 218;
-      drawKetupatShape(p, px, py, 25 + rnd(i, 3) * 11);
+      drawKetupatShape(p, px, py, 17 + rnd(i, 3) * 8);
     }
   }, x, y: 0.3, z, w, h: w * 0.47 });
 };
@@ -400,36 +400,36 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
 
   if (id === 1) {
     // L01 HOOK CU diam: dua kubu perang ketupat, beterbangan kena lawan
-    hindu(out, cam, 0, -1.55, 3.65, lempar(0, "laugh", 210), 1.04);
-    hindu(out, cam, 2, -2.55, 4.15, lempar(0.45, "grin", 212), 0.98);
-    sasak(out, cam, 0, 1.65, 3.65, lempar(0.25, "laugh", 230), 1.04, true);
-    sasak(out, cam, 2, 2.65, 4.15, lempar(0.7, "grin", 232), 0.98, true);
+    hindu(out, cam, 0, -1.2, 3.9, lempar(0, "laugh", 210), 1.04);
+    hindu(out, cam, 2, -2.05, 4.45, lempar(0.45, "grin", 212), 0.98);
+    sasak(out, cam, 0, 1.3, 3.9, lempar(0.25, "laugh", 230), 1.04, true);
+    sasak(out, cam, 2, 2.15, 4.45, lempar(0.7, "grin", 232), 0.98, true);
     terbang(out, -0.95, 1.85, 1.45, 1.35, 4.0, terbangK(u, 0));
     terbang(out, 1.05, 1.85, -1.35, 1.3, 4.05, terbangK(u, 0.25));
     terbang(out, -1.95, 1.7, 2.4, 1.25, 4.4, terbangK(u, 0.45), 0.3);
     terbang(out, 2.05, 1.7, -2.3, 1.2, 4.45, terbangK(u, 0.7), 0.3);
-    ketupatScatter(out, 0.1, 4.55, 10 + u * 16, 3.4, 1);
+    ketupatScatter(out, 0.1, 4.8, 10 + u * 16, 2.6, 1);
   } else if (id === 2) {
     // L02 PUSH: bukan perang beneran — salaman + tertawa, ketupat di tangan
     hindu(out, cam, 1, -0.85, 3.65, { mode: "stand", expr: "laugh", prop: "ulur", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 211) }, 1.02);
     sasak(out, cam, 1, 0.85, 3.65, { mode: "stand", expr: "laugh", prop: "ulur", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 231) }, 1.02, true);
     hindu(out, cam, 3, -2.15, 4.1, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 213) }, 0.97);
     sasak(out, cam, 3, 2.2, 4.1, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 233) }, 0.97, true);
-    ketupatScatter(out, 0.0, 4.6, 22, 3.6, 2);
+    ketupatScatter(out, 0.0, 4.85, 22, 2.7, 2);
     sparkle(out, 0.0, 2.15, 4.1, 0.42, t * 1.5);
   } else if (id === 3) {
     // L03 PAN reveal: Perang Topat Lingsar — dua bangunan + warga berkumpul
-    hindu(out, cam, 0, -2.3, 3.8, { mode: "stroll", phase: (t * 1.6) % 1, expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 0.96);
-    sasak(out, cam, 0, 2.4, 3.8, { mode: "stroll", phase: (t * 1.6 + 0.4) % 1, expr: "grin", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 230) }, 0.96, true);
+    hindu(out, cam, 0, -1.9, 4.15, { mode: "stroll", phase: (t * 1.6) % 1, expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 0.96);
+    sasak(out, cam, 0, 2.0, 4.15, { mode: "stroll", phase: (t * 1.6 + 0.4) % 1, expr: "grin", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 230) }, 0.96, true);
     hindu(out, cam, 2, -0.9, 4.35, doa("grin", 212), 0.94);
     sasak(out, cam, 2, 1.0, 4.35, doa("grin", 232), 0.94);
     keranjangFx(out, -3.5, 4.4, 0.9, 0.85);
     keranjangFx(out, 3.6, 4.4, 0.9, 0.85);
   } else if (id === 4) {
     // L04 CRANE: satu kompleks, dua tempat ibadah — dua kelompok di dua sisi
-    hindu(out, cam, 0, -2.6, 3.7, doa("neutral", 210), 0.97);
+    hindu(out, cam, 0, -2.1, 4.05, doa("neutral", 210), 0.97);
     hindu(out, cam, 2, -1.55, 4.25, doa("neutral", 212), 0.95);
-    sasak(out, cam, 0, 2.65, 3.7, doa("neutral", 230), 0.97);
+    sasak(out, cam, 0, 2.15, 4.05, doa("neutral", 230), 0.97);
     sasak(out, cam, 2, 1.6, 4.25, doa("neutral", 232), 0.95);
     sesepuh(out, cam, 0.05, 4.5, { mode: "stand", expr: "grin", prop: "ulur", facing: 0, look: 0, tilt: 0, blink: lidAt(t, 250) }, 0.98);
   } else if (id === 5) {
@@ -447,8 +447,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     sasak(out, cam, 3, -2.1, 4.25, doa("neutral", 233), 0.96);
   } else if (id === 7) {
     // L07 TILT CU mata air: tangan menciduk air kolam yang sama, dua umat
-    hindu(out, cam, 0, -1.35, 3.3, { mode: "stand", expr: "grin", prop: "jangkau", facing: 1, look: 1, tilt: 7, headTilt: 11, blink: lidAt(t, 210) }, 1.02);
-    sasak(out, cam, 0, 1.5, 3.35, { mode: "stand", expr: "grin", prop: "jangkau", facing: -1, look: -1, tilt: -7, headTilt: 11, blink: lidAt(t, 230) }, 1.02, true);
+    hindu(out, cam, 0, -1.15, 3.95, { mode: "stand", expr: "grin", prop: "jangkau", facing: 1, look: 1, tilt: 7, headTilt: 11, blink: lidAt(t, 210) }, 1.02);
+    sasak(out, cam, 0, 1.3, 4.0, { mode: "stand", expr: "grin", prop: "jangkau", facing: -1, look: -1, tilt: -7, headTilt: 11, blink: lidAt(t, 230) }, 1.02, true);
     // riak + percik di permukaan kolam depan
     sparkle(out, -0.55, 0.78, 4.35, 0.4, t * 2.0);
     sparkle(out, 0.75, 0.72, 4.5, 0.34, t * 2.0 + 0.5);
@@ -456,28 +456,28 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     ketupatFx(out, 2.55, 0.62, 4.35, 0.4, -0.3);
   } else if (id === 8) {
     // L08 PAN flashback golden: pembangunan pura ditentang (tuturan sesepuh)
-    hindu(out, cam, 0, -1.9, 3.7, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 210) }, 1.0);
-    sasak(out, cam, 0, 0.4, 3.75, { mode: "stand", expr: "stern", prop: "kepala", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 230) }, 1.0, true);
-    sesepuh(out, cam, 2.35, 4.1, { mode: "stand", expr: "neutral", prop: "ulur", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 250) }, 0.96, true);
-    hindu(out, cam, 1, -3.2, 4.3, { mode: "stand", expr: "nervous", prop: "pegang", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 211) }, 0.94);
+    hindu(out, cam, 0, -1.55, 4.05, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 210) }, 1.0);
+    sasak(out, cam, 0, 0.35, 4.1, { mode: "stand", expr: "stern", prop: "kepala", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 230) }, 1.0, true);
+    sesepuh(out, cam, 1.95, 4.35, { mode: "stand", expr: "neutral", prop: "ulur", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 250) }, 0.96, true);
+    hindu(out, cam, 1, -2.6, 4.55, { mode: "stand", expr: "nervous", prop: "pegang", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 211) }, 0.94);
   } else if (id === 9) {
     // L09 DIAM flashback: dua kubu berhadapan nyaris perang sungguhan
-    hindu(out, cam, 0, -1.7, 3.65, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1, tilt: 4, blink: lidAt(t, 210) }, 1.02);
-    hindu(out, cam, 1, -2.85, 4.2, { mode: "stand", expr: "stern", prop: "pegang", facing: 1, look: 1, tilt: 4, blink: lidAt(t, 211) }, 0.97);
-    sasak(out, cam, 0, 1.75, 3.65, { mode: "stand", expr: "stern", prop: "tunjuk", facing: -1, look: -1, tilt: -4, blink: lidAt(t, 230) }, 1.02, true);
-    sasak(out, cam, 1, 2.9, 4.2, { mode: "stand", expr: "stern", prop: "pegang", facing: -1, look: -1, tilt: -4, blink: lidAt(t, 231) }, 0.97, true);
+    hindu(out, cam, 0, -1.35, 4.0, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1, tilt: 4, blink: lidAt(t, 210) }, 1.02);
+    hindu(out, cam, 1, -2.35, 4.5, { mode: "stand", expr: "stern", prop: "pegang", facing: 1, look: 1, tilt: 4, blink: lidAt(t, 211) }, 0.97);
+    sasak(out, cam, 0, 1.4, 4.0, { mode: "stand", expr: "stern", prop: "tunjuk", facing: -1, look: -1, tilt: -4, blink: lidAt(t, 230) }, 1.02, true);
+    sasak(out, cam, 1, 2.4, 4.5, { mode: "stand", expr: "stern", prop: "pegang", facing: -1, look: -1, tilt: -4, blink: lidAt(t, 231) }, 0.97, true);
   } else if (id === 10) {
     // L10 PUSH flashback: sesepuh di tengah angkat ketupat, kubu melunak
     const angkat = ramp(u, 0.15, 0.55);
-    sesepuh(out, cam, 0.05, 3.7, { mode: "stand", expr: "grin", prop: angkat > 0.5 ? "ketupatpegang" : "ulur", facing: 0, look: 0, tilt: 0, blink: lidAt(t, 250) }, 1.04);
+    sesepuh(out, cam, 0.05, 4.05, { mode: "stand", expr: "grin", prop: angkat > 0.5 ? "ketupatpegang" : "ulur", facing: 0, look: 0, tilt: 0, blink: lidAt(t, 250) }, 1.04);
     if (angkat > 0.45) ketupatFx(out, 0.62, 1.95 + angkat * 0.35, 4.15, 0.5, Math.sin(t * 2.2) * 0.14);
-    hindu(out, cam, 0, -1.95, 3.9, { mode: "stand", expr: angkat > 0.6 ? "grin" : "stern", prop: "doa", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 0.99);
-    sasak(out, cam, 0, 2.05, 3.9, { mode: "stand", expr: angkat > 0.6 ? "grin" : "stern", prop: "doa", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 230) }, 0.99, true);
+    hindu(out, cam, 0, -1.6, 4.25, { mode: "stand", expr: angkat > 0.6 ? "grin" : "stern", prop: "doa", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 0.99);
+    sasak(out, cam, 0, 1.7, 4.25, { mode: "stand", expr: angkat > 0.6 ? "grin" : "stern", prop: "doa", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 230) }, 0.99, true);
     sparkle(out, 0.62, 2.5, 4.2, 0.42, t * 1.7);
   } else if (id === 11) {
     // L11 DIAM CU dapur pagi: ibu-ibu menganyam ketupat daun kelapa
-    hindu(out, cam, 2, -0.55, 3.65, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.85], facing: 1, look: 1, tilt: 4, headTilt: 10, blink: lidAt(t, 212) }, 1.05);
-    sasak(out, cam, 2, 1.25, 3.9, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.85 + 0.4], facing: -1, look: -1, tilt: -4, headTilt: 10, blink: lidAt(t, 232) }, 0.99, true);
+    hindu(out, cam, 2, -0.35, 3.95, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.85], facing: 1, look: 1, tilt: 4, headTilt: 10, blink: lidAt(t, 212) }, 1.05);
+    sasak(out, cam, 2, 1.05, 4.2, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.85 + 0.4], facing: -1, look: -1, tilt: -4, headTilt: 10, blink: lidAt(t, 232) }, 0.99, true);
     daunFx(out, -2.15, 4.15, 1.25);
     keranjangFx(out, 2.5, 4.35, 0.35 + u * 0.45, 0.88);
     ketupatScatter(out, -1.15, 4.6, 6 + u * 10, 2.2, 11);
@@ -485,13 +485,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L12 PUSH ECU dapur: ketupat sekepalan di tangan + panci rebus beruap
     hindu(out, cam, 3, -0.85, 3.65, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 3, headTilt: 7, blink: lidAt(t, 213) }, 1.06);
     sasak(out, cam, 3, 0.55, 3.95, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.8], facing: -1, look: -1, tilt: -4, headTilt: 10, blink: lidAt(t, 233) }, 0.98, true);
-    uapFx(out, 2.35, 1.95, 3.6, t * 0.55);
+    uapFx(out, 2.55, 2.0, 3.4, t * 0.55);
     keranjangFx(out, -2.35, 4.35, 0.85, 0.9);
     ketupatFx(out, 1.65, 0.68, 4.45, 0.46, 0.25);
     ketupatFx(out, 2.25, 0.62, 4.55, 0.42, -0.2);
   } else if (id === 13) {
     // L13 TRACK gerbang: kerbau diarak mengelilingi kompleks + gamelan
-    const kx = -2.5 + ramp(u, 0, 0.95) * 4.6;
+    const kx = -1.55 + ramp(u, 0, 0.95) * 3.4;
     kerbauFx(out, kx, 0.98, 3.55, 3.1, t * 0.85);
     sasak(out, cam, 0, kx - 2.05, 4.15, { mode: "stroll", phase: (t * 1.7) % 1, expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 230) }, 0.99);
     hindu(out, cam, 0, kx + 2.35, 4.3, { mode: "stroll", phase: (t * 1.7 + 0.5) % 1, expr: "laugh", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 0.97);
@@ -532,15 +532,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     terbang(out, -2.55, 1.7, 2.9, 1.2, 4.55, terbangK(u, 0.55), 0.3);
     terbang(out, 2.6, 1.7, -2.85, 1.2, 4.6, terbangK(u, 0.8), 0.3);
     terbang(out, -0.35, 1.45, 0.75, 1.1, 4.8, terbangK(u, 0.65), 0.28);
-    ketupatScatter(out, 0.05, 4.7, 8 + u * 26, 4.2, 17);
+    ketupatScatter(out, 0.05, 4.9, 8 + u * 26, 3.1, 17);
   } else if (id === 18) {
     // L18 PUSH CU: terkena lemparan bukannya marah malah tertawa
     const kena = terbangK(u, 0.15);
     hindu(out, cam, 2, -0.35, 3.65, { mode: "stand", expr: "laugh", prop: "kepala", facing: 1, look: 1, tilt: 4, headTilt: 7, blink: lidAt(t, 212) }, 1.06);
-    sasak(out, cam, 0, 1.95, 3.9, lempar(0.15, "laugh", 230), 0.99, true);
+    sasak(out, cam, 0, 1.6, 4.15, lempar(0.15, "laugh", 230), 0.99, true);
     terbang(out, 1.35, 1.85, -0.15, 1.72, 4.05, kena, 0.36);
     if (kena > 0.92 || kena < 0) sparkle(out, 0.05, 1.95, 4.2, 0.46, t * 2.2);
-    ketupatScatter(out, -0.7, 4.65, 24, 2.8, 18);
+    ketupatScatter(out, -0.7, 4.9, 24, 2.3, 18);
     anak(out, cam, 0, -2.1, 4.35, { mode: "stand", expr: "laugh", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 260) }, 0.92);
   } else if (id === 19) {
     // L19 TRACK: anak-anak sampai orang tua membalas lemparan sambil bergerak
@@ -551,7 +551,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     anak(out, cam, 1, 2.85, 4.4, lempar(0.05, "laugh", 261), 0.92, true);
     terbang(out, -0.55 + geser, 1.85, 1.3 + geser * 0.5, 1.3, 4.1, terbangK(u, 0.5));
     terbang(out, 2.25, 1.5, -1.9 + geser, 1.15, 4.5, terbangK(u, 0.05), 0.3);
-    ketupatScatter(out, 0.3 + geser * 0.5, 4.75, 30, 4.0, 19);
+    ketupatScatter(out, 0.3 + geser * 0.5, 4.95, 30, 3.0, 19);
   } else if (id === 20) {
     // L20 DIAM rendah: perang selesai, sisa ketupat diperebutkan dipungut
     const pungut = ramp(u, 0.1, 0.85);
@@ -559,15 +559,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     sasak(out, cam, 0, 0.35, 3.95, { mode: "stand", expr: "laugh", prop: "jangkau", facing: -1, look: -1, tilt: -8 + Math.sin(t * 3.2 + 1.4) * 2.2, headTilt: 13, blink: lidAt(t, 230) }, 1.0, true);
     anak(out, cam, 0, 1.95, 4.35, { mode: "stand", expr: "laugh", prop: "jangkau", facing: -1, look: -1, tilt: -7, headTilt: 12, blink: lidAt(t, 260) }, 0.92, true);
     hindu(out, cam, 2, -2.9, 4.4, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 212) }, 0.95);
-    ketupatScatter(out, 0.15, 4.7, 38 - pungut * 26, 4.4, 20);
+    ketupatScatter(out, 0.15, 4.9, 38 - pungut * 26, 3.2, 20);
     keranjangFx(out, -2.35, 4.7, 0.25 + pungut * 0.7, 0.88);
     keranjangFx(out, 2.85, 4.7, 0.2 + pungut * 0.65, 0.85);
   } else if (id === 21) {
     // L21 TILT CU: tangan memungut sisa dari tanah masuk keranjang
     const pungut = ramp(u, 0.08, 0.88);
-    sasak(out, cam, 2, -0.75, 3.7, { mode: "stand", expr: "grin", prop: "jangkau", facing: 1, look: 1, tilt: 8 + Math.sin(t * 3.4) * 2.4, headTilt: 13, blink: lidAt(t, 232) }, 1.04);
+    sasak(out, cam, 2, -0.65, 4.05, { mode: "stand", expr: "grin", prop: "jangkau", facing: 1, look: 1, tilt: 8 + Math.sin(t * 3.4) * 2.4, headTilt: 13, blink: lidAt(t, 232) }, 1.04);
     hindu(out, cam, 2, 1.55, 4.0, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 212) }, 0.98, true);
-    ketupatScatter(out, -0.15, 4.65, 30 - pungut * 22, 3.2, 21);
+    ketupatScatter(out, -0.15, 4.9, 30 - pungut * 22, 2.5, 21);
     keranjangFx(out, 0.85, 4.65, 0.3 + pungut * 0.7, 0.95);
     ketupatFx(out, -0.05, 0.62 + Math.max(0, Math.sin(t * 3.4)) * 0.42, 4.55, 0.4, Math.sin(t * 3.4) * 0.3);
   } else if (id === 22) {
@@ -576,17 +576,17 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     sasak(out, cam, 0, ax, 3.85, { mode: "stroll", phase: (t * 1.65) % 1, expr: "grin", prop: ["tebar", t * 0.9], facing: 1, look: 1, tilt: 4, headTilt: 7, blink: lidAt(t, 230) }, 1.0);
     hindu(out, cam, 0, ax - 1.9, 4.4, { mode: "stroll", phase: (t * 1.65 + 0.5) % 1, expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 0.96);
     keranjangFx(out, -3.4, 4.6, 0.9 - u * 0.4, 0.85);
-    ketupatScatter(out, ax + 1.15, 4.75, 6 + u * 24, 3.0, 22);
+    ketupatScatter(out, ax + 1.15, 4.95, 6 + u * 24, 2.4, 22);
     ketupatScatter(out, -1.6, 5.15, 4 + u * 14, 2.6, 23);
   } else if (id === 23) {
     // L23 CRANE kebun: sebagian digantung di pohon, berkah kesuburan
     const gantung = ramp(u, 0.12, 0.75);
-    hindu(out, cam, 2, -0.55, 3.85, { mode: "stand", expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 2, headTilt: -6, blink: lidAt(t, 212) }, 1.0);
+    hindu(out, cam, 2, -0.25, 4.1, { mode: "stand", expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 2, headTilt: -6, blink: lidAt(t, 212) }, 1.0);
     sasak(out, cam, 2, 2.35, 4.2, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 232) }, 0.96, true);
     // ketupat tergantung di dahan pohon tengah (bertambah)
-    const spots: [number, number][] = [[0.55, 2.85], [1.35, 3.25], [2.15, 2.95], [0.95, 2.35], [1.85, 2.45]];
+    const spots: [number, number][] = [[1.75, 2.95], [2.55, 3.4], [3.35, 3.05], [2.1, 2.45], [3.0, 2.55]];
     spots.forEach(([kx, ky], i) => {
-      if (gantung > i / spots.length) ketupatFx(out, kx, ky, 2.6, 0.42, Math.sin(t * 1.8 + i) * 0.12);
+      if (gantung > i / spots.length) ketupatFx(out, kx, ky, 2.2, 0.5, Math.sin(t * 1.8 + i) * 0.12);
     });
     keranjangFx(out, -1.95, 4.55, 0.75, 0.85);
     sparkle(out, 1.35, 3.55, 3.0, 0.44, t * 1.6);
@@ -600,11 +600,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     sparkle(out, 0.05, 2.6, 4.4, 0.5, t * 1.4);
   } else if (id === 25) {
     // L25 DIAM golden sawah: tanpa dendam, sisa dibawa pulang untuk sawah
-    hindu(out, cam, 0, -1.35, 3.8, { mode: "stand", expr: "laugh", prop: ["tebar", t * 0.75], facing: 1, look: 1, tilt: 3, headTilt: 6, blink: lidAt(t, 210) }, 1.0);
+    hindu(out, cam, 0, -1.05, 4.05, { mode: "stand", expr: "laugh", prop: ["tebar", t * 0.75], facing: 1, look: 1, tilt: 3, headTilt: 6, blink: lidAt(t, 210) }, 1.0);
     sasak(out, cam, 0, 0.75, 3.9, { mode: "stand", expr: "laugh", prop: "ulur", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 230) }, 1.0, true);
     anak(out, cam, 1, 2.25, 4.4, { mode: "stand", expr: "laugh", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 261) }, 0.92, true);
     keranjangFx(out, -2.6, 4.6, 0.55, 0.88);
-    ketupatScatter(out, 0.2, 4.85, 26, 3.8, 25);
+    ketupatScatter(out, 0.2, 5.05, 26, 2.9, 25);
     sparkle(out, -0.2, 2.35, 4.3, 0.46, t * 1.4);
   }
   return out;
