@@ -384,7 +384,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       const [tx, ty] = R([[cx, yb - ht - 6 * u]])[0];
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
-  } else if (o.hat === "cap" || o.hat === "hair") {
+  } else if ((o.hat === "cap" || o.hat === "hair") && !o.hijab) {
     const cut = crown + (o.hat === "cap" ? 0.3 : 0.42) * HH;
     const keep = (x: number, y: number) => y < cut || (side && o.hat === "hair" && x < cx - 6 * u && y < hc + 0.42 * H.b);
     // start the arc at the first kept point after a dropped one, so the kept run is contiguous and the cut closes it
@@ -424,11 +424,30 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
     p.shadedFill(body, "#2e2a33", "#1c1a21", light, wt, 0.4);
     p.poly(body, null, ow);
-  } else if (o.hijab) { // pita hijab melingkari wajah: busur tebal di mahkota + sisi pipi
+  } else if (o.hijab) { // hijab utuh: tutup mahkota+sisi wajah, juntai ke bahu/dada (bukan cincin kerah)
     const col = o.hijab;
-    p.arc(cx, hc + 0.06 * HH, H.a * 1.02, H.b * 1.04, 165, 375, 13 * u, col);
-    p.arc(cx, hc + 0.06 * HH, H.a * 1.02 + 6.5 * u, H.b * 1.04 + 6.5 * u, 165, 375, 2.2 * u);
-    p.arc(cx, hc + 0.06 * HH, H.a * 1.02 - 6.5 * u, H.b * 1.04 - 6.5 * u, 175, 365, 2 * u);
+    const drape: P2[] = [];
+    for (let i = 0; i <= 16; i++) { const a = Math.PI * (0.98 - i / 16 * 1.96);
+      drape.push([cx + Math.cos(a) * H.a * 1.14, hc - Math.sin(a) * H.b * 1.1 + 0.1 * HH]); }
+    drape.push([cx + H.a * 1.18, hc + 1.05 * HH], [cx + H.a * 0.55, hc + 1.22 * HH],
+      [cx, hc + 1.3 * HH], [cx - H.a * 0.55, hc + 1.22 * HH], [cx - H.a * 1.18, hc + 1.05 * HH]);
+    // lubang wajah: gambar drape lalu wajah bean di atasnya tidak bisa
+    // (wajah sudah digambar) — jadi drape hanya mahkota + dua panel sisi
+    const crownPts: P2[] = [];
+    for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.02 - i / 14 * 1.04);
+      crownPts.push([cx + Math.cos(a) * H.a * 1.12, hc - Math.sin(a) * H.b * 1.12]); }
+    for (let i = 14; i >= 0; i--) { const a = Math.PI * (1.02 - i / 14 * 1.04);
+      crownPts.push([cx + Math.cos(a) * H.a * 0.94, hc - Math.sin(a) * H.b * 0.94 + 4 * u]); }
+    p.shadedFill(crownPts, col, mul(col, SH_CLOTH), light, H.a * 1.12);
+    p.poly(crownPts, null, ow * 0.8);
+    for (const sgn of [-1, 1]) { // panel sisi pipi turun ke bahu
+      const panel: P2[] = [[cx + sgn * H.a * 0.92, hc - 0.25 * HH], [cx + sgn * H.a * 1.16, hc + 0.1 * HH],
+        [cx + sgn * H.a * 1.2, hc + 1.02 * HH], [cx + sgn * H.a * 0.62, hc + 1.18 * HH],
+        [cx + sgn * H.a * 0.78, hc + 0.45 * HH]];
+      p.shadedFill(panel, col, mul(col, SH_CLOTH), light, H.a);
+      p.poly(panel, null, ow * 0.7);
+    }
+    void drape;
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);
@@ -1133,22 +1152,30 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if ((Array.isArray(prop) && (prop[0] === "lempar" || prop[0] === "anyam" || prop[0] === "tebar")) || prop === "ketupatpegang") {
       // ketupat kecil anyaman daun kelapa: belah ketupat hijau + pola anyam + ekor daun
       const drawKetupat = (cx: number, cy: number, s: number) => {
-        p.stroke([[cx, cy - s], [cx + s * 0.28, cy - s * 1.85]], 5 * u, "#7a9a3a");
-        p.stroke([[cx, cy - s], [cx - s * 0.3, cy - s * 1.7]], 5 * u, "#8fae44");
-        p.poly([[cx, cy - s], [cx + s * 0.78, cy], [cx, cy + s], [cx - s * 0.78, cy]], "#9ab84a", 3 * u);
-        p.clip([[cx, cy - s], [cx + s * 0.78, cy], [cx, cy + s], [cx - s * 0.78, cy]], () => {
-          for (let i = -2; i <= 2; i++) {
-            p.stroke([[cx - s, cy + i * s * 0.42 - s * 0.5], [cx + s, cy + i * s * 0.42 + s * 0.5]], 6.5 * u, i % 2 ? "#7a9a3a" : "#b5cc62");
-            p.stroke([[cx - s, cy + i * s * 0.42 + s * 0.5], [cx + s, cy + i * s * 0.42 - s * 0.5]], 6.5 * u, i % 2 ? "#86a83e" : "#a8c254");
+        p.stroke([[cx, cy - s * 0.92], [cx + s * 0.42, cy - s * 1.95]], 5 * u, "#7a9a3a");
+        p.stroke([[cx, cy - s * 0.92], [cx - s * 0.46, cy - s * 1.8]], 5 * u, "#8fae44");
+        const pts: P2[] = [];
+        for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2;
+          pts.push([cx + Math.sin(a) * s * 0.8, cy - Math.cos(a) * s * (1 - 0.16 * Math.abs(Math.sin(a)))]); }
+        p.poly(pts, "#93b848", 3 * u);
+        p.clip(pts, () => {
+          const cell = s * 0.34;
+          for (let gy = -3; gy < 3; gy++) for (let gx = -3; gx < 3; gx++) {
+            if ((gx + gy) % 2) continue;
+            const px = cx + gx * cell, py = cy + gy * cell;
+            p.poly([[px, py - cell / 2], [px + cell / 2, py], [px, py + cell / 2], [px - cell / 2, py]], "#b9d36a", 0);
           }
+          p.ell(cx - s * 0.3, cy - s * 0.34, s * 0.3, s * 0.46, "rgba(255,255,230,0.34)", 0);
         });
-        p.poly([[cx, cy - s], [cx + s * 0.78, cy], [cx, cy + s], [cx - s * 0.78, cy]], "rgba(0,0,0,0)", 3 * u);
+        p.poly(pts, "rgba(0,0,0,0)", 3 * u);
       };
       if (Array.isArray(prop) && prop[0] === "anyam") {
         if (hx > tcx) { // gambar sekali: selongsong anyaman + helai daun kelapa menjuntai
           const cx = tcx, cy = chin + 0.88 * HH;
-          for (const sgn of [-1, 1]) {
-            p.stroke([[cx + sgn * 8 * u, cy + 16 * u], [cx + sgn * 30 * u, cy + 58 * u]], 8 * u, "#a8c254");
+          for (const sgn of [-1, 1]) { // helai daun lepas menyilang masuk anyaman
+            p.stroke([[cx + sgn * 34 * u, cy + 52 * u], [cx - sgn * 6 * u, cy + 8 * u]], 7 * u, "#a8c254");
+            p.stroke([[cx + sgn * 40 * u, cy + 30 * u], [cx - sgn * 10 * u, cy - 6 * u]], 6 * u, "#8fae44");
+            p.stroke([[cx + sgn * 12 * u, cy + 20 * u], [cx + sgn * 44 * u, cy + 66 * u]], 7 * u, "#b9d36a");
           }
           drawKetupat(cx, cy, 30 * u);
           p.dot(arms[0].pts[2][0], arms[0].pts[2][1], 6 * u);
