@@ -1148,8 +1148,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         if (hx > tcx) { // gambar sekali: selongsong anyaman + helai daun kelapa menjuntai
           const cx = tcx, cy = chin + 0.88 * HH;
           for (const sgn of [-1, 1]) {
-            p.stroke([[cx + sgn * 10 * u, cy + 8 * u], [cx + sgn * 52 * u, cy + 62 * u]], 9 * u, "#a8c254");
-            p.stroke([[cx + sgn * 6 * u, cy - 4 * u], [cx + sgn * 44 * u, cy - 44 * u]], 8 * u, "#c2d878");
+            p.stroke([[cx + sgn * 8 * u, cy + 16 * u], [cx + sgn * 30 * u, cy + 58 * u]], 8 * u, "#a8c254");
           }
           drawKetupat(cx, cy, 30 * u);
           p.dot(arms[0].pts[2][0], arms[0].pts[2][1], 6 * u);
