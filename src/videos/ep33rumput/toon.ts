@@ -1064,11 +1064,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (Array.isArray(prop) && prop[0] === "parang") { // bilah parang panjang melengkung dari genggaman, ujung kena rumput saat k=1
       const k = clamp(prop[1], 0, 1);
       const ang = rad(-58 + 98 * k), dir: P2 = [Math.cos(ang), Math.sin(ang)], perp: P2 = [-dir[1], dir[0]];
-      const L = 0.74 * HH, tip: P2 = [hx + dir[0] * L, hy + dir[1] * L];
+      const L = 0.95 * HH, tip: P2 = [hx + dir[0] * L, hy + dir[1] * L]; // V4 bilah lebih besar
       const mid: P2 = [hx + dir[0] * L * 0.55 + perp[0] * 7 * u, hy + dir[1] * L * 0.55 + perp[1] * 7 * u];
       p.band([[hx - dir[0] * 13 * u, hy - dir[1] * 13 * u], [hx + dir[0] * 10 * u, hy + dir[1] * 10 * u]], "#6e4f36", 9 * u, 2 * u, "round"); // gagang kayu
       p.poly([[hx + perp[0] * 5 * u, hy + perp[1] * 5 * u],
-        [mid[0] + perp[0] * 8 * u, mid[1] + perp[1] * 8 * u],
+        [mid[0] + perp[0] * 11 * u, mid[1] + perp[1] * 11 * u],
         [tip[0] + perp[0] * 3 * u, tip[1] + perp[1] * 3 * u], tip,
         [mid[0] - perp[0] * 4 * u, mid[1] - perp[1] * 4 * u],
         [hx - perp[0] * 5 * u, hy - perp[1] * 5 * u]], "#aeb8c0", 2.4 * u);
