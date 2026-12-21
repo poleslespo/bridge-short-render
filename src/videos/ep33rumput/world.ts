@@ -921,10 +921,9 @@ export class World {
    *  Level 1 lebat setinggi kepala+, 0,55 sedang, 0,15 bersih. */
   private buildTikungan(name: string, level: number, gotWide = false) {
     const b = new Batch();
-    const roofM = lam("ep32roof", () => ({ map: roofTex2(), color: "#c9b69c", side: THREE.DoubleSide }));
     this.ground(b, "ep33grass" + name);
     this.backdrop(b);
-    const xc = (z: number) => -2.5 + 5.0 / (1 + Math.exp((z - 2.5) / 1.8));
+    const xc = (z: number) => -3.1 + 6.2 / (1 + Math.exp((z - 2.2) / 1.55)); // V5 jalan raya: lengkung tajam terbaca
     const asphalt = lam("ep32asphalt", () => ({ map: asphaltTex() }));
     const lineM = M("ep33roadline", "#e3dcc4");
     const ditchM = MT("ep32ditch", concreteTex("ep32ditchT", "#b2aa98"));
@@ -967,6 +966,36 @@ export class World {
         b.add(g1, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(-0.72).setPosition(sx + ox, 1.76, -6.92));
         const g2 = new THREE.BoxGeometry(0.4, 0.11, 0.04);
         b.add(g2, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(0.72).setPosition(sx + ox, 1.56, -6.92));
+      }
+    }
+    // V5 JALAN RAYA (koreksi Rangga 21 Des 18.23: jalan tidak sesuai
+    // jalan raya, cuma jalan kampung lurus di antara rumah): guardrail
+    // baja sisi luar tikungan (kiri) mengikuti lengkung, patok delineator
+    // dua sisi, seri rambu chevron di sisi dalam. Nol rumah menempel jalan.
+    const railM = M("ep33rail", "#c9ccd2"), railPostM = M("ep33railPost", "#6b7078");
+    for (let z = 13; z > -16; z -= 1) {
+      const z2 = z - 1, x1 = xc(z) - 3.05, x2 = xc(z2) - 3.05;
+      const len = Math.hypot(x2 - x1, z2 - z), ang = Math.atan2(x2 - x1, z2 - z);
+      const g = new THREE.BoxGeometry(0.07, 0.3, len + 0.06);
+      b.add(g, railM, new THREE.Matrix4().makeRotationY(ang).setPosition((x1 + x2) / 2, 0.62, (z + z2) / 2));
+      if (Math.round(z) % 3 === 0) box(b, railPostM, x1 - 0.06, 0, z - 0.06, x1 + 0.06, 0.66, z + 0.06);
+    }
+    for (const pz of [8, 4.5, 1, -2.5, -6, -9.5, -13]) {
+      for (const side of [-1, 1]) {
+        const px = xc(pz) + side * 2.95;
+        box(b, postM, px - 0.08, 0, pz - 0.08, px + 0.08, 0.82, pz + 0.08);
+        box(b, redM, px - 0.085, 0.6, pz - 0.085, px + 0.085, 0.82, pz + 0.085);
+      }
+    }
+    for (const cz of [-3.5, -6.5, -9.5]) {
+      const sx = xc(cz) + 3.55;
+      box(b, M("ep32pole", "#8a8378"), sx - 0.05, 0, cz - 0.05, sx + 0.05, 1.75, cz + 0.05);
+      box(b, M("ep33chevron", "#f2c94c"), sx - 0.46, 1.28, cz - 0.05, sx + 0.46, 1.78, cz + 0.05);
+      for (const ox of [-0.3, 0.08]) {
+        const g1 = new THREE.BoxGeometry(0.42, 0.12, 0.04);
+        b.add(g1, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(-0.72).setPosition(sx + ox, 1.64, cz + 0.07));
+        const g2 = new THREE.BoxGeometry(0.42, 0.12, 0.04);
+        b.add(g2, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(0.72).setPosition(sx + ox, 1.42, cz + 0.07));
       }
     }
     // semak/rumput: rumpun kerucut ramping bergerombol, tinggi = level.
@@ -1040,18 +1069,15 @@ export class World {
           V(xc(pz) + 3.35, 0.1, pz), new THREE.Quaternion(), V(1.25, 0.42, 1)));
       }
     }
-    // rumah kampung kiri + palma/pisang/pohon (Seram pesisir-pedalaman)
-    const hv = name.length + Math.round(level * 10); // V4 rumah beda antar set
-    const hcols = ["#e8d8b4", "#d8e0c8", "#e4c8b4", "#dcc8a0", "#e0d4b8"];
-    this.house(b, -8.6 - (hv % 3) * 0.7, 2.5 - (hv % 4), 5.6 + (hv % 3) * 0.3, hcols[hv % 5], roofM, 0);
-    this.house(b, -9.2, -4.5 - (hv % 3), 6.0, hcols[(hv + 2) % 5], roofM, 0);
-    if (hv % 2 === 0) this.house(b, 10.6, -7.5, 6.0, hcols[(hv + 1) % 5], roofM, 0);
-    this.palm(b, -5.2, 6.4, 1.12, 0.12); this.palm(b, 6.4, 1.8, 1.18, -0.13);
-    this.palm(b, -5.6, -3.2, 1.22, 0.1); this.palm(b, 7.2, -5.4, 1.08, -0.11);
-    this.banana(b, -4.6, 0.4, 1.1); this.banana(b, 5.8, 5.6, 1.05);
-    this.tallTree(b, -6.4, 0, -7.8, 1.3); this.tallTree(b, 8.2, 0, -1.8, 1.26);
-    this.clutter(b, -10.4, 0, 5.2);
-    this.fence(b, -9.6, -5.4, 0, 7.4);
+    // V5: tepi jalan raya = hutan/kebun + lereng, NOL rumah/pagar/
+    // jemuran menempel jalan (itu yang membuat v4 terbaca jalan kampung).
+    this.palm(b, -6.4, 6.4, 1.12, 0.12); this.palm(b, 7.4, 1.8, 1.18, -0.13);
+    this.palm(b, -6.8, -3.2, 1.22, 0.1); this.palm(b, 8.2, -5.4, 1.08, -0.11);
+    this.banana(b, -5.6, 0.4, 1.1); this.banana(b, 6.8, 5.6, 1.05);
+    this.tallTree(b, -7.4, 0, -7.8, 1.35); this.tallTree(b, 9.2, 0, -1.8, 1.3);
+    this.tallTree(b, -8.6, 0, 2.8, 1.28); this.tallTree(b, 9.8, 0, -9.5, 1.38);
+    this.tallTree(b, -9.4, 0, -12.5, 1.42); this.bush(b, -5.2, 0, -9.8, 1.3);
+    this.bush(b, 6.2, 0, -12.8, 1.35, "#8b9a76");
     b.build(this.sets[name]);
     this.clouds(this.sets[name]);
   }
