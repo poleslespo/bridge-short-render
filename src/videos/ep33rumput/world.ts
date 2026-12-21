@@ -726,7 +726,7 @@ export class World {
       box(b, MT("v4concPasar", concreteTex("v4concPasarT", "#b8ac94")), -8, -0.02, -6, 8, 0.02, 14);
       const tcols = ["#c2453a", "#3f8a72", "#e8a13a", "#3f6fb5", "#c25a7a", "#5da244"];
       for (let i = 0; i < 6; i++) {
-        const side = i % 2 ? 1 : -1, lx = side * 4.6, lz = 6.5 - Math.floor(i / 2) * 5.2;
+        const side = i % 2 ? 1 : -1, lx = side * 3.55, lz = 6.5 - Math.floor(i / 2) * 5.2;
         this.locBox(b, "#8a6a44", lx - 1.7, 0.55, lz - 1.1, lx + 1.7, 0.72, lz + 1.1);
         for (const px of [-1.55, 1.55]) for (const pz of [-1.0, 1.0])
           this.locBox(b, "#6e4f36", lx + px - 0.05, 0, lz + pz - 0.05, lx + px + 0.05, 2.5, lz + pz + 0.05);
