@@ -870,31 +870,36 @@ export class World {
     if (!["dapur", "arisan", "admin", "simpan", "loket", "loket2", "gudang", "gudang2"].includes(name)) this.clouds(this.sets[name]);
   }
 
-  /** Ep.33 tikungan kampung Seram: jalan aspal MELENGKUNG ke kanan di
-   *  kejauhan, got di tepi kanan, semak/rumput tinggi (level 1 lebat
-   *  setinggi dada, 0,55 sedang progres, 0,15 bersih), patok putih-merah
-   *  + rambu chevron tikungan (simbol, tanpa tulisan), rumah/palma/pisang
-   *  latar, bukit hijau. Zona aksi z~3,5: tepi aspal kanan x~1,5. */
+  /** Ep.33 v3 tikungan kampung Seram — koreksi Rangga 21 Des 15.02:
+   *  "mana ada jalan tikungan itu" (v1/v2 lengkung terlalu landai +
+   *  kamera rendah = terbaca lurus). Sekarang TIKUNGAN TAJAM terlihat
+   *  dalam frame: jalan masuk dari kiri-depan (xc~-2,5 di z~10),
+   *  melengkung ke kanan melewati zona aksi (xc~-0,7 di z~3,5, tepi
+   *  aspal kanan x~1,5), keluar ke kanan-belakang (xc~+2,5 di z~-6).
+   *  Dinding rumput/semak TINGGI+RAPAT di sisi dalam tikungan (kanan)
+   *  menutup pandangan ke kaki jalan keluar — itulah titik butanya.
+   *  Level 1 lebat setinggi kepala+, 0,55 sedang, 0,15 bersih. */
   private buildTikungan(name: string, level: number, gotWide = false) {
     const b = new Batch();
     const roofM = lam("ep32roof", () => ({ map: roofTex2(), color: "#c9b69c", side: THREE.DoubleSide }));
     this.ground(b, "ep33grass" + name);
     this.backdrop(b);
-    const xc = (z: number) => -0.9 + 2.6 / (1 + Math.exp((z + 6) / 4));
+    const xc = (z: number) => -2.5 + 5.0 / (1 + Math.exp((z - 2.5) / 1.8));
     const asphalt = lam("ep32asphalt", () => ({ map: asphaltTex() }));
     const lineM = M("ep33roadline", "#e3dcc4");
     const ditchM = MT("ep32ditch", concreteTex("ep32ditchT", "#b2aa98"));
     const waterM = lam("ep32ditchwater", () => ({ map: seaTex(), color: "#8fb0a0" }));
     const soilM = lam("ep33soil", () => ({ map: soilTex("ep33soilT", "#8a7350") }));
-    // bahu tanah + aspal melengkung per segmen + marka tengah/tepi
-    for (let z = 16; z > -20; z -= 2) {
-      const z2 = z - 2, c1 = xc(z), c2 = xc(z2);
+    // bahu tanah + aspal melengkung per segmen 1 m (lengkung tajam
+    // butuh segmen rapat, kalau tidak patah-patah) + marka tengah/tepi
+    for (let z = 16; z > -20; z -= 1) {
+      const z2 = z - 1, c1 = xc(z), c2 = xc(z2);
       b.add(quad(V(c1 - 3.1, -0.015, z), V(c1 + 3.3, -0.015, z), V(c2 + 3.3, -0.015, z2), V(c2 - 3.1, -0.015, z2), 3, 1), soilM);
       b.add(quad(V(c1 - 2.2, 0.0, z), V(c1 + 2.2, 0.0, z), V(c2 + 2.2, 0.0, z2), V(c2 - 2.2, 0.0, z2), 1.4, 1), asphalt);
       // garis tepi kanan (muncul jelas saat bersih; tertutup semak saat lebat)
       b.add(quad(V(c1 + 2.02, 0.012, z), V(c1 + 2.16, 0.012, z), V(c2 + 2.16, 0.012, z2), V(c2 + 2.02, 0.012, z2), 1, 1), lineM);
       b.add(quad(V(c1 - 2.16, 0.012, z), V(c1 - 2.02, 0.012, z), V(c2 - 2.02, 0.012, z2), V(c2 - 2.16, 0.012, z2), 1, 1), lineM);
-      if (((z / 2) % 2 + 2) % 2 === 0)
+      if (((Math.floor(z) % 4) + 4) % 4 < 2)
         b.add(quad(V(c1 - 0.07, 0.014, z), V(c1 + 0.07, 0.014, z), V(c2 + 0.07, 0.014, z2), V(c2 - 0.07, 0.014, z2), 1, 1), lineM);
       // got kanan: dinding beton + air; kiri parit tanah dangkal
       const gw = gotWide ? 0.62 : 0.42;
@@ -905,30 +910,31 @@ export class World {
     }
     // patok jalan putih-merah tepi kanan + rambu chevron tikungan kiri
     const postM = M("ep33patok", "#f2eee2"), redM = M("ep33patokRed", "#c2453a");
-    for (const pz of [7.5, 3.4, -0.8, -5, -9.5]) {
+    for (const pz of [3.4, -0.8, -5, -9.5]) {
       const px = xc(pz) + 2.95;
       box(b, postM, px - 0.09, 0, pz - 0.09, px + 0.09, 0.78, pz + 0.09);
       box(b, redM, px - 0.095, 0.58, pz - 0.095, px + 0.095, 0.78, pz + 0.095);
     }
-    const sx = xc(-2.5) - 3.0;
-    box(b, M("ep32pole", "#8a8378"), sx - 0.06, 0, -2.56, sx + 0.06, 2.5, -2.44);
-    box(b, M("ep33chevron", "#f2c94c"), sx - 0.62, 1.95, -2.52, sx + 0.62, 2.62, -2.42);
-    // chevron hitam dua garis miring (simbol arah tikungan, tanpa tulisan)
-    for (const ox of [-0.34, 0.08]) {
-      const g1 = new THREE.BoxGeometry(0.5, 0.13, 0.04);
-      b.add(g1, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(0.72).setPosition(sx + ox, 2.42, -2.4));
-      const g2 = new THREE.BoxGeometry(0.5, 0.13, 0.04);
-      b.add(g2, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(-0.72).setPosition(sx + ox, 2.15, -2.4));
+    // rambu chevron BESAR di sisi luar puncak tikungan, menghadap
+    // pengendara datang (simbol arah belok kanan, tanpa tulisan)
+    const sx = xc(-0.5) - 2.8;
+    box(b, M("ep32pole", "#8a8378"), sx - 0.07, 0, -0.57, sx + 0.07, 2.9, -0.43);
+    box(b, M("ep33chevron", "#f2c94c"), sx - 0.85, 2.05, -0.54, sx + 0.85, 2.95, -0.42);
+    for (const ox of [-0.48, 0.1]) {
+      const g1 = new THREE.BoxGeometry(0.68, 0.17, 0.04);
+      b.add(g1, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(-0.72).setPosition(sx + ox, 2.68, -0.4));
+      const g2 = new THREE.BoxGeometry(0.68, 0.17, 0.04);
+      b.add(g2, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(0.72).setPosition(sx + ox, 2.32, -0.4));
     }
     // semak/rumput: rumpun kerucut ramping bergerombol, tinggi = level.
     // Sedang: dekat zona aksi sudah rendah (progres), jauh masih tinggi.
-    const greens = ["#6d8f52", "#7d9a5a", "#5d7f46", "#8a9a62", "#97a86e"];
+    const greens = ["#55763f", "#64854a", "#47683a", "#719257", "#7d9a5a"];
     const gm = greens.map((c) => lam("ep33blade" + c, () => ({ color: c })));
     const rnd = (i: number, s: number) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
     const clump = (x: number, z: number, h: number, seed: number) => {
-      const n = 5;
+      const n = 8;
       for (let k = 0; k < n; k++) {
-        const a = rnd(seed, k) * Math.PI * 2, rr = rnd(seed, k + 9) * 0.22;
+        const a = rnd(seed, k) * Math.PI * 2, rr = rnd(seed, k + 9) * 0.3;
         const bh = h * (0.75 + rnd(seed, k + 20) * 0.55);
         const g = new THREE.ConeGeometry(0.075 + rnd(seed, k + 30) * 0.05, bh, 5);
         const tilt = (rnd(seed, k + 40) - 0.5) * 0.55;
@@ -939,24 +945,26 @@ export class World {
             V(1, 1, 1)));
       }
     };
-    for (let i = 0; i < 230; i++) {
-      const z = 11 - i * 0.135 + (rnd(i, 1) - 0.5) * 0.5;
-      const side = i % 5 === 4 ? -1 : 1; // kanan dominan (sisi tikungan buta)
-      const off = 3.05 + rnd(i, 2) * 2.9;
+    for (let i = 0; i < 380; i++) {
+      const z = 11 - i * 0.082 + (rnd(i, 1) - 0.5) * 0.45;
+      const side = i % 6 === 5 ? -1 : 1; // kanan dominan: dinding sisi dalam tikungan
+      // kanan rapat menempel tepi (mulai tepat di luar got), kiri lebih jauh
+      const off = side > 0 ? 2.55 + rnd(i, 2) * 2.1 : 3.3 + rnd(i, 2) * 2.4;
       const x = xc(z) + side * off;
-      let h = level * (1.05 + rnd(i, 3) * 0.85);
+      let h = level * (1.55 + rnd(i, 3) * 1.05); // lebat = setinggi kepala+, menutup pandangan
       if (level > 0.3 && level < 0.8) { // sedang: progres dari dekat ke jauh
         const f = Math.max(0.22, Math.min(1, (2.0 - z) / 7 + 0.35));
         h *= f;
       }
-      if (side < 0) h *= 0.55;
+      if (side < 0) h *= 0.16;
+      if (side > 0 && z > 3.4) h *= 0.22; // dinding penuh hanya di puncak/keluar tikungan, jangan tutup aktor+kamera
       clump(x, z, Math.max(0.14, h), i + 7);
     }
     // gerombol semak daun di antara rumput (lebat/sedang), bunga kecil bersih
     if (level > 0.3) {
-      for (let i = 0; i < 16; i++) {
-        const z = 8.5 - i * 1.35, x = xc(z) + 3.5 + rnd(i, 60) * 2.2;
-        let s = level * (1.5 + rnd(i, 61) * 0.9);
+      for (let i = 0; i < 24; i++) {
+        const z = 8.5 - i * 0.95, x = xc(z) + 3.0 + rnd(i, 60) * 1.7;
+        let s = level * (1.9 + rnd(i, 61) * 1.0); if (z > 3.4) s *= 0.22;
         if (level < 0.8) s *= Math.max(0.3, Math.min(1, (2.0 - z) / 7 + 0.35));
         this.bush(b, x, 0, z, s, i % 2 ? "#8b9a76" : "#a3ad94");
       }
