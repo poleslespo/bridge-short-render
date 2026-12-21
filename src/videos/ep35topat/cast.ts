@@ -221,8 +221,8 @@ const HINDU: Outfit[] = [
 const SASAK: Outfit[] = [
   { jacket: "#3f7a5a", pants: "#4a4238", boots: "#2b2b33", hat: "peci", skin: "#a8744e", belt: null },
   { jacket: "#e8e2d2", pants: "#37404d", boots: "#2b2b33", hat: "peci", skin: "#c99067", belt: null },
-  { jacket: "#5a8fc2", dress: "#3f6a8a", pants: "#37404d", boots: "#4a3426", hat: "hair", hair: "#241a14", hijab: "#d8e8f2", skin: "#c99067", gamis: true },
-  { jacket: "#c25a7a", dress: "#7a3a52", pants: "#37404d", boots: "#4a3426", hat: "hair", hair: "#241a14", hijab: "#f2d8e2", skin: "#a8744e", gamis: true },
+  { jacket: "#5a8fc2", dress: "#3f6a8a", pants: "#37404d", boots: "#4a3426", hat: "hair", hair: "#241a14", hijab: "#2e7a8a", skin: "#c99067", gamis: true },
+  { jacket: "#c25a7a", dress: "#7a3a52", pants: "#37404d", boots: "#4a3426", hat: "hair", hair: "#241a14", hijab: "#a83a5e", skin: "#a8744e", gamis: true },
 ];
 const SESEPUH: Outfit = { jacket: "#e8dcc2", pants: "#5a4a38", boots: "#4a3426", hat: "cap", cap: "#d8cbb0", moustache: "#d8d8d8", skin: "#8a5f3f", belt: null };
 const ANAK: Outfit[] = [
@@ -231,7 +231,7 @@ const ANAK: Outfit[] = [
 ];
 type Who2 = { i: number; o: Outfit; okey: string };
 const addPerson = (out: Stage, cam: CamInfo, who: Who2, x0: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false) => {
-  const x = x0 * 0.68; // frame vertikal sempit: kompres posisi agar tokoh tidak kepotong tepi
+  const x = Math.max(-2.02, Math.min(2.02, x0 * 0.60)); // v2 kompres+clamp: nol tokoh kepotong tepi
   out.places.push({ ...person(cam, who, x, y, z, { side: false, mirror: false }, fo, {}, scale), mirror });
   blob(out, x, y, z, scale);
 };
@@ -253,15 +253,28 @@ const sparkle = (out: Stage, x: number, y: number, z: number, s: number, ph = 0)
   }, x, y, z, w: s * k, h: s * k, soft: true });
 };
 const drawKetupatShape = (p: Pen, cx: number, cy: number, s: number) => {
-  p.stroke([[cx, cy - s], [cx + s * 0.3, cy - s * 1.9]], s * 0.16, "#7a9a3a");
-  p.stroke([[cx, cy - s], [cx - s * 0.32, cy - s * 1.75]], s * 0.16, "#8fae44");
-  const pts: [number, number][] = [[cx, cy - s], [cx + s * 0.78, cy], [cx, cy + s], [cx - s * 0.78, cy]];
-  p.poly(pts, "#9ab84a", Math.max(3, s * 0.09));
+  // kantong ketupat bervolume: belah membulat, anyaman kotak selang-
+  // seling terang/gelap, highlight kiri, ekor daun panjang menjuntai
+  p.stroke([[cx, cy - s * 0.92], [cx + s * 0.42, cy - s * 1.95]], s * 0.15, "#7a9a3a");
+  p.stroke([[cx, cy - s * 0.92], [cx - s * 0.46, cy - s * 1.8]], s * 0.15, "#8fae44");
+  p.stroke([[cx, cy - s * 0.92], [cx + s * 0.08, cy - s * 2.05]], s * 0.11, "#a8c254");
+  const pts: [number, number][] = [];
+  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2;
+    const rx = Math.sin(a) * s * 0.8, ry = -Math.cos(a) * s * (1 - 0.16 * Math.abs(Math.sin(a)));
+    pts.push([cx + rx, cy + ry]); }
+  p.poly(pts, "#93b848", Math.max(3, s * 0.09));
   p.clip(pts, () => {
-    for (let i = -2; i <= 2; i++) {
-      p.stroke([[cx - s, cy + i * s * 0.42 - s * 0.5], [cx + s, cy + i * s * 0.42 + s * 0.5]], s * 0.2, i % 2 ? "#7a9a3a" : "#b5cc62");
-      p.stroke([[cx - s, cy + i * s * 0.42 + s * 0.5], [cx + s, cy + i * s * 0.42 - s * 0.5]], s * 0.2, i % 2 ? "#86a83e" : "#a8c254");
+    const cell = s * 0.34;
+    for (let gy = -3; gy < 3; gy++) for (let gx = -3; gx < 3; gx++) {
+      if ((gx + gy) % 2) continue;
+      const px = cx + gx * cell, py = cy + gy * cell;
+      p.poly([[px, py - cell / 2], [px + cell / 2, py], [px, py + cell / 2], [px - cell / 2, py]], "#b9d36a", 0);
     }
+    for (let i = -3; i <= 3; i++) {
+      p.stroke([[cx - s, cy + i * cell], [cx + s, cy + i * cell - s * 0.5]], s * 0.055, "rgba(90,120,40,0.8)");
+      p.stroke([[cx - s, cy + i * cell], [cx + s, cy + i * cell + s * 0.5]], s * 0.055, "rgba(90,120,40,0.8)");
+    }
+    p.ell(cx - s * 0.3, cy - s * 0.34, s * 0.3, s * 0.46, "rgba(255,255,230,0.34)", 0);
   });
   p.poly(pts, "rgba(0,0,0,0)", Math.max(3, s * 0.09));
 };
