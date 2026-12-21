@@ -230,7 +230,8 @@ const ANAK: Outfit[] = [
   { jacket: "#3fae6a", pants: "#5a4a38", boots: "#f4f1ea", hat: "hair", hair: "#241a14", skin: "#a8744e", build: "kid", belt: null },
 ];
 type Who2 = { i: number; o: Outfit; okey: string };
-const addPerson = (out: Stage, cam: CamInfo, who: Who2, x: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false) => {
+const addPerson = (out: Stage, cam: CamInfo, who: Who2, x0: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false) => {
+  const x = x0 * 0.68; // frame vertikal sempit: kompres posisi agar tokoh tidak kepotong tepi
   out.places.push({ ...person(cam, who, x, y, z, { side: false, mirror: false }, fo, {}, scale), mirror });
   blob(out, x, y, z, scale);
 };
@@ -485,13 +486,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L12 PUSH ECU dapur: ketupat sekepalan di tangan + panci rebus beruap
     hindu(out, cam, 3, -0.85, 3.65, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 3, headTilt: 7, blink: lidAt(t, 213) }, 1.06);
     sasak(out, cam, 3, 0.55, 3.95, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.8], facing: -1, look: -1, tilt: -4, headTilt: 10, blink: lidAt(t, 233) }, 0.98, true);
-    uapFx(out, 2.55, 2.0, 3.4, t * 0.55);
+    uapFx(out, 1.62, 2.0, 3.3, t * 0.55);
     keranjangFx(out, -2.35, 4.35, 0.85, 0.9);
     ketupatFx(out, 1.65, 0.68, 4.45, 0.46, 0.25);
     ketupatFx(out, 2.25, 0.62, 4.55, 0.42, -0.2);
   } else if (id === 13) {
     // L13 TRACK gerbang: kerbau diarak mengelilingi kompleks + gamelan
-    const kx = -1.55 + ramp(u, 0, 0.95) * 3.4;
+    const kx = -1.15 + ramp(u, 0, 0.95) * 2.1;
     kerbauFx(out, kx, 0.98, 3.55, 3.1, t * 0.85);
     sasak(out, cam, 0, kx - 2.05, 4.15, { mode: "stroll", phase: (t * 1.7) % 1, expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 230) }, 0.99);
     hindu(out, cam, 0, kx + 2.35, 4.3, { mode: "stroll", phase: (t * 1.7 + 0.5) % 1, expr: "laugh", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 0.97);
