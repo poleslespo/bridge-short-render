@@ -18,7 +18,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
-import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt, captionAt } from "./story";
+import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt } from "./story";
 
 export const EP34_FRAMES = TOTAL;
 
@@ -112,17 +112,7 @@ export const Ep34PakuShort: React.FC = () => {
     <AbsoluteFill style={{ background: "#2c2135" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
-      {/* caption karaoke BAWAH saja (placeholder dari naskah; diganti
-          caption audio final saat mux bila timeline tersedia) */}
-      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 150 }}>
-        <div style={{ maxWidth: 920, textAlign: "center", fontFamily: "Arial, sans-serif", fontWeight: 800,
-          fontSize: 54, lineHeight: 1.22, color: "#ffffff",
-          textShadow: "0 3px 0 #241726, 0 0 14px rgba(0,0,0,0.75), 3px 0 0 #241726, -3px 0 0 #241726" }}>
-          {captionAt(f).spans.map((sp, i) => (
-            <span key={i} style={{ color: i === captionAt(f).active ? "#ffd94a" : "#ffffff" }}>{sp.w} </span>
-          ))}
-        </div>
-      </AbsoluteFill>
+      {/* caption karaoke BAWAH dibakar dari audio/caption-ep34.ass saat mux */}
     </AbsoluteFill>
   );
 };
