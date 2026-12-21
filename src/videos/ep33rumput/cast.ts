@@ -310,11 +310,17 @@ const patokFx = (out: Stage, x: number, z: number, s = 1.05, grass = 0) => {
   }, x, y: s / 2, z, w: s * 0.57, h: s });
 };
 /** motor bebek + pengendara + keranjang sayur (sayur=true), hadap kanan;
- *  flip=true hadap kiri. rider=false untuk motor roboh. */
+ *  flip=true hadap kiri. rider=false untuk motor roboh/parkir.
+ *  FISIKA MIRING (koreksi Rangga 21 Des, skill Ep.33): jalan lurus motor
+ *  TEGAK (leanDeg=0, torso pengendara vertikal, roda sejajar); miring
+ *  HANYA di tikungan ke arah belokan (leanDeg kecil, kampung 10-20°,
+ *  ease masuk/keluar) atau rot progresif saat jatuh. parked=true:
+ *  tegak di standar samping, pengendara turun. */
 const motorFx = (out: Stage, x: number, y: number, z: number, s: number,
-  opts: { flip?: boolean; sayur?: boolean; rider?: boolean; jacket?: string; rot?: number } = {}) => {
-  const { flip = false, sayur = true, rider = true, jacket = "#2f7a5a", rot = 0 } = opts;
-  out.fx.push({ key: `motor33_${sayur ? 1 : 0}_${rider ? 1 : 0}_${jacket}`, cw: 780, ch: 560, draw: (p) => {
+  opts: { flip?: boolean; sayur?: boolean; rider?: boolean; jacket?: string; rot?: number; leanDeg?: number; parked?: boolean } = {}) => {
+  const { flip = false, sayur = true, rider = true, jacket = "#2f7a5a", rot = 0, leanDeg = 0, parked = false } = opts;
+  const leanRot = rot + (leanDeg * Math.PI) / 180 * (flip ? -1 : 1);
+  out.fx.push({ key: `motor33_${sayur ? 1 : 0}_${rider ? 1 : 0}_${parked ? 1 : 0}_${jacket}`, cw: 780, ch: 560, draw: (p) => {
     // keranjang sayur belakang
     if (sayur) {
       for (const [vx, vy, vc] of [[86, 128, "#7ac74f"], [150, 108, "#5da244"], [214, 126, "#8fd45e"], [118, 158, "#e8843a"], [188, 156, "#e8b13a"]] as const) {
@@ -335,7 +341,8 @@ const motorFx = (out: Stage, x: number, y: number, z: number, s: number,
     // bodi motor bebek
     p.poly([[196, 452], [300, 330], [452, 322], [540, 396], [606, 452]], "#37404d", 8); // rangka bawah
     p.poly([[252, 336], [470, 318], [520, 368], [430, 408], [300, 396]], "#c2453a", 9); // bodi tengah
-    p.poly([[286, 300], [486, 288], [500, 322], [300, 336]], "#2b2b33", 8); // jok
+    p.poly([[286, 296], [486, 296], [500, 330], [300, 336]], "#2b2b33", 8); // jok rata (jalan lurus tegak)
+    if (parked) p.stroke([[392, 408], [348, 532]], 16, "#37404d"); // standar samping menyentuh tanah
     p.poly([[486, 288], [566, 238], [606, 452], [548, 452], [512, 340]], "#a83a30", 8); // leg shield
     p.stroke([[560, 262], [606, 452]], 17, "#5a626c"); // garpu depan
     p.ell(574, 252, 30, 24, "#ffe98a", 7); // lampu
@@ -347,11 +354,12 @@ const motorFx = (out: Stage, x: number, y: number, z: number, s: number,
       // kaki: paha ke lutut, betis ke pijakan
       p.stroke([[392, 318], [486, 356], [442, 442]], 42, "#37404d");
       p.stroke([[442, 442], [492, 448]], 26, "#2b2b33");
-      // torso miring ke setang
-      p.poly([[336, 322], [368, 176], [448, 158], [478, 300], [430, 340]], jacket, 10);
-      p.poly([[368, 176], [448, 158], [462, 226], [386, 246]], "rgba(255,255,255,0.22)", 0);
+      // torso TEGAK vertikal (jalan lurus; miring hanya dari leanDeg
+      // tikungan yang memutar seluruh kartu, bukan badan menunduk)
+      p.poly([[344, 322], [352, 172], [440, 164], [462, 306], [428, 340]], jacket, 10);
+      p.poly([[352, 172], [440, 164], [448, 232], [364, 242]], "rgba(255,255,255,0.22)", 0);
       // lengan ke setang, tangan nempel grip
-      p.stroke([[440, 196], [512, 206], [472, 204]], 34, jacket);
+      p.stroke([[430, 200], [512, 208], [472, 204]], 34, jacket);
       p.dot(470, 203, 17, "#a8744e");
       // kepala + topi merah
       p.ell(408, 104, 60, 64, "#a8744e", 9);
@@ -360,7 +368,7 @@ const motorFx = (out: Stage, x: number, y: number, z: number, s: number,
       p.dot(442, 112, 7, "#241726");
       p.arc(438, 132, 17, 13, 15, 150, 7, "#5a1e28");
     }
-  }, x, y, z, w: flip ? -s : s, h: s * 0.72, rot });
+  }, x, y, z, w: flip ? -s : s, h: s * 0.72, rot: leanRot });
 };
 /** sapi kampung hadap kiri (kepala kiri), flip untuk hadap kanan */
 const sapiFx = (out: Stage, x: number, z: number, s: number, flip = false, headDown = 0) => {
@@ -516,7 +524,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 3) {
     // L03 TRACK: Pak Asan pedagang sayur Pulau Seram lewat bawa sayur
     const mx = -1.6 + ramp(u, 0, 0.95) * 2.95;
-    motorFx(out, mx, 0.72 + Math.abs(Math.sin(t * 9)) * 0.03, 4.05, 2.5, { sayur: true, jacket: "#2f7a5a" });
+    motorFx(out, mx, 0.72, 4.05, 2.5, { sayur: true, jacket: "#2f7a5a" });
   } else if (id === 4) {
     // L04 DIAM: sejak awal 2026 parangnya tak pernah diam (matahari geser)
     matahariFx(out, -2.2 + u * 4.4, 3.35 + Math.sin(u * Math.PI) * 0.7, -2.5, 0.9);
@@ -532,7 +540,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const mx = -2.2 + ramp(u, 0, 0.45) * 2.5;
       motorFx(out, mx, 0.74, 4.15, 2.55, { sayur: true, jacket: "#2f7a5a" });
     } else {
-      motorFx(out, 0.3, 0.72, 4.25, 2.5, { sayur: true, rider: false });
+      motorFx(out, 0.3, 0.72, 4.25, 2.5, { sayur: true, rider: false, parked: true });
       asan(out, cam, 1.35, 3.65, babat(1.35, 3.65), 0.98);
       potonganFx(out, 2.2, 0.7, 3.9, t);
     }
@@ -608,7 +616,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     semakFx(out, 2.45, 2.75, 2.0, 1.75, 17);
     semakFx(out, -2.55, 2.6, 1.7, 1.45, 18);
     const mx = 2.15 - ramp(u, 0, 0.92) * 2.9;
-    motorFx(out, mx, 0.78 + Math.abs(Math.sin(t * 10)) * 0.03, 4.1, 2.7,
+    motorFx(out, mx, 0.74, 4.1, 2.7,
       { flip: true, sayur: false, jacket: "#b5653f" });
   } else if (id === 15) {
     // L15 DIAM kembaran jatuh dari motor di tikungan bersemak
