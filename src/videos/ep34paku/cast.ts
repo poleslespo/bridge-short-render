@@ -567,7 +567,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1) {
     // L01 HOOK CU: sopir menyapu jalanan Jakarta pakai magnet kulkas
     pakuScatter(out, 1.15, 4.15, 42 - u * 26, 3.0, 1);
-    emberPaku(out, -0.88, 4.25, 0.25 + u * 0.4, 0.78);
+    emberPaku(out, -0.7, 4.25, 0.25 + u * 0.4, 0.78);
     rohman(out, cam, 0.05, 3.6, sisir(false, 2 + u * 11), 1.04);
     motorLewat(1.35, 1.15, 0.55, "#5a6fb5", "#e8a13a");
     sparkle(out, 0.95, 0.42, 4.3, 0.4, t * 1.6);
@@ -591,7 +591,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     motorLewat(1.35, 1.5, 0.75, "#3f6fb5", "#c2453a");
   } else if (id === 5) {
     // L05 TILT-DOWN POV: Daan Mogot ratusan paku bertebaran, sepeda berhenti
-    sepedaFx(out, -1.5, 0.8, 3.55, 2.7, 0.12);
+    sepedaFx(out, -0.85, 0.8, 3.55, 2.7, 0.12);
     pakuScatter(out, 0.75, 4.35, 18 + ramp(u, 0.15, 0.7) * 42, 3.6, 5);
     pakuScatter(out, -0.6, 3.15, 10 + ramp(u, 0.3, 0.6) * 24, 2.6, 6);
     sparkle(out, 0.7, 0.35, 4.5, 0.5, t * 1.8);
@@ -654,9 +654,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 13) {
     // L13 PUSH CU perempatan: paku ditebar bukan sampah — pola paku + tangan oknum bayangan
     pakuScatter(out, 0.55, 4.35, 22 + ramp(u, 0.2, 0.7) * 30, 3.3, 15);
-    oknum(out, cam, 1.95, 2.55, { mode: "stroll", phase: (t * 1.9) % 1, expr: "stern",
+    oknum(out, cam, 1.5, 2.55, { mode: "stroll", phase: (t * 1.9) % 1, expr: "stern",
       prop: "jangkau", facing: -1, look: -1, tilt: -5, headTilt: 10, blink: lidAt(t, 96) }, 0.92, true);
-    rohman(out, cam, -0.82, 3.7, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1,
+    rohman(out, cam, -0.62, 3.7, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1,
       tilt: 3, headTilt: 6, blink: lidAt(t, 91) }, 1.0);
     sparkle(out, 0.55, 0.32, 4.45, 0.42, t * 2.0);
   } else if (id === 14) {
