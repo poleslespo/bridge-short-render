@@ -399,13 +399,13 @@ export class World {
     b.add(quad(V(-4.4, 0.02, 4.6), V(3.2, 0.02, 4.6), V(3.2, 0.02, 2.3), V(-4.4, 0.02, 2.3), 5, 1.6),
       lam("ep35tikar", () => ({ map: fabricTex("ep35tikarF", "#c9b078"), side: THREE.DoubleSide })));
     // tungku + panci besar kanan
-    box(b, M("ep35brickS", "#9a6a52"), 2.15, 0, 0.5, 4.05, 0.85, 2.2);
+    box(b, M("ep35brickS", "#9a6a52"), 1.15, 0, 0.5, 2.85, 0.85, 2.2);
     const pot = new THREE.CylinderGeometry(0.78, 0.66, 0.72, 18);
-    b.add(pot, M("ep35potMetal", "#5a626c"), new THREE.Matrix4().makeTranslation(3.1, 1.22, 1.35));
+    b.add(pot, M("ep35potMetal", "#5a626c"), new THREE.Matrix4().makeTranslation(2.0, 1.22, 1.35));
     const lid = new THREE.CylinderGeometry(0.82, 0.82, 0.1, 18);
-    b.add(lid, M("ep35potLid", "#8d949c"), new THREE.Matrix4().makeTranslation(3.1, 1.62, 1.35));
+    b.add(lid, M("ep35potLid", "#8d949c"), new THREE.Matrix4().makeTranslation(2.0, 1.62, 1.35));
     const fire = new THREE.ConeGeometry(0.34, 0.6, 10);
-    b.add(fire, M("ep35fire", "#e8843a"), new THREE.Matrix4().makeTranslation(3.1, 0.42, 2.28));
+    b.add(fire, M("ep35fire", "#e8843a"), new THREE.Matrix4().makeTranslation(2.0, 0.42, 2.28));
     // keranjang daun kelapa + ketupat jadi di meja
     for (const [kx, kz] of [[-3.9, 2.9], [2.2, 3.1]] as const) {
       const bas = new THREE.CylinderGeometry(0.62, 0.48, 0.55, 14);
