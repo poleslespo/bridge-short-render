@@ -1073,8 +1073,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       // magnet menyapu kiri-kanan, paku nempel berurutan di muka bawahnya.
       const big = prop[0] === "magnet";
       const swx = Math.sin(prop[1] * two) * (big ? 30 : 24) * u;
-      const mx = hx + (big ? 52 : 42) * u + swx, my = sole - (big ? 17 : 13) * u;
-      const mw = (big ? 92 : 52) * u, mh = (big ? 30 : 22) * u;
+      const mx = hx + (big ? 58 : 48) * u + swx, my = sole - (big ? 22 : 18) * u;
+      const mw = (big ? 122 : 78) * u, mh = (big ? 40 : 32) * u;
       // kawat: genggaman -> mata kait di atas magnet (melengkung sedikit)
       p.stroke([[hx, hy], [(hx + mx) / 2 + 6 * u, (hy + my) / 2], [mx, my - mh / 2 - 7 * u]], 4.6 * u, "#37404d");
       p.arc(mx, my - mh / 2 - 7 * u, 7 * u, 7 * u, 0, 360, 4 * u, "#5a626c");
@@ -1095,7 +1095,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         const px = mx - mw / 2 + 7 * u + (i % 7) * (mw - 14 * u) / 6;
         const py = my + mh / 2 + 2 * u + Math.floor(i / 7) * 9 * u;
         const tilt = ((i * 47) % 50 - 25) * u * 0.55;
-        p.stroke([[px, py], [px + tilt, py + 17 * u]], 4.4 * u, "#8d949c");
+        p.stroke([[px, py], [px + tilt, py + 21 * u]], 5.2 * u, "#7d848c");
         p.stroke([[px - 6 * u, py - 2 * u], [px + 6 * u, py - 2 * u]], 4.6 * u, "#c9ccd2");
       }
       p.dot(hx, hy, 6 * u);
