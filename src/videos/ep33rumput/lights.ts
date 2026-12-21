@@ -23,8 +23,8 @@ export const LIGHTS: Record<"day" | "golden" | "night", LightPreset> = {
     bias: -0.00025, normalBias: 0.015,
   },
   golden: {
-    az: 6, el: 7,
-    lit: [1.5, 0.68, 0.24], shade: [0.15, 0.15, 0.3], lift: [0.04, 0.06, 0.17], lambert: 0.35, sideK: 0.82, term: 0.07,
+    az: 35, el: 20, // V4 golden dilembutkan: flashback terbaca, bukan coklat gelap
+    lit: [1.38, 1.02, 0.66], shade: [0.4, 0.38, 0.5], lift: [0.07, 0.07, 0.12], lambert: 0.45, sideK: 0.82, term: 0.07,
     charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.80, 0.95],
     blob: [0.75, 0.74, 0.9], actorShadow: true,
     top: "#6a4f8c", hor: "#ffd08a", skyCurve: [0.05, 0.6, 1.0], fog: "#efb489", fogNear: 50, fogFar: 380, sunDisc: "#ffcf9e",
@@ -67,7 +67,7 @@ export const LOOK: Record<"day" | "golden" | "night", WorldLook> = {
     water: { near: "#1e3a6e", mid: "#355f96", far: "#d4a48e", crest: "#d9a088", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
     cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
     bounce: [0.04, 0.02, 0.0],
-    sat: 1.1,
+    sat: 0.95,
   },
   night: {
     sky: { c: ["#46598a", "#33497a", "#24365e", "#1a2a4c", "#121f3c"], e: [0, 3, 8, 16, 40] },
