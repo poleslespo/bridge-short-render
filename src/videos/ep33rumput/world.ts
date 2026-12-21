@@ -247,10 +247,10 @@ export class World {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     R.add(this.hemi, this.sun, this.sun.target);
-    for (const n of ["kampung","jalan","gang","tikLebat","tikLebatB","tikSedang","tikBersih","tikGot"]) {
+    for (const n of ["kampung","jalan","gang","pasar","kebun","teras","taman","tikLebat","tikLebatB","tikSedang","tikBersih","tikGot"]) {
       this.sets[n] = new THREE.Group(); R.add(this.sets[n]);
     }
-    this.buildJalan(); this.buildKampung(); this.buildLoc("gang");
+    this.buildJalan(); this.buildKampung(); this.buildLoc("gang"); this.buildLoc("pasar"); this.buildLoc("kebun"); this.buildLoc("teras"); this.buildLoc("taman");
     this.buildTikungan("tikLebat", 1.0);
     this.buildTikungan("tikLebatB", 0.92);
     this.buildTikungan("tikSedang", 0.55);
@@ -720,6 +720,46 @@ export class World {
       this.drum(b, -5.3, wz + 1.5, "#3f6fb5"); this.drum(b, 5.3, wz + 1.5, "#c2453a");
       this.drum(b, -4.55, wz + 1.7, "#3f9a72");
       if (name === "gudang2") { this.sackStack(b, -2.6, 1.6, 9); this.sackStack(b, 3.4, 1.2, 6); }
+        } else if (name === "pasar") {
+      // pasar pagi Seram: lapak sayur dua sisi, tenda warna, keranjang
+      this.ground(b, "v4grassPasar"); this.backdrop(b);
+      box(b, MT("v4concPasar", concreteTex("v4concPasarT", "#b8ac94")), -8, -0.02, -6, 8, 0.02, 14);
+      const tcols = ["#c2453a", "#3f8a72", "#e8a13a", "#3f6fb5", "#c25a7a", "#5da244"];
+      for (let i = 0; i < 6; i++) {
+        const side = i % 2 ? 1 : -1, lx = side * 4.6, lz = 6.5 - Math.floor(i / 2) * 5.2;
+        this.locBox(b, "#8a6a44", lx - 1.7, 0.55, lz - 1.1, lx + 1.7, 0.72, lz + 1.1);
+        for (const px of [-1.55, 1.55]) for (const pz of [-1.0, 1.0])
+          this.locBox(b, "#6e4f36", lx + px - 0.05, 0, lz + pz - 0.05, lx + px + 0.05, 2.5, lz + pz + 0.05);
+        b.add(quad(V(lx - 2.0, 2.55, lz + 1.35), V(lx + 2.0, 2.55, lz + 1.35), V(lx + 2.0, 3.15, lz - 1.35), V(lx - 2.0, 3.15, lz - 1.35), 3, 1),
+          lam("v4tenda" + tcols[i], () => ({ map: fabricTex("v4tendaF" + tcols[i], tcols[i], "60,50,44"), side: THREE.DoubleSide })));
+        const vcols = ["#7ac74f", "#e8843a", "#e8b13a", "#c2453a", "#8fd45e"];
+        for (let k = 0; k < 8; k++) {
+          const g = new THREE.SphereGeometry(0.24, 10, 8);
+          b.add(g, M("v4sayur" + vcols[k % 5], vcols[k % 5]),
+            new THREE.Matrix4().compose(V(lx - 1.3 + (k % 4) * 0.85, 0.92, lz - 0.55 + Math.floor(k / 4) * 1.05), new THREE.Quaternion(), V(1.15, 0.62, 1)));
+        }
+        this.locBox(b, "#b98a5a", lx - side * 2.15, 0, lz + 0.7, lx - side * 1.55, 0.55, lz + 1.3);
+      }
+      this.house(b, -10.5, -8.5, 6.0, "#e8d8b4", roofM, 0);
+      this.house(b, 10.8, -9.0, 6.0, "#dcc8a0", roofM, 0);
+      this.palm(b, -7.6, 5.0, 1.1, 0.12); this.palm(b, 7.8, 1.0, 1.15, -0.13);
+    } else if (name === "kebun") {
+      // jalan lurus kebun kelapa/pisang: tanah, pagar, tumpukan kelapa
+      this.ground(b, "v4grassKebun"); this.backdrop(b);
+      box(b, MT("v4dirtKebun", soilTex("v4dirtKebunT", "#9a7f58")), -2.6, -0.02, -16, 2.6, 0.02, 16);
+      for (let i = 0; i < 7; i++) {
+        this.palm(b, -4.6 - (i % 2) * 1.4, 8 - i * 3.6, 1.05 + (i % 3) * 0.12, 0.12);
+        this.palm(b, 4.9 + (i % 2) * 1.3, 6.2 - i * 3.6, 1.1 + (i % 2) * 0.14, -0.13);
+        this.banana(b, -3.6, 5.4 - i * 3.6, 1.05);
+        if (i % 2) this.banana(b, 3.8, 3.6 - i * 3.6, 1.0);
+      }
+      this.fence(b, -3.4, -2.7, 0, 7.6); this.fence(b, 2.7, 3.4, 0, 7.6);
+      for (let i = 0; i < 9; i++) {
+        const g = new THREE.SphereGeometry(0.21, 10, 8);
+        b.add(g, M("v4kelapa", "#7a8c4e"), new THREE.Matrix4().makeTranslation(-3.1 + (i % 3) * 0.42, 0.2 + Math.floor(i / 3) * 0.3, 5.2 + (i % 2) * 0.3));
+      }
+      this.house(b, -9.8, -7.5, 5.8, "#e4d0ac", roofM, 0);
+      this.clutter(b, 5.6, 0, -2.5);
     } else if (name === "gang") {
       this.ground(b, "v4grassGang");
       this.backdrop(b);
@@ -915,58 +955,73 @@ export class World {
       box(b, postM, px - 0.09, 0, pz - 0.09, px + 0.09, 0.78, pz + 0.09);
       box(b, redM, px - 0.095, 0.58, pz - 0.095, px + 0.095, 0.78, pz + 0.095);
     }
-    // rambu chevron BESAR di sisi luar puncak tikungan, menghadap
-    // pengendara datang (simbol arah belok kanan, tanpa tulisan)
-    const sx = xc(-0.5) - 2.8;
-    box(b, M("ep32pole", "#8a8378"), sx - 0.07, 0, -0.57, sx + 0.07, 2.9, -0.43);
-    box(b, M("ep33chevron", "#f2c94c"), sx - 0.85, 2.05, -0.54, sx + 0.85, 2.95, -0.42);
-    for (const ox of [-0.48, 0.1]) {
-      const g1 = new THREE.BoxGeometry(0.68, 0.17, 0.04);
-      b.add(g1, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(-0.72).setPosition(sx + ox, 2.68, -0.4));
-      const g2 = new THREE.BoxGeometry(0.68, 0.17, 0.04);
-      b.add(g2, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(0.72).setPosition(sx + ox, 2.32, -0.4));
+    // V4 rambu chevron KECIL jauh di latar (v3 raksasa berulang tiap
+    // beat). Hanya set lebat/got yang membutuhkannya sebagai penanda
+    // tikungan; set sedang/bersih tanpa rambu.
+    if (level > 0.95) {
+      const sx = xc(-7) - 3.0;
+      box(b, M("ep32pole", "#8a8378"), sx - 0.05, 0, -7.05, sx + 0.05, 1.9, -6.95);
+      box(b, M("ep33chevron", "#f2c94c"), sx - 0.42, 1.42, -7.04, sx + 0.42, 1.9, -6.94);
+      for (const ox of [-0.28, 0.06]) {
+        const g1 = new THREE.BoxGeometry(0.4, 0.11, 0.04);
+        b.add(g1, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(-0.72).setPosition(sx + ox, 1.76, -6.92));
+        const g2 = new THREE.BoxGeometry(0.4, 0.11, 0.04);
+        b.add(g2, M("ep33chevInk", "#2b2b33"), new THREE.Matrix4().makeRotationZ(0.72).setPosition(sx + ox, 1.56, -6.92));
+      }
     }
     // semak/rumput: rumpun kerucut ramping bergerombol, tinggi = level.
     // Sedang: dekat zona aksi sudah rendah (progres), jauh masih tinggi.
-    const greens = ["#55763f", "#64854a", "#47683a", "#719257", "#7d9a5a"];
+    const greens = ["#3f7038", "#4c8140", "#5a9148", "#6aa354", "#54854a", "#7ab35e"];
     const gm = greens.map((c) => lam("ep33blade" + c, () => ({ color: c })));
     const rnd = (i: number, s: number) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
     const clump = (x: number, z: number, h: number, seed: number) => {
-      const n = 8;
-      for (let k = 0; k < n; k++) {
-        const a = rnd(seed, k) * Math.PI * 2, rr = rnd(seed, k + 9) * 0.3;
-        const bh = h * (0.75 + rnd(seed, k + 20) * 0.55);
-        const g = new THREE.ConeGeometry(0.075 + rnd(seed, k + 30) * 0.05, bh, 5);
-        const tilt = (rnd(seed, k + 40) - 0.5) * 0.55;
+      // V4 rumpun daun: bola pipih tumpang-tindih hijau bervariasi,
+      // bukan kerucut berduri abu-abu v3. Pucuk rumput tipis sedikit.
+      for (let k = 0; k < 9; k++) {
+        const a = rnd(seed, k) * Math.PI * 2, rr = rnd(seed, k + 9) * 0.34;
+        const r = 0.13 + rnd(seed, k + 20) * 0.14;
+        const g = new THREE.SphereGeometry(r, 10, 7);
         b.add(g, gm[(seed + k) % gm.length],
           new THREE.Matrix4().compose(
-            V(x + Math.cos(a) * rr, bh / 2, z + Math.sin(a) * rr),
-            new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, rnd(seed, k + 50) * 3, tilt * 0.7)),
+            V(x + Math.cos(a) * rr, h * (0.32 + rnd(seed, k + 30) * 0.42), z + Math.sin(a) * rr),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd(seed, k + 50) * 3, 0)),
+            V(1.2, 0.62, 1)));
+      }
+      for (let k = 0; k < 3; k++) {
+        const bh = h * (0.95 + rnd(seed, k + 60) * 0.35);
+        const g = new THREE.ConeGeometry(0.045, bh, 5);
+        const tilt = (rnd(seed, k + 70) - 0.5) * 0.5;
+        b.add(g, gm[(seed + k + 2) % gm.length],
+          new THREE.Matrix4().compose(
+            V(x + (rnd(seed, k + 80) - 0.5) * 0.5, bh / 2, z + (rnd(seed, k + 90) - 0.5) * 0.5),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, 0, tilt * 0.7)),
             V(1, 1, 1)));
       }
     };
-    for (let i = 0; i < 380; i++) {
-      const z = 11 - i * 0.082 + (rnd(i, 1) - 0.5) * 0.45;
+    for (let i = 0; i < 260; i++) {
+      const z = 11 - i * 0.12 + (rnd(i, 1) - 0.5) * 0.5;
       const side = i % 6 === 5 ? -1 : 1; // kanan dominan: dinding sisi dalam tikungan
       // kanan rapat menempel tepi (mulai tepat di luar got), kiri lebih jauh
-      const off = side > 0 ? 2.55 + rnd(i, 2) * 2.1 : 3.3 + rnd(i, 2) * 2.4;
+      const off = side > 0 ? 2.95 + rnd(i, 2) * 2.3 : 3.5 + rnd(i, 2) * 2.4; // V4 mundur: foreground tidak menelan frame
       const x = xc(z) + side * off;
-      let h = level * (1.55 + rnd(i, 3) * 1.05); // lebat = setinggi kepala+, menutup pandangan
+      let h = level * (1.15 + rnd(i, 3) * 0.8); // V4 lebat setinggi dada-kepala, titik buta terbaca tanpa dinding
       if (level > 0.3 && level < 0.8) { // sedang: progres dari dekat ke jauh
         const f = Math.max(0.22, Math.min(1, (2.0 - z) / 7 + 0.35));
         h *= f;
       }
       if (side < 0) h *= 0.16;
-      if (side > 0 && z > 3.4) h *= 0.22; // dinding penuh hanya di puncak/keluar tikungan, jangan tutup aktor+kamera
+      if (z > 4.6) continue; // V4 foreground dekat kamera: kosong, jangan menelan frame
+      if (side > 0 && z > 3.2) h *= 0.12;
+      
       clump(x, z, Math.max(0.14, h), i + 7);
     }
     // gerombol semak daun di antara rumput (lebat/sedang), bunga kecil bersih
     if (level > 0.3) {
       for (let i = 0; i < 24; i++) {
         const z = 8.5 - i * 0.95, x = xc(z) + 3.0 + rnd(i, 60) * 1.7;
-        let s = level * (1.9 + rnd(i, 61) * 1.0); if (z > 3.4) s *= 0.22;
+        let s = level * (1.15 + rnd(i, 61) * 0.6); if (z > 4.2) continue; if (z > 3.2) s *= 0.25;
         if (level < 0.8) s *= Math.max(0.3, Math.min(1, (2.0 - z) / 7 + 0.35));
-        this.bush(b, x, 0, z, s, i % 2 ? "#8b9a76" : "#a3ad94");
+        this.bush(b, x, 0, z, s, ["#5d8a48", "#4e7d3e", "#6d9a52"][i % 3]);
       }
     } else {
       const cols = ["#e86e8a", "#f2c94c", "#f7f2e4"];
@@ -986,9 +1041,11 @@ export class World {
       }
     }
     // rumah kampung kiri + palma/pisang/pohon (Seram pesisir-pedalaman)
-    this.house(b, -8.6, 2.5, 5.8, "#e8d8b4", roofM, 0);
-    this.house(b, -9.2, -4.5, 6.0, "#dcc8a0", roofM, 0);
-    this.house(b, 10.6, -7.5, 6.0, "#e4d0ac", roofM, 0);
+    const hv = name.length + Math.round(level * 10); // V4 rumah beda antar set
+    const hcols = ["#e8d8b4", "#d8e0c8", "#e4c8b4", "#dcc8a0", "#e0d4b8"];
+    this.house(b, -8.6 - (hv % 3) * 0.7, 2.5 - (hv % 4), 5.6 + (hv % 3) * 0.3, hcols[hv % 5], roofM, 0);
+    this.house(b, -9.2, -4.5 - (hv % 3), 6.0, hcols[(hv + 2) % 5], roofM, 0);
+    if (hv % 2 === 0) this.house(b, 10.6, -7.5, 6.0, hcols[(hv + 1) % 5], roofM, 0);
     this.palm(b, -5.2, 6.4, 1.12, 0.12); this.palm(b, 6.4, 1.8, 1.18, -0.13);
     this.palm(b, -5.6, -3.2, 1.22, 0.1); this.palm(b, 7.2, -5.4, 1.08, -0.11);
     this.banana(b, -4.6, 0.4, 1.1); this.banana(b, 5.8, 5.6, 1.05);
