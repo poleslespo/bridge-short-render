@@ -255,18 +255,37 @@ const sparkle = (out: Stage, x: number, y: number, z: number, s: number, ph = 0)
 /** rumpun semak/rumput tinggi kartu; tinggi place = keadaan (turun saat dibabat) */
 const semakFx = (out: Stage, x0: number, z: number, h: number, w = 1.5, seed = 3) => { const x = x0 + 0.32; // geser kanan: jangan tutup aktor
   if (h < 0.12) return;
-  out.fx.push({ key: "semak33_" + seed, cw: 440, ch: 560, draw: (p) => {
-    const greens = ["#4e703e", "#5d7f46", "#6d8f52", "#7d9a5a", "#8a9a62"];
-    for (let i = 0; i < 78; i++) {
-      const bx = 30 + ((i * 83 + seed * 37) % 380);
-      const top = 18 + ((i * 61 + seed * 29) % 190);
-      const lean = ((i * 47 + seed * 13) % 90) - 45;
-      p.stroke([[bx, 556], [bx + lean * 0.4, 330], [bx + lean, top]], 18, greens[i % greens.length]);
-      if (i % 3 === 0) p.ell(bx + lean, top + 26, 30, 15, greens[(i + 2) % greens.length], 5, 0, 360, lean * 0.7);
+  // V4: rumpun DAUN hijau bervariasi (gerombol elips tumpang-tindih),
+  // bukan bilah abu-abu berduri v3. Sedikit pucuk rumput tipis di atas.
+  out.fx.push({ key: "semak33v4_" + seed, cw: 440, ch: 560, draw: (p) => {
+    const greens = ["#3f7038", "#4c8140", "#5a9148", "#6aa354", "#7ab35e", "#54854a"];
+    const rnd = (i: number, k: number) => { const v = Math.sin(i * 127.1 + seed * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+    // batang bawah gelap
+    for (let i = 0; i < 7; i++) {
+      const bx = 60 + rnd(i, 1) * 320;
+      p.stroke([[bx, 556], [bx + (rnd(i, 2) - 0.5) * 60, 380]], 13, "#4a5a38");
     }
-    for (let i = 0; i < 14; i++) { // gerombol daun bawah
-      const bx = 55 + ((i * 97 + seed * 41) % 340), by = 400 + ((i * 53) % 120);
-      p.ell(bx, by, 52, 30, greens[(i + 1) % greens.length], 6, 0, 360, (i % 5 - 2) * 14);
+    // gerombol daun: elips besar berlapis bawah gelap -> atas terang
+    for (let i = 0; i < 46; i++) {
+      const bx = 45 + rnd(i, 3) * 350;
+      const by = 120 + rnd(i, 4) * 400;
+      const rx = 28 + rnd(i, 5) * 30, ry = 38 + rnd(i, 6) * 36;
+      const gi = Math.min(greens.length - 1, Math.floor((560 - by) / 560 * greens.length + rnd(i, 7)));
+      p.ell(bx, by, rx, ry, greens[gi], 2, 0, 360, (rnd(i, 8) - 0.5) * 50);
+    }
+    // daun kecil terang + bunga liar sesekali
+    for (let i = 0; i < 26; i++) {
+      const bx = 40 + rnd(i, 9) * 360, by = 90 + rnd(i, 10) * 380;
+      p.ell(bx, by, 11 + rnd(i, 11) * 9, 17 + rnd(i, 12) * 13, i % 5 === 0 ? "#c9d878" : "#8ac46e", 3, 0, 360, (rnd(i, 13) - 0.5) * 70);
+    }
+    for (let i = 0; i < 6; i++) {
+      const bx = 60 + rnd(i, 14) * 320, by = 140 + rnd(i, 15) * 300;
+      p.dot(bx, by, 7, i % 2 ? "#f2c94c" : "#f7f2e4");
+    }
+    // pucuk rumput tipis menjulang (sedikit saja, bukan dinding paku)
+    for (let i = 0; i < 12; i++) {
+      const bx = 50 + rnd(i, 16) * 340, top = 16 + rnd(i, 17) * 90;
+      p.stroke([[bx, 300], [bx + (rnd(i, 18) - 0.5) * 70, top]], 8, greens[i % greens.length]);
     }
   }, x, y: h / 2, z, w, h });
 };
@@ -275,12 +294,12 @@ const potonganFx = (out: Stage, x: number, y: number, z: number, t: number, off 
   const c = strikePhase(t, off);
   if (c < 0.55 || c > 0.98) return;
   const k = (c - 0.55) / 0.43;
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 10; i++) {
     const vx = 0.35 + (i % 3) * 0.3, vy = 0.75 - (i % 4) * 0.16;
     out.fx.push({ key: "potong33", cw: 90, ch: 90, draw: (p) => {
       p.stroke([[18, 72], [46, 30], [74, 16]], 11, i % 2 ? "#6d8f52" : "#8a9a62");
       p.ell(66, 22, 17, 9, "#7d9a5a", 4, 0, 360, -32);
-    }, x: x + vx * k, y: y + vy * k - 0.85 * k * k, z, w: 0.34, h: 0.34, rot: k * (2 + i * 0.5) });
+    }, x: x + vx * k, y: y + vy * k - 0.85 * k * k, z, w: 0.52, h: 0.52, rot: k * (2 + i * 0.5) });
   }
 };
 /** tumpukan potongan rumput di tanah, membesar seiring kerja */
@@ -508,18 +527,20 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
 
   if (id === 1) {
     // L01 HOOK DIAM: pedagang sayur membabat tikungan kampung orang lain
-    semakFx(out, 2.15, 3.15, 1.75 - u * 0.65, 1.65, 1);
-    semakFx(out, 2.75, 2.2, 1.9, 1.5, 2);
-    asan(out, cam, 1.18, 3.6, babat(1.18, 3.6), 1.0);
-    potonganFx(out, 2.05, 0.75, 3.85, t);
-    tumpukanFx(out, 1.45, 4.45, 0.5 + u * 0.65);
+    semakFx(out, 2.2, 3.15, 1.95 - u * 1.0, 1.6, 1);
+    semakFx(out, 2.9, 2.1, 1.85, 1.45, 2);
+    motorFx(out, -0.3, 0.68, 4.7, 2.05, { sayur: true, rider: false, parked: true });
+    asan(out, cam, 1.5, 3.6, babat(1.5, 3.6), 1.02);
+    potonganFx(out, 2.3, 0.8, 3.85, t);
+    tumpukanFx(out, 1.7, 4.5, 0.45 + u * 0.95);
     patokFx(out, 2.28, 2.45, 0.9, 1);
   } else if (id === 2) {
     // L02 PUSH: bukan petugas/disuruh — kerja sendiri, motor sayur parkir
-    semakFx(out, 2.3, 3.0, 1.8 - u * 0.5, 1.6, 4);
-    karungRumputFx(out, -1.15, 0.42, 4.35, 0.8);
-    asan(out, cam, 1.05, 3.6, babat(1.05, 3.6), 0.99);
-    potonganFx(out, 1.95, 0.72, 3.85, t);
+    semakFx(out, 2.35, 3.0, 1.85 - u * 0.85, 1.55, 4);
+    motorFx(out, -1.5, 0.7, 3.9, 2.3, { sayur: true, rider: false, parked: true });
+    karungRumputFx(out, -0.35, 0.42, 4.45, 0.8);
+    asan(out, cam, 1.45, 3.6, babat(1.45, 3.6), 1.0);
+    potonganFx(out, 2.28, 0.75, 3.85, t);
     karungRumputFx(out, 1.5, 0.42, 4.4, 0.82);
   } else if (id === 3) {
     // L03 TRACK: Pak Asan pedagang sayur Pulau Seram lewat bawa sayur
@@ -528,10 +549,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 4) {
     // L04 DIAM: sejak awal 2026 parangnya tak pernah diam (matahari geser)
     matahariFx(out, -2.2 + u * 4.4, 3.35 + Math.sin(u * Math.PI) * 0.7, -2.5, 0.9);
-    semakFx(out, 2.2, 3.05, 1.6 - u * 0.7, 1.55, 3);
-    asan(out, cam, 1.1, 3.6, babat(1.1, 3.6), 0.99);
-    potonganFx(out, 2.0, 0.7, 3.85, t);
-    tumpukanFx(out, 1.45, 4.45, 0.65 + u * 0.7);
+    semakFx(out, 2.25, 3.05, 1.8 - u * 1.0, 1.55, 3);
+    asan(out, cam, 1.48, 3.6, babat(1.48, 3.6), 1.02);
+    potonganFx(out, 2.3, 0.75, 3.85, t);
+    tumpukanFx(out, 1.72, 4.5, 0.55 + u * 1.0);
     patokFx(out, 2.35, 2.5, 0.95, 1 - u * 0.7);
   } else if (id === 5) {
     // L05 TRACK: motor datang, berhenti di tikungan semak, turun membabat
@@ -541,24 +562,24 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       motorFx(out, mx, 0.74, 4.15, 2.55, { sayur: true, jacket: "#2f7a5a" });
     } else {
       motorFx(out, 0.3, 0.72, 4.25, 2.5, { sayur: true, rider: false, parked: true });
-      asan(out, cam, 1.35, 3.65, babat(1.35, 3.65), 0.98);
-      potonganFx(out, 2.2, 0.7, 3.9, t);
+      asan(out, cam, 1.55, 3.65, babat(1.55, 3.65), 1.0);
+      potonganFx(out, 2.35, 0.72, 3.9, t);
     }
   } else if (id === 6) {
     // L06 PAN pengendara lewat menoleh -> Asan membabat
     semakFx(out, 2.4, 2.95, 1.85, 1.6, 6);
     const mx = -2.5 + ramp(u, 0, 1) * 3.0;
     motorFx(out, mx, 0.74, 4.65, 2.45, { sayur: false, jacket: "#3f6fb5" });
-    asan(out, cam, 1.15, 3.55, babat(1.15, 3.55), 0.97);
-    potonganFx(out, 2.02, 0.68, 3.8, t);
+    asan(out, cam, 1.5, 3.55, babat(1.5, 3.55), 1.0);
+    potonganFx(out, 2.32, 0.7, 3.8, t);
   } else if (id === 7) {
     // L07 DIAM tetangga bertanya kenapa membersihkan bukan tugasnya
-    semakFx(out, 2.35, 2.95, 1.8, 1.6, 7);
-    tetangga(out, cam, -1.2, 3.9, { mode: "stand", expr: "nervous", prop: "kepala", facing: 1, look: 1,
+    semakFx(out, 1.45, 3.1, 1.55, 1.25, 7);
+    tetangga(out, cam, -0.78, 3.95, { mode: "stand", expr: "nervous", prop: "kepala", facing: 1, look: 1,
       tilt: 2, headTilt: -4, blink: lidAt(t, 93) }, 0.96);
-    asan(out, cam, 0.95, 3.6, { mode: "stand", expr: "neutral", prop: ["parang", 0.85], facing: -1, look: -1,
+    asan(out, cam, 0.72, 3.7, { mode: "stand", expr: "neutral", prop: ["parang", 0.85], facing: -1, look: -1,
       tilt: -2, blink: lidAt(t, 91) }, 0.99, true);
-    karungRumputFx(out, 1.55, 0.42, 4.35, 0.82);
+    karungRumputFx(out, 1.28, 0.42, 4.4, 0.8);
   } else if (id === 8) {
     // L08 AERIAL-PAN tikungan jauh dari rumah: motor menyusuri kampung
     semakFx(out, 2.5, 1.6, 2.1, 2.0, 8);
@@ -570,14 +591,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 9) {
     // L09 PUSH jawaban pendek soal dendam: wajah tegas parang terangkat
     semakFx(out, 2.35, 2.95, 1.95, 1.7, 10);
-    tetangga(out, cam, -1.35, 3.85, { mode: "stand", expr: "nervous", prop: "kepala", facing: 1, look: 1,
+    tetangga(out, cam, -0.55, 3.95, { mode: "stand", expr: "nervous", prop: "kepala", facing: 1, look: 1,
       tilt: 2, blink: lidAt(t, 93) }, 0.93);
-    asan(out, cam, 0.78, 3.6, { mode: "stand", expr: "stern",
+    asan(out, cam, 0.95, 3.65, { mode: "stand", expr: "stern",
       prop: ["parang", 0.12 + Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.25],
       facing: 1, look: 1, tilt: 3, headTilt: 4, blink: lidAt(t, 91) }, 1.0);
   } else if (id === 10) {
     // L10 TRACK dendam pada rumput liar: babat menyusuri tikungan
-    const ax = -1.05 + ramp(u, 0, 0.92) * 2.0;
+    const ax = -0.75 + ramp(u, 0, 0.92) * 2.15;
     semakFx(out, ax + 1.15, 3.05, 1.55 - (u % 0.34) * 1.4, 1.45, 11);
     semakFx(out, 2.75, 2.0, 1.75, 1.4, 12);
     asan(out, cam, ax, 3.6, babat(ax, 3.6), 0.99);
@@ -599,7 +620,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const sibak = ramp(u, 0.3, 0.55);
     semakFx(out, 2.05 + sibak * 0.55, 3.05, 1.95 - sibak * 0.35, 1.7, 14);
     semakFx(out, 2.95, 2.0, 2.05, 1.55, 15);
-    asan(out, cam, 0.72, 3.65, { mode: "stand", expr: "nervous", prop: "ulur", facing: 1, look: 1,
+    asan(out, cam, 1.15, 3.65, { mode: "stand", expr: "nervous", prop: "ulur", facing: 1, look: 1,
       tilt: 5, headTilt: 7, blink: lidAt(t, 91) }, 0.99);
     cipratFx(out, 1.8, 0.18, 3.95, sibak * 0.8);
     patokFx(out, 2.45, 2.4, 0.92, 1 - sibak * 0.5);
@@ -647,7 +668,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       facing: 1, look: 1, tilt: roboh * 5, blink: lidAt(t, 92) }, 0.97);
   } else if (id === 18) {
     // L18 TRACK semak tinggi jadi musuhnya: babat maju tekad
-    const ax = -0.95 + ramp(u, 0, 0.92) * 1.95;
+    const ax = -0.65 + ramp(u, 0, 0.92) * 2.1;
     semakFx(out, ax + 1.18, 3.05, 1.6 - (u % 0.34) * 1.5, 1.5, 24);
     semakFx(out, 2.8, 2.0, 1.8, 1.4, 25);
     asan(out, cam, ax, 3.6, babat(ax, 3.6), 0.99);
@@ -676,8 +697,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L21 CRANE dua minggu kerja bareng teman sampai bersih
     semakFx(out, 2.5, 2.6, 0.9 - u * 0.5, 1.35, 29);
     semakFx(out, -2.55, 2.8, 0.8 - u * 0.4, 1.25, 30);
-    asan(out, cam, 0.95, 3.6, babat(0.95, 3.6), 0.96);
-    potonganFx(out, 1.85, 0.62, 3.85, t);
+    asan(out, cam, 1.35, 3.6, babat(1.35, 3.6), 0.98);
+    potonganFx(out, 2.15, 0.65, 3.85, t);
     teman(out, cam, 0, -1.35, 3.8, { mode: "stand", expr: "neutral", prop: ["parang", babatK(t, 0.5)],
       facing: -1, look: -1, tilt: -3, headTilt: 4, blink: lidAt(t, 100) }, 0.94, true);
     teman(out, cam, 2, 1.85, 4.4, { mode: "stand", expr: "grin", prop: ["sapu", t * 0.7],
@@ -688,14 +709,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     patokFx(out, 2.35, 2.85, 0.95, 0);
   } else if (id === 22) {
     // L22 DIAM semua manual parang tanpa obat rumput: tebasan close
-    semakFx(out, 2.15, 3.1, 1.45 - u * 0.8, 1.55, 31);
+    semakFx(out, 2.2, 3.1, 1.6 - u * 1.05, 1.55, 31);
     semakFx(out, 2.85, 2.05, 1.6 - u * 0.25, 1.4, 32);
-    asan(out, cam, 1.08, 3.6, babat(1.08, 3.6), 1.0);
-    potonganFx(out, 1.98, 0.68, 3.85, t);
-    teman(out, cam, 0, -0.28, 3.85, { mode: "stand", expr: "stern", prop: ["parang", babatK(t, 0.45)],
+    asan(out, cam, 1.45, 3.6, babat(1.45, 3.6), 1.02);
+    potonganFx(out, 2.28, 0.72, 3.85, t);
+    teman(out, cam, 0, -0.32, 3.85, { mode: "stand", expr: "stern", prop: ["parang", babatK(t, 0.45)],
       facing: -1, look: -1, tilt: -3, headTilt: 4, blink: lidAt(t, 100) }, 0.94, true);
     semakFx(out, -1.3, 3.25, 1.15 - u * 0.5, 1.15, 33);
-    tumpukanFx(out, 1.45, 4.5, 0.7 + u * 0.7);
+    tumpukanFx(out, 1.7, 4.55, 0.6 + u * 1.05);
     patokFx(out, 2.4, 2.5, 0.98, 0.4 - u * 0.4);
   } else if (id === 23) {
     // L23 TILT-UP ular berbisa di bawah + lebah beterbangan naik
