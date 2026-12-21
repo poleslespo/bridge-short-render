@@ -22,7 +22,7 @@ const box = (b: Batch, mat: THREE.Material, x0: number, y0: number, z0: number, 
 const concreteTex = (key: string, base = "#b8b0a0") => rep(ctex(key, 512, 512, (g, r) => {
   g.fillStyle = base; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 5200; i++) { const v = 126 + r() * 92 | 0; g.fillStyle = `rgba(${v},${v - 8},${v - 24},${0.12 + r() * 0.16})`; g.fillRect(r() * 512, r() * 512, 3, 3); }
-  g.strokeStyle = "rgba(92,84,70,0.65)"; g.lineWidth = 6; g.strokeRect(3, 3, 506, 506);
+  g.strokeStyle = "rgba(92,84,70,0.34)"; g.lineWidth = 4; g.strokeRect(3, 3, 506, 506);
   g.beginPath(); g.moveTo(256, 0); g.lineTo(256, 512); g.stroke();
 }), 6, 2);
 const plasterTex = (key: string, base: string) => rep(ctex(key, 512, 512, (g, r) => {
@@ -155,7 +155,7 @@ export class World {
   private ground(b: Batch, grass = "#7a9a52", pave = true) {
     b.add(quad(V(-40, -0.08, 16), V(40, -0.08, 16), V(40, -0.08, -34), V(-40, -0.08, -34), 14, 8),
       lam("ep35grass", () => ({ map: leafTex(), color: grass })));
-    if (pave) b.add(quad(V(-16, 0.0, 8.5), V(16, 0.0, 8.5), V(16, 0.0, -7), V(-16, 0.0, -7), 12, 6),
+    if (pave) b.add(quad(V(-12, 0.0, 5.6), V(12, 0.0, 5.6), V(12, 0.0, -7), V(-12, 0.0, -7), 7, 4),
       MT("ep35pave", concreteTex("ep35paveT", "#b8a888")));
     // gunung jauh + bukit hijau latar Lombok
     for (const [mx, mz, mr, mh] of [[-28, -46, 19, 7.5], [10, -50, 24, 9], [32, -44, 16, 6.5]] as const) {
@@ -249,11 +249,22 @@ export class World {
       b.add(g, bamboo, new THREE.Matrix4().makeRotationZ(-ang).setPosition((px + nx) / 2, (py + ny) / 2, z));
       px = nx; py = ny;
     }
-    for (let i = 0; i < 6; i++) {
-      const t = 0.45 + i * 0.1, jx = x + sgn * Math.sin(t * 1.5) * 1.7, jy = t * 6.5;
-      b.add(quad(V(jx, jy, z), V(jx + sgn * 0.26, jy - 0.34, z), V(jx + sgn * 0.2, jy - 0.78, z), V(jx - sgn * 0.03, jy - 0.5, z), 1, 1),
-        lam("ep35janur", () => ({ color: "#e8d878", side: THREE.DoubleSide })));
+    // janur: helai panjang melengkung menjuntai (bukan bendera kotak /
+    // tangga) — strip segitiga tipis mengikuti lengkung bambu ke bawah
+    const janur = lam("ep35janur", () => ({ color: "#e3cf6e", side: THREE.DoubleSide }));
+    const janur2 = lam("ep35janur2", () => ({ color: "#cdb85a", side: THREE.DoubleSide }));
+    for (let i = 0; i < 14; i++) {
+      const t = 0.34 + i * 0.047, jx = x + sgn * Math.sin(t * 1.5) * 1.7, jy = t * 6.5;
+      const droop = 0.9 + (i % 4) * 0.22, sway = sgn * (0.34 + (i % 3) * 0.1);
+      const mx = jx + sway * 0.7, my = jy - droop * 0.45, tx = jx + sway, ty = jy - droop;
+      b.add(tri(V(jx - 0.035, jy, z), V(jx + 0.035, jy, z), V(mx, my, z)), i % 2 ? janur : janur2);
+      b.add(tri(V(jx - 0.035, jy, z), V(mx, my, z), V(tx, ty, z)), i % 2 ? janur2 : janur);
     }
+    // sampian + kelapa tergantung di ujung lengkung
+    const ex = x + sgn * Math.sin(1.5) * 1.7, ey = 6.48;
+    b.add(tri(V(ex, ey, z), V(ex + sgn * 0.3, ey - 0.85, z), V(ex - sgn * 0.05, ey - 0.95, z)), janur);
+    const coco = new THREE.SphereGeometry(0.17, 10, 8);
+    b.add(coco, M("ep35coco", "#7a9a3a"), new THREE.Matrix4().makeTranslation(ex + sgn * 0.08, ey - 1.05, z));
     box(b, M("ep35sanggah", "#8a6a44"), x - 0.3, 0, z - 0.3, x + 0.3, 1.05, z + 0.3);
   }
   private sesaji(b: Batch, x: number, z: number, s = 1) {
