@@ -27,9 +27,9 @@ const LIGHTS_BEAT: Light[] = [
 ];
 const SETS_BEAT: SetName[] = [
   "tikLebat","tikLebatB","jalan","tikSedang","tikLebat",
-  "tikLebatB","tikLebat","kampung","tikLebat","tikSedang",
+  "tikLebatB","tikLebat","tikLebat","tikLebat","tikSedang",
   "tikGot","tikLebat","tikGot","tikLebatB","tikLebat",
-  "tikLebat","tikLebat","tikSedang","tikSedang","kampung",
+  "tikLebat","tikLebat","tikSedang","tikSedang","tikSedang",
   "tikSedang","tikSedang","tikLebatB","tikBersih","tikBersih",
 ];
 export const SHOTS: ShotDef[] = LINES.map((_, i) => ({
@@ -64,31 +64,31 @@ const CAMS: Record<number, CamDef> = {
   // Jenis: diam,push,track,diam,track,pan,diam,aerial-pan,push,track,
   // diam,push,tilt-down,track,diam,push,diam,track,pan,aerial-pan,
   // crane,diam,tilt-up,pan,aerial-pull. Nol 2 beruntun sama.
-  1: [C([0.25,1.5,9.7],[0.82,1.0,3.5],48), C([0.25,1.5,9.7],[0.82,1.0,3.5],48)], // DIAM hook babat
-  2: [C([-0.5,1.65,11.2],[0.55,1.0,3.5],48), C([0.15,1.45,8.9],[0.85,0.98,3.5],48)], // PUSH reveal kerja sendiri+motor sayur
+  1: [C([-0.4,2.7,12.2],[0.55,0.85,2.4],50), C([-0.4,2.7,12.2],[0.55,0.85,2.4],50)], // DIAM hook babat
+  2: [C([-1.1,2.8,13.0],[0.2,0.85,2.6],50), C([-0.2,2.5,11.2],[0.7,0.85,2.8],50)], // PUSH reveal kerja sendiri+motor sayur
   3: [C([-2.2,1.5,10.8],[-1.2,1.0,3.8],48), C([1.0,1.5,10.8],[2.0,1.0,3.8],48)], // TRACK motor sayur Seram
-  4: [C([0.2,1.5,10.2],[0.7,0.98,3.5],48), C([0.2,1.5,10.2],[0.7,0.98,3.5],48)], // DIAM parang tak pernah diam
-  5: [C([-2.0,1.55,10.8],[-1.0,1.0,3.8],48), C([0.5,1.55,10.8],[1.35,1.0,3.8],48)], // TRACK motor berhenti di tikungan
-  6: [C([-0.3,1.6,11.2],[-1.15,1.0,3.9],48), C([-0.3,1.6,11.2],[0.75,1.0,3.6],48)], // PAN pengendara -> Asan babat
-  7: [C([-0.2,1.6,11.0],[0.1,1.02,3.7],48), C([-0.2,1.6,11.0],[0.1,1.02,3.7],48)], // DIAM tetangga bertanya
-  8: [C([7.5,10.5,17.0],[-1.4,0.5,3.0],46), C([7.5,10.5,17.0],[0.9,0.6,-3.5],46)], // AERIAL-PAN jauh dari rumah
-  9: [C([0.2,1.6,10.4],[0.6,1.15,3.5],48), C([0.55,1.45,8.1],[0.75,1.2,3.5],48)], // PUSH reveal jawaban dendam
-  10: [C([-1.9,1.5,10.6],[-0.9,0.98,3.6],48), C([0.2,1.5,10.6],[1.2,0.98,3.6],48)], // TRACK babat menyusuri rumput liar
-  11: [C([-0.6,1.35,10.2],[0.4,0.85,3.6],48), C([-0.6,1.35,10.2],[0.4,0.85,3.6],48)], // DIAM flashback terperosok parit
-  12: [C([-0.2,1.7,11.4],[0.9,0.8,3.4],48), C([0.35,1.3,8.5],[1.15,0.72,3.4],48)], // PUSH reveal parit tertutup semak
-  13: [C([0.0,1.75,10.8],[0.55,1.05,3.7],48), C([0.0,1.75,10.8],[0.95,0.42,3.9],48)], // TILT-DOWN ke roda terperosok
-  14: [C([1.8,1.5,10.8],[1.2,1.0,3.8],48), C([0.4,1.5,10.8],[-0.2,1.0,3.8],48)], // TRACK motor kembaran
-  15: [C([0.0,1.65,11.4],[0.1,0.95,3.7],48), C([0.0,1.65,11.4],[0.1,0.95,3.7],48)], // DIAM kembaran jatuh
-  16: [C([-0.7,1.6,11.4],[0.9,0.95,3.3],48), C([0.1,1.35,8.8],[1.35,0.95,3.3],48)], // PUSH reveal sapi di semak
-  17: [C([0.0,1.7,11.6],[0.2,0.95,3.6],48), C([0.0,1.7,11.6],[0.2,0.95,3.6],48)], // DIAM tabrak sapi terjatuh
-  18: [C([-1.7,1.5,10.6],[-0.7,0.98,3.6],48), C([0.35,1.5,10.6],[1.3,0.98,3.6],48)], // TRACK babat musuh semak
-  19: [C([-0.8,1.8,11.8],[1.5,1.0,2.6],48), C([-0.8,1.8,11.8],[-1.0,0.95,4.0],48)], // PAN tikungan tajam tertutup -> terbuka
-  20: [C([7.5,10.5,17.0],[-1.2,0.5,2.0],46), C([7.5,10.5,17.0],[0.8,0.6,-4.0],46)], // AERIAL-PAN Solea 7 km
-  21: [C([-0.6,1.6,11.0],[0.3,0.95,3.4],48), C([-1.6,5.4,13.8],[0.2,0.65,1.2],47)], // CRANE dua minggu kerja bareng
-  22: [C([0.25,1.45,9.8],[0.82,0.95,3.5],48), C([0.25,1.45,9.8],[0.82,0.95,3.5],48)], // DIAM babat manual parang
-  23: [C([0.2,1.4,10.6],[0.6,0.85,3.5],48), C([0.2,1.4,10.6],[0.7,1.95,3.2],48)], // TILT-UP ular bawah -> lebah naik
-  24: [C([0.0,1.65,11.4],[-1.3,0.95,3.8],48), C([0.0,1.65,11.4],[1.3,0.95,3.8],48)], // PAN lawan arah terlihat papasan
-  25: [C([0.6,2.2,12.4],[0.2,0.9,3.0],47), C([-3.5,9.5,19.5],[0.3,0.6,-1.0],46)], // AERIAL-PULL titik buta
+  4: [C([-0.4,2.7,12.4],[0.5,0.85,2.5],50), C([-0.4,2.7,12.4],[0.5,0.85,2.5],50)], // DIAM parang tak pernah diam
+  5: [C([-2.6,2.8,12.6],[-1.4,0.9,3.2],50), C([-0.1,2.8,12.6],[0.9,0.9,3.0],50)], // TRACK motor berhenti di tikungan
+  6: [C([-0.6,2.9,13.0],[-1.5,0.9,3.4],50), C([-0.6,2.9,13.0],[0.8,0.9,2.8],50)], // PAN pengendara -> Asan babat
+  7: [C([-0.7,2.7,12.6],[-0.1,0.9,3.0],50), C([-0.7,2.7,12.6],[-0.1,0.9,3.0],50)], // DIAM tetangga bertanya
+  8: [C([6.5,11.5,18.5],[-1.6,0.4,3.5],47), C([6.5,11.5,18.5],[1.2,0.5,-3.0],47)], // AERIAL-PAN jauh dari rumah
+  9: [C([-0.5,2.7,12.2],[0.3,1.0,3.0],50), C([0.0,2.4,10.6],[0.65,1.05,3.1],50)], // PUSH reveal jawaban dendam
+  10: [C([-2.4,2.8,12.6],[-1.2,0.9,3.0],50), C([-0.2,2.8,12.6],[0.9,0.9,2.8],50)], // TRACK babat menyusuri rumput liar
+  11: [C([-1.0,2.5,12.2],[0.2,0.8,3.0],50), C([-1.0,2.5,12.2],[0.2,0.8,3.0],50)], // DIAM flashback terperosok parit
+  12: [C([-0.7,2.9,13.0],[0.6,0.75,2.9],50), C([-0.1,2.5,11.0],[1.0,0.7,3.0],50)], // PUSH reveal parit tertutup semak
+  13: [C([-0.6,3.0,12.6],[0.2,0.95,3.2],50), C([-0.6,3.0,12.6],[0.75,0.4,3.4],50)], // TILT-DOWN ke roda terperosok
+  14: [C([1.4,2.8,12.6],[0.9,0.9,3.2],50), C([-0.6,2.8,12.6],[-0.6,0.9,3.2],50)], // TRACK motor kembaran
+  15: [C([-0.6,2.9,13.0],[-0.1,0.85,3.0],50), C([-0.6,2.9,13.0],[-0.1,0.85,3.0],50)], // DIAM kembaran jatuh
+  16: [C([-1.2,2.8,13.0],[0.6,0.85,2.8],50), C([-0.4,2.5,11.2],[1.15,0.85,2.9],50)], // PUSH reveal sapi di semak
+  17: [C([-0.6,3.0,13.2],[-0.1,0.85,3.0],50), C([-0.6,3.0,13.2],[-0.1,0.85,3.0],50)], // DIAM tabrak sapi terjatuh
+  18: [C([-2.3,2.8,12.6],[-1.1,0.9,3.0],50), C([-0.1,2.8,12.6],[0.95,0.9,2.8],50)], // TRACK babat musuh semak
+  19: [C([-1.2,3.4,14.0],[1.6,0.9,1.6],50), C([-1.2,3.4,14.0],[-1.4,0.9,3.6],50)], // PAN tikungan tajam tertutup -> terbuka
+  20: [C([6.5,11.5,18.5],[-1.4,0.4,2.5],47), C([6.5,11.5,18.5],[1.4,0.5,-3.5],47)], // AERIAL-PAN Solea 7 km
+  21: [C([-1.0,2.8,12.6],[0.1,0.85,3.0],50), C([-2.2,6.5,15.5],[0.3,0.5,0.8],48)], // CRANE dua minggu kerja bareng
+  22: [C([-0.4,2.6,12.0],[0.55,0.85,2.6],50), C([-0.4,2.6,12.0],[0.55,0.85,2.6],50)], // DIAM babat manual parang
+  23: [C([-0.4,2.6,12.4],[0.35,0.8,3.0],50), C([-0.4,2.6,12.4],[0.6,1.9,2.8],50)], // TILT-UP ular bawah -> lebah naik
+  24: [C([-0.4,3.6,14.2],[-1.7,0.85,3.2],50), C([-0.4,3.6,14.2],[1.7,0.85,2.2],50)], // PAN lawan arah terlihat papasan
+  25: [C([-0.6,3.2,13.4],[0.0,0.85,2.6],49), C([-4.5,11.0,20.5],[0.4,0.5,-1.5],47)], // AERIAL-PULL titik buta
 };
 export const camAt = (id: number, f: number): Cam => {
   const { u } = beatLocal(f);
