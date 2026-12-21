@@ -253,18 +253,18 @@ const sparkle = (out: Stage, x: number, y: number, z: number, s: number, ph = 0)
   }, x, y, z, w: s * k, h: s * k, soft: true });
 };
 /** rumpun semak/rumput tinggi kartu; tinggi place = keadaan (turun saat dibabat) */
-const semakFx = (out: Stage, x: number, z: number, h: number, w = 1.5, seed = 3) => {
+const semakFx = (out: Stage, x0: number, z: number, h: number, w = 1.5, seed = 3) => { const x = x0 + 0.32; // geser kanan: jangan tutup aktor
   if (h < 0.12) return;
   out.fx.push({ key: "semak33_" + seed, cw: 440, ch: 560, draw: (p) => {
     const greens = ["#4e703e", "#5d7f46", "#6d8f52", "#7d9a5a", "#8a9a62"];
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 78; i++) {
       const bx = 30 + ((i * 83 + seed * 37) % 380);
       const top = 18 + ((i * 61 + seed * 29) % 190);
       const lean = ((i * 47 + seed * 13) % 90) - 45;
-      p.stroke([[bx, 556], [bx + lean * 0.4, 330], [bx + lean, top]], 13, greens[i % greens.length]);
+      p.stroke([[bx, 556], [bx + lean * 0.4, 330], [bx + lean, top]], 18, greens[i % greens.length]);
       if (i % 3 === 0) p.ell(bx + lean, top + 26, 30, 15, greens[(i + 2) % greens.length], 5, 0, 360, lean * 0.7);
     }
-    for (let i = 0; i < 9; i++) { // gerombol daun bawah
+    for (let i = 0; i < 14; i++) { // gerombol daun bawah
       const bx = 55 + ((i * 97 + seed * 41) % 340), by = 400 + ((i * 53) % 120);
       p.ell(bx, by, 52, 30, greens[(i + 1) % greens.length], 6, 0, 360, (i % 5 - 2) * 14);
     }
@@ -632,8 +632,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L16 PUSH sapi di belakang rumput tak terlihat: kepala muncul
     semakFx(out, 2.45, 2.95, 1.9 - u * 0.4, 1.6, 21);
     semakFx(out, 2.95, 2.1, 2.0, 1.45, 22);
-    sapiFx(out, 1.62 - u * 0.3, 3.55, 2.0, false, 0.25 + u * 0.3);
-    semakFx(out, 2.3, 3.85, 1.15 - u * 0.55, 1.25, 37);
+    sapiFx(out, 1.95 - u * 0.55, 3.55, 2.0, false, 0.25 + u * 0.3);
+    semakFx(out, 2.15, 3.95, 1.55 - u * 0.7, 1.55, 37);
     patokFx(out, 2.5, 2.35, 0.9, 1);
   } else if (id === 17) {
     // L17 DIAM motor menabrak sapi, kembaran terjatuh
