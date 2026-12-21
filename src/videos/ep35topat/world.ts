@@ -158,7 +158,7 @@ export class World {
     if (pave) b.add(quad(V(-16, 0.0, 8.5), V(16, 0.0, 8.5), V(16, 0.0, -7), V(-16, 0.0, -7), 12, 6),
       MT("ep35pave", concreteTex("ep35paveT", "#b8a888")));
     // gunung jauh + bukit hijau latar Lombok
-    for (const [mx, mz, mr, mh] of [[-26, -34, 17, 11], [8, -38, 22, 14], [30, -32, 15, 9]] as const) {
+    for (const [mx, mz, mr, mh] of [[-28, -46, 19, 7.5], [10, -50, 24, 9], [32, -44, 16, 6.5]] as const) {
       const g = new THREE.ConeGeometry(mr, mh, 24);
       b.add(g, M("ep35mount", "#6d8a6a"), new THREE.Matrix4().makeTranslation(mx, mh / 2 - 0.4, mz));
     }
@@ -251,7 +251,7 @@ export class World {
     }
     for (let i = 0; i < 6; i++) {
       const t = 0.45 + i * 0.1, jx = x + sgn * Math.sin(t * 1.5) * 1.7, jy = t * 6.5;
-      b.add(quad(V(jx, jy, z), V(jx + sgn * 0.5, jy - 0.55, z), V(jx + sgn * 0.42, jy - 1.25, z), V(jx - sgn * 0.05, jy - 0.8, z), 1, 1),
+      b.add(quad(V(jx, jy, z), V(jx + sgn * 0.26, jy - 0.34, z), V(jx + sgn * 0.2, jy - 0.78, z), V(jx - sgn * 0.03, jy - 0.5, z), 1, 1),
         lam("ep35janur", () => ({ color: "#e8d878", side: THREE.DoubleSide })));
     }
     box(b, M("ep35sanggah", "#8a6a44"), x - 0.3, 0, z - 0.3, x + 0.3, 1.05, z + 0.3);
@@ -294,23 +294,16 @@ export class World {
       this.meru(b, -6.4, -4.6, 1.12); this.candiBentar(b, -3.4, -4.4, 0.82);
       this.bale(b, 6.2, -4.8, 5.2, 3.4, "#e2d4b8");
       this.tembok(b, -13, -4.6, -3.2); this.tembok(b, 3.2, 13, -3.2);
-      this.penjor(b, -4.9, 1.8, 1); this.penjor(b, 5.1, 1.4, -1);
+      this.penjor(b, -5.2, -0.6, 1); this.penjor(b, 5.4, -0.8, -1);
     } else {
       this.bale(b, -6.6, -4.4, 5.6, 3.6, "#e2d4b8");
       this.meru(b, 7.0, -5.2, 1.0); this.candiBentar(b, 4.1, -4.6, 0.78);
       this.tembok(b, -13, -3.4, -2.6); this.tembok(b, 5.4, 13, -2.6);
-      this.penjor(b, 4.6, 2.0, -1); this.penjor(b, -5.4, 1.2, 1);
+      this.penjor(b, 4.9, -0.7, -1); this.penjor(b, -5.7, -0.9, 1);
       this.kolam(b, -8.6, 0.6, 1.35);
     }
     this.tree(b, -10.5, -1.5, 1.3); this.tree(b, 10.8, -1.2, 1.25); this.tree(b, 0.5, -9.5, 1.45);
     for (const [fx, fz] of [[-4.2, 5.6], [4.4, 5.8], [-7.5, 3.4], [7.8, 3.2]] as const) this.bush(b, fx, 0, fz, 1.05);
-    // petak bunga warna
-    for (let i = 0; i < 26; i++) {
-      const fx = -9 + (i % 13) * 1.5, fz = 6.6 + Math.floor(i / 13) * 0.8;
-      const g = new THREE.SphereGeometry(0.13, 8, 6);
-      b.add(g, M("ep35fl" + i % 4, ["#e86a8a", "#f2c94c", "#f28a4a", "#e8e2f2"][i % 4]),
-        new THREE.Matrix4().makeTranslation(fx, 0.3, fz));
-    }
     b.build(this.sets[name]); this.clouds(this.sets[name]);
   }
   private buildKompleks() {
@@ -321,7 +314,7 @@ export class World {
     this.bale(b, 7.0, -4.9, 6.0, 3.8, "#e2d4b8");
     this.kolam(b, 3.4, -1.4, 1.7);
     this.tembok(b, -14, -5.2, -2.9); this.tembok(b, 5.8, 14, -2.9);
-    this.penjor(b, -5.6, 2.2, 1); this.penjor(b, 5.8, 2.0, -1);
+    this.penjor(b, -5.9, -0.5, 1); this.penjor(b, 6.1, -0.7, -1);
     this.tree(b, -12, -0.8, 1.35); this.tree(b, 12.4, -0.6, 1.3); this.tree(b, 0.2, -10.5, 1.5);
     for (const [fx, fz] of [[-4.6, 5.8], [4.8, 6.0]] as const) this.bush(b, fx, 0, fz, 1.1);
     b.build(this.sets.kompleks); this.clouds(this.sets.kompleks);
@@ -332,7 +325,7 @@ export class World {
     this.meru(b, -4.6, -4.2, 1.45); this.candiBentar(b, -0.9, -4.5, 0.95);
     this.bale(b, 5.6, -5.0, 5.0, 3.2);
     this.tembok(b, -13, -2.2, -2.7); this.tembok(b, 1.6, 13, -2.7);
-    this.penjor(b, -2.8, 1.6, 1); this.penjor(b, 3.4, 1.8, -1);
+    this.penjor(b, -3.4, -0.8, 1); this.penjor(b, 3.9, -0.6, -1);
     this.gamelan(b, 4.3, -1.7);
     this.sesaji(b, -2.5, 0.9, 1.15); this.sesaji(b, -1.3, 1.5, 0.9); this.sesaji(b, 2.2, 1.1, 1.0);
     this.tree(b, -10.8, -1.0, 1.35); this.tree(b, 10.6, -1.4, 1.25);
@@ -352,7 +345,7 @@ export class World {
   private buildMataair() {
     const b = new Batch();
     this.ground(b);
-    this.kolam(b, 0.2, 1.9, 2.15);
+    this.kolam(b, 0.2, 0.4, 1.65);
     this.meru(b, -7.6, -5.6, 1.05); this.bale(b, 7.4, -5.4, 5.4, 3.4, "#e2d4b8");
     this.tembok(b, -13, -4.8, -3.1); this.tembok(b, 4.6, 13, -3.1);
     this.tree(b, -4.4, -1.6, 1.55); this.tree(b, 5.2, -1.2, 1.3);
@@ -406,13 +399,13 @@ export class World {
     b.add(quad(V(-4.4, 0.02, 4.6), V(3.2, 0.02, 4.6), V(3.2, 0.02, 2.3), V(-4.4, 0.02, 2.3), 5, 1.6),
       lam("ep35tikar", () => ({ map: fabricTex("ep35tikarF", "#c9b078"), side: THREE.DoubleSide })));
     // tungku + panci besar kanan
-    box(b, M("ep35brickS", "#9a6a52"), 3.3, 0, 0.5, 5.3, 0.85, 2.2);
+    box(b, M("ep35brickS", "#9a6a52"), 2.15, 0, 0.5, 4.05, 0.85, 2.2);
     const pot = new THREE.CylinderGeometry(0.78, 0.66, 0.72, 18);
-    b.add(pot, M("ep35potMetal", "#5a626c"), new THREE.Matrix4().makeTranslation(4.3, 1.22, 1.35));
+    b.add(pot, M("ep35potMetal", "#5a626c"), new THREE.Matrix4().makeTranslation(3.1, 1.22, 1.35));
     const lid = new THREE.CylinderGeometry(0.82, 0.82, 0.1, 18);
-    b.add(lid, M("ep35potLid", "#8d949c"), new THREE.Matrix4().makeTranslation(4.3, 1.62, 1.35));
+    b.add(lid, M("ep35potLid", "#8d949c"), new THREE.Matrix4().makeTranslation(3.1, 1.62, 1.35));
     const fire = new THREE.ConeGeometry(0.34, 0.6, 10);
-    b.add(fire, M("ep35fire", "#e8843a"), new THREE.Matrix4().makeTranslation(4.3, 0.42, 2.28));
+    b.add(fire, M("ep35fire", "#e8843a"), new THREE.Matrix4().makeTranslation(3.1, 0.42, 2.28));
     // keranjang daun kelapa + ketupat jadi di meja
     for (const [kx, kz] of [[-3.9, 2.9], [2.2, 3.1]] as const) {
       const bas = new THREE.CylinderGeometry(0.62, 0.48, 0.55, 14);
@@ -428,7 +421,7 @@ export class World {
     this.candiBentar(b, 0, -4.8, 1.5);
     this.tembok(b, -14, -2.3, -4.6, 1.9); this.tembok(b, 2.3, 14, -4.6, 1.9);
     this.meru(b, -7.8, -8.2, 1.15); this.bale(b, 8.0, -8.4, 5.6, 3.6, "#e2d4b8");
-    this.penjor(b, -3.1, 0.6, 1); this.penjor(b, 3.3, 0.4, -1);
+    this.penjor(b, -3.6, -1.2, 1); this.penjor(b, 3.8, -1.4, -1);
     // jalan paving arak-arakan
     b.add(quad(V(-2.6, 0.015, 9), V(2.6, 0.015, 9), V(2.6, 0.015, -4.4), V(-2.6, 0.015, -4.4), 3, 8),
       MT("ep35path", concreteTex("ep35pathT", "#c2b096")));
@@ -458,7 +451,7 @@ export class World {
     box(b, M("ep35wood", "#6e4f36"), 6.4, 1.05, -6.6, 8.6, 2.3, -4.9);
     this.atapIjuk(b, 7.5, 2.3, -5.75, 3.4, 2.9, 1.25);
     for (const px of [6.6, 8.4]) box(b, M("ep35wood", "#6e4f36"), px - 0.09, 0.4, -5.1, px + 0.09, 1.1, -4.92);
-    for (const [mx, mz, mr, mh] of [[-24, -34, 18, 12], [10, -38, 23, 15]] as const) {
+    for (const [mx, mz, mr, mh] of [[-26, -46, 20, 8], [12, -50, 25, 9.5]] as const) {
       const g = new THREE.ConeGeometry(mr, mh, 24);
       b.add(g, M("ep35mount", "#6d8a6a"), new THREE.Matrix4().makeTranslation(mx, mh / 2 - 0.4, mz));
     }
@@ -471,11 +464,11 @@ export class World {
     b.add(quad(V(-14, 0.0, 8.5), V(14, 0.0, 8.5), V(14, 0.0, -6), V(-14, 0.0, -6), 10, 5),
       lam("ep35kebunTanah", () => ({ map: leafTex(), color: "#9ab86a" })));
     // pohon besar tengah (tempat gantung ketupat) + rumah kecil + pagar bambu
-    this.tree(b, 1.6, -2.2, 1.85);
+    this.tree(b, 2.7, -2.4, 1.8);
     this.bale(b, -7.4, -5.2, 5.0, 3.2, "#e8dcc2");
     const bamboo = M("ep35bamboo", "#b8a85e");
-    for (let x = -11; x <= 11; x += 0.85) box(b, bamboo, x - 0.045, 0, 6.4, x + 0.045, 1.15, 6.52);
-    box(b, bamboo, -11.2, 0.92, 6.42, 11.2, 1.02, 6.5);
+    for (let x = -11; x <= 11; x += 0.85) box(b, bamboo, x - 0.045, 0, 7.1, x + 0.045, 0.82, 7.22);
+    box(b, bamboo, -11.2, 0.66, 7.12, 11.2, 0.75, 7.2);
     // baris tanaman kebun
     for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) {
       const px = -8.5 + i * 2.1, pz = 3.6 - row * 2.0;
