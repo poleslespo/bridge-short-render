@@ -216,8 +216,8 @@ export class World {
       box(b, M("ep34kerbB", "#2e2c2a"), x, 0.02, 0.55, x + 1.2, 0.24, 0.68);
       box(b, M("ep34kerbW", "#ece6d4"), x + 1.2, 0.02, 0.55, x + 2.4, 0.24, 0.68);
     }
-    for (let x = -26; x <= 26; x += 6.5) { this.bush(b, x + 1.4, 0.2, 0.1, 1.15); }
-    for (const tx of [-19.5, -6.5, 6.5, 19.5]) this.tree(b, tx, 0.1, 1.05);
+    for (let x = -26; x <= 26; x += 6.5) { this.bush(b, x + 1.4, 0.2, 0.1, 0.78); }
+    for (const tx of [-19.5, -6.5, 6.5, 19.5]) this.tree(b, tx, 0.1, 0.88);
     // trotoar jauh + trotoar depan (foreground bawah frame)
     box(b, MT("ep34walk", concreteTex("ep34walkT", "#c2b8a4")), -34, 0, -6.6, 34, 0.16, -4.6);
     box(b, MT("ep34walkF", concreteTex("ep34walkFT", "#bcb09a")), -34, 0, 5.6, 34, 0.16, 9.5);
@@ -228,7 +228,7 @@ export class World {
     // lampu jalan dua sisi
     const pole = M("ep34pole", "#5a626c");
     for (const px of [-21, -10.5, 0, 10.5, 21]) {
-      for (const [pz, dir] of [[-5.9, 1], [6.3, -1]] as const) {
+      for (const [pz, dir] of [[-5.9, 1]] as const) {
         box(b, pole, px - 0.07, 0, pz - 0.07, px + 0.07, 5.6, pz + 0.07);
         box(b, pole, px - 0.05, 5.45, Math.min(pz, pz + dir * 1.7), px + 0.05, 5.58, Math.max(pz, pz + dir * 1.7));
         const lamp = new THREE.SphereGeometry(0.17, 10, 8);
@@ -451,14 +451,14 @@ export class World {
     this.avenue(b); this.rukoRow(b, 1);
     // kolong flyover: pilar besar + dek melintang di atas frame
     const conc = MT("ep34flyConc", concreteTex("ep34flyConcT", "#b0a894"));
-    for (const px of [-7.5, 7.5]) {
-      box(b, conc, px - 0.85, 0, -2.6, px + 0.85, 5.6, -1.1);
-      box(b, conc, px - 1.25, 5.0, -2.9, px + 1.25, 5.75, -0.8);
+    for (const px of [-5.6, 5.6]) {
+      box(b, conc, px - 0.85, 0, -2.2, px + 0.85, 4.7, -0.9);
+      box(b, conc, px - 1.25, 4.15, -2.5, px + 1.25, 4.85, -0.6);
       for (let i = 0; i < 4; i++) box(b, M(i % 2 ? "ep34kerbW" : "ep34kerbB", i % 2 ? "#ece6d4" : "#2e2c2a"), px - 0.87, i * 0.55, -1.08, px + 0.87, i * 0.55 + 0.55, -0.98);
     }
-    box(b, conc, -15, 5.75, -3.4, 15, 6.85, -0.3);
-    box(b, M("ep34rail", "#c9ccd2"), -15, 6.85, -0.48, 15, 7.5, -0.32);
-    for (let x = -14; x <= 14; x += 2) box(b, M("ep34pole", "#5a626c"), x - 0.05, 6.85, -0.46, x + 0.05, 7.5, -0.34);
+    box(b, conc, -15, 4.85, -3.0, 15, 5.85, -0.1);
+    box(b, M("ep34rail", "#c9ccd2"), -15, 5.85, -0.28, 15, 6.45, -0.12);
+    for (let x = -14; x <= 14; x += 2) box(b, M("ep34pole", "#5a626c"), x - 0.05, 5.85, -0.26, x + 0.05, 6.45, -0.14);
     // bayangan kolong di aspal (bidang gelap tembus pandang diganti strip aspal gelap)
     b.add(quad(V(-15, 0.006, 1.4), V(15, 0.006, 1.4), V(15, 0.006, -3.6), V(-15, 0.006, -3.6), 8, 2),
       lam("ep34underShade", () => ({ color: "#45433f" })));
@@ -502,12 +502,12 @@ export class World {
   private buildGudang(name: string, big: boolean) {
     const b = new Batch();
     // interior gudang: dinding seng, lantai beton, rak karung/ember
-    box(b, MT("ep34gudFloor", concreteTex("ep34gudFloorT", "#b2aa98")), -9, -0.06, -2.2, 9, 0, 11);
-    box(b, MT("ep34gudWall", plasterTex("ep34gudP", "#d8d2c2")), -9, 0, -2.45, 9, 4.4, -2.2);
-    for (let i = 0; i < 22; i++) box(b, M("ep34seng", "#aeb6ba"), -8.6 + i * 0.82, 0.15, -2.18, -8.48 + i * 0.82, 4.25, -2.1);
+    box(b, MT("ep34gudFloor", concreteTex("ep34gudFloorT", "#98907c")), -9, -0.06, -2.2, 9, 0, 11);
+    box(b, MT("ep34gudWall", plasterTex("ep34gudP", "#b9b09c")), -9, 0, -2.45, 9, 4.4, -2.2);
+    for (let i = 0; i < 22; i++) box(b, M("ep34seng", "#8d979e"), -8.6 + i * 0.82, 0.15, -2.18, -8.48 + i * 0.82, 4.25, -2.1);
     box(b, MT("ep34gudWallS", plasterTex("ep34gudPS", "#ccc4b2")), -7.2, 0, -2.2, -6.95, 4.4, 5.5);
     box(b, MT("ep34gudWallS2", plasterTex("ep34gudPS2", "#ccc4b2")), 6.95, 0, -2.2, 7.2, 4.4, 5.5);
-    box(b, M("ep34gudCeil", "#e8e2d2"), -9, 4.4, -2.4, 9, 4.6, 11);
+    box(b, M("ep34gudCeil", "#c9c0aa"), -9, 4.4, -2.4, 9, 4.6, 11);
     for (let i = 0; i < 4; i++) box(b, M("ep34gudBeam", "#8d8578"), -9, 4.18, -0.8 + i * 2.6, 9, 4.4, -0.55 + i * 2.6);
     const lamp = new THREE.ConeGeometry(0.4, 0.34, 14);
     b.add(lamp, M("ep34gudLamp", "#37404d"), new THREE.Matrix4().makeTranslation(0, 3.72, 2.4));
