@@ -951,8 +951,8 @@ export class World {
     const postM = M("ep33patok", "#f2eee2"), redM = M("ep33patokRed", "#c2453a");
     for (const pz of [3.4, -0.8, -5, -9.5]) {
       const px = xc(pz) + 2.95;
-      box(b, postM, px - 0.09, 0, pz - 0.09, px + 0.09, 0.78, pz + 0.09);
-      box(b, redM, px - 0.095, 0.58, pz - 0.095, px + 0.095, 0.78, pz + 0.095);
+      box(b, postM, px - 0.06, 0, pz - 0.06, px + 0.06, 0.66, pz + 0.06);
+      box(b, redM, px - 0.065, 0.48, pz - 0.065, px + 0.065, 0.66, pz + 0.065);
     }
     // V4 rambu chevron KECIL jauh di latar (v3 raksasa berulang tiap
     // beat). Hanya set lebat/got yang membutuhkannya sebagai penanda
@@ -980,12 +980,10 @@ export class World {
       b.add(g, railM, new THREE.Matrix4().makeRotationY(ang).setPosition((x1 + x2) / 2, 0.62, (z + z2) / 2));
       if (Math.round(z) % 3 === 0) box(b, railPostM, x1 - 0.06, 0, z - 0.06, x1 + 0.06, 0.66, z + 0.06);
     }
-    for (const pz of [8, 4.5, 1, -2.5, -6, -9.5, -13]) {
-      for (const side of [-1, 1]) {
-        const px = xc(pz) + side * 2.95;
-        box(b, postM, px - 0.08, 0, pz - 0.08, px + 0.08, 0.82, pz + 0.08);
-        box(b, redM, px - 0.085, 0.6, pz - 0.085, px + 0.085, 0.82, pz + 0.085);
-      }
+    for (const pz of [4.5, 1, -2.5, -6, -9.5, -13]) {
+      const px = xc(pz) + 3.3; // kanan saja, kecil, di balik semak
+      box(b, postM, px - 0.06, 0, pz - 0.06, px + 0.06, 0.66, pz + 0.06);
+      box(b, redM, px - 0.065, 0.48, pz - 0.065, px + 0.065, 0.66, pz + 0.065);
     }
     for (const cz of [-3.5, -6.5, -9.5]) {
       const sx = xc(cz) + 3.55;
