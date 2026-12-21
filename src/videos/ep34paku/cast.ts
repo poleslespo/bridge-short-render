@@ -255,11 +255,11 @@ const pakuScatter = (out: Stage, x: number, z: number, count: number, w = 2.6, s
     const rnd = (i: number, k: number) => { const v = Math.sin(i * 127.1 + seed * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
     for (let i = 0; i < n; i++) {
       const px = 36 + rnd(i, 1) * 568, py = 60 + rnd(i, 2) * 205;
-      const a = rnd(i, 3) * Math.PI, L = 34 + rnd(i, 4) * 22;
+      const a = rnd(i, 3) * Math.PI, L = 25 + rnd(i, 4) * 16;
       const dx = Math.cos(a) * L, dy = Math.sin(a) * L * 0.42;
-      p.stroke([[px, py], [px + dx, py + dy]], 7, "#7d848c");
-      p.stroke([[px - dy * 0.32, py + dx * 0.14], [px + dy * 0.32, py - dx * 0.14]], 8, "#d8dde2");
-      p.dot(px + dx * 0.55, py + dy * 0.55, 3.5, "#ffffff");
+      p.stroke([[px, py], [px + dx, py + dy]], 6, "#6b7078");
+      p.stroke([[px - dy * 0.3, py + dx * 0.13], [px + dy * 0.3, py - dx * 0.13]], 7, "#b9bfc6");
+      p.dot(px + dx * 0.55, py + dy * 0.55, 2.6, "#e8f2f8");
     }
   }, x, y: 0.16, z, w, h: w * 0.47 });
 };
@@ -567,14 +567,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1) {
     // L01 HOOK CU: sopir menyapu jalanan Jakarta pakai magnet kulkas
     pakuScatter(out, 1.15, 4.15, 42 - u * 26, 3.0, 1);
-    emberPaku(out, -1.05, 4.25, 0.25 + u * 0.4, 0.78);
+    emberPaku(out, -0.88, 4.25, 0.25 + u * 0.4, 0.78);
     rohman(out, cam, 0.05, 3.6, sisir(false, 2 + u * 11), 1.04);
     motorLewat(1.35, 1.15, 0.55, "#5a6fb5", "#e8a13a");
     sparkle(out, 0.95, 0.42, 4.3, 0.4, t * 1.6);
   } else if (id === 2) {
     // L02 PUSH trotoar: bukan petugas/disuruh — kerja sendiri sepulang kerja
     pakuScatter(out, 1.0, 4.2, 34 - u * 18, 2.8, 2);
-    emberPaku(out, -0.95, 4.3, 0.45 + u * 0.3, 0.74);
+    emberPaku(out, -0.8, 4.3, 0.45 + u * 0.3, 0.74);
     rohman(out, cam, 0.15, 3.6, sisir(false, 5 + u * 8, "neutral"), 1.0);
     motorLewat(1.35, 1.3, 0.1, "#7a4a3a", "#2f7a5a");
   } else if (id === 3) {
@@ -591,7 +591,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     motorLewat(1.35, 1.5, 0.75, "#3f6fb5", "#c2453a");
   } else if (id === 5) {
     // L05 TILT-DOWN POV: Daan Mogot ratusan paku bertebaran, sepeda berhenti
-    sepedaFx(out, -1.85, 0.8, 3.55, 2.7, 0.12);
+    sepedaFx(out, -1.5, 0.8, 3.55, 2.7, 0.12);
     pakuScatter(out, 0.75, 4.35, 18 + ramp(u, 0.15, 0.7) * 42, 3.6, 5);
     pakuScatter(out, -0.6, 3.15, 10 + ramp(u, 0.3, 0.6) * 24, 2.6, 6);
     sparkle(out, 0.7, 0.35, 4.5, 0.5, t * 1.8);
@@ -599,8 +599,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     motorLewat(1.2, 1.2, 0.3, "#5a6fb5", "#37404d");
   } else if (id === 6) {
     // L06 PAN pagi perempatan: besoknya paku muncul lagi (bertambah saat pan)
-    sepedaFx(out, -2.15, 0.78, 3.8, 2.5, 0.3);
-    rohman(out, cam, -0.95, 3.7, { mode: "stand", expr: "shock", prop: "kepala", facing: 1, look: 1,
+    sepedaFx(out, -1.85, 0.78, 3.8, 2.5, 0.3);
+    rohman(out, cam, -0.62, 3.7, { mode: "stand", expr: "shock", prop: "kepala", facing: 1, look: 1,
       tilt: 3, headTilt: 8, blink: lidAt(t, 91) }, 0.98);
     pakuScatter(out, 0.35, 4.3, 16 + ramp(u, 0.25, 0.65) * 38, 3.2, 7);
     pakuScatter(out, 2.15, 3.7, ramp(u, 0.45, 0.5) * 34, 2.7, 8);
@@ -632,7 +632,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       prop: serah < 0.92 ? "ulur" : "doa", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 94) }, 0.99);
     rohman(out, cam, 1.15 - serah * 0.3, 3.7, { mode: "stand", expr: serah > 0.7 ? "laugh" : "shock",
       prop: "ulur", facing: -1, look: -1, tilt: -3, blink: lidAt(t, 91) }, 1.0, true);
-    magnetBesarFx(out, -0.05, 0.78 + Math.sin(Math.min(1, serah) * Math.PI) * 0.22, 4.05, 1.05, 0);
+    magnetBesarFx(out, -0.05, 0.98 + Math.sin(Math.min(1, serah) * Math.PI) * 0.2, 4.15, 1.25, 0);
     emberPaku(out, 1.85, 4.35, 0.55, 0.72);
     pakuScatter(out, 0.4, 4.55, 20, 2.4, 12);
   } else if (id === 11) {
@@ -645,7 +645,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     motorLewat(1.35, 1.25, 0.2, "#3f6fb5", "#c2453a");
   } else if (id === 12) {
     // L12 PAN POV pengendara berhenti bertanya -> Rohman menyisir
-    const mx = -2.55 + ramp(u, 0, 0.45) * 1.15;
+    const mx = -2.9 + ramp(u, 0, 0.45) * 1.15;
     motorFx(out, mx, 0.76, 4.35, 2.6, { jacket: "#7a4a3a", helm: "#2f7a5a" });
     teriakFx(out, mx + 0.75, 1.95, 4.5, 0.85, t * 0.9);
     pakuScatter(out, 1.15, 4.3, 30 - u * 14, 2.7, 14);
@@ -654,9 +654,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 13) {
     // L13 PUSH CU perempatan: paku ditebar bukan sampah — pola paku + tangan oknum bayangan
     pakuScatter(out, 0.55, 4.35, 22 + ramp(u, 0.2, 0.7) * 30, 3.3, 15);
-    oknum(out, cam, 2.35, 2.55, { mode: "stroll", phase: (t * 1.9) % 1, expr: "stern",
+    oknum(out, cam, 1.95, 2.55, { mode: "stroll", phase: (t * 1.9) % 1, expr: "stern",
       prop: "jangkau", facing: -1, look: -1, tilt: -5, headTilt: 10, blink: lidAt(t, 96) }, 0.92, true);
-    rohman(out, cam, -1.05, 3.7, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1,
+    rohman(out, cam, -0.82, 3.7, { mode: "stand", expr: "stern", prop: "tunjuk", facing: 1, look: 1,
       tilt: 3, headTilt: 6, blink: lidAt(t, 91) }, 1.0);
     sparkle(out, 0.55, 0.32, 4.45, 0.42, t * 2.0);
   } else if (id === 14) {
@@ -668,8 +668,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       { jacket: "#5a6fb5", helm: "#e8a13a", flat: bocor > 0.35, rot: bocor * 0.055 });
     desisFx(out, mx - 0.95, 0.32, 4.45, ramp(u, 0.42, 0.5));
     if (bocor > 0.6) {
-      rohman(out, cam, 1.75, 3.65, sisir(true, 9, "nervous"), 0.98);
-      emberPaku(out, 2.55, 4.35, 0.8, 0.72);
+      rohman(out, cam, 1.5, 3.65, sisir(true, 9, "nervous"), 0.98);
+      emberPaku(out, 2.3, 4.35, 0.8, 0.72);
     }
     tambal(out, cam, -2.9, 2.9, { mode: "stand", expr: "neutral", prop: "ulur", facing: 1, look: 1,
       tilt: 2, blink: lidAt(t, 95) }, 0.9);
@@ -739,7 +739,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       prop: ["magnet", t * 0.3, 9], facing: 1, look: 1, tilt: 3 + ramp(u, 0.35, 0.3) * 3,
       headTilt: 6, blink: lidAt(t, 91) }, 1.05);
     emberPaku(out, -1.15, 4.35, 0.9, 0.76);
-    const mx = -4.8 + ramp(u, 0.22, 0.62) * 9.4;
+    const mx = -4.8 + ramp(u, 0.15, 0.82) * 9.4;
     if (u > 0.18) {
       speedFx(out, mx - 1.9, 1.15, 5.15, 2.4);
       motorFx(out, mx, 0.82, 5.05, 2.95, { jacket: "#2e3438", helm: "#1a1d20" });
@@ -750,7 +750,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     rohman(out, cam, -0.35, 3.75, { mode: "stand", expr: "nervous", prop: "pegang", facing: 1, look: 1,
       tilt: 3, headTilt: 9, blink: lidAt(t, 91) }, 1.02);
     phoneSmsFx(out, 0.72, 1.18, 4.25, 1.25, 1 + ramp(u, 0.15, 0.75) * 3);
-    const mx = -4.6 + ramp(u, 0.3, 0.55) * 9.0;
+    const mx = -4.6 + ramp(u, 0.22, 0.74) * 9.0;
     if (u > 0.26) {
       speedFx(out, mx - 1.8, 0.95, 5.6, 2.2);
       motorFx(out, mx, 0.78, 5.5, 2.8, { jacket: "#2e3438", helm: "#1a1d20" });
@@ -767,11 +767,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 23) {
     // L23 DIAM gudang: sehari seperempat–lima kilo, timbangan jarum naik
     timbanganFx(out, 0.55, 3.7, ramp(u, 0.12, 0.75), 1.75);
-    rohman(out, cam, -1.25, 3.8, { mode: "stand", expr: "grin", prop: "embermerah", facing: 1, look: 1,
+    rohman(out, cam, -1.02, 3.8, { mode: "stand", expr: "grin", prop: "embermerah", facing: 1, look: 1,
       tilt: 3, blink: lidAt(t, 91) }, 0.99);
     emberPaku(out, 2.15, 4.3, 1, 0.82, "#c2453a");
     karungPaku(out, -2.55, 4.15, 0.95);
-    rekan(out, cam, 0, 2.95, 3.55, { mode: "stand", expr: "laugh", prop: "doa", facing: -1, look: -1,
+    rekan(out, cam, 0, 2.6, 3.55, { mode: "stand", expr: "laugh", prop: "doa", facing: -1, look: -1,
       tilt: -2, blink: lidAt(t, 100) }, 0.94, true);
   } else if (id === 24) {
     // L24 CRANE gudangB: sampai 2018 total 3,8 ton — tumpukan bertambah
