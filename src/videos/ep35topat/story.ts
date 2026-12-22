@@ -111,8 +111,8 @@ export const camAt = (id: number, f: number): Cam => {
   // foreground tidak lagi mendominasi separuh frame. Wide/aerial
   // (3,4,16,24) hanya sedikit agar kompleks tetap terbaca.
   const wide = [3,4,16,24].includes(id);
-  c.pos = [c.pos[0]*0.92, c.pos[1]-(wide?0.12:0.34), c.pos[2]-(wide?0.45:1.25)];
-  c.look = [c.look[0]*0.92, c.look[1]+(wide?0.05:0.22), c.look[2]];
+  c.pos = [c.pos[0]*0.95, c.pos[1]-(wide?0.08:0.18), c.pos[2]-(wide?0.3:0.55)];
+  c.look = [c.look[0]*0.95, c.look[1]+(wide?0.03:0.12), c.look[2]];
   return c;
 };
 const DOF_BEAT = [1,2,0,0,2,2,1,2,2,2, 1,1,2,2,2,0,2,1,2,1, 1,2,2,0,2];
