@@ -479,14 +479,7 @@ export class World {
       lam("ep35kebunTanah", () => ({ map: leafTex(), color: "#9ab86a" })));
     // pohon besar tengah (tempat gantung ketupat) + rumah kecil + pagar bambu
     this.tree(b, 2.2, -2.2, 1.7);
-    // dahan mendatar jelas ke kiri dari batang (v4 L23: ketupat tergantung
-    // di dahan ini pakai tali, bukan melayang)
-    const branchM = M("ep35trunk", "#6e4f36");
-    for (let i = 0; i < 6; i++) {
-      const bx = 2.2 - i * 0.42, by = 3.55 - i * 0.09;
-      const g = new THREE.CylinderGeometry(0.055, 0.075, 0.52, 7);
-      b.add(g, branchM, new THREE.Matrix4().makeRotationZ(Math.PI / 2 - 0.21).setPosition(bx, by, -2.2));
-    }
+    // ketupat tergantung tali ke kanopi pohon ini (cast gantungFx)
     this.bale(b, -7.4, -5.2, 5.0, 3.2, "#e8dcc2");
     const bamboo = M("ep35bamboo", "#b8a85e");
     for (let x = -11; x <= 11; x += 0.85) box(b, bamboo, x - 0.045, 0, 7.1, x + 0.045, 0.82, 7.22);
