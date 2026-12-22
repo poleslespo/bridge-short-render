@@ -1152,11 +1152,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if ((Array.isArray(prop) && (prop[0] === "lempar" || prop[0] === "anyam" || prop[0] === "tebar")) || prop === "ketupatpegang") {
       // ketupat kecil anyaman daun kelapa: belah ketupat hijau + pola anyam + ekor daun
       const drawKetupat = (cx: number, cy: number, s: number) => {
-        p.stroke([[cx, cy - s * 0.92], [cx + s * 0.42, cy - s * 1.95]], 5 * u, "#7a9a3a");
-        p.stroke([[cx, cy - s * 0.92], [cx - s * 0.46, cy - s * 1.8]], 5 * u, "#8fae44");
+        p.stroke([[cx, cy - s * 0.92], [cx + s * 0.42, cy - s * 1.55]], 5 * u, "#7a9a3a");
+        p.stroke([[cx, cy - s * 0.92], [cx - s * 0.46, cy - s * 1.45]], 5 * u, "#8fae44");
         const pts: P2[] = [];
         for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2;
-          pts.push([cx + Math.sin(a) * s * 0.8, cy - Math.cos(a) * s * (1 - 0.16 * Math.abs(Math.sin(a)))]); }
+          pts.push([cx + Math.sin(a) * s * 0.92, cy - Math.cos(a) * s * (0.88 - 0.3 * Math.abs(Math.sin(a)))]); }
         p.poly(pts, "#93b848", 3 * u);
         p.clip(pts, () => {
           const cell = s * 0.34;
