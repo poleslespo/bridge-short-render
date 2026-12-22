@@ -59,17 +59,6 @@ const plankTex = (key: string, base: string) => rep(ctex(key, 512, 512, (g, r) =
       g.beginPath(); const gx = x + 8 + r() * 48; g.moveTo(gx, 0); g.bezierCurveTo(gx + 6, 170, gx - 6, 340, gx + 3, 512); g.stroke(); }
   }
 }), 3, 1);
-const waterTex = () => rep(ctex("ep37water", 512, 512, (g, r) => {
-  const gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0, "#55b3a2"); gr.addColorStop(0.55, "#3d9184"); gr.addColorStop(1, "#2f756e");
-  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 130; i++) { const x = r() * 512, y = r() * 512, l = 26 + r() * 80;
-    g.strokeStyle = `rgba(210,245,235,${0.05 + r() * 0.13})`; g.lineWidth = 2.5 + r() * 3; g.lineCap = "round";
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 5 - r() * 7, x + l, y); g.stroke(); }
-  for (let i = 0; i < 60; i++) { const x = r() * 512, y = r() * 512, l = 20 + r() * 56;
-    g.strokeStyle = `rgba(18,64,62,${0.07 + r() * 0.1})`; g.lineWidth = 3 + r() * 4; g.lineCap = "round";
-    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + 6, x + l, y); g.stroke(); }
-}), 5, 2.5);
 const sandTex = () => rep(ctex("ep37sand", 512, 512, (g, r) => {
   g.fillStyle = "#c9b088"; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 5200; i++) { const v = 150 + r() * 80 | 0; g.fillStyle = `rgba(${v},${v - 22},${v - 62},${0.16 + r() * 0.2})`; g.fillRect(r() * 512, r() * 512, 4, 3); }
@@ -113,13 +102,13 @@ export class World {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     R.add(this.hemi, this.sun, this.sun.target);
-    for (const n of ["jalan","jalancu","negeri","gunung","teras","interior","penonton","empat","salam","patita","pantai"]) {
+    for (const n of ["jalan","jalancu","negeri","gunung","teras","interior","penonton","empat","salam","patita","pantai","pantaibersih"]) {
       this.sets[n] = new THREE.Group(); R.add(this.sets[n]);
     }
     this.buildJalanTali(false); this.buildJalanTali(true);
     this.buildNegeri(); this.buildGunung(); this.buildTeras();
     this.buildInteriorSet(); this.buildPenonton(); this.buildEmpat();
-    this.buildSalam(); this.buildPatita(); this.buildPantai();
+    this.buildSalam(); this.buildPatita(); this.buildPantai(false); this.buildPantai(true);
   }
 
   private actor(i: number): Actor {
@@ -425,12 +414,12 @@ export class World {
   /** tali rotan raksasa memanjang sumbu z: silinder beranyam (cincin
    *  urat + lilitan diagonal) dari foreground ke titik hilang. */
   private taliRotan(b: Batch, x: number, y: number, z0: number, z1: number, r = 0.17) {
-    const core = M("ep37rotanCore", "#a87c4a");
+    const core = M("ep37rotanCore", "#8a6a44");
     const len = Math.abs(z1 - z0);
     const g = new THREE.CylinderGeometry(r, r, len, 12);
     b.add(g, core, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, y, (z0 + z1) / 2));
-    const ring1 = M("ep37rotanRing", "#7d5a34");
-    const ring2 = M("ep37rotanRing2", "#c9a86a");
+    const ring1 = M("ep37rotanRing", "#6e543a");
+    const ring2 = M("ep37rotanRing2", "#a8845a");
     const ringEnd = Math.max(z1, -16);
     const n = Math.floor(Math.abs(ringEnd - z0) / 0.62);
     for (let i = 0; i <= n; i++) {
@@ -501,8 +490,8 @@ export class World {
     // kayu besar penanda tengah: balok tegak + palang + lilitan rotan
     const wood = M("ep37kayuPenanda", "#5d4630");
     const kz = cu ? 1.79 : -4.2;
-    box(b, wood, -0.2, 0, kz - 0.2, 0.2, 2.15, kz + 0.2);
-    box(b, wood, -0.72, 1.88, kz - 0.11, 0.72, 2.08, kz + 0.11);
+    box(b, wood, -0.2, 0, kz - 0.2, 0.2, cu ? 2.65 : 2.15, kz + 0.2);
+    box(b, wood, -0.72, cu ? 2.32 : 1.88, kz - 0.11, 0.72, cu ? 2.54 : 2.08, kz + 0.11);
     box(b, M("ep37kayuPenanda2", "#6e543a"), -0.48, 0, kz - 0.4, 0.48, 0.38, kz + 0.4);
     for (let i = 0; i < 4; i++) {
       const t = new THREE.TorusGeometry(0.32, 0.06, 7, 14);
@@ -525,10 +514,10 @@ export class World {
     b.add(quad(V(-1.7, 0.025, 10), V(1.7, 0.025, 10), V(0.9, 0.025, -18), V(-0.9, 0.025, -18), 2, 9),
       MT("ep37jalanTanah", sandTex()));
     // pantai + laut di latar kanan: pasir miring, air diagonal, perahu
-    b.add(quad(V(7, 0.06, 9), V(34, 0.06, 9), V(34, 0.06, -26), V(7, 0.06, -26), 6, 6),
+    b.add(quad(V(5.2, 0.06, 9), V(34, 0.06, 9), V(34, 0.06, -26), V(5.2, 0.06, -26), 6, 6),
       MT("ep37pasir", sandTex()));
-    b.add(quad(V(13.5, 0.1, 9), V(60, 0.1, 9), V(60, 0.1, -40), V(13.5, 0.1, -40), 8, 6),
-      MT("ep37lautM", waterTex()));
+    b.add(quad(V(10.5, 0.1, 9), V(60, 0.1, 9), V(60, 0.1, -40), V(10.5, 0.1, -40), 8, 6),
+      M("ep37lautPolos", "#3d9184"));
     const hull = M("ep37perahu", "#7a5a3a");
     box(b, hull, 11.5, 0.12, -3.4, 15.2, 0.55, -2.4);
     b.add(tri(V(15.2, 0.12, -3.4), V(15.2, 0.12, -2.4), V(16.3, 0.5, -2.9)), hull);
@@ -580,10 +569,6 @@ export class World {
         const nx = sx + Math.sin(i * 1.25 + sx) * 0.55, ny = sh - i * (sh / 5.4);
         this.limb(b, i % 2 ? sulur : sulur2, px, py, sz, nx, ny, sz + i * 0.12, 0.055);
         px = nx; py = ny;
-      }
-      for (let i = 0; i < 3; i++) {
-        const t = new THREE.TorusGeometry(0.34 - i * 0.05, 0.045, 6, 14);
-        b.add(t, sulur2, new THREE.Matrix4().makeRotationX(Math.PI / 2.4).setPosition(sx + 0.2, sh - 0.7 - i * 0.5, sz + 0.15));
       }
     }
     for (const [rx, rz, rs] of [[-2.8, 5.4, 0.5], [3.1, 5.7, 0.44], [-4.9, 3.4, 0.62], [5.4, 3.1, 0.55]] as const)
@@ -780,7 +765,7 @@ export class World {
   }
   /** pantai Aboru: pasir lereng, laut diagonal bervolume, perahu,
    *  kelapa, tali rotan masuk air, batu besar */
-  private buildPantai() {
+  private buildPantai(bersih: boolean) {
     const b = new Batch();
     // pasir foreground + lereng turun ke air (garis pantai melengkung)
     const sand = MT("ep37pasir", sandTex());
@@ -792,7 +777,7 @@ export class World {
       b.add(quad(V(x0, 0.04, 15), V(x1, 0.04, 15), V(x1, 0.04, s1 + 1.15), V(x0, 0.04, s0 + 1.15), 1.6, 4), sand);
       b.add(quad(V(x0, 0.04, s0 + 1.15), V(x1, 0.04, s1 + 1.15), V(x1, -0.22, s1 - 1.1), V(x0, -0.22, s0 - 1.1), 1.6, 1), sand);
       b.add(quad(V(x0, -0.1, s0 - 0.7), V(x1, -0.1, s1 - 0.7), V(x1, -0.1, -46), V(x0, -0.1, -46), 1.6, 5),
-        MT("ep37lautM", waterTex()));
+        M("ep37lautPolos", "#3d9184"));
     }
     // buih garis pantai + riak diagonal
     const buih = lam("ep37buih", () => ({ color: "#ffffff", transparent: true, opacity: 0.75 }));
@@ -808,8 +793,8 @@ export class World {
       b.add(g, arus, new THREE.Matrix4().makeRotationY(0.2 * Math.sin(i * 2.7)).setPosition(ax, -0.06, az));
     }
     // pulau/gunung seberang + hutan tepi pantai 3 lapis
-    this.ridge(b, -26, -58, 40, 9, "#5d7a58");
-    this.ridge(b, 24, -62, 44, 10.5, "#64805e");
+    this.ridge(b, -26, -58, 40, 7, "#4d7a62");
+    this.ridge(b, 24, -62, 44, 8, "#557f66");
     this.rumahNegeri(b, -8.8, 5.2, 0.9, "#e2d4ae", "#8a4a3a", -1);
     this.rumahNegeri(b, 9.6, 6.0, 0.85, "#b8c4a8", "#5d6a72", 1);
     this.kelapa(b, -4.9, 5.6, 1.2, 0.6);
@@ -825,13 +810,17 @@ export class World {
     b.add(tri(V(10.2, -0.02, -3.2), V(10.2, -0.02, -2.3), V(11.3, 0.34, -2.75)), hull);
     this.limb(b, M("ep37wood", "#6e4f36"), 8.4, 0.38, -2.75, 8.4, 2.4, -2.75, 0.055);
     // tali rotan dari pasir masuk ke laut + batu besar pengikat
-    this.taliRotan(b, 0.35, 0.42, 7.6, -20, 0.16);
-    this.rock(b, 1.35, 0.02, 3.1, 0.72);
+    // (bersih=true: rotan sudah tenggelam, tak sepotong pun tertinggal)
+    if (!bersih) {
+      this.taliRotan(b, 0.35, 0.42, 7.6, -20, 0.16);
+      this.rock(b, 0.95, 0.02, 3.55, 0.85);
+    }
     this.rock(b, -2.9, 0, 4.4, 0.42);
     this.rock(b, 3.2, 0, 4.7, 0.38);
     for (const [fx, fz] of [[-3.8, 6.8], [4.0, 7.0]] as const) this.bush(b, fx, 0, fz, 0.95);
     for (const [tx, tz] of [[-2.0, 5.8], [2.3, 6.0], [0.1, 7.2]] as const) this.tuft(b, tx, 0.04, tz, 0.9);
-    b.build(this.sets.pantai); this.clouds(this.sets.pantai);
+    b.build(bersih ? this.sets.pantaibersih : this.sets.pantai);
+    this.clouds(bersih ? this.sets.pantaibersih : this.sets.pantai);
   }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
