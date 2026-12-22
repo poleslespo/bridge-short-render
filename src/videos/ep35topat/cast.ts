@@ -510,8 +510,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L07 v4 TILT CU mata air: dua umat menjangkau kolam yang sama di
     // tengah, riak air pas kata "mata air" (u~0.3), dijaga bersama.
     const ciduk = ramp(u, 0.25, 0.5);
-    hindu(out, cam, 0, -1.55, 3.95, { mode: "stand", expr: "grin", prop: "jangkau", facing: 1, look: 1, tilt: 4 + ciduk * 6, headTilt: 6 + ciduk * 7, blink: lidAt(t, 210) }, 1.04);
-    sasak(out, cam, 0, 1.65, 3.95, { mode: "stand", expr: "grin", prop: "jangkau", facing: -1, look: -1, tilt: -4 - ciduk * 6, headTilt: 6 + ciduk * 7, blink: lidAt(t, 230) }, 1.04, true);
+    hindu(out, cam, 0, -1.95, 3.95, { mode: "stand", expr: "grin", prop: "jangkau", facing: 1, look: 1, tilt: 4 + ciduk * 6, headTilt: 6 + ciduk * 7, blink: lidAt(t, 210) }, 1.04);
+    sasak(out, cam, 0, 2.0, 3.95, { mode: "stand", expr: "grin", prop: "jangkau", facing: -1, look: -1, tilt: -4 - ciduk * 6, headTilt: 6 + ciduk * 7, blink: lidAt(t, 230) }, 1.04, true);
     if (ciduk > 0.15) riakFx(out, 0.1, 0.72, 2.6, t * 0.7);
     hindu(out, cam, 2, -2.7, 4.5, doa("grin", 212), 0.94);
     sasak(out, cam, 2, 2.85, 4.5, doa("grin", 232), 0.94);
@@ -555,16 +555,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     sasak(out, cam, 3, 1.75, 3.9, { mode: "stand", expr: "grin", prop: u < 0.42 ? ["anyam", t * 0.8] : "jangkau", facing: -1, look: -1, tilt: -4, headTilt: 9, blink: lidAt(t, 233) }, 1.0, true);
     if (u >= 0.42 && u < 0.74) berasFx(out, 0.15, 1.35, 4.15, t * 0.9);
     if (u >= 0.74) panciFx(out, 0.25, 0.85, 4.2, t * 0.8);
-    if (u < 0.42) ketupatFx(out, 0.35, 1.5, 4.15, 0.5, 0.1);
     keranjangFx(out, -2.9, 4.45, 0.85, 0.88);
   } else if (id === 13) {
     // L13 v4 TRACK: kerbau diarak bergerak, pengarak di sampingnya,
     // pemain gamelan DEPAN kiri-kanan terlihat memukul pas "gamelan".
-    const kx = -0.95 + ramp(u, 0, 0.95) * 1.85;
+    const kx = -0.65 + ramp(u, 0, 0.95) * 1.3;
     kerbauFx(out, kx, 0.98, 3.55, 2.05, t * 0.85);
-    sasak(out, cam, 0, kx - 2.15, 4.2, { mode: "stroll", phase: (t * 1.7) % 1, expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 230) }, 0.99);
-    hindu(out, cam, 1, -2.75, 4.65, { mode: "stand", expr: "grin", prop: ["tifa", t * 1.5], facing: 1, look: 1, tilt: 2, blink: lidAt(t, 211) }, 0.96);
-    sasak(out, cam, 1, 2.85, 4.65, { mode: "stand", expr: "grin", prop: ["tifa", t * 1.5 + 0.5], facing: -1, look: -1, tilt: -2, blink: lidAt(t, 231) }, 0.96, true);
+    sasak(out, cam, 0, kx - 1.95, 4.35, { mode: "stroll", phase: (t * 1.7) % 1, expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 230) }, 0.99);
+    hindu(out, cam, 1, -2.15, 4.7, { mode: "stand", expr: "grin", prop: ["tifa", t * 1.5], facing: 1, look: 1, tilt: 2, blink: lidAt(t, 211) }, 0.96);
+    sasak(out, cam, 1, 2.2, 4.7, { mode: "stand", expr: "grin", prop: ["tifa", t * 1.5 + 0.5], facing: -1, look: -1, tilt: -2, blink: lidAt(t, 231) }, 0.96, true);
   } else if (id === 14) {
     // L14 DIAM Pura Gaduh: berdoa sesaji, gamelan di belakang
     hindu(out, cam, 0, -0.9, 3.65, doa("neutral", 210), 1.03);
