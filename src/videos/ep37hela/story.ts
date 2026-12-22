@@ -36,7 +36,7 @@ export const ramp = (u: number, u0: number, du: number) => smooth((u - u0) / du)
 
 export type Light = "day" | "golden" | "night";
 export type SetName = "jalan" | "jalancu" | "negeri" | "gunung" | "teras"
-  | "interior" | "penonton" | "empat" | "salam" | "patita" | "pantai";
+  | "interior" | "penonton" | "empat" | "salam" | "patita" | "pantai" | "pantaibersih";
 export type ShotDef = { id: number; a: number; b: number; light: Light; set: SetName; tau: (t: number) => number };
 const LIGHTS_BEAT: Light[] = [
   "night", "golden", "day", "day", "day", "day", "day", "night",
@@ -76,8 +76,8 @@ const SETS_BEAT: SetName[] = [
   "jalancu",  //29 pikul rotan tak sentuh tanah
   "pantai",   //30 ikat batu besar
   "pantai",   //31 tali tenggelam ke dasar laut
-  "pantai",   //32 periksa tak sepotong tertinggal
-  "pantai",   //33 penutup lepas dendam, ikatan dijaga
+  "pantaibersih", //32 periksa tak sepotong tertinggal
+  "pantaibersih", //33 penutup lepas dendam, ikatan dijaga
 ];
 export const SHOTS: ShotDef[] = SETS_BEAT.map((set, i) => ({
   id: i + 1, a: 0, b: TOTAL,
@@ -103,26 +103,26 @@ const C = (pos: V3, look: V3, fov = 47, roll = 0): Shot => ({ pos, look, fov, ro
 const CAMS: Record<number, CamDef> = {
   1: [C([0, 1.9, 12.6], [0, 1.05, 2.2], 52), C([0, 1.55, 10.6], [0, 1.0, 2.6], 51)], // push gelar tali hero
   2: [C([0, 1.35, 8.6], [0, 0.95, 3.95], 47), C([0, 1.35, 8.6], [0, 0.95, 3.95], 47)], // diam ECU anyam
-  3: [C([0, 2.0, 12.2], [-0.7, 1.3, 1.5], 52), C([0, 2.0, 12.2], [0.7, 1.25, 1.8], 52)], // pan negeri
+  3: [C([0, 1.7, 10.6], [-0.6, 1.15, 2.6], 51), C([0, 1.7, 10.6], [0.6, 1.1, 2.8], 51)], // pan negeri
   4: [C([-1.5, 1.3, 9.6], [-0.7, 1.15, 3.8], 50), C([1.0, 1.55, 9.6], [0.6, 1.35, 3.8], 50)], // track naik gunung
   5: [C([0, 1.55, 8.8], [0, 1.25, 3.9], 48), C([0, 1.2, 8.8], [0.1, 0.8, 4.0], 48)], // tilt potong->pikul
   6: [C([-1.5, 1.3, 9.8], [-0.7, 1.0, 3.6], 50), C([1.0, 1.3, 9.8], [0.6, 1.0, 3.6], 50)], // track anyam
   7: [C([0, 1.5, 9.8], [0, 1.25, 3.6], 50), C([0, 1.5, 9.8], [0, 1.25, 3.6], 50)], // diam kayu penanda
   8: [C([-1.4, 1.6, 11.4], [-0.65, 1.0, 2.8], 51), C([1.0, 1.6, 11.4], [0.6, 1.0, 2.8], 51)], // track malam tali
   9: [C([0, 1.35, 9.0], [0, 1.05, 3.9], 48), C([0, 1.28, 8.2], [0.05, 1.02, 3.9], 48)], // push periksa ikatan
-  10: [C([0, 1.85, 12.4], [0, 1.05, 2.4], 52), C([0, 1.85, 12.4], [0, 1.05, 2.4], 52)], // diam dua kubu hero
+  10: [C([0, 1.55, 10.9], [0, 1.0, 2.8], 51), C([0, 1.55, 10.9], [0, 1.0, 2.8], 51)], // diam dua kubu hero
   11: [C([0, 1.4, 9.2], [0, 1.05, 3.85], 48), C([0, 1.32, 8.3], [0.05, 1.0, 3.85], 48)], // push tangan meraih
   12: [C([-1.5, 1.35, 10.0], [-0.7, 1.05, 3.6], 50), C([1.0, 1.35, 10.0], [0.6, 1.05, 3.6], 50)], // track tarik
   13: [C([0, 1.4, 9.0], [0, 1.08, 3.85], 48), C([0, 1.4, 9.0], [0, 1.08, 3.85], 48)], // diam kapata
-  14: [C([0, 1.55, 10.6], [-0.7, 1.1, 3.7], 50), C([0, 1.55, 10.6], [0.7, 1.1, 3.7], 50)], // pan tifa
+  14: [C([0, 1.45, 9.4], [-0.6, 1.05, 3.8], 49), C([0, 1.45, 9.4], [0.6, 1.05, 3.8], 49)], // pan tifa
   15: [C([0, 1.25, 10.2], [0, 0.95, 3.4], 50), C([0, 2.5, 11.2], [0, 1.7, 2.2], 51)], // tilt matahari
   16: [C([0, 1.5, 11.0], [0, 1.1, 3.2], 51), C([0, 3.1, 13.2], [0, 1.0, 2.2], 53)], // crane penonton
   17: [C([0, 1.4, 9.0], [0, 1.1, 3.85], 48), C([0, 1.32, 8.2], [0.05, 1.06, 3.85], 48)], // push piagam
   18: [C([0, 1.4, 9.2], [0, 1.1, 3.85], 48), C([0, 1.4, 9.2], [0, 1.1, 3.85], 48)], // diam salaman
   19: [C([0, 1.45, 9.6], [-0.1, 1.12, 3.8], 49), C([0, 1.36, 8.7], [0, 1.08, 3.8], 49)], // push tetua
-  20: [C([0, 2.1, 12.4], [-0.75, 1.15, 2.6], 52), C([0, 2.1, 12.4], [0.75, 1.15, 2.6], 52)], // pan empat
+  20: [C([0, 1.8, 10.8], [-0.65, 1.1, 3.0], 51), C([0, 1.8, 10.8], [0.65, 1.1, 3.0], 51)], // pan empat
   21: [C([-1.5, 1.4, 10.0], [-0.7, 1.12, 3.7], 50), C([1.0, 1.4, 10.0], [0.6, 1.12, 3.7], 50)], // track lambai
-  22: [C([0, 1.7, 11.6], [0, 1.3, 2.8], 51), C([0, 1.7, 11.6], [0, 1.3, 2.8], 51)], // diam salam
+  22: [C([0, 2.15, 13.6], [0, 1.65, 1.8], 52), C([0, 2.15, 13.6], [0, 1.65, 1.8], 52)], // diam salam
   23: [C([0, 1.35, 8.7], [0, 0.98, 3.95], 47), C([0, 1.28, 7.9], [0.05, 0.95, 3.95], 47)], // push ECU simpul
   24: [C([-1.5, 1.35, 10.0], [-0.7, 1.05, 3.6], 50), C([1.0, 1.35, 10.0], [0.6, 1.05, 3.6], 50)], // track tarik tertawa
   25: [C([0, 1.55, 10.4], [0, 1.08, 3.6], 50), C([0, 1.55, 10.4], [0, 1.08, 3.6], 50)], // diam berkumpul
