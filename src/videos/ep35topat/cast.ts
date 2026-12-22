@@ -255,12 +255,12 @@ const sparkle = (out: Stage, x: number, y: number, z: number, s: number, ph = 0)
 const drawKetupatShape = (p: Pen, cx: number, cy: number, s: number) => {
   // kantong ketupat bervolume: belah membulat, anyaman kotak selang-
   // seling terang/gelap, highlight kiri, ekor daun panjang menjuntai
-  p.stroke([[cx, cy - s * 0.92], [cx + s * 0.42, cy - s * 1.95]], s * 0.15, "#7a9a3a");
-  p.stroke([[cx, cy - s * 0.92], [cx - s * 0.46, cy - s * 1.8]], s * 0.15, "#8fae44");
-  p.stroke([[cx, cy - s * 0.92], [cx + s * 0.08, cy - s * 2.05]], s * 0.11, "#a8c254");
+  p.stroke([[cx, cy - s * 0.92], [cx + s * 0.42, cy - s * 1.55]], s * 0.15, "#7a9a3a");
+  p.stroke([[cx, cy - s * 0.92], [cx - s * 0.46, cy - s * 1.45]], s * 0.15, "#8fae44");
+  p.stroke([[cx, cy - s * 0.92], [cx + s * 0.08, cy - s * 1.62]], s * 0.11, "#a8c254");
   const pts: [number, number][] = [];
   for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2;
-    const rx = Math.sin(a) * s * 0.8, ry = -Math.cos(a) * s * (1 - 0.16 * Math.abs(Math.sin(a)));
+    const rx = Math.sin(a) * s * 0.92, ry = -Math.cos(a) * s * (0.88 - 0.3 * Math.abs(Math.sin(a)));
     pts.push([cx + rx, cy + ry]); }
   p.poly(pts, "#93b848", Math.max(3, s * 0.09));
   p.clip(pts, () => {
@@ -290,7 +290,7 @@ const ketupatScatter = (out: Stage, x: number, z: number, count: number, w = 3.0
     const rnd = (i: number, k: number) => { const v = Math.sin(i * 127.1 + seed * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
     for (let i = 0; i < n; i++) {
       const px = 44 + rnd(i, 1) * 592, py = 66 + rnd(i, 2) * 218;
-      drawKetupatShape(p, px, py, 17 + rnd(i, 3) * 8);
+      drawKetupatShape(p, px, py, 13 + rnd(i, 3) * 6);
     }
   }, x, y: 0.3, z, w, h: w * 0.47 });
 };
