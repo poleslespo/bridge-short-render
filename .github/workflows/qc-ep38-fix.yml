@@ -1,0 +1,55 @@
+# QC still Ep38Odong 33 beat x 2 momen (u~0.35 & u~0.75), klip 5 frame
+# skala 0.5 ambil frame terakhir (still tunggal kosong cold-start WebGL).
+# STARTS = placeholder 108f/baris, TOTAL 3564 (ganti saat timeline-ep37.json ada).
+name: QC still Ep38Odong fix subset
+
+on:
+  workflow_dispatch:
+
+jobs:
+  qc:
+    name: QC beat ${{ matrix.beat }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        beat: [3, 4, 5, 8, 10, 11, 13, 16, 19, 20, 21, 25, 26, 30]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render 2 momen beat ini
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TEMP: ${{ runner.temp }}/remotion-tmp
+          TMP: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p out qc
+          STARTS=(0 180 337 431 555 708 817 946 1036 1187 1338 1428 1525 1650 1753 1843 1954 2040 2151 2288 2401 2469 2579 2665 2786 2902 2996 3093 3194 3313 3450 3535 3645)
+          ENDS=(180 337 431 555 708 817 946 1036 1187 1338 1428 1525 1650 1753 1843 1954 2040 2151 2288 2401 2469 2579 2665 2786 2902 2996 3093 3194 3313 3450 3535 3645 3762)
+          START=${STARTS[$(( ${{ matrix.beat }} - 1 ))]}
+          DUR=$(( ${ENDS[$(( ${{ matrix.beat }} - 1 ))]} - START ))
+          A1=$(( START + DUR * 35 / 100 )); A0=$(( A1 - 4 ))
+          B1=$(( START + DUR * 75 / 100 )); B0=$(( B1 - 4 ))
+          npx remotion render src/ep38-index.ts Ep38Odong out/a.mp4 \
+            --codec h264 --crf 18 --scale=0.5 \
+            --frames=$A0-$A1 --concurrency=1 --gl=swangle --timeout=300000
+          npx remotion render src/ep38-index.ts Ep38Odong out/b.mp4 \
+            --codec h264 --crf 18 --scale=0.5 \
+            --frames=$B0-$B1 --concurrency=1 --gl=swangle --timeout=300000
+          BB=$(printf "%02d" ${{ matrix.beat }})
+          ffmpeg -y -v error -i out/a.mp4 -vf "select='eq(n\,4)'" -vframes 1 qc/beat${BB}a.png
+          ffmpeg -y -v error -i out/b.mp4 -vf "select='eq(n\,4)'" -vframes 1 qc/beat${BB}b.png
+          ls -la qc/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qc-beat-${{ matrix.beat }}
+          path: qc/*.png
+          retention-days: 7
