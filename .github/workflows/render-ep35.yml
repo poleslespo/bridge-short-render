@@ -1,4 +1,4 @@
-# Render FULL Ep35Topat 25 beat, 2820 frame (94,0 dtk @30fps, timing final Autonoe), 20 chunk x 141
+# Render FULL Ep35Topat 25 beat, 2835 frame (94,5 dtk @30fps, timing final Autonoe), 20 chunk x 142
 # frame paralel 1080x1920. Wajib --gl=swangle (runner tanpa GPU).
 # Root.tsx lokal TIDAK ikut; entry src/ep35-index.ts.
 # Kalau timing.ts berubah (total frame), sesuaikan chunk di sini.
@@ -27,9 +27,9 @@ jobs:
       - name: Hitung range frame chunk ini
         id: range
         run: |
-          START=$(( ${{ matrix.chunk }} * 141 ))
-          END=$(( START + 140 ))
-          if [ "$END" -gt 2819 ]; then END=2819; fi
+          START=$(( ${{ matrix.chunk }} * 142 ))
+          END=$(( START + 141 ))
+          if [ "$END" -gt 2834 ]; then END=2834; fi
           echo "start=$START" >> "$GITHUB_OUTPUT"
           echo "end=$END" >> "$GITHUB_OUTPUT"
           echo "Chunk ${{ matrix.chunk }}: frame $START-$END"
@@ -83,8 +83,8 @@ jobs:
             -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt \
             -of default=noprint_wrappers=1 visual-ep35-paku-raw.mp4
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 visual-ep35-paku-raw.mp4)
-          echo "Durasi final: $DUR detik (target 94,0 detik = 2820 frame / 30 fps)"
-          awk -v d="$DUR" 'BEGIN { if (d < 93.4 || d > 94.6) { print "DURASI SALAH: " d " detik"; exit 1 } }'
+          echo "Durasi final: $DUR detik (target 94,5 detik = 2835 frame / 30 fps)"
+          awk -v d="$DUR" 'BEGIN { if (d < 93.9 || d > 95.1) { print "DURASI SALAH: " d " detik"; exit 1 } }'
       - uses: actions/upload-artifact@v4
         with:
           name: final-video
