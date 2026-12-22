@@ -1,6 +1,6 @@
 # QC still Ep37Hela 33 beat x 2 momen (u~0.35 & u~0.75), klip 5 frame
 # skala 0.5 ambil frame terakhir (still tunggal kosong cold-start WebGL).
-# STARTS = placeholder 108f/baris, TOTAL 3564 (ganti saat timeline-ep37.json ada).
+# STARTS = timeline-ep37.json final, TOTAL 3660 frame (122,0 dtk).
 name: QC still Ep37Hela (33 beat)
 
 on:
@@ -32,8 +32,8 @@ jobs:
           TMP: ${{ runner.temp }}/remotion-tmp
         run: |
           mkdir -p out qc
-          STARTS=(0 108 216 324 432 540 648 756 864 972 1080 1188 1296 1404 1512 1620 1728 1836 1944 2052 2160 2268 2376 2484 2592 2700 2808 2916 3024 3132 3240 3348 3456)
-          ENDS=(108 216 324 432 540 648 756 864 972 1080 1188 1296 1404 1512 1620 1728 1836 1944 2052 2160 2268 2376 2484 2592 2700 2808 2916 3024 3132 3240 3348 3456 3564)
+          STARTS=(0 130 274 416 541 665 793 901 1028 1142 1251 1354 1458 1568 1682 1788 1895 1991 2092 2212 2315 2431 2545 2645 2771 2879 2980 3083 3178 3264 3365 3448 3538)
+          ENDS=(130 274 416 541 665 793 901 1028 1142 1251 1354 1458 1568 1682 1788 1895 1991 2092 2212 2315 2431 2545 2645 2771 2879 2980 3083 3178 3264 3365 3448 3538 3660)
           START=${STARTS[$(( ${{ matrix.beat }} - 1 ))]}
           DUR=$(( ${ENDS[$(( ${{ matrix.beat }} - 1 ))]} - START ))
           A1=$(( START + DUR * 35 / 100 )); A0=$(( A1 - 4 ))
