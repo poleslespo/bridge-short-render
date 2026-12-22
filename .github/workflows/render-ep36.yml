@@ -1,8 +1,8 @@
-# Render FULL Ep36Lubuk 33 beat, 3585 frame (119,5 dtk @30fps, timing final Puck), 20 chunk x 180
+# Render FULL Ep36Lubuk 33 beat, 3792 frame (126,4 dtk @30fps, timing v2 take G Puck), 20 chunk x 190
 # frame paralel 1080x1920. Wajib --gl=swangle (runner tanpa GPU).
 # Root.tsx lokal TIDAK ikut; entry src/ep36-index.ts.
 # Kalau timing.ts berubah (total frame), sesuaikan chunk di sini.
-name: Render Ep36Lubuk full (20 paralel)
+name: Render Ep36Lubuk v2 full (20 paralel)
 
 on:
   workflow_dispatch:
@@ -27,9 +27,9 @@ jobs:
       - name: Hitung range frame chunk ini
         id: range
         run: |
-          START=$(( ${{ matrix.chunk }} * 180 ))
-          END=$(( START + 179 ))
-          if [ "$END" -gt 3584 ]; then END=3584; fi
+          START=$(( ${{ matrix.chunk }} * 190 ))
+          END=$(( START + 189 ))
+          if [ "$END" -gt 3791 ]; then END=3791; fi
           echo "start=$START" >> "$GITHUB_OUTPUT"
           echo "end=$END" >> "$GITHUB_OUTPUT"
           echo "Chunk ${{ matrix.chunk }}: frame $START-$END"
@@ -72,21 +72,21 @@ jobs:
           for i in $(seq 0 19); do
             echo "file '$PWD/parts/part-$i/part-$i.mp4'" >> concat.txt
           done
-          if ! ffmpeg -y -f concat -safe 0 -i concat.txt -c copy visual-ep36-lubuk-raw.mp4; then
+          if ! ffmpeg -y -f concat -safe 0 -i concat.txt -c copy visual-ep36-v2-raw.mp4; then
             ffmpeg -y -f concat -safe 0 -i concat.txt \
-              -c:v libx264 -crf 16 -pix_fmt yuv420p visual-ep36-lubuk-raw.mp4
+              -c:v libx264 -crf 16 -pix_fmt yuv420p visual-ep36-v2-raw.mp4
           fi
       - name: Verifikasi video final
         run: |
           ffprobe -v error \
             -show_entries format=duration \
             -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt \
-            -of default=noprint_wrappers=1 visual-ep36-lubuk-raw.mp4
-          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 visual-ep36-lubuk-raw.mp4)
-          echo "Durasi final: $DUR detik (target 119,5 detik = 3585 frame / 30 fps)"
-          awk -v d="$DUR" 'BEGIN { if (d < 118.9 || d > 120.1) { print "DURASI SALAH: " d " detik"; exit 1 } }'
+            -of default=noprint_wrappers=1 visual-ep36-v2-raw.mp4
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 visual-ep36-v2-raw.mp4)
+          echo "Durasi final: $DUR detik (target 126,4 detik = 3792 frame / 30 fps)"
+          awk -v d="$DUR" 'BEGIN { if (d < 125.8 || d > 127.0) { print "DURASI SALAH: " d " detik"; exit 1 } }'
       - uses: actions/upload-artifact@v4
         with:
           name: final-video
-          path: visual-ep36-lubuk-raw.mp4
+          path: visual-ep36-v2-raw.mp4
           retention-days: 7
