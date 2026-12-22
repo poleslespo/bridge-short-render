@@ -320,10 +320,12 @@ export class World {
   private buildKompleks() {
     const b = new Batch();
     this.ground(b);
-    this.meru(b, -7.2, -5.0, 1.25); this.candiBentar(b, -3.9, -4.6, 0.9);
-    this.bale(b, -8.6, -1.2, 4.4, 3.0);
-    this.bale(b, 7.0, -4.9, 6.0, 3.8, "#e2d4b8");
-    this.kolam(b, 3.4, -1.4, 1.7);
+    // v4 sinkron L03/L04/L24: dua tempat ibadah HARUS sama-sama utuh di
+    // frame vertikal — Pura Gaduh (meru+candi bentar) kiri, Kemaliq
+    // (bale ijuk) kanan, kolam mata air di tengah depan.
+    this.meru(b, -3.6, -5.2, 1.18); this.candiBentar(b, -1.55, -4.7, 0.78);
+    this.bale(b, 3.7, -5.1, 4.6, 3.2, "#e2d4b8");
+    this.kolam(b, 0.15, -1.15, 1.35);
     this.tembok(b, -14, -5.2, -2.9); this.tembok(b, 5.8, 14, -2.9);
     this.penjor(b, -5.9, -0.5, 1); this.penjor(b, 6.1, -0.7, -1);
     this.tree(b, -12, -0.8, 1.35); this.tree(b, 12.4, -0.6, 1.3); this.tree(b, 0.2, -10.5, 1.5);
@@ -366,20 +368,21 @@ export class World {
   private buildFlashback() {
     const b = new Batch();
     this.ground(b, "#8a9a58");
-    // pura setengah jadi: alas bata, meru belum beratap penuh, perancah bambu
-    box(b, MT("ep35brick4", plasterTex("ep35brickP4", "#9a5240")), -6.6, 0, -5.6, -3.6, 1.1, -3.2);
-    box(b, M("ep35wood", "#6e4f36"), -6.0, 1.1, -5.1, -4.2, 2.5, -3.7);
-    this.atapIjuk(b, -5.1, 2.5, -4.4, 2.9, 2.4, 0.9);
+    // pura setengah jadi DEKAT tengah-kiri (v4 L08 pembangunan terbaca):
+    // alas bata, meru belum beratap penuh, perancah bambu mengelilingi
+    box(b, MT("ep35brick4", plasterTex("ep35brickP4", "#9a5240")), -4.3, 0, -5.4, -1.5, 1.1, -3.1);
+    box(b, M("ep35wood", "#6e4f36"), -3.75, 1.1, -4.95, -2.05, 2.5, -3.55);
+    this.atapIjuk(b, -2.9, 2.5, -4.25, 2.9, 2.4, 0.9);
     const bamboo = M("ep35bamboo", "#c9b86a");
-    for (const px of [-6.9, -3.3]) for (const pz of [-5.9, -2.9])
+    for (const px of [-4.55, -1.25]) for (const pz of [-5.65, -2.8])
       box(b, bamboo, px - 0.06, 0, pz - 0.06, px + 0.06, 4.3, pz + 0.06);
     for (const py of [1.5, 2.9, 4.2]) {
-      box(b, bamboo, -6.95, py, -5.95, -3.25, py + 0.1, -5.85);
-      box(b, bamboo, -6.95, py, -2.95, -3.25, py + 0.1, -2.85);
+      box(b, bamboo, -4.6, py, -5.7, -1.2, py + 0.1, -5.6);
+      box(b, bamboo, -4.6, py, -2.85, -1.2, py + 0.1, -2.75);
     }
     // tumpukan bata + pasir + gerobak
     for (let i = 0; i < 18; i++) {
-      const bx = -2.4 + (i % 6) * 0.52, by = Math.floor(i / 6) * 0.3;
+      const bx = -0.7 + (i % 6) * 0.52, by = Math.floor(i / 6) * 0.3;
       box(b, M("ep35brickS", "#b06a50"), bx, by, -3.4 + (i % 2) * 0.3, bx + 0.46, by + 0.27, -3.08 + (i % 2) * 0.3);
     }
     const sand = new THREE.ConeGeometry(1.15, 0.85, 16);
@@ -475,7 +478,15 @@ export class World {
     b.add(quad(V(-14, 0.0, 8.5), V(14, 0.0, 8.5), V(14, 0.0, -6), V(-14, 0.0, -6), 10, 5),
       lam("ep35kebunTanah", () => ({ map: leafTex(), color: "#9ab86a" })));
     // pohon besar tengah (tempat gantung ketupat) + rumah kecil + pagar bambu
-    this.tree(b, 2.7, -2.4, 1.8);
+    this.tree(b, 2.2, -2.2, 1.7);
+    // dahan mendatar jelas ke kiri dari batang (v4 L23: ketupat tergantung
+    // di dahan ini pakai tali, bukan melayang)
+    const branchM = M("ep35trunk", "#6e4f36");
+    for (let i = 0; i < 6; i++) {
+      const bx = 2.2 - i * 0.42, by = 3.55 - i * 0.09;
+      const g = new THREE.CylinderGeometry(0.055, 0.075, 0.52, 7);
+      b.add(g, branchM, new THREE.Matrix4().makeRotationZ(Math.PI / 2 - 0.21).setPosition(bx, by, -2.2));
+    }
     this.bale(b, -7.4, -5.2, 5.0, 3.2, "#e8dcc2");
     const bamboo = M("ep35bamboo", "#b8a85e");
     for (let x = -11; x <= 11; x += 0.85) box(b, bamboo, x - 0.045, 0, 7.1, x + 0.045, 0.82, 7.22);
