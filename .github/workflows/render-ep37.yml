@@ -1,8 +1,8 @@
-# Render FULL Ep37Hela 33 beat, 3564 frame PLACEHOLDER (118,8 dtk @30fps, 108f/baris), 20 chunk x 179
+# Render FULL Ep37Hela 33 beat, 3660 frame FINAL (122,0 dtk @30fps, timeline-ep37.json), 20 chunk x 183
 # frame paralel 1080x1920. Wajib --gl=swangle (runner tanpa GPU).
 # Root.tsx lokal TIDAK ikut; entry src/ep37-index.ts.
 # Kalau timing.ts berubah (total frame), sesuaikan chunk di sini.
-name: Render Ep37Hela full placeholder (20 paralel)
+name: Render Ep37Hela full (20 paralel)
 
 on:
   workflow_dispatch:
@@ -27,9 +27,9 @@ jobs:
       - name: Hitung range frame chunk ini
         id: range
         run: |
-          START=$(( ${{ matrix.chunk }} * 179 ))
-          END=$(( START + 178 ))
-          if [ "$END" -gt 3563 ]; then END=3563; fi
+          START=$(( ${{ matrix.chunk }} * 183 ))
+          END=$(( START + 182 ))
+          if [ "$END" -gt 3659 ]; then END=3659; fi
           echo "start=$START" >> "$GITHUB_OUTPUT"
           echo "end=$END" >> "$GITHUB_OUTPUT"
           echo "Chunk ${{ matrix.chunk }}: frame $START-$END"
@@ -83,8 +83,8 @@ jobs:
             -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt \
             -of default=noprint_wrappers=1 visual-ep37-hela-raw.mp4
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 visual-ep37-hela-raw.mp4)
-          echo "Durasi final: $DUR detik (target 118,8 detik = 3564 frame / 30 fps)"
-          awk -v d="$DUR" 'BEGIN { if (d < 118.2 || d > 119.4) { print "DURASI SALAH: " d " detik"; exit 1 } }'
+          echo "Durasi final: $DUR detik (target 122,0 detik = 3660 frame / 30 fps)"
+          awk -v d="$DUR" 'BEGIN { if (d < 121.4 || d > 122.6) { print "DURASI SALAH: " d " detik"; exit 1 } }'
       - uses: actions/upload-artifact@v4
         with:
           name: final-video
