@@ -1270,10 +1270,10 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (Array.isArray(prop) && prop[0] === "tarik") {
       if (hx > tcx + 20 * u) { // tali rotan tebal beranyam lewat dua genggaman, memanjang ke kanan kartu
         const y0 = hy + 6 * u;
-        p.band([[tcx + 18 * u, y0 + 26 * u], [hx + 86 * u, y0 - 8 * u]], "#a87c4a", 17 * u, 2.6 * u, "round");
-        for (let i = 0; i < 7; i++) {
-          const tx = tcx + (30 + i * 17) * u, ty = y0 + 22 * u - i * 4.6 * u;
-          p.stroke([[tx, ty - 9 * u], [tx + 11 * u, ty + 9 * u]], 4.5 * u, i % 2 ? "#7d5a34" : "#c9a86a");
+        p.band([[tcx + 18 * u, y0 + 26 * u], [hx + 86 * u, y0 - 8 * u]], "#8a6a44", 21 * u, 2.6 * u, "round");
+        for (let i = 0; i < 5; i++) {
+          const tx = tcx + (34 + i * 24) * u, ty = y0 + 20 * u - i * 6.5 * u;
+          p.stroke([[tx, ty - 11 * u], [tx + 14 * u, ty + 11 * u]], 6 * u, i % 2 ? "#6e543a" : "#b08a58");
         }
         p.dot(tcx + 1.28 * T.a + 12 * u - clamp(prop[1], 0, 1) * 10 * u, chin + 0.98 * HH, 7 * u);
         p.dot(hx, hy, 7 * u);
