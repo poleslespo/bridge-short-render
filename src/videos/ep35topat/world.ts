@@ -255,10 +255,10 @@ export class World {
     const janur2 = lam("ep35janur2", () => ({ color: "#cdb85a", side: THREE.DoubleSide }));
     for (let i = 0; i < 14; i++) {
       const t = 0.34 + i * 0.047, jx = x + sgn * Math.sin(t * 1.5) * 1.7, jy = t * 6.5;
-      const droop = 0.9 + (i % 4) * 0.22, sway = sgn * (0.34 + (i % 3) * 0.1);
+      const droop = 0.5 + (i % 4) * 0.12, sway = sgn * (0.2 + (i % 3) * 0.07);
       const mx = jx + sway * 0.7, my = jy - droop * 0.45, tx = jx + sway, ty = jy - droop;
-      b.add(tri(V(jx - 0.035, jy, z), V(jx + 0.035, jy, z), V(mx, my, z)), i % 2 ? janur : janur2);
-      b.add(tri(V(jx - 0.035, jy, z), V(mx, my, z), V(tx, ty, z)), i % 2 ? janur2 : janur);
+      b.add(tri(V(jx - 0.06, jy, z), V(jx + 0.06, jy, z), V(mx, my, z)), i % 2 ? janur : janur2);
+      b.add(tri(V(jx - 0.06, jy, z), V(mx, my, z), V(tx, ty, z)), i % 2 ? janur2 : janur);
     }
     // sampian + kelapa tergantung di ujung lengkung
     const ex = x + sgn * Math.sin(1.5) * 1.7, ey = 6.48;
