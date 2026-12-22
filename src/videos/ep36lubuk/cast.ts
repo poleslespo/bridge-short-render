@@ -741,7 +741,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 13) {
     // mencebur + jala dilempar membuka di atas air, cipratan kaki
     const lempar = ramp(u, 0.88, 0.12);
-    const cebur = ramp(u, 0.45, 0.4);
+    const cebur = ramp(u, 0.5, 0.35);
     warga(out, cam, 0, -0.55 + cebur * 0.35, 3.85,
       stand("laugh", lempar > 0.85 ? "jangkau" : ["jala", 0.3 + lempar * 0.7], 310, 1, 4, 2), 1.04, false, -0.3 * cebur);
     pemuda(out, cam, 0.62, 3.95, stand("laugh", ["jala", 0.35 + ramp(u, 0.55, 0.3) * 0.6], 340, -1, -4, 2), 1.02, true, -0.3 * cebur);
@@ -759,7 +759,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const tarik = ramp(u, 0.4, 0.55);
     warga(out, cam, 1, -0.64, 3.85, stand("grin", "jangkau", 311, 1, -6 - tarik * 5, 6), 1.1, false, -0.26);
     pemuda(out, cam, 0.66, 3.95, stand("laugh", "jangkau", 340, -1, 6 + tarik * 5, 6), 1.08, true, -0.26);
-    jalaTarikFx(out, 0.0, 0.98 - tarik * 0.08, 4.4, t * 1.15, 1.85);
+    jalaTarikFx(out, -0.12, 0.9 - tarik * 0.08, 4.45, t * 1.15, 1.8);
     splashFx(out, 0.0, 0.55, 4.55, 1.35, t * 1.9);
     splashFx(out, -0.62, 0.42, 4.2, 0.85, t * 1.7 + 0.3);
     splashFx(out, 0.68, 0.42, 4.25, 0.85, t * 1.7 + 0.7);
@@ -803,7 +803,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     pemuda(out, cam, 0.78, 4.35, stand("laugh", "pegang", 340, -1, -2, 5), 0.97, true);
     const cols = ["#2e7a8a", "#c98a2e", "#2e7a5a"];
     for (let i = 0; i < 3; i++) {
-      const fill = Math.max(0, Math.min(1, bagi * 3 - i * 0.72));
+      const fill = Math.max(0, Math.min(1, bagi * 3 - i * 0.95));
       wadahFx(out, -0.62 + i * 0.62, 0.52, 4.55, 0.15 + fill * 0.8, cols[i], 0.72);
     }
     if (bagi < 0.97) {
@@ -827,10 +827,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     guru(out, cam, -0.62, 3.9, stand("grin", "buku", 342, 1, 2, 6), 1.05);
     anak(out, cam, 0, 0.18, 4.15, { mode: "sit", expr: "grin", prop: "buku", facing: -1, look: -1, tilt: -2, headTilt: 8, blink: lidAt(t, 350) }, 0.98, true);
     anak(out, cam, 1, 0.78, 4.3, { mode: "sit", expr: "laugh", prop: "buku", facing: -1, look: -1, tilt: -2, headTilt: 8, blink: lidAt(t, 351) }, 0.95, true);
-    anak(out, cam, 2, -0.88, 4.45, { mode: "sit", expr: "grin", prop: "buku", facing: 1, look: 1, tilt: 2, headTilt: 8, blink: lidAt(t, 352) }, 0.93);
+    anak(out, cam, 2, -0.78, 4.45, { mode: "sit", expr: "grin", prop: "buku", facing: 1, look: 1, tilt: 2, headTilt: 8, blink: lidAt(t, 352) }, 0.93);
     bukuLesehanFx(out, 0.18, 0.4, 4.62, 0.6);
     bukuLesehanFx(out, 0.78, 0.4, 4.78, 0.57);
-    bukuLesehanFx(out, -0.88, 0.4, 4.92, 0.55);
+    bukuLesehanFx(out, -0.78, 0.4, 4.92, 0.55);
   } else if (id === 23) {
     // ECU jari anak menunjuk baris buku, guru mengangguk
     const tunjuk = ramp(u, 0.2, 0.5);
@@ -856,9 +856,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L28 gotong royong: fase MASJID dulu (cat tumbuh di dinding
     // masjid kiri @memperbaiki/masjid), warga berjalan menyeberang,
     // lalu fase MADRASAH (cat tumbuh di dinding madrasah kanan).
-    const catMasjid = ramp(u, 0.3, 0.3);
-    const catMadrasah = ramp(u, 0.72, 0.26);
-    const pindah = ramp(u, 0.58, 0.2);
+    const catMasjid = ramp(u, 0.36, 0.24);
+    const catMadrasah = ramp(u, 0.69, 0.26);
+    const pindah = ramp(u, 0.6, 0.12);
     if (catMasjid > 0.02) catFx(out, -1.42, 1.55, -3.05, catMasjid, 2.3);
     if (catMadrasah > 0.02) catFx(out, 1.42, 1.5, -3.05, catMadrasah, 2.3);
     const wx = -0.72 + pindah * 1.44;
@@ -957,12 +957,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L17 bapak pulang senja jala kosong, menoleh ke sungai
     const jalan = ramp(u, 0.05, 0.88);
     warga(out, cam, 0, 0.75 - jalan * 1.45, 3.9, stroll(u > 0.65 ? "neutral" : "relief", ["jala", 0.16], 310, -1), 1.04, true);
-    pemuda(out, cam, 0.85, 4.5, stand("neutral", "pegang", 340, -1, -2, 3), 0.93, true);
+    pemuda(out, cam, 0.62, 4.5, stand("neutral", "pegang", 340, -1, -2, 3), 0.95, true);
     ikanFx(out, -0.65 + u * 1.2, 0.38, 2.45, 1.3, t * 0.55, false, "belido");
     riakFx(out, 0.05, 0.15, 2.75, t * 0.65, 1.6);
   } else if (id === 40) {
     // L21 perantau berdatangan, warga menyiapkan jala (jala naik @menyiapkan)
-    const siap = ramp(u, 0.5, 0.45);
+    const siap = ramp(u, 0.57, 0.38);
     const datang = ramp(u, 0.05, 0.7);
     perantau(out, cam, -0.95 + datang * 0.75, 4.0, stroll("laugh", "koperansel", 343, 1), 1.02);
     warga(out, cam, 0, 0.35, 3.9, stand("grin", ["jala", 0.25 + siap * 0.65], 310, -1, -3), 1.05, true);
@@ -970,7 +970,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (siap > 0.55) jalaTerbangFx(out, 0.5, 1.16, 4.95, (siap - 0.55) * 1.4, 1.2);
   } else if (id === 41) {
     // L23 jala dilempar membuka, ikan melompat, air muncrat
-    const lempar = ramp(u, 0.02, 0.4);
+    const lempar = ramp(u, 0.03, 0.3);
     warga(out, cam, 0, -0.58, 3.85, stand("laugh", lempar > 0.8 ? "jangkau" : ["jala", 0.35 + lempar * 0.65], 310, 1, 4, 2), 1.08, false, -0.26);
     pemuda(out, cam, 0.62, 3.95, stand("laugh", "jangkau", 340, -1, -4, 2), 1.04, true, -0.26);
     if (lempar > 0.35) {
@@ -978,14 +978,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       jalaTerbangFx(out, -0.48 + k * 0.22, 1.52 - k * 0.84, 4.5 + k * 0.6, k, 1.55);
       if (k > 0.82) splashFx(out, -0.26, 0.5, 5.15, 1.2, (k - 0.82) * 4);
     }
-    ikanLompat(out, 0.55, -0.15, 0.42, 3.1, Math.max(0, Math.min(1, (u - 0.38) / 0.5)), 1.65, "semah");
+    ikanLompat(out, 0.55, -0.15, 0.42, 3.1, Math.max(0, Math.min(1, (u - 0.3) / 0.64)), 1.65, "semah");
     splashFx(out, -0.35, 0.5, 4.3, 1.25, t * 1.8);
     splashFx(out, 0.55, 0.48, 4.25, 1.05, t * 1.8 + 0.5);
   } else if (id === 42) {
     // L26 hasil dikumpulkan (keranjang) dan ditimbang (jarum naik @0.57)
     const naik = ramp(u, 0.52, 0.42);
     timbangFx(out, 0.05, 1.28, 3.75, naik * 0.86, 1.42);
-    keranjangIkanFx(out, -0.68, 0.5, 4.35, 0.92, 0.95, t * 1.2);
+    keranjangIkanFx(out, -0.6, 0.5, 4.35, 0.92, 0.92, t * 1.2);
     panitia(out, cam, -0.55, 4.2, stand("grin", "jangkau", 341, 1, 4, 7), 1.02);
     warga(out, cam, 0, 0.68, 4.2, stand(naik > 0.7 ? "laugh" : "grin", "pegang", 310, -1, -3, 5), 1.01, true);
   }
