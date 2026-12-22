@@ -231,7 +231,7 @@ const ANAK: Outfit[] = [
 ];
 type Who2 = { i: number; o: Outfit; okey: string };
 const addPerson = (out: Stage, cam: CamInfo, who: Who2, x0: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false) => {
-  const x = Math.max(-1.02, Math.min(1.02, x0 * 0.44)); // v3 zona aman: badan utuh di frame (setengah lebar frame +-1,55m, badan +-0,34m)
+  const x = Math.max(-0.97, Math.min(0.97, x0 * 0.44)); // v3 zona aman: badan utuh di frame (setengah lebar frame +-1,55m, badan +-0,34m)
   out.places.push({ ...person(cam, who, x, y, z, { side: false, mirror: false }, fo, {}, scale), mirror });
   blob(out, x, y, z, scale);
 };
@@ -489,7 +489,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L11 DIAM CU dapur pagi: ibu-ibu menganyam ketupat daun kelapa
     hindu(out, cam, 2, -0.35, 3.95, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.85], facing: 1, look: 1, tilt: 4, headTilt: 10, blink: lidAt(t, 212) }, 1.05);
     sasak(out, cam, 2, 1.05, 4.2, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.85 + 0.4], facing: -1, look: -1, tilt: -4, headTilt: 10, blink: lidAt(t, 232) }, 0.99, true);
-    daunFx(out, -2.15, 4.15, 0.95);
+    daunFx(out, -1.7, 4.15, 0.95);
     keranjangFx(out, 2.5, 4.35, 0.35 + u * 0.45, 0.88);
     ketupatScatter(out, -1.15, 4.6, 6 + u * 10, 2.2, 11);
   } else if (id === 12) {
@@ -497,7 +497,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     hindu(out, cam, 3, -0.85, 3.65, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 3, headTilt: 7, blink: lidAt(t, 213) }, 1.06);
     sasak(out, cam, 3, 0.55, 3.95, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.8], facing: -1, look: -1, tilt: -4, headTilt: 10, blink: lidAt(t, 233) }, 0.98, true);
     uapFx(out, 2.4, 2.0, 3.3, t * 0.55); // x dikompres fx -> 1,15 di atas panci, utuh
-    keranjangFx(out, -2.35, 4.35, 0.85, 0.9);
+    keranjangFx(out, -1.85, 4.35, 0.85, 0.9);
     ketupatFx(out, 1.65, 0.68, 4.45, 0.46, 0.25);
     ketupatFx(out, 2.25, 0.62, 4.55, 0.42, -0.2);
   } else if (id === 13) {
@@ -624,7 +624,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   for (const fx of out.fx) {
     if (fx.key.startsWith("blob|")) continue;
     if (fx.key.startsWith("kscat")) { fx.x *= 0.5; fx.w = Math.min(fx.w, 2.2); fx.h = fx.w * 0.47; continue; }
-    fx.x = Math.max(-0.98, Math.min(0.98, fx.x * 0.48));
+    fx.x = Math.max(-0.88, Math.min(0.88, fx.x * 0.48));
   }
   return out;
 };
