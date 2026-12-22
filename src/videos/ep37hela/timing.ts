@@ -1,9 +1,8 @@
-// Ep.37 Hela Rotan Aboru — TIMING PLACEHOLDER (33 baris lines.json,
-// ~3,6 dtk/baris). Ganti BEAT_START/TOTAL dari timeline-ep37.json
-// begitu child audio selesai; VISUAL_ID identitas (beat = baris).
+// Ep.37 Hela Rotan Aboru — TIMING FINAL timeline-ep37.json
+// (Autonoe take B v2, 122,0 dtk, 3660 frame). VISUAL_ID identitas.
 export const FPS = 30;
-export const TOTAL = 3564;
-export const BEAT_START: number[] = Array.from({ length: 33 }, (_, i) => i * 108);
+export const TOTAL = 3660;
+export const BEAT_START: number[] = [0, 130, 274, 416, 541, 665, 793, 901, 1028, 1142, 1251, 1354, 1458, 1568, 1682, 1788, 1895, 1991, 2092, 2212, 2315, 2431, 2545, 2645, 2771, 2879, 2980, 3083, 3178, 3264, 3365, 3448, 3538];
 export const VISUAL_ID: number[] = Array.from({ length: 33 }, (_, i) => i + 1);
 export const LINES: string[] = [
   "Malam tahun baru, kampung ini menyiapkan tali tiga ratus meter.",
