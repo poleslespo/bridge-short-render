@@ -231,7 +231,7 @@ const ANAK: Outfit[] = [
 ];
 type Who2 = { i: number; o: Outfit; okey: string };
 const addPerson = (out: Stage, cam: CamInfo, who: Who2, x0: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false) => {
-  const x = Math.max(-2.02, Math.min(2.02, x0 * 0.60)); // v2 kompres+clamp: nol tokoh kepotong tepi
+  const x = Math.max(-1.85, Math.min(1.85, x0 * 0.58)); // v2 kompres+clamp: nol tokoh kepotong tepi
   out.places.push({ ...person(cam, who, x, y, z, { side: false, mirror: false }, fo, {}, scale), mirror });
   blob(out, x, y, z, scale);
 };
