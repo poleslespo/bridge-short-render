@@ -562,7 +562,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const kx = -0.65 + ramp(u, 0, 0.95) * 1.3;
     kerbauFx(out, kx, 0.98, 3.55, 2.05, t * 0.85);
     sasak(out, cam, 0, kx - 1.95, 4.35, { mode: "stroll", phase: (t * 1.7) % 1, expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 230) }, 0.99);
-    hindu(out, cam, 1, -2.15, 4.7, { mode: "stand", expr: "grin", prop: ["tifa", t * 1.5], facing: 1, look: 1, tilt: 2, blink: lidAt(t, 211) }, 0.96);
+    hindu(out, cam, 1, -1.55, 4.7, { mode: "stand", expr: "grin", prop: ["tifa", t * 1.5], facing: 1, look: 1, tilt: 2, blink: lidAt(t, 211) }, 0.96);
     sasak(out, cam, 1, 2.2, 4.7, { mode: "stand", expr: "grin", prop: ["tifa", t * 1.5 + 0.5], facing: -1, look: -1, tilt: -2, blink: lidAt(t, 231) }, 0.96, true);
   } else if (id === 14) {
     // L14 DIAM Pura Gaduh: berdoa sesaji, gamelan di belakang
