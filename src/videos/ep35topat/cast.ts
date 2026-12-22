@@ -581,12 +581,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L16 v4: selesai berdoa, dua kubu MASUK dari dua sisi taman lalu
     // berhadapan siap — belum ada lemparan (itu L17).
     const masuk = ramp(u, 0.08, 0.72);
-    hindu(out, cam, 0, -3.5 + masuk * 1.45, 3.7, { mode: masuk < 0.98 ? "stroll" : "stand", phase: (t * 1.6) % 1, expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 1.0);
-    hindu(out, cam, 2, -3.9 + masuk * 1.3, 4.35, { mode: masuk < 0.98 ? "stroll" : "stand", phase: (t * 1.6 + 0.3) % 1, expr: "laugh", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 212) }, 0.96);
-    sasak(out, cam, 0, 3.55 - masuk * 1.45, 3.7, { mode: masuk < 0.98 ? "stroll" : "stand", phase: (t * 1.6 + 0.5) % 1, expr: "grin", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 230) }, 1.0, true);
-    sasak(out, cam, 2, 3.95 - masuk * 1.3, 4.35, { mode: masuk < 0.98 ? "stroll" : "stand", phase: (t * 1.6 + 0.8) % 1, expr: "laugh", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 232) }, 0.96, true);
-    keranjangFx(out, -2.35, 4.8, 1, 0.82);
-    keranjangFx(out, 2.4, 4.8, 1, 0.82);
+    hindu(out, cam, 0, -3.2 + masuk * 1.5, 3.65, { mode: masuk < 0.98 ? "stroll" : "stand", phase: (t * 1.6) % 1, expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 1.0);
+    hindu(out, cam, 2, -3.8 + masuk * 1.25, 4.45, { mode: masuk < 0.98 ? "stroll" : "stand", phase: (t * 1.6 + 0.3) % 1, expr: "laugh", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 212) }, 0.96);
+    sasak(out, cam, 0, 3.25 - masuk * 1.5, 3.65, { mode: masuk < 0.98 ? "stroll" : "stand", phase: (t * 1.6 + 0.5) % 1, expr: "grin", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 230) }, 1.0, true);
+    sasak(out, cam, 2, 3.85 - masuk * 1.25, 4.45, { mode: masuk < 0.98 ? "stroll" : "stand", phase: (t * 1.6 + 0.8) % 1, expr: "laugh", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 232) }, 0.96, true);
+    keranjangFx(out, -3.7, 5.05, 1, 0.78);
+    keranjangFx(out, 3.75, 5.05, 1, 0.78);
   } else if (id === 17) {
     // L17 v4: pegang dulu, ketupat beterbangan mulai pas kata
     // "beterbangan" (u~0.35) ke segala arah, jatuh bertambah.
