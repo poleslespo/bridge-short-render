@@ -502,7 +502,7 @@ export class World {
       const g = new THREE.CircleGeometry(gr, 24);
       b.add(g, air, new THREE.Matrix4().compose(V(gx, 0.035, gz), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), V(1.35, 0.75, 1)));
     }
-    this.mobil(b, 0.4, 1.55, "#3a6a9a");
+    this.mobil(b, 0.55, 2.85, "#3a6a9a");
     this.mobil(b, -6.4, -2.8, "#c2453a");
     // kanopi tempat cuci + tiang + selang gulung
     const wood = M("ep38wood", "#6e4f36");
@@ -618,7 +618,7 @@ export class World {
     this.groundKampung(b, true);
     // pondasi + dinding bata separuh + perancah bambu + tumpukan bata/pasir
     box(b, M("ep38pondasi", "#9a948a"), -3.4, 0, -5.2, 3.4, 0.42, -1.4);
-    const bata = lam("ep38bata", () => ({ map: fabricTex("ep38bataF", "#b06248") }));
+    const bata = lam("ep38bata", () => ({ color: "#a85a44" }));
     box(b, bata, -3.2, 0.42, -3.1, 3.2, 2.15, -2.75);
     box(b, bata, -3.2, 0.42, -5.0, -2.85, 1.7, -1.6);
     box(b, bata, 2.85, 0.42, -5.0, 3.2, 1.25, -1.6);
