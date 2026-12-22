@@ -231,7 +231,7 @@ const ANAK: Outfit[] = [
 ];
 type Who2 = { i: number; o: Outfit; okey: string };
 const addPerson = (out: Stage, cam: CamInfo, who: Who2, x0: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false) => {
-  const x = Math.max(-1.85, Math.min(1.85, x0 * 0.58)); // v2 kompres+clamp: nol tokoh kepotong tepi
+  const x = Math.max(-1.02, Math.min(1.02, x0 * 0.44)); // v3 zona aman: badan utuh di frame (setengah lebar frame +-1,55m, badan +-0,34m)
   out.places.push({ ...person(cam, who, x, y, z, { side: false, mirror: false }, fo, {}, scale), mirror });
   blob(out, x, y, z, scale);
 };
@@ -245,13 +245,10 @@ const anak = (out: Stage, cam: CamInfo, v: number, x: number, z: number, fo: Fro
   addPerson(out, cam, { i: 260 + v, o: ANAK[v % 2], okey: "anak35_" + (v % 2) }, x, 0, z, fo, scale, mirror);
 
 // ---------------- properti fx Ep.35 ----------------
-const sparkle = (out: Stage, x: number, y: number, z: number, s: number, ph = 0) => {
-  const k = 0.65 + 0.35 * Math.sin(ph * Math.PI * 2);
-  out.fx.push({ key: "spark35", cw: 120, ch: 120, draw: (p) => {
-    p.poly([[60, 4], [70, 50], [116, 60], [70, 70], [60, 116], [50, 70], [4, 60], [50, 50]], "#ffe98a", 4);
-    p.ell(60, 60, 11, 11, "#fff6c8", 0);
-  }, x, y, z, w: s * k, h: s * k, soft: true });
-};
+// v3: sparkle bintang kuning DIHAPUS (Rangga 22 Des: "ada bintang di
+// setiap frame" — fx dekoratif tanpa makna cerita, terbaca rating).
+// Fungsi dipertahankan sebagai no-op agar 10 call site tidak berubah.
+const sparkle = (_out: Stage, _x: number, _y: number, _z: number, _s: number, _ph = 0) => {};
 const drawKetupatShape = (p: Pen, cx: number, cy: number, s: number) => {
   // kantong ketupat bervolume: belah membulat, anyaman kotak selang-
   // seling terang/gelap, highlight kiri, ekor daun panjang menjuntai
@@ -492,21 +489,21 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // L11 DIAM CU dapur pagi: ibu-ibu menganyam ketupat daun kelapa
     hindu(out, cam, 2, -0.35, 3.95, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.85], facing: 1, look: 1, tilt: 4, headTilt: 10, blink: lidAt(t, 212) }, 1.05);
     sasak(out, cam, 2, 1.05, 4.2, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.85 + 0.4], facing: -1, look: -1, tilt: -4, headTilt: 10, blink: lidAt(t, 232) }, 0.99, true);
-    daunFx(out, -2.15, 4.15, 1.25);
+    daunFx(out, -2.15, 4.15, 0.95);
     keranjangFx(out, 2.5, 4.35, 0.35 + u * 0.45, 0.88);
     ketupatScatter(out, -1.15, 4.6, 6 + u * 10, 2.2, 11);
   } else if (id === 12) {
     // L12 PUSH ECU dapur: ketupat sekepalan di tangan + panci rebus beruap
     hindu(out, cam, 3, -0.85, 3.65, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: 1, look: 1, tilt: 3, headTilt: 7, blink: lidAt(t, 213) }, 1.06);
     sasak(out, cam, 3, 0.55, 3.95, { mode: "stand", expr: "grin", prop: ["anyam", t * 0.8], facing: -1, look: -1, tilt: -4, headTilt: 10, blink: lidAt(t, 233) }, 0.98, true);
-    uapFx(out, 1.62, 2.0, 3.3, t * 0.55);
+    uapFx(out, 2.4, 2.0, 3.3, t * 0.55); // x dikompres fx -> 1,15 di atas panci, utuh
     keranjangFx(out, -2.35, 4.35, 0.85, 0.9);
     ketupatFx(out, 1.65, 0.68, 4.45, 0.46, 0.25);
     ketupatFx(out, 2.25, 0.62, 4.55, 0.42, -0.2);
   } else if (id === 13) {
     // L13 TRACK gerbang: kerbau diarak mengelilingi kompleks + gamelan
     const kx = -1.15 + ramp(u, 0, 0.95) * 2.1;
-    kerbauFx(out, kx, 0.98, 3.55, 3.1, t * 0.85);
+    kerbauFx(out, kx, 0.98, 3.55, 2.0, t * 0.85); // v3 kerbau utuh, tidak kepotong tepi
     sasak(out, cam, 0, kx - 2.05, 4.15, { mode: "stroll", phase: (t * 1.7) % 1, expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 3, blink: lidAt(t, 230) }, 0.99);
     hindu(out, cam, 0, kx + 2.35, 4.3, { mode: "stroll", phase: (t * 1.7 + 0.5) % 1, expr: "laugh", prop: "ketupatpegang", facing: 1, look: 1, tilt: 2, blink: lidAt(t, 210) }, 0.97);
     hindu(out, cam, 1, -3.3 + ramp(u, 0, 0.95) * 2.2, 2.6, { mode: "stand", expr: "grin", prop: ["tifa", t * 1.4], facing: 1, look: 1, tilt: 2, blink: lidAt(t, 211) }, 0.9);
@@ -598,7 +595,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     hindu(out, cam, 2, -0.25, 4.1, { mode: "stand", expr: "grin", prop: "ulur", facing: 1, look: 1, tilt: 2, headTilt: -6, blink: lidAt(t, 212) }, 1.0);
     sasak(out, cam, 2, 2.35, 4.2, { mode: "stand", expr: "grin", prop: "ketupatpegang", facing: -1, look: -1, tilt: -2, blink: lidAt(t, 232) }, 0.96, true);
     // ketupat tergantung di dahan pohon tengah (bertambah)
-    const spots: [number, number][] = [[1.75, 2.95], [2.55, 3.4], [3.35, 3.05], [2.1, 2.45], [3.0, 2.55]];
+    const spots: [number, number][] = [[0.9, 2.95], [1.5, 3.4], [2.1, 3.05], [1.15, 2.45], [1.85, 2.55]]; // v3 di bawah kanopi, utuh
     spots.forEach(([kx, ky], i) => {
       if (gantung > i / spots.length) ketupatFx(out, kx, ky, 2.2, 0.5, Math.sin(t * 1.8 + i) * 0.12);
     });
@@ -620,6 +617,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     keranjangFx(out, -2.6, 4.6, 0.55, 0.88);
     ketupatScatter(out, 0.2, 5.05, 26, 2.9, 25);
     sparkle(out, -0.2, 2.35, 4.3, 0.46, t * 1.4);
+  }
+  // v3: semua prop fx (ketupat terbang/keranjang/daun/uap/sparkle)
+  // dikompres ke zona aman yang sama dengan tokoh; blob bayangan
+  // sudah di posisi tokoh, scatter tanah dipersempit.
+  for (const fx of out.fx) {
+    if (fx.key.startsWith("blob|")) continue;
+    if (fx.key.startsWith("kscat")) { fx.x *= 0.5; fx.w = Math.min(fx.w, 2.2); fx.h = fx.w * 0.47; continue; }
+    fx.x = Math.max(-0.98, Math.min(0.98, fx.x * 0.48));
   }
   return out;
 };
