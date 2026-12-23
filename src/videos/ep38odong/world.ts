@@ -528,16 +528,18 @@ export class World {
     const wood = M("ep38wood", "#6e4f36");
     const cols = ["#c2453a", "#2e7a5a", "#3a6a9a", "#e8c45a", "#7a4a8a"];
     if (warna) {
-      cols.forEach((col, i) => box(b, M("ep38panel" + col, col), -3.85 + i * 0.02, 0.35, 0.16, -3.1, 2.0, 0.24));
-      for (let i = 0; i < 4; i++)
-        box(b, M("ep38panel" + cols[i], cols[i]), 2.35 + (i % 2) * 0.75, 2.5 + Math.floor(i / 2) * 0.85, 0.16, 3.0 + (i % 2) * 0.75, 3.25 + Math.floor(i / 2) * 0.85, 0.24);
+      for (let i = 0; i < 6; i++) {
+        const px = i < 3 ? -3.55 + (i % 3) * 0.62 : 2.15 + (i % 3) * 0.62;
+        box(b, M("ep38panel" + cols[i % 5], cols[i % 5]), px, 1.15, 0.16, px + 0.52, 2.05, 0.24);
+        box(b, M("ep38panel" + cols[(i + 2) % 5], cols[(i + 2) % 5]), px, 2.2, 0.16, px + 0.52, 3.1, 0.24);
+      }
       // rak hidroponik pipa putih + tanaman hijau dekat jendela kanan
       for (let lvl = 0; lvl < 3; lvl++) {
         const pipe = new THREE.CylinderGeometry(0.09, 0.09, 1.7, 10);
-        b.add(pipe, M("ep38pipa", "#f0f0ea"), new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(2.95, 0.75 + lvl * 0.52, 2.6));
-        for (let i = 0; i < 5; i++) this.tuft(b, 2.35 + i * 0.3, 0.82 + lvl * 0.52, 2.6, 0.55);
+        b.add(pipe, M("ep38pipa", "#f0f0ea"), new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(2.55, 0.75 + lvl * 0.52, 2.2));
+        for (let i = 0; i < 5; i++) this.tuft(b, 1.95 + i * 0.3, 0.82 + lvl * 0.52, 2.2, 0.55);
       }
-      for (const px of [2.2, 3.7]) box(b, wood, px - 0.05, 0, 2.52, px + 0.05, 1.95, 2.68);
+      for (const px of [1.8, 3.3]) box(b, wood, px - 0.05, 0, 2.12, px + 0.05, 1.95, 2.28);
     }
     // rak buku kiri
     box(b, wood, -3.86, 0.85, 0.35, -2.75, 1.0, 0.95);
@@ -549,7 +551,7 @@ export class World {
     // tikar + meja rendah anak
     b.add(quad(V(-3.7, 0.02, 6.0), V(3.7, 0.02, 6.0), V(3.7, 0.02, 2.1), V(-3.7, 0.02, 2.1), 6, 2.6),
       lam("ep38tikar", () => ({ map: fabricTex("ep38tikarF", "#c9b078"), side: THREE.DoubleSide })));
-    for (const [mx, mz] of [[-1.7, 4.9], [0.2, 5.1], [1.9, 4.9], [-0.8, 3.4], [1.1, 3.3]] as const) {
+    for (const [mx, mz] of [[-1.9, 2.9], [0, 3.05], [1.9, 2.9], [-1.0, 1.95], [1.05, 1.9]] as const) {
       box(b, MT("ep38mejaT", plankTex("ep38mejaTT", "#b89a6a")), mx - 0.55, 0.42, mz - 0.34, mx + 0.55, 0.54, mz + 0.34);
       for (const px of [-0.45, 0.45]) box(b, wood, mx + px - 0.06, 0, mz - 0.06, mx + px + 0.06, 0.42, mz + 0.06);
     }
@@ -571,9 +573,9 @@ export class World {
     this.interior(b, "#e0cda4", "#9a7a4e", ["#ffe9b8", "#8ab0c2"]);
     this.kelasIsi(b, false);
     // kasur lipat + bantal di sudut (ruang tamu = tempat tidur malam)
-    box(b, lam("ep38kasur", () => ({ map: fabricTex("ep38kasurF", "#5a8fc2") })), -3.7, 0.04, 4.4, -1.5, 0.3, 6.1);
-    box(b, M("ep38bantal", "#f4f1ea"), -3.55, 0.3, 5.55, -2.95, 0.52, 6.0);
-    box(b, M("ep38bantal2", "#e8c45a"), -2.75, 0.3, 5.55, -2.2, 0.5, 6.0);
+    box(b, lam("ep38kasur", () => ({ map: fabricTex("ep38kasurF", "#5a8fc2") })), -3.85, 0.04, 3.6, -3.05, 0.34, 5.3);
+    box(b, lam("ep38kasur2", () => ({ map: fabricTex("ep38kasur2F", "#c25a7a") })), -3.8, 0.34, 3.75, -3.1, 0.6, 5.15);
+    box(b, M("ep38bantal", "#f4f1ea"), -3.75, 0.6, 4.6, -3.2, 0.82, 5.1);
     b.build(this.sets.ruang);
   }
   private buildRumah() {
