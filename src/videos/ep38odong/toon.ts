@@ -478,7 +478,10 @@ export type Prop = null | "icecream" | "shako" | ["hammer", number] | "senter" |
   | ["lempar", number] | ["anyam", number] | ["tebar", number] | "ketupatpegang"
   // Ep.36 Lubuk Larangan: jala di genggaman (k=angkat siap lempar),
   // ikan besar dua tangan, amplop gaji, buku ngaji, makan, piring ikan
-  | ["jala", number] | "ikanpegang" | "amplop" | "buku" | ["makan", number] | "piringikan";
+  | ["jala", number] | "ikanpegang" | "amplop" | "buku" | ["makan", number] | "piringikan"
+  // Ep.38 v3: cangkul DIPIKUL di pundak, gagang nempel bahu + genggaman
+  // kanan di gagang, bilah lebar di atas bahu (fx terpisah = melayang).
+  | "cangkulpundak";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 108, torso: 1.05, legs: 1.22, tw: 1.22 },
@@ -750,6 +753,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const Hd = lerp2([tcx + 1.22 * T.a, chin - 0.08 * HH], [tcx + 1.28 * T.a, chin + 1.12 * HH], k);
       const E = lerp2([tcx + 1.28 * T.a, S[1] - 0.22 * HH], [tcx + 1.34 * T.a, S[1] + 0.52 * HH], k);
       arms.push({ pts: [S, E, Hd], front: true });
+    } else if (prop === "cangkulpundak") { // tangan kanan menggenggam gagang di depan bahu/dada
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.3 * T.a + 12 * u, S[1] + 0.55 * HH], [tcx + 84 * u, chin + 1.0 * HH]], front: true });
     } else if (hoe) { // dua tangan di gagang: kiri rendah, kanan atas
       arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a, sh(-1)[1] + 0.3 * HH], hoe.low], front: true };
       arms.push({ pts: [sh(1), [tcx + 1.15 * T.a + 6 * u, sh(1)[1] + 0.34 * HH], hoe.up], front: true });
@@ -869,6 +875,22 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[sapu.head[0] - 11 * u, sapu.head[1] - 24 * u], [sapu.head[0] + 11 * u, sapu.head[1] - 24 * u],
           [sapu.head[0] + 13 * u, sapu.head[1] - 12 * u], [sapu.head[0] - 13 * u, sapu.head[1] - 12 * u]], "#8c3b4a", 2 * u);
         p.dot(sapu.h1[0], sapu.h1[1], 6 * u); p.dot(sapu.h2[0], sapu.h2[1], 6 * u);
+      }
+    } else if (prop === "cangkulpundak") {
+      if (hx > tcx) { // gagang kayu diagonal: ujung bawah di pinggul kanan,
+        // lewat genggaman kanan, nempel bahu, bilah besi lebar di atas bahu
+        const grip: P2 = [tcx + 84 * u, chin + 1.0 * HH];
+        const shoulder: P2 = [tcx + 42 * u, chin + 0.02 * HH];
+        const tip: P2 = [tcx - 62 * u, chin - 0.78 * HH];
+        p.band([grip, shoulder, tip], "#8a5a34", 8 * u, 2.4 * u, "round");
+        p.stroke([[grip[0] - 3 * u, grip[1]], [tip[0] - 3 * u, tip[1]]], 2.6 * u, "rgba(255,226,180,0.6)");
+        // bilah cangkul lebar menggantung di ujung belakang gagang, di atas bahu kiri
+        p.poly([[tip[0] - 52 * u, tip[1] + 2 * u], [tip[0] + 26 * u, tip[1] - 14 * u],
+          [tip[0] + 34 * u, tip[1] + 44 * u], [tip[0] - 38 * u, tip[1] + 62 * u]], "#6e7680", 3.4 * u);
+        p.poly([[tip[0] - 52 * u, tip[1] + 2 * u], [tip[0] + 26 * u, tip[1] - 14 * u],
+          [tip[0] + 30 * u, tip[1] + 12 * u], [tip[0] - 44 * u, tip[1] + 28 * u]], "#98a2ac", 0);
+        p.stroke([[tip[0] - 38 * u, tip[1] + 62 * u], [tip[0] + 34 * u, tip[1] + 44 * u]], 5 * u, "#d7dee6");
+        p.dot(grip[0], grip[1], 7.5 * u); // genggaman di gagang
       }
     } else if (prop === "sapubawa") { // gagang tegak di genggaman, lidi di atas
       p.band([[hx, sole - 6 * u], [hx, hy - 34 * u]], "#8a6a44", 5 * u, 1.6 * u, "round");
