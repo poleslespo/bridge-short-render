@@ -515,7 +515,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const jalan = ramp(u, 0.03, 0.92);
     const kx4 = -0.72 + jalan * 1.15;
     kecil(out, cam, kx4, 4.25, stroll("neutral", "pegang", 412, 1), 1.04);
-    cangkulFx(out, kx4 + 0.34, 1.28, 4.42, 1.0);
+    cangkulFx(out, kx4 + 0.52, 1.38, 4.42, 1.0);
     anak(out, cam, 3, 0.8, 3.75, stand("grin", "buku", 433, -1, -2, 5), 0.92, true);
   } else if (id === 5) {
     // mengintip dari balik pintu: kecil menempel pintu, anak belajar di jendela
@@ -532,7 +532,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const kx6 = -0.62 + jalan * 1.42;
     kecil(out, cam, kx6, 4.35,
       jalan > 0.05 ? stroll("nervous", "pegang", 412, 1) : stand("nervous", "pegang", 412, 1, 3, 8), 1.04);
-    cangkulFx(out, kx6 + 0.34, 1.28, 4.52, 1.0);
+    cangkulFx(out, kx6 + 0.52, 1.38, 4.52, 1.0);
   } else if (id === 7) {
     // ECU toples: koin masuk pas "menabung", isi naik
     const isi = ramp(u, 0.15, 0.8);
