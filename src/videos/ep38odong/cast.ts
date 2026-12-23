@@ -256,27 +256,62 @@ const anak = (o: Stage, c: CamInfo, v: number, x: number, z: number, fo: FrontOp
   addPerson(o, c, { i: 430 + v, o: ANAK[v % 4], okey: "anak38_" + (v % 4) }, x, y, z, fo, s, m, y >= -0.05);
 
 // ---------------- fx fisik Ep.38 (nol sparkle) ----------------
-/** motor melaju tegak jalan lurus (roda berputar sesuai phase) */
-const motorFx = (out: Stage, x: number, y: number, z: number, ph: number, col = "#c2453a", s = 1.55, flip = false) => {
+/** motor + pengendara SATU kartu profil (v3): duduk di jok, tangan di
+ * stang, kaki menekuk ke pijakan, motor tegak jalan lurus. Kartu tokoh
+ * depan terpisah di atas motor fx kecil = ngaco (keluhan user 23 Des). */
+const motorRiderFx = (out: Stage, x: number, y: number, z: number, ph: number, s = 2.1) => {
   const k = Math.round(((ph % 1) + 1) % 1 * 6);
-  out.fx.push({ key: `motor38_${col}_${k}`, cw: 620, ch: 380, draw: (p) => {
+  out.fx.push({ key: `motorRider38_${k}`, cw: 980, ch: 700, draw: (p) => {
     const a = k / 6 * Math.PI * 2;
-    for (const wx of [128, 492]) {
-      p.ell(wx, 292, 74, 74, "#26262e", 10);
-      p.ell(wx, 292, 34, 34, "#b8bcc2", 7);
+    // bayangan kontak
+    p.ell(490, 668, 430, 26, "rgba(30,34,52,0.35)", 0);
+    // roda besar tegak
+    for (const wx of [215, 765]) {
+      p.ell(wx, 555, 102, 102, "#26262e", 12);
+      p.ell(wx, 555, 58, 58, "#454b54", 8);
+      p.ell(wx, 555, 24, 24, "#b8bcc2", 7);
       for (let i = 0; i < 3; i++) {
         const aa = a + i * Math.PI * 2 / 3;
-        p.stroke([[wx, 292], [wx + Math.cos(aa) * 62, 292 + Math.sin(aa) * 62]], 9, "#8d949c");
+        p.stroke([[wx, 555], [wx + Math.cos(aa) * 88, 555 + Math.sin(aa) * 88]], 11, "#9aa2ac");
       }
     }
-    p.poly([[128, 292], [268, 168], [392, 168], [492, 292], [428, 292], [356, 214], [240, 214], [188, 292]], col, 11);
-    p.poly([[196, 158], [368, 158], [392, 190], [210, 190]], "#26262e", 9); // jok
-    p.stroke([[452, 128], [492, 292]], 17, "#37404d"); // fork depan tegak
-    p.stroke([[404, 118], [468, 104]], 15, "#26262e"); // stang
-    p.ell(478, 158, 30, 36, "#ffe9b8", 8); // lampu
-    p.poly([[300, 214], [392, 214], [378, 292], [292, 292]], "#37404d", 8); // mesin
-    p.ell(310, 132, 74, 30, col, 9); // tangki
-  }, x, y, z, w: flip ? -s : s, h: s * 0.61 });
+    // rangka + bodi bebek/matic kampus
+    p.stroke([[215, 555], [420, 400]], 34, "#37404d");
+    p.stroke([[765, 555], [690, 320]], 30, "#37404d"); // fork tegak
+    p.poly([[300, 430], [560, 400], [660, 470], [600, 565], [360, 565]], "#c2453a", 12); // bodi tengah
+    p.poly([[560, 400], [700, 330], [745, 420], [660, 470]], "#a83a30", 11); // leg shield depan
+    p.poly([[215, 555], [330, 445], [430, 445], [360, 565]], "#8a322a", 10); // cover belakang
+    p.poly([[285, 392], [545, 378], [565, 418], [300, 432]], "#26262e", 10); // jok panjang
+    p.ell(742, 372, 34, 42, "#ffe9b8", 9); // lampu depan
+    p.stroke([[690, 320], [655, 282]], 20, "#26262e"); // stang naik
+    p.stroke([[655, 282], [712, 276]], 18, "#26262e"); // grip stang
+    p.stroke([[672, 288], [700, 222]], 11, "#37404d"); // tangkai spion
+    p.ell(708, 212, 34, 24, "#b8d4e2", 8); // spion
+    p.poly([[430, 565], [560, 565], [545, 610], [445, 610]], "#454b54", 9); // mesin/pijakan
+    // kaki jauh (gelap) lalu kaki dekat: paha miring turun, betis ke pijakan
+    p.stroke([[425, 395], [545, 480]], 52, "#241726");
+    p.stroke([[425, 395], [545, 480]], 40, "#2e3542");
+    p.stroke([[545, 480], [485, 575]], 46, "#241726");
+    p.stroke([[545, 480], [485, 575]], 35, "#37404d");
+    p.stroke([[462, 582], [535, 582]], 26, "#26262e"); // sepatu di pijakan
+    // torso condong wajar ke stang (bukan miring jatuh)
+    p.poly([[375, 405], [500, 215], [600, 235], [520, 420]], "#c25a3a", 12);
+    p.poly([[500, 215], [600, 235], [565, 330], [470, 320]], "#d96f47", 0);
+    // lengan: bahu -> siku -> genggaman PERSIS di grip stang
+    p.stroke([[555, 255], [640, 330]], 46, "#241726");
+    p.stroke([[555, 255], [640, 330]], 35, "#c25a3a");
+    p.stroke([[640, 330], [700, 282]], 42, "#241726");
+    p.stroke([[640, 330], [700, 282]], 32, "#b8502f");
+    p.dot(702, 280, 21, "#a8744e");
+    // kepala profil + helm
+    p.ell(585, 150, 80, 86, "#a8744e", 11);
+    p.poly([[505, 150], [520, 72], [600, 42], [668, 82], [672, 150], [600, 128], [540, 132]], "#37404d", 11); // helm
+    p.poly([[520, 84], [600, 56], [652, 88], [600, 76], [545, 96]], "#4a5566", 0);
+    p.stroke([[640, 140], [640, 205]], 13, "#26262e"); // tali helm
+    p.dot(625, 158, 10, "#241726"); // mata menghadap jalan
+    p.stroke([[650, 185], [668, 192]], 9, "#7a4a30"); // hidung/mulut profil
+    p.ell(575, 175, 17, 22, "#96683f", 6); // telinga
+  }, x, y, z, w: s, h: s * 0.714 });
 };
 /** toples tabungan: koin/uang masuk, isi naik sesuai fill */
 const toplesFx = (out: Stage, x: number, y: number, z: number, fill: number, s = 0.95) => {
@@ -289,7 +324,9 @@ const toplesFx = (out: Stage, x: number, y: number, z: number, fill: number, s =
       const px = 96 + (i * 61) % 190, py = 392 - Math.floor(i / 3) * 34 - (i % 3) * 8;
       if (py > lvl + 16) p.ell(px, py, 27, 17, "#e8c45a", 6);
     }
-    p.poly([[64, 62], [316, 62], [316, 100], [64, 100]], "#c2453a", 9); // tutup
+    p.poly([[64, 62], [150, 62], [150, 100], [64, 100]], "#c2453a", 9); // tutup kiri
+    p.poly([[230, 62], [316, 62], [316, 100], [230, 100]], "#c2453a", 9); // tutup kanan, celah slot tengah terbuka
+    p.poly([[150, 70], [230, 70], [230, 98], [150, 98]], "#3a2e22", 0); // mulut slot gelap
     p.ell(150, 190, 26, 92, "rgba(255,255,255,0.5)", 0);
   }, x, y, z, w: s, h: s * 1.16 });
 };
@@ -319,27 +356,51 @@ const bukuTumpukFx = (out: Stage, x: number, y: number, z: number, k: number, s 
 };
 /** gerobak odong-odong mainan lewat (simbol julukan, bukan sekolahnya) */
 const odongFx = (out: Stage, x: number, y: number, z: number, ph: number, s = 1.9) => {
-  const k = Math.round(((ph % 1) + 1) % 1 * 6);
-  out.fx.push({ key: `odong38_${k}`, cw: 720, ch: 440, draw: (p) => {
-    const bob = Math.sin(k / 6 * Math.PI * 2) * 7;
-    for (const wx of [150, 570]) {
-      p.ell(wx, 362, 56, 56, "#26262e", 10);
-      p.ell(wx, 362, 24, 24, "#e8c45a", 7);
+  const k = Math.round(((ph % 1) + 1) % 1 * 8);
+  out.fx.push({ key: `odong38v3_${k}`, cw: 780, ch: 660, draw: (p) => {
+    const rot = k / 8 * Math.PI * 2;
+    p.ell(390, 612, 340, 42, "rgba(30,34,52,0.3)", 0);
+    // platform melingkar wahana
+    p.ell(390, 560, 330, 72, "#8a4a3a", 11);
+    p.ell(390, 545, 330, 66, "#c98a5a", 9);
+    for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4;
+      p.dot(390 + Math.cos(a) * 295, 545 + Math.sin(a) * 52, 13, i % 2 ? "#f2c94c" : "#e2453c"); }
+    // tiang tengah + kanopi kerucut bergaris di atas kepala
+    p.stroke([[390, 545], [390, 150]], 30, "#6e4f36");
+    for (let i = 0; i < 6; i++) {
+      const x0 = 70 + i * 107;
+      p.poly([[390, 38], [x0, 178], [x0 + 107, 178]], i % 2 ? "#f4f1ea" : "#c2453a", 8);
     }
-    p.poly([[84, 356], [636, 356], [614, 300], [106, 300]], "#c2453a", 11); // bak gerobak tipis
-    const cols = ["#f2c94c", "#3fae6a", "#3a6a9a", "#e8843a"];
-    for (let i = 0; i < 4; i++) { // kuda-kudaan warna-warni naik-turun
-      const hx = 168 + i * 128, hy = 218 + Math.sin(k / 6 * Math.PI * 2 + i * 1.7) * 17 + bob * 0.3;
-      p.poly([[hx - 44, hy + 52], [hx + 40, hy + 52], [hx + 30, hy], [hx - 30, hy]], cols[i], 9);
-      p.poly([[hx + 24, hy + 6], [hx + 66, hy - 38], [hx + 88, hy - 26], [hx + 52, hy + 22]], cols[i], 9); // kepala kuda
-      p.dot(hx + 66, hy - 24, 7, "#241726");
-      p.stroke([[hx, hy + 52], [hx, 300]], 11, "#8a6a44"); // tiang
+    p.dot(390, 34, 22, "#e8c45a");
+    for (const px of [92, 688]) p.stroke([[px, 178], [px, 545]], 15, "#6e4f36");
+    // 3 kuda profil besar berputar (kedalaman: skala + y ikut sin)
+    const cols = ["#f2c94c", "#3fae6a", "#3a6a9a"];
+    const horses = [0, 1, 2].map((i) => {
+      const a = rot + i * Math.PI * 2 / 3;
+      return { i, a, hx: 390 + Math.cos(a) * 225, hy: 400 + Math.sin(a) * 62, sc: 0.78 + (Math.sin(a) + 1) * 0.17, front: Math.sin(a) > 0.25 };
+    }).sort((m, n) => m.hy - n.hy);
+    for (const H of horses) {
+      const { hx, hy, sc } = H, c = cols[H.i];
+      p.stroke([[hx, hy + 70 * sc], [hx, 548]], 13, "#8a6a44"); // tiang kuda
+      // kaki kuda gallop
+      for (const [dx, dy] of [[-58, 92], [-30, 100], [38, 100], [64, 88]] as const)
+        p.stroke([[hx + dx * 0.55 * sc, hy + 42 * sc], [hx + dx * sc, hy + dy * sc]], 17 * sc, c);
+      p.ell(hx, hy, 86 * sc, 44 * sc, c, 10); // badan
+      p.poly([[hx + 52 * sc, hy - 28 * sc], [hx + 108 * sc, hy - 96 * sc], [hx + 140 * sc, hy - 78 * sc], [hx + 92 * sc, hy - 8 * sc]], c, 10); // leher+kepala
+      p.poly([[hx + 48 * sc, hy - 34 * sc], [hx + 96 * sc, hy - 104 * sc], [hx + 112 * sc, hy - 92 * sc], [hx + 70 * sc, hy - 20 * sc]], "#7a3a52", 7); // surai
+      p.dot(hx + 118 * sc, hy - 80 * sc, 7 * sc, "#241726");
+      p.poly([[hx - 80 * sc, hy - 18 * sc], [hx - 128 * sc, hy + 42 * sc], [hx - 92 * sc, hy + 48 * sc], [hx - 62 * sc, hy + 8 * sc]], "#7a3a52", 8); // ekor
+      p.poly([[hx - 34 * sc, hy - 46 * sc], [hx + 34 * sc, hy - 46 * sc], [hx + 28 * sc, hy - 14 * sc], [hx - 28 * sc, hy - 14 * sc]], "#c2453a", 8); // pelana
+      if (H.front) { // anak menunggang kuda depan: duduk di pelana, tangan di tiang
+        p.stroke([[hx - 6 * sc, hy - 52 * sc], [hx + 26 * sc, hy - 6 * sc]], 30 * sc, "#37404d"); // kaki anak
+        p.poly([[hx - 34 * sc, hy - 52 * sc], [hx - 18 * sc, hy - 128 * sc], [hx + 30 * sc, hy - 122 * sc], [hx + 24 * sc, hy - 50 * sc]], "#e2453c", 9); // badan anak
+        p.stroke([[hx + 14 * sc, hy - 108 * sc], [hx + 2 * sc, hy - 58 * sc]], 24 * sc, "#c93a32"); // lengan ke tiang
+        p.ell(hx + 4 * sc, hy - 158 * sc, 36 * sc, 39 * sc, "#c99067", 9); // kepala
+        p.poly([[hx - 32 * sc, hy - 172 * sc], [hx + 40 * sc, hy - 172 * sc], [hx + 34 * sc, hy - 196 * sc], [hx - 26 * sc, hy - 196 * sc]], "#26262e", 8); // peci
+        p.dot(hx + 18 * sc, hy - 156 * sc, 5 * sc, "#241726");
+      }
     }
-    // kanopi bergaris
-    for (let i = 0; i < 6; i++)
-      p.poly([[84 + i * 92, 96], [176 + i * 92, 96], [196 + i * 92, 150], [64 + i * 92, 150]], i % 2 ? "#f4f1ea" : "#c2453a", 8);
-    for (const px of [104, 616]) p.stroke([[px, 150], [px, 300]], 13, "#6e4f36");
-  }, x, y, z, w: s, h: s * 0.61 });
+  }, x, y, z, w: s, h: s * 0.85 });
 };
 /** amplop donasi besar berpindah tangan */
 const amplopFx = (out: Stage, x: number, y: number, z: number, s = 0.85) => {
@@ -363,8 +424,8 @@ const ijazahFx = (out: Stage, x: number, y: number, z: number, s = 0.8) => {
 const busaFx = (out: Stage, x: number, y: number, z: number, ph: number, s = 1.5) => {
   const k = Math.round(((ph % 1) + 1) % 1 * 6);
   out.fx.push({ key: `busa38_${k}`, cw: 560, ch: 360, draw: (p) => {
-    for (let i = 0; i < 26; i++) {
-      const px = 60 + (i * 83 + k * 29) % 440, py = 70 + (i * 57) % 210;
+    for (let i = 0; i < 30; i++) {
+      const px = 150 + (i * 61 + k * 23) % 260, py = 90 + (i * 47) % 170;
       p.ell(px, py, 22 + (i % 4) * 9, 17 + (i % 3) * 7, "rgba(248,252,252,0.92)", 4);
     }
     for (let i = 0; i < 12; i++) {
@@ -386,13 +447,16 @@ const bataFx = (out: Stage, x: number, y: number, z: number, s = 0.62) => {
 /** air mata jatuh (fisik, bukan sparkle) */
 const airMataFx = (out: Stage, x: number, y: number, z: number, ph: number) => {
   const k = Math.round(((ph % 1) + 1) % 1 * 5);
-  out.fx.push({ key: `airmata38_${k}`, cw: 240, ch: 360, draw: (p) => {
-    for (let i = 0; i < 6; i++) {
-      const px = 52 + (i % 2) * 128, py = 40 + ((i * 67 + k * 52) % 280);
-      p.poly([[px, py], [px - 15, py + 42], [px + 15, py + 42]], "rgba(140,200,232,0.95)", 5);
-      p.ell(px, py + 46, 16, 14, "rgba(140,200,232,0.95)", 5);
+  out.fx.push({ key: `airmata38v3_${k}`, cw: 240, ch: 360, draw: (p) => {
+    for (const sx of [78, 162]) {
+      p.stroke([[sx, 30], [sx - 4, 150]], 9, "rgba(120,190,232,0.75)"); // aliran di pipi
+      for (let i = 0; i < 3; i++) {
+        const py = 60 + ((i * 83 + k * 55) % 240);
+        p.poly([[sx, py], [sx - 11, py + 30], [sx + 11, py + 30]], "rgba(140,200,232,0.95)", 4);
+        p.ell(sx, py + 34, 12, 10, "rgba(140,200,232,0.95)", 4);
+      }
     }
-  }, x, y, z, w: 0.62, h: 0.93, soft: true });
+  }, x, y, z, w: 0.34, h: 0.51, soft: true });
 };
 /** kunci rumah berpindah tangan */
 const kunciFx = (out: Stage, x: number, y: number, z: number, s = 0.55) => {
@@ -421,18 +485,45 @@ const bukuLesehanFx = (out: Stage, x: number, y: number, z: number, s = 0.6) => 
   }, x, y, z, w: s, h: s * 0.79 });
 };
 
+/** meja/lapak kecil tempat toples & tumpukan buku (prop tidak melayang) */
+const mejaFx = (out: Stage, x: number, y: number, z: number, s = 1.1) => {
+  out.fx.push({ key: "meja38", cw: 520, ch: 300, draw: (p) => {
+    p.poly([[30, 60], [490, 60], [460, 105], [60, 105]], "#a8845a", 10);
+    for (const px of [80, 420]) p.poly([[px, 105], [px + 34, 105], [px + 26, 285], [px + 4, 285]], "#6e4f36", 8);
+    p.poly([[70, 210], [450, 210], [450, 240], [70, 240]], "#7a5c3e", 7);
+  }, x, y, z, w: s, h: s * 0.58 });
+};
+/** selimut menutup kaki keluarga tidur + bantal di kepala */
+const selimutFx = (out: Stage, x: number, y: number, z: number, s = 1.9) => {
+  out.fx.push({ key: "selimut38", cw: 760, ch: 300, draw: (p) => {
+    p.poly([[30, 90], [730, 70], [750, 270], [20, 285]], "#c25a7a", 11);
+    for (let i = 0; i < 5; i++) p.poly([[30, 110 + i * 36], [735, 92 + i * 36], [738, 118 + i * 36], [28, 136 + i * 36]], i % 2 ? "#d47a96" : "#a84a68", 0);
+    p.poly([[30, 90], [730, 70], [733, 105], [32, 125]], "#e8a8bc", 8);
+  }, x, y, z, w: s, h: s * 0.4 });
+};
+const bantalFx = (out: Stage, x: number, y: number, z: number, s = 0.62) => {
+  out.fx.push({ key: "bantal38", cw: 380, ch: 240, draw: (p) => {
+    p.poly([[40, 50], [340, 40], [355, 190], [30, 200]], "#f4f1ea", 10);
+    p.poly([[70, 75], [315, 68], [325, 165], [62, 172]], "#e2d8c2", 0);
+  }, x, y, z, w: s, h: s * 0.63 });
+};
 /** daun pintu kayu: ajar (celah cahaya) atau tertutup rapat */
-const pintuFx = (out: Stage, x: number, y: number, z: number, ajar: number, s = 1.15) => {
-  const k = Math.round(Math.max(0, Math.min(1, ajar)) * 4);
-  out.fx.push({ key: `pintu38_${k}`, cw: 420, ch: 760, draw: (p) => {
-    p.poly([[58, 26], [362, 26], [362, 734], [58, 734]], "#5d4030", 12); // kusen
-    const gap = k * 26;
-    p.poly([[92, 58], [328 - gap, 58], [328 - gap, 706], [92, 706]], "#7a5638", 10); // daun
-    for (const px of [140, 210, 280]) if (px < 320 - gap) p.stroke([[px, 70], [px, 694]], 9, "rgba(70,45,28,0.65)");
-    p.poly([[118, 110], [302 - gap, 110], [302 - gap, 320], [118, 320]], "rgba(0,0,0,0.13)", 8);
-    p.poly([[118, 400], [302 - gap, 400], [302 - gap, 640], [118, 640]], "rgba(0,0,0,0.13)", 8);
-    if (gap > 4) p.poly([[330 - gap, 58], [330, 58], [330, 706], [330 - gap, 706]], "#ffe9b8", 0); // celah cahaya kelas
-    p.ell(292 - gap, 392, 21, 21, "#e8c45a", 8); // gagang
+const pintuFx = (out: Stage, x: number, y: number, z: number, ajar: number, s = 1.0) => {
+  const k = Math.round(Math.max(0, Math.min(1, ajar)) * 6);
+  out.fx.push({ key: `pintu38v3_${k}`, cw: 420, ch: 760, draw: (p) => {
+    const f = k / 6; // 0 tertutup .. 1 terbuka lebar
+    p.poly([[46, 18], [374, 18], [374, 742], [46, 742]], "#4e3428", 12); // kusen nempel dinding
+    p.poly([[82, 52], [338, 52], [338, 712], [82, 712]], "#2e2118", 0); // ruang gelap di balik pintu
+    if (f > 0.05) p.poly([[82 + (1 - f) * 200, 52], [338, 52], [338, 712], [82 + (1 - f) * 200, 712]], "rgba(255,233,184,0.85)", 0); // cahaya kelas dari celah
+    const leafW = 256 * (1 - f * 0.78), skew = f * 46;
+    p.poly([[82, 52], [82 + leafW, 52 + skew], [82 + leafW, 712 - skew], [82, 712]], "#7a5638", 10); // daun berengsel kiri
+    for (const fx of [0.3, 0.55, 0.8]) {
+      const px = 82 + leafW * fx;
+      p.stroke([[px, 66 + skew * fx], [px, 698 - skew * fx]], 8, "rgba(70,45,28,0.65)");
+    }
+    p.poly([[100, 110], [82 + leafW - 22, 110 + skew * 0.8], [82 + leafW - 22, 320], [100, 320]], "rgba(0,0,0,0.14)", 7);
+    p.poly([[100, 400], [82 + leafW - 22, 400], [82 + leafW - 22, 640 - skew * 0.8], [100, 640]], "rgba(0,0,0,0.14)", 7);
+    p.ell(82 + leafW - 34, 392, 20, 20, "#e8c45a", 8); // gagang di tepi daun
   }, x, y, z, w: s, h: s * 1.81 });
 };
 /** kasur hampar malam (flat di lantai) + dua bantal */
@@ -446,35 +537,10 @@ const kasurFx = (out: Stage, x: number, z: number) => {
   }, x, y: 0.07, z, w: 2.3, h: 1.65, flat: true, rot: 0 });
 };
 
-/** cangkul besar di pundak (gagang diagonal + bilah jelas) */
-const cangkulFx = (out: Stage, x: number, y: number, z: number, s = 1.05) => {
-  out.fx.push({ key: "cangkul38", cw: 520, ch: 520, draw: (p) => {
-    p.stroke([[120, 470], [400, 130]], 34, "#8a6a44");
-    p.stroke([[120, 470], [400, 130]], 16, "#a8845a");
-    p.poly([[392, 92], [492, 150], [448, 238], [356, 176]], "#5d6a72", 11); // bilah
-    p.poly([[392, 92], [492, 150], [470, 196], [376, 140]], "#8d949c", 0);
-  }, x, y, z, w: s, h: s });
-};
-/** panel warna-warni + rak hidroponik kelas (beat 28) */
-const kelasWarnaFx = (out: Stage, x: number, y: number, z: number) => {
-  out.fx.push({ key: "kelaswarna38", cw: 640, ch: 560, draw: (p) => {
-    const cols = ["#e2453c", "#f2c94c", "#3a6a9a", "#3fae6a", "#e8843a", "#7a4a8a"];
-    cols.forEach((c, i) => p.poly([[36 + i * 96, 30], [118 + i * 96, 30], [118 + i * 96, 150], [36 + i * 96, 150]], c, 8));
-    for (let lvl = 0; lvl < 3; lvl++) {
-      const yy = 250 + lvl * 105;
-      p.poly([[70, yy], [570, yy], [570, yy + 42], [70, yy + 42]], "#f0f0ea", 9); // pipa
-      for (let i = 0; i < 6; i++) {
-        const px = 115 + i * 82;
-        p.ell(px - 18, yy - 26, 24, 30, "#3fae6a", 6);
-        p.ell(px + 18, yy - 30, 24, 34, "#2e7a5a", 6);
-        p.ell(px, yy - 48, 22, 30, "#5fbf7a", 6);
-      }
-    }
-    for (const px of [84, 556]) p.stroke([[px, 210], [px, 540]], 16, "#6e4f36");
-  }, x, y, z, w: 1.55, h: 1.36 });
-};
 
-/** staging per beat Ep.38. Aksi mulai pada kata kunci (fraksi u). */
+/** staging per beat Ep.38 v3. Aksi mulai pada kata kunci (fraksi u).
+ * Prop serah-terima: mulai di tangan pemberi, pindah, pose berubah
+ * setelah serah — tidak melayang di tengah. */
 export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1];
@@ -490,237 +556,257 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     ({ mode: "sit", expr, prop, facing, look: facing, tilt: facing * 2, headTilt: 8, blink: lidAt(t, i) });
 
   if (id === 1) {
-    // HOOK gang: Undan + anak buku di depan rumah-sekolah; tetangga
-    // menunjuk sambil tertawa pas "odong-odong" (u~0.78)
-    const ejek = ramp(u, 0.62, 0.3);
-    undan(out, cam, -0.35, 3.9, stand(ejek > 0.4 ? "nervous" : "grin", "pegang", 410, 1, 2, ejek * 5), 1.1);
-    anak(out, cam, 1, -0.78, 4.45, stand("grin", "buku", 431, 1, 2, 5), 0.95);
-    tetangga(out, cam, 0, 0.5, 3.95, stand(ejek > 0.3 ? "laugh" : "neutral", ejek > 0.2 ? "tunjuk" : "pegang", 420, -1, -3, -ejek * 4), 1.06, true);
-    tetangga(out, cam, 1, 0.8, 4.55, stand(ejek > 0.5 ? "laugh" : "neutral", "pegang", 421, -1, -2), 0.97, true);
+    // HOOK: Undan depan-tengah tak tertutup, ejekan mulai lebih awal
+    const ejek = ramp(u, 0.35, 0.35);
+    undan(out, cam, -0.32, 4.35, stand(ejek > 0.4 ? "nervous" : "grin", "pegang", 410, 1, 2, ejek * 5), 1.14);
+    anak(out, cam, 1, -0.82, 4.05, stand("grin", "buku", 431, 1, 2, 5), 0.96);
+    tetangga(out, cam, 0, 0.6, 4.65, stand(ejek > 0.3 ? "laugh" : "neutral", ejek > 0.2 ? "tunjuk" : "pegang", 420, -1, -3, -ejek * 4), 1.08, true);
+    tetangga(out, cam, 1, 0.88, 4.05, stand(ejek > 0.5 ? "laugh" : "neutral", "pegang", 421, -1, -2), 0.98, true);
   } else if (id === 2) {
-    // parkiran kampus: motor masuk tegak, Undan mengarahkan (tunjuk)
+    // parkiran kampus: motor+pengendara satu kartu masuk, Undan arahkan petak
     const masuk = ramp(u, 0.05, 0.88);
-    undan(out, cam, 0.74, 3.95, stand("grin", "tunjuk", 410, -1, -3, -3), 1.08, true);
-    const mx = -0.58 + masuk * 0.72;
-    motorFx(out, mx, 0.5, 4.45, t * 1.4, "#c2453a", 1.55);
-    tetangga(out, cam, 2, mx - 0.12, 4.62, sit("neutral", "pegang", 422, 1), 0.98, false, 0.38);
+    undan(out, cam, 0.86, 4.55, stand("grin", "tunjuk", 410, -1, -3, -3), 1.06, true);
+    motorRiderFx(out, -0.58 + masuk * 0.38, 0.8, 4.55, t * 1.4, 2.15);
   } else if (id === 3) {
-    // tamat SD: Undan kecil terima ijazah di depan sekolah desa
-    const terima = ramp(u, 0.28, 0.5);
-    kecil(out, cam, -0.42, 3.95, stand(terima > 0.4 ? "grin" : "neutral", terima > 0.4 ? "pegang" : "ulur", 412, 1, 2 + Math.sin(t * 2.1) * 2, 4 + Math.sin(t * 2.1) * 3), 1.02);
-    tetangga(out, cam, 0, 0.48, 3.9, stand("grin", terima > 0.4 ? "pegang" : "ulur", 420, -1, -3, Math.sin(t * 1.8) * 3), 1.05, true);
-    if (terima > 0.15) ijazahFx(out, -0.22 + (1 - terima) * 0.34, 1.0, 4.35, 0.7);
+    // tamat SD: ijazah kecil rendah, berpindah ke tangan Undan kecil
+    const terima = ramp(u, 0.3, 0.45);
+    kecil(out, cam, -0.45, 4.1, stand(terima > 0.7 ? "grin" : "neutral", terima > 0.7 ? "pegang" : "ulur", 412, 1, 2, 4), 1.08);
+    tetangga(out, cam, 0, 0.5, 4.05, stand("grin", terima > 0.7 ? "pegang" : "ulur", 420, -1, -3), 1.08, true);
+    ijazahFx(out, 0.18 - terima * 0.38, 0.92, 4.45, 0.58);
   } else if (id === 4) {
-    // kecil bawa cangkul lewat depan sekolah menuju sawah (track)
+    // kecil pikul cangkul di pundak lewat depan sekolah menuju sawah kanan
     const jalan = ramp(u, 0.03, 0.92);
-    const kx4 = -0.72 + jalan * 1.15;
-    kecil(out, cam, kx4, 4.25, stroll("neutral", "pegang", 412, 1), 1.04);
-    cangkulFx(out, kx4 + 0.52, 1.38, 4.42, 1.0);
-    anak(out, cam, 3, 0.8, 3.75, stand("grin", "buku", 433, -1, -2, 5), 0.92, true);
+    kecil(out, cam, -0.75 + jalan * 1.25, 4.45, stroll("neutral", "cangkulpundak", 412, 1), 1.14);
+    anak(out, cam, 3, 0.82, 3.8, stand("grin", "buku", 433, -1, -2, 5), 0.9, true);
   } else if (id === 5) {
-    // mengintip dari balik pintu: kecil menempel pintu, anak belajar di jendela
-    const intip = ramp(u, 0.18, 0.45);
-    pintuFx(out, 0.02, 1.06, 4.05, 0.35 + intip * 0.65, 1.12);
-    kecil(out, cam, -0.58 + intip * 0.14, 3.85, stand("nervous", "pegang", 412, 1, 5 + intip * 5, 7), 1.08);
-    cangkulFx(out, -0.24 + intip * 0.14, 1.3, 3.92, 0.95);
-    anak(out, cam, 0, 0.58, 4.35, sit("grin", "buku", 430, -1), 0.9, true);
-    anak(out, cam, 1, 0.86, 4.7, sit("laugh", "buku", 431, -1), 0.86, true);
+    // mengintip dari balik pintu sekolah (pintu nempel dinding foreground)
+    const intip = ramp(u, 0.15, 0.4);
+    pintuFx(out, 0.18, 0.92, 3.72, 0.18 + intip * 0.55, 1.0);
+    kecil(out, cam, -0.52 + intip * 0.16, 4.15, stand("nervous", "cangkulpundak", 412, 1, 5 + intip * 5, 7), 1.14);
+    anak(out, cam, 0, 0.68, 3.95, sit("grin", "buku", 430, -1), 0.9, true);
   } else if (id === 6) {
-    // pintu tertutup: kecil berbalik jalan ke sawah, cangkul di pundak
-    const jalan = ramp(u, 0.35, 0.6);
-    pintuFx(out, -0.28, 1.06, 3.9, 0, 1.12);
-    const kx6 = -0.62 + jalan * 1.42;
-    kecil(out, cam, kx6, 4.35,
-      jalan > 0.05 ? stroll("nervous", "pegang", 412, 1) : stand("nervous", "pegang", 412, 1, 3, 8), 1.04);
-    cangkulFx(out, kx6 + 0.52, 1.38, 4.52, 1.0);
+    // pintu tertutup rapat, kecil berbalik jalan ke sawah, cangkul di pundak
+    const jalan = ramp(u, 0.18, 0.75);
+    pintuFx(out, 0.18, 0.92, 3.72, 0, 1.0);
+    kecil(out, cam, -0.55 + jalan * 1.35, 4.5,
+      jalan > 0.04 ? stroll("nervous", "cangkulpundak", 412, 1) : stand("nervous", "cangkulpundak", 412, 1, 3, 8), 1.14);
   } else if (id === 7) {
-    // ECU toples: koin masuk pas "menabung", isi naik
-    const isi = ramp(u, 0.15, 0.8);
-    undan(out, cam, -0.55, 3.95, stand("grin", "jangkau", 410, 1, 4, 8), 1.1);
-    toplesFx(out, 0.3, 0.72, 4.15, 0.25 + isi * 0.7, 0.92);
-    const kp = (isi * 2.6) % 1;
-    if (isi < 0.97) koinFx(out, -0.12 + kp * 0.42, 1.42 + Math.sin(kp * Math.PI) * 0.34 - kp * kp * 0.22, 4.35, 0.28);
+    // menabung: koin dari genggaman Undan jatuh masuk slot toples di meja
+    const isi = ramp(u, 0.12, 0.83);
+    undan(out, cam, -0.52, 4.15, stand("grin", "ulur", 410, 1, 4, 8), 1.12);
+    mejaFx(out, 0.38, 0.42, 4.35, 1.05);
+    toplesFx(out, 0.38, 0.98, 4.4, 0.2 + isi * 0.75, 0.62);
+    const kp = (isi * 2.4) % 1;
+    if (isi < 0.97 && kp < 0.92)
+      koinFx(out, 0.0 + kp * 0.38, 1.24 + Math.sin(kp * Math.PI) * 0.16 - kp * kp * 0.06, 4.55, 0.22);
   } else if (id === 8) {
-    // cuci mobil: Undan gosok bodi mobil, busa + ember
-    undan(out, cam, -0.12, 4.4, stand("grin", ["sikat", t * 1.6], 410, 1, 5 + Math.sin(t * 5.2) * 3.5, 7), 1.12);
-    busaFx(out, 0.38, 0.95, 4.2, t * 0.8, 1.2);
-    tetangga(out, cam, 2, 0.82, 4.55, stand("neutral", "emberhijau", 422, -1, -2, 5), 0.96, true);
+    // cuci mobil: Undan rapat bodi mobil, sikat+busa di panel pintu
+    const gosok = Math.sin(t * 5.2);
+    undan(out, cam, -0.28, 4.05, stand("grin", ["sikat", t * 1.6], 410, 1, 5 + gosok * 3.5, 7), 1.14);
+    busaFx(out, 0.22 + gosok * 0.07, 0.98, 3.85, t * 0.8, 0.85);
+    tetangga(out, cam, 2, 0.86, 4.7, stand("neutral", "emberhijau", 422, -1, -2, 5), 0.94, true);
   } else if (id === 9) {
-    // 2012 terpuruk: keluarga sempit malam, Undan hitung uang, 4 anak
-    undan(out, cam, -0.5, 3.95, stand("nervous", "pegang", 410, 1, 3, 9), 1.06);
-    yanti(out, cam, 0.48, 4.0, stand("nervous", "doa", 411, -1, -2, 7), 1.02, true);
-    anak(out, cam, 0, -0.78, 4.75, sit("neutral", "buku", 430, 1), 0.92);
-    anak(out, cam, 1, 0.8, 4.8, sit("neutral", "pegang", 431, -1), 0.9, true);
-    anak(out, cam, 2, -0.28, 5.0, sit("neutral", "pegang", 432, 1), 0.86);
-    anak(out, cam, 3, 0.3, 5.05, sit("neutral", "buku", 433, -1), 0.86, true);
-    toplesFx(out, 0.0, 0.42, 4.6, 0.18, 0.55);
+    // 2012 terpuruk: keluarga sempit, toples tipis terlihat di depan
+    undan(out, cam, -0.48, 4.0, stand("nervous", "pegang", 410, 1, 3, 9), 1.08);
+    amplopFx(out, -0.48, 0.88, 4.4, 0.42);
+    yanti(out, cam, 0.46, 4.05, stand("nervous", "doa", 411, -1, -2, 7), 1.04, true);
+    anak(out, cam, 0, -0.72, 4.8, sit("neutral", "buku", 430, 1), 0.92);
+    anak(out, cam, 1, 0.72, 4.85, sit("neutral", "pegang", 431, -1), 0.9, true);
+    anak(out, cam, 2, -0.26, 5.05, sit("neutral", "pegang", 432, 1), 0.86);
+    anak(out, cam, 3, 0.28, 5.1, sit("neutral", "buku", 433, -1), 0.86, true);
+    toplesFx(out, 0.0, 0.34, 5.45, 0.15, 0.48);
   } else if (id === 10) {
-    // modal 300rb beli buku: serah uang, tumpukan buku tumbuh
-    const beli = ramp(u, 0.32, 0.63);
-    undan(out, cam, -0.55, 3.95, stand("grin", beli > 0.5 ? "pegang" : "ulur", 410, 1, 3), 1.07);
-    tetangga(out, cam, 0, 0.62, 3.95, stand("grin", beli > 0.5 ? "ulur" : "pegang", 420, -1, -3), 1.04, true);
-    bukuTumpukFx(out, 0.05, 0.55, 4.5, 0.2 + beli * 0.8, 1.0);
-    if (beli < 0.55) amplopFx(out, -0.02, 0.98, 4.35, 0.55);
+    // modal 300rb: amplop berpindah tangan, tumpukan buku di meja tumbuh
+    const beli = ramp(u, 0.3, 0.62);
+    undan(out, cam, -0.55, 4.1, stand("grin", beli > 0.6 ? "pegang" : "ulur", 410, 1, 3), 1.1);
+    tetangga(out, cam, 0, 0.62, 4.1, stand("grin", beli > 0.6 ? "pegang" : "ulur", 420, -1, -3), 1.06, true);
+    mejaFx(out, 0.05, 0.4, 4.55, 1.1);
+    bukuTumpukFx(out, 0.05, 0.95, 4.6, 0.25 + beli * 0.75, 0.9);
+    if (beli < 0.72) amplopFx(out, -0.22 + beli * 0.5, 0.98, 4.5, 0.46);
   } else if (id === 11) {
-    // buka TPA gratis: anak-anak masuk rumah, Undan menyambut di pintu
-    const masuk = ramp(u, 0.12, 0.8);
-    undan(out, cam, 0.6, 3.9, stand("laugh", "ulur", 410, -1, -3, -3), 1.08, true);
-    anak(out, cam, 0, -0.85 + masuk * 1.05, 4.15, stroll("laugh", "buku", 430, 1), 0.96);
-    anak(out, cam, 1, -0.9 + masuk * 0.95, 4.7, stroll("grin", "pegang", 431, 1, 0.4), 0.92);
-    yanti(out, cam, 0.86, 4.55, stand("laugh", "doa", 411, -1, -2), 0.98, true);
+    // buka TPA gratis: anak masuk mendekat pintu, Undan+Yanti menyambut
+    const masuk = ramp(u, 0.1, 0.85);
+    undan(out, cam, 0.62, 4.15, stand("laugh", "ulur", 410, -1, -3, -3), 1.1, true);
+    yanti(out, cam, 0.88, 4.75, stand("laugh", "buku", 411, -1, -2), 1.0, true);
+    anak(out, cam, 0, -0.85 + masuk * 1.15, 4.35 - masuk * 0.35, stroll("laugh", "buku", 430, 1), 0.98 - masuk * 0.14);
+    anak(out, cam, 1, -0.88 + masuk * 1.0, 5.0 - masuk * 0.4, stroll("grin", "pegang", 431, 1, 0.4), 0.94 - masuk * 0.12);
   } else if (id === 12) {
-    // Bu Yanti mengajar murid pertama di kelas
-    yanti(out, cam, -0.6, 3.95, stand("grin", "buku", 411, 1, 2 + Math.sin(t * 2.2) * 2, 6 + Math.sin(t * 2.2) * 3.5), 1.08);
-    anak(out, cam, 0, -0.05, 4.6, sit("grin", "buku", 430, -1), 0.98, true, Math.sin(t * 2.6) * 0.035);
-    anak(out, cam, 1, 0.52, 4.75, sit("laugh", "buku", 431, -1), 0.95, true, Math.sin(t * 2.6 + 1.4) * 0.035);
-    anak(out, cam, 2, -0.8, 4.85, sit("grin", "buku", 432, 1), 0.92, false, Math.sin(t * 2.6 + 2.8) * 0.035);
-    anak(out, cam, 3, 0.86, 4.5, sit("grin", "buku", 433, -1), 0.92, true, Math.sin(t * 2.6 + 4.2) * 0.035);
-    bukuLesehanFx(out, -0.05, 0.34, 5.05, 0.56);
-    bukuLesehanFx(out, 0.52, 0.34, 5.18, 0.54);
+    // Bu Yanti mengajar 10 murid pertama (4 depan + 6 baris belakang)
+    yanti(out, cam, -0.62, 4.0, stand("grin", "tunjuk", 411, 1, 2 + Math.sin(t * 2.2) * 2, 4), 1.1);
+    anak(out, cam, 0, -0.08, 4.7, sit("grin", "buku", 430, -1), 0.98, true, Math.sin(t * 2.6) * 0.03);
+    anak(out, cam, 1, 0.48, 4.85, sit("laugh", "buku", 431, -1), 0.95, true, Math.sin(t * 2.6 + 1.4) * 0.03);
+    anak(out, cam, 2, -0.82, 4.9, sit("grin", "buku", 432, 1), 0.92, false, Math.sin(t * 2.6 + 2.8) * 0.03);
+    anak(out, cam, 3, 0.84, 4.6, sit("grin", "buku", 433, -1), 0.92, true, Math.sin(t * 2.6 + 4.2) * 0.03);
+    for (let i = 0; i < 6; i++)
+      anak(out, cam, i, -0.55 + i * 0.27, 3.55 + (i % 2) * 0.3, sit(i % 2 ? "laugh" : "grin", "buku", 440 + i, i < 3 ? 1 : -1), 0.74, i >= 3);
+    bukuLesehanFx(out, -0.08, 0.34, 5.15, 0.54);
   } else if (id === 13) {
-    // cibiran gang: tokoh+tetangga bisik menunjuk, Undan lewat menunduk
-    const jalan = ramp(u, 0.05, 0.9);
-    undan(out, cam, 0.78 - jalan * 0.55, 4.4, stroll("nervous", "pegang", 410, -1), 1.04, true);
-    tokoh(out, cam, -0.35, 3.85, stand("stern", "tunjuk", 413, 1, 3), 1.05);
-    tetangga(out, cam, 1, -0.8, 3.75, stand("neutral", "kepala", 421, 1, 2, 4), 0.9);
+    // cibiran: tokoh menunjuk + tetangga tertawa pas kata cibiran, Undan lewat depan
+    const jalan = ramp(u, 0.05, 0.9), cib = ramp(u, 0.45, 0.25);
+    tokoh(out, cam, -0.38, 3.95, stand("stern", cib > 0.3 ? "tunjuk" : "pegang", 413, 1, 3), 1.07);
+    tetangga(out, cam, 1, -0.85, 4.35, stand(cib > 0.3 ? "laugh" : "neutral", cib > 0.3 ? "tunjuk" : "pegang", 421, 1, 2, 4), 0.96);
+    undan(out, cam, 0.8 - jalan * 0.75, 4.85, stroll("nervous", "pegang", 410, -1), 1.08, true);
   } else if (id === 14) {
-    // belum berlegalitas: tokoh menggeleng, Undan menunduk pegang kertas
-    const geleng = u > 0.55 ? Math.sin(t * 6) * 7 : 0;
-    tokoh(out, cam, 0.52, 3.9, stand("stern", "tunjuk", 413, -1, -3, geleng), 1.09, true);
-    undan(out, cam, -0.5, 3.95, stand("nervous", "pegang", 410, 1, 3, 9), 1.06);
-    ijazahFx(out, -0.24, 0.98, 4.4, 0.62);
+    // belum berlegalitas: permohonan ditolak, tokoh geleng pas "belum"
+    const geleng = u > 0.62 ? Math.sin(t * 6) * 7 : 0;
+    tokoh(out, cam, 0.52, 4.05, stand("stern", "ulur", 413, -1, -3, geleng), 1.11, true);
+    undan(out, cam, -0.5, 4.1, stand("nervous", "pegang", 410, 1, 3, 9), 1.08);
+    amplopFx(out, -0.42, 0.82, 4.5, 0.44);
   } else if (id === 15) {
-    // disebut odong-odong: gerobak odong lewat gang, tetangga tertawa
-    const lewat = ramp(u, 0.1, 0.85);
-    odongFx(out, -0.55 + lewat * 0.68, 0.78, 4.7, t * 1.1, 1.45);
-    tetangga(out, cam, 0, 0.8, 4.45, stand("laugh", "tunjuk", 420, -1, -3, -4), 1.05, true);
-    undan(out, cam, -0.72, 4.0, stand("nervous", "pegang", 410, 1, 2, 7), 1.05);
+    // disebut odong-odong: wahana carousel berputar, tetangga tertawa menunjuk
+    const lewat = ramp(u, 0.35, 0.6);
+    odongFx(out, -0.62 + lewat * 0.55, 1.02, 4.75, t * 0.55, 1.85);
+    tetangga(out, cam, 0, 0.84, 4.35, stand(lewat > 0.2 ? "laugh" : "neutral", lewat > 0.2 ? "tunjuk" : "pegang", 420, -1, -3, -4), 1.06, true);
+    undan(out, cam, -0.8, 4.05, stand("nervous", "pegang", 410, 1, 2, 7), 1.06);
   } else if (id === 16) {
-    // Yanti pulang menangis jalan gang, air mata jatuh
+    // Yanti pulang menangis: air mata di pipi, bawa buku, tetangga mencibir
     const jalan = ramp(u, 0.03, 0.92);
-    const gx = -0.72 + jalan * 1.05;
-    yanti(out, cam, gx, 3.95, stroll("nervous", "kepala", 411, 1), 1.04);
-    airMataFx(out, gx + 0.18, 1.35, 4.25, t * 0.9);
-    tetangga(out, cam, 1, 0.78, 3.8, stand("neutral", "pegang", 421, -1, -2), 0.9, true);
+    const gx = -0.75 + jalan * 1.15;
+    yanti(out, cam, gx, 4.15, stroll("nervous", "buku", 411, 1), 1.08);
+    airMataFx(out, gx + 0.02, 1.42, 4.5, t * 0.9);
+    tetangga(out, cam, 1, 0.82, 3.9, stand("laugh", "tunjuk", 421, -1, -2), 0.94, true);
   } else if (id === 17) {
-    // Undan menenangkan Yanti di teras rumah
-    const tenang = ramp(u, 0.22, 0.6);
-    undan(out, cam, -0.48, 3.95, stand("grin", tenang > 0.3 ? "ulur" : "pegang", 410, 1, 3, tenang * -3), 1.08);
-    yanti(out, cam, 0.45, 3.95, stand(tenang > 0.55 ? "relief" : "nervous", tenang > 0.55 ? "doa" : "kepala", 411, -1, -2 + Math.sin(t * 3.1) * (1 - tenang) * 2, 8 - tenang * 6 + Math.sin(t * 3.1) * (1 - tenang) * 3), 1.04, true);
+    // Undan menenangkan: tangan bertemu, air mata berhenti, baru senyum
+    const tenang = ramp(u, 0.25, 0.55);
+    undan(out, cam, -0.36, 4.15, stand("grin", "ulur", 410, 1, 3, tenang * -3), 1.1);
+    yanti(out, cam, 0.34, 4.15, stand(tenang > 0.65 ? "relief" : "nervous", tenang > 0.4 ? "ulur" : "buku", 411, -1, -2, 8 - tenang * 6), 1.06, true);
+    if (tenang < 0.55) airMataFx(out, 0.36, 1.42, 4.5, t * 0.9);
   } else if (id === 18) {
-    // murid bertambah + dua relawan membantu mengajar
-    const masuk = ramp(u, 0.1, 0.8);
-    yanti(out, cam, -0.62, 3.95, stand("laugh", "buku", 411, 1, 2, 5), 1.06);
-    relawan(out, cam, 0.42, 3.95, stand("grin", "buku", 414, -1, -2, 5), 1.02, true);
-    tetangga(out, cam, 0, 0.82, 4.3, stand("grin", "buku", 420, -1, -2, 5), 0.98, true);
-    anak(out, cam, 0, -0.7 + masuk * 0.55, 4.65, stroll("laugh", "buku", 430, 1), 0.95);
-    anak(out, cam, 2, 0.18, 4.8, sit("grin", "buku", 432, -1), 0.94, true);
-    anak(out, cam, 1, -0.55, 4.95, sit("laugh", "buku", 431, 1), 0.92);
+    // murid bertambah + dua relawan oranye terpisah membantu
+    const masuk = ramp(u, 0.08, 0.8), rel = ramp(u, 0.5, 0.4);
+    yanti(out, cam, -0.66, 4.0, stand("laugh", "buku", 411, 1, 2, 5), 1.08);
+    relawan(out, cam, 0.88 - rel * 0.35, 4.1, stand("grin", "buku", 414, -1, -2, 5), 1.04, true);
+    relawan(out, cam, 0.3, 3.7, stand("grin", "tunjuk", 415, -1, -2, 5), 0.98, true);
+    anak(out, cam, 0, -0.75 + masuk * 0.5, 4.75, stroll("laugh", "buku", 430, 1), 0.96);
+    anak(out, cam, 2, 0.22, 4.9, sit("grin", "buku", 432, -1), 0.95, true);
+    anak(out, cam, 1, -0.5, 5.05, sit("laugh", "buku", 431, 1), 0.93);
+    anak(out, cam, 3, 0.68, 4.95, sit("grin", "buku", 433, -1), 0.92, true);
+    for (let i = 0; i < 4; i++)
+      anak(out, cam, i + 1, -0.45 + i * 0.3, 3.6 + (i % 2) * 0.25, sit("grin", "buku", 450 + i, i < 2 ? 1 : -1), 0.72, i >= 2);
   } else if (id === 19) {
-    // legalitas yayasan: ijazah diserahkan ke lulusan
-    const serah = ramp(u, 0.55, 0.4);
-    undan(out, cam, -0.52, 3.95, stand("laugh", serah > 0.5 ? "pegang" : "ulur", 410, 1, 3, -3), 1.08);
-    anak(out, cam, 3, 0.38, 4.0, stand("laugh", serah > 0.5 ? "pegang" : "ulur", 433, -1, -3, -3), 1.0, true);
-    ijazahFx(out, -0.08 + serah * 0.12, 1.12, 4.4, 0.7);
-    yanti(out, cam, 0.8, 4.45, stand("laugh", "doa", 411, -1, -2), 0.98, true);
+    // legalitas: ijazah pindah tangan pas kata ijazah (akhir beat)
+    const serah = ramp(u, 0.68, 0.26);
+    undan(out, cam, -0.52, 4.1, stand("laugh", serah > 0.75 ? "pegang" : "ulur", 410, 1, 3, -3), 1.1);
+    anak(out, cam, 3, 0.4, 4.15, stand("laugh", serah > 0.75 ? "pegang" : "ulur", 433, -1, -3, -3), 1.02, true);
+    ijazahFx(out, -0.28 + serah * 0.5, 0.95, 4.5, 0.58);
+    yanti(out, cam, 0.8, 4.7, stand("laugh", "doa", 411, -1, -2), 0.98, true);
   } else if (id === 20) {
-    // pindah dari rumah sewa samping masjid: angkat kardus keluar
-    const jalan = ramp(u, 0.08, 0.86);
-    undan(out, cam, 0.62 - jalan * 1.3, 4.3, stroll("nervous", "kardus", 410, -1), 1.05, true);
-    yanti(out, cam, 0.88 - jalan * 1.1, 3.85, stroll("nervous", "kardus", 411, -1, 0.4), 0.99, true);
-    anak(out, cam, 0, -0.78, 4.5, stand("neutral", "buku", 430, 1, 2, 5), 0.93);
+    // pindah rumah sewa samping masjid: angkat kardus, berhenti menoleh
+    const jalan = ramp(u, 0.08, 0.7);
+    undan(out, cam, 0.55 - jalan * 1.15, 4.45, jalan < 0.98 ? stroll("nervous", "kardus", 410, -1) : stand("nervous", "kardus", 410, 1, 2, 6), 1.08, jalan < 0.98);
+    yanti(out, cam, 0.85 - jalan * 1.0, 4.0, stroll("nervous", "kardus", 411, -1, 0.4), 1.0, true);
+    anak(out, cam, 0, -0.8, 4.65, stand("neutral", "buku", 430, 1, 2, 5), 0.94);
   } else if (id === 21) {
-    // mertua meminjamkan rumah: kunci berpindah tangan
-    const serah = ramp(u, 0.4, 0.4);
-    mertua(out, cam, -0.52, 3.95, stand("grin", serah > 0.5 ? "pegang" : "ulur", 416, 1, 3), 1.06);
-    undan(out, cam, 0.5, 3.95, stand("laugh", serah > 0.5 ? "pegang" : "ulur", 410, -1, -3, 4), 1.07, true);
-    kunciFx(out, -0.2 + serah * 0.42, 1.14, 4.4, 0.44);
+    // mertua meminjamkan rumah: kunci pindah tangan setinggi genggaman
+    const serah = ramp(u, 0.4, 0.42);
+    mertua(out, cam, -0.52, 4.1, stand("grin", serah > 0.8 ? "pegang" : "ulur", 416, 1, 3), 1.08);
+    undan(out, cam, 0.5, 4.1, stand("laugh", serah > 0.8 ? "pegang" : "ulur", 410, -1, -3, 4), 1.09, true);
+    kunciFx(out, -0.24 + serah * 0.5, 1.02, 4.5, 0.46);
   } else if (id === 22) {
-    // ruang tamu jadi kelas + perpustakaan
-    yanti(out, cam, -0.62, 3.95, stand("grin", "buku", 411, 1, 2, 6), 1.06);
-    anak(out, cam, 0, -0.08, 4.65, sit("grin", "buku", 430, -1), 0.97, true);
-    anak(out, cam, 1, 0.45, 4.85, sit("laugh", "buku", 431, -1), 0.94, true);
-    undan(out, cam, 0.8, 4.05, stand("grin", "pegang", 410, -1, -2), 1.02, true);
-    bukuLesehanFx(out, -0.08, 0.34, 5.08, 0.56);
+    // ruang tamu jadi kelas + perpustakaan: anak rapat, Yanti tunjuk rak
+    const rak = ramp(u, 0.6, 0.3);
+    yanti(out, cam, -0.64, 4.05, stand("grin", rak > 0.4 ? "tunjuk" : "buku", 411, 1, 2, 6), 1.08, rak > 0.4);
+    anak(out, cam, 0, -0.15, 4.75, sit("grin", "buku", 430, -1), 0.97, true);
+    anak(out, cam, 1, 0.35, 4.95, sit("laugh", "buku", 431, -1), 0.94, true);
+    anak(out, cam, 2, -0.62, 5.0, sit("grin", "buku", 432, 1), 0.92);
+    anak(out, cam, 3, 0.72, 4.8, sit("grin", "buku", 433, -1), 0.92, true);
+    undan(out, cam, 0.84, 4.2, stand("grin", "pegang", 410, -1, -2), 1.03, true);
+    bukuLesehanFx(out, -0.15, 0.34, 5.18, 0.54);
   } else if (id === 23) {
-    // malam ruangan sama jadi tempat tidur: keluarga di kasur
-    kasurFx(out, 0, 5.05);
-    undan(out, cam, -0.62, 4.7, sit("relief", "doa", 410, 1), 1.04, false, 0.14);
-    yanti(out, cam, 0.55, 4.75, sit("relief", "pegang", 411, -1), 1.02, true, 0.14);
-    anak(out, cam, 0, 0.05, 5.0, sit("neutral", "pegang", 430, -1), 0.92, true, 0.14);
-    anak(out, cam, 1, -0.85, 5.05, sit("neutral", "buku", 431, 1), 0.9, false, 0.14);
+    // malam: kasur dihampar, keluarga rebah selimut menutup kaki, kepala di bantal
+    const hampar = ramp(u, 0.2, 0.35);
+    if (hampar > 0.15) {
+      kasurFx(out, -0.05, 5.15);
+      bantalFx(out, -0.62, 0.95, 4.55, 0.66);
+      bantalFx(out, 0.55, 0.95, 4.6, 0.66);
+    }
+    undan(out, cam, -0.62, 4.75, sit("relief", "pegang", 410, 1), 1.05, false, 0.1);
+    yanti(out, cam, 0.55, 4.8, sit("relief", "pegang", 411, -1), 1.03, true, 0.1);
+    anak(out, cam, 0, 0.02, 5.05, sit("neutral", "pegang", 430, -1), 0.93, true, 0.1);
+    anak(out, cam, 1, -0.88, 5.1, sit("neutral", "pegang", 431, 1), 0.91, false, 0.1);
+    if (hampar > 0.4) selimutFx(out, -0.05, 0.42, 5.35, 2.0);
   } else if (id === 24) {
-    // sempit: anak antre masuk, sebagian menunggu
-    const antre = ramp(u, 0.1, 0.85);
-    yanti(out, cam, 0.72, 3.95, stand("grin", "tunjuk", 411, -1, -3), 1.05, true);
-    anak(out, cam, 0, -0.05 + antre * 0.4, 4.25, stroll("grin", "buku", 430, 1), 0.96);
-    anak(out, cam, 1, -0.45 + antre * 0.4, 4.65, stroll("neutral", "pegang", 431, 1, 0.4), 0.93);
-    anak(out, cam, 2, -0.82 + antre * 0.38, 5.0, stroll("grin", "buku", 432, 1, 0.7), 0.9);
-    anak(out, cam, 3, 0.32, 4.85, sit("grin", "buku", 433, -1), 0.92, true);
+    // sempit dibatasi: antrean anak menuju Yanti, sebagian berhenti/berbalik
+    const antre = ramp(u, 0.08, 0.85);
+    yanti(out, cam, 0.78, 4.15, stand("grin", "tunjuk", 411, -1, -3), 1.07, true);
+    for (let i = 0; i < 7; i++) {
+      const back = i >= 5 && antre > 0.55;
+      anak(out, cam, i, -0.85 + i * 0.24 + antre * (i < 3 ? 0.28 : 0.1) - (back ? (antre - 0.55) * 0.5 : 0),
+        4.35 + (i % 3) * 0.38, stroll(i % 2 ? "neutral" : "grin", "buku", 460 + i, back ? -1 : 1, i * 0.23), 0.94 - i * 0.015, back);
+    }
   } else if (id === 25) {
-    // donasi berdatangan: donatur serah amplop besar
-    const serah = ramp(u, 0.5, 0.42);
-    donatur(out, cam, -0.52, 3.95, stand("grin", "ulur", 415, 1, 3), 1.08);
-    undan(out, cam, 0.5, 3.95, stand("laugh", "ulur", 410, -1, -3, 5), 1.07, true);
-    amplopFx(out, -0.06 + serah * 0.12, 1.1, 4.4, 0.62);
+    // donasi 2016 (belum ada gedung): donatur berdatangan, amplop pindah tangan
+    const serah = ramp(u, 0.45, 0.45), datang = ramp(u, 0.55, 0.4);
+    donatur(out, cam, -0.52, 4.15, stand("grin", serah > 0.8 ? "pegang" : "ulur", 415, 1, 3), 1.1);
+    undan(out, cam, 0.5, 4.15, stand("laugh", serah > 0.8 ? "doa" : "ulur", 410, -1, -3, 5), 1.09, true);
+    amplopFx(out, -0.24 + serah * 0.48, 0.98, 4.55, 0.5);
+    tetangga(out, cam, 0, -0.95 + datang * 0.25, 4.8, stroll("grin", "clipboard", 420, 1), 0.98);
   } else if (id === 26) {
-    // tanah dibeli gedung dibangun: pekerja angkat bata ke dinding
-    const angkat = ramp(u, 0.35, 0.6);
-    undan(out, cam, -0.58, 4.1, stand("grin", "jangkau", 410, 1, 5, -4), 1.08);
-    bataFx(out, -0.14, 0.88 + angkat * 0.42, 4.45, 0.72);
-    relawan(out, cam, 0.6, 4.15, stand("grin", "jangkau", 414, -1, -5, -4), 1.05, true);
-    bataFx(out, 0.22, 0.82, 4.6, 0.62);
+    // dana pribadi, tanah dibeli, gedung dibangun: bata di tangan -> ke dinding
+    const angkat = ramp(u, 0.3, 0.62);
+    const ux = -0.62 + angkat * 0.45;
+    undan(out, cam, ux, 4.35, angkat < 0.85 ? stroll("grin", "pegang", 410, 1) : stand("grin", "ulur", 410, 1, 4, -4), 1.1);
+    bataFx(out, angkat < 0.85 ? ux : 0.28, angkat < 0.85 ? 0.92 : 1.3, 4.7, 0.66);
+    relawan(out, cam, 0.62, 4.3, stand("grin", "pegang", 414, -1, -3, -4), 1.06, true);
+    bataFx(out, 0.62, 0.9, 4.65, 0.6);
   } else if (id === 27) {
-    // hero gedung 3 lantai: Undan menyapu halaman (liputan Feb 2020)
-    undan(out, cam, -0.42, 4.85, stand("grin", ["sapu", t * 0.85], 410, 1, 4, 7), 1.14);
-    anak(out, cam, 1, 0.42, 5.05, stand("laugh", "buku", 431, -1, -2, 4), 1.0, true);
-    yanti(out, cam, 0.82, 4.75, stand("grin", "doa", 411, -1, -2), 1.04, true);
+    // hero gedung 3 lantai Feb 2020: Undan menyapu halaman
+    undan(out, cam, -0.45, 4.9, stand("grin", ["sapu", t * 0.85], 410, 1, 4, 7), 1.16);
+    anak(out, cam, 1, 0.4, 5.1, stand("laugh", "buku", 431, -1, -2, 4), 1.0, true);
+    yanti(out, cam, 0.8, 4.8, stand("grin", "doa", 411, -1, -2), 1.05, true);
   } else if (id === 28) {
-    // kelas warna-warni + perpustakaan + hidroponik
-    yanti(out, cam, -0.62, 3.95, stand("grin", "buku", 411, 1, 2, 6), 1.06);
-    anak(out, cam, 0, -0.08, 4.65, sit("laugh", "buku", 430, -1), 0.97, true);
-    anak(out, cam, 2, 0.45, 4.85, sit("grin", "buku", 432, -1), 0.94, true);
-    anak(out, cam, 1, -0.82, 4.9, sit("grin", "buku", 431, 1), 0.92);
-    bukuLesehanFx(out, -0.08, 0.34, 5.08, 0.56);
-    kelasWarnaFx(out, 0.42, 1.72, 3.55);
+    // kelas warna + perpustakaan + hidroponik: Yanti tunjuk bergilir
+    const fase = u < 0.4 ? 0 : u < 0.72 ? 1 : 2;
+    yanti(out, cam, -0.64, 4.05, stand("grin", fase === 0 ? "buku" : "tunjuk", 411, 1, 2, 6), 1.08, fase === 2);
+    anak(out, cam, 0, -0.12, 4.75, sit("laugh", "buku", 430, -1), 0.97, true);
+    anak(out, cam, 2, 0.4, 4.95, sit("grin", "buku", 432, -1), 0.94, true);
+    anak(out, cam, 1, -0.78, 4.95, sit("grin", "buku", 431, 1), 0.92);
+    anak(out, cam, 3, 0.78, 4.85, sit("grin", "buku", 433, -1), 0.92, true);
+    bukuLesehanFx(out, -0.12, 0.34, 5.18, 0.54);
   } else if (id === 29) {
-    // 60 RA + 220 TPA: rombongan anak masuk gedung
-    const masuk = ramp(u, 0.05, 0.9);
-    anak(out, cam, 0, -0.85 + masuk * 1.0, 4.3, stroll("laugh", "buku", 430, 1), 0.98);
-    anak(out, cam, 1, -0.9 + masuk * 0.9, 4.8, stroll("grin", "pegang", 431, 1, 0.4), 0.94);
-    anak(out, cam, 2, -0.35 + masuk * 0.55, 4.55, stroll("laugh", "buku", 432, 1, 0.2), 0.96);
-    undan(out, cam, 0.78, 4.1, stand("laugh", "ulur", 410, -1, -3), 1.06, true);
+    // 60 RA + 220 TPA: antrean panjang anak masuk gedung
+    const masuk = ramp(u, 0.03, 0.94);
+    for (let i = 0; i < 9; i++) {
+      const p = Math.max(0, Math.min(1, masuk * 1.25 - i * 0.09));
+      anak(out, cam, i, -0.9 + p * 1.05, 4.9 - p * 0.9 - (i % 3) * 0.22,
+        stroll(i % 2 ? "laugh" : "grin", "buku", 470 + i, 1, i * 0.31), 0.97 - p * 0.22 - (i % 3) * 0.03);
+    }
+    undan(out, cam, 0.82, 4.35, stand("laugh", "ulur", 410, -1, -3), 1.08, true);
   } else if (id === 30) {
-    // TPA gratis, yang mampu membayar: satu ibu serah amplop, anak lain lewat
-    const jalan = ramp(u, 0.1, 0.85);
-    tetangga(out, cam, 1, -0.5, 3.95, stand("grin", "ulur", 421, 1, 3), 1.04);
-    yanti(out, cam, 0.45, 3.95, stand("grin", "ulur", 411, -1, -3, 4), 1.05, true);
-    amplopFx(out, -0.08 + jalan * 0.1, 1.1, 4.4, 0.55);
-    anak(out, cam, 0, -0.85 + jalan * 0.8, 4.9, stroll("laugh", "buku", 430, 1), 0.94);
+    // gratis vs mampu membayar: anak lewat bebas, ibu serah amplop
+    const jalan = ramp(u, 0.08, 0.85), serah = ramp(u, 0.5, 0.42);
+    tetangga(out, cam, 1, -0.52, 4.15, stand("grin", serah > 0.8 ? "pegang" : "ulur", 421, 1, 3), 1.06);
+    yanti(out, cam, 0.48, 4.15, stand("grin", serah > 0.8 ? "pegang" : "ulur", 411, -1, -3, 4), 1.07, true);
+    amplopFx(out, -0.24 + serah * 0.48, 0.98, 4.55, 0.48);
+    anak(out, cam, 0, -0.88 + jalan * 0.75, 5.05, stroll("laugh", "buku", 430, 1), 0.95);
+    anak(out, cam, 2, -0.9 + jalan * 0.6, 4.65, stroll("grin", "pegang", 432, 1, 0.4), 0.92);
   } else if (id === 31) {
-    // membina anak yatim: Undan serah buku ke remaja
-    const serah = ramp(u, 0.45, 0.42);
-    undan(out, cam, -0.52, 3.95, stand("grin", serah > 0.5 ? "pegang" : "ulur", 410, 1, 3), 1.08);
-    tetangga(out, cam, 2, 0.5, 3.95, stand("laugh", serah > 0.5 ? "buku" : "ulur", 422, -1, -3, 4), 1.02, true);
-    if (serah <= 0.6) bukuTumpukFx(out, -0.02, 1.02, 4.4, 0.55, 0.66);
-    anak(out, cam, 3, 0.82, 4.6, stand("grin", "buku", 433, -1, -2, 5), 0.94, true);
+    // membina anak yatim: buku pindah, anak lain menunggu di belakang
+    const serah = ramp(u, 0.4, 0.45);
+    undan(out, cam, -0.55, 4.15, stand("grin", serah > 0.85 ? "pegang" : "ulur", 410, 1, 3), 1.1);
+    tetangga(out, cam, 2, 0.42, 4.15, stand("laugh", serah > 0.85 ? "buku" : "ulur", 422, -1, -3, 4), 1.04, true);
+    if (serah <= 0.9) bukuTumpukFx(out, -0.3 + serah * 0.55, 0.95, 4.55, 0.55, 0.62);
+    anak(out, cam, 3, 0.8, 4.85, stand("grin", "buku", 433, -1, -2, 5), 0.94, true);
+    anak(out, cam, 0, -0.88, 4.8, stand("grin", "buku", 430, 1, 2, 5), 0.92);
+    anak(out, cam, 1, 0.78, 4.35, stand("grin", "pegang", 431, -1, -2, 5), 0.9, true);
   } else if (id === 32) {
-    // cibiran masih ada: tetangga bisik, Undan tetap menyapu senyum
-    undan(out, cam, -0.35, 4.05, stand("grin", ["sapu", t * 0.8], 410, 1, 4, 6), 1.08);
-    tetangga(out, cam, 0, 0.55, 3.95, stand("neutral", "kepala", 420, -1, -3, 4), 1.03, true);
-    tetangga(out, cam, 1, 0.8, 4.6, stand("neutral", "pegang", 421, -1, -2), 0.95, true);
+    // cibiran masih ada -> sudah biasa: tetangga mencibir, Undan senyum lanjut sapu
+    const biasa = ramp(u, 0.5, 0.35);
+    undan(out, cam, -0.42, 4.25, stand("grin", ["sapu", t * 0.8], 410, 1, 4, 6 - biasa * 4), 1.1);
+    tetangga(out, cam, 0, 0.42, 4.05, stand("laugh", "tunjuk", 420, -1, -3, 4), 1.04, true);
+    tetangga(out, cam, 1, 0.82, 4.75, stand("laugh", "pegang", 421, -1, -2), 0.96, true);
   } else if (id === 33) {
-    // penutup: Undan membukakan pintu, anak-anak masuk gedung
-    const masuk = ramp(u, 0.25, 0.7);
-    pintuFx(out, 0.05, 1.08, 3.95, 0.25 + masuk * 0.75, 1.14);
-    undan(out, cam, 0.7, 4.4, stand("laugh", "ulur", 410, -1, -3, -3), 1.1, true);
-    anak(out, cam, 0, -0.85 + masuk * 1.2, 4.5, stroll("laugh", "buku", 430, 1), 0.98);
-    anak(out, cam, 1, -0.9 + masuk * 1.05, 5.0, stroll("grin", "pegang", 431, 1, 0.4), 0.94);
-    yanti(out, cam, 0.84, 4.85, stand("laugh", "doa", 411, -1, -2), 1.0, true);
+    // penutup: Undan bukakan pintu gerbang sekolah, anak masuk melewatinya
+    const buka = ramp(u, 0.28, 0.3), masuk = ramp(u, 0.52, 0.45);
+    pintuFx(out, -0.08, 0.94, 3.78, 0.08 + buka * 0.92, 1.02);
+    undan(out, cam, 0.62, 4.35, stand("laugh", "ulur", 410, -1, -3, -3), 1.12, true);
+    anak(out, cam, 0, -0.88 + masuk * 0.8, 4.7 - masuk * 1.15, stroll("laugh", "buku", 430, 1), 0.99 - masuk * 0.3);
+    anak(out, cam, 1, -0.92 + Math.max(0, masuk - 0.25) * 0.95, 5.15 - Math.max(0, masuk - 0.25) * 1.1, stroll("grin", "pegang", 431, 1, 0.4), 0.95 - Math.max(0, masuk - 0.25) * 0.28);
+    yanti(out, cam, 0.86, 4.95, stand("laugh", "doa", 411, -1, -2), 1.02, true);
   }
   for (const fx of out.fx) {
     if (fx.key.startsWith("blob|")) continue;
-    fx.x = Math.max(-0.88, Math.min(0.88, fx.x));
+    fx.x = Math.max(-0.92, Math.min(0.92, fx.x));
   }
   return out;
 };
