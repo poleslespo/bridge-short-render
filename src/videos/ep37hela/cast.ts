@@ -443,9 +443,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     debuFx(out, 0, 0.35, 4.6, t * 0.7, 1.5);
   } else if (id === 2) {
     // ECU 500 urat: tangan menganyam urat masuk ke tali raksasa
-    anyamCuFx(out, 0.0, 0.92, 4.35, ramp(u, 0.5, 0.45), 1.55);
-    warga(out, cam, 1, -0.68, 4.55, stand("smile", ["tarik", heaveAt(0.7)], 411, 1, 5, 6), 1.05);
-    ibu(out, cam, 0, 0.68, 4.6, stand("smile_closed", ["tarik", heaveAt(0.7)], 430, -1, -5, 6), 1.0, true);
+    anyamCuFx(out, 0.0, 0.92, 4.35, ramp(u, 0.25, 0.7), 1.55);
+    warga(out, cam, 1, -0.68, 4.55, stand("smile", ["tarik", heaveAt(0.7)], 411, 1, 5 + Math.sin(t * 4.4) * 2.5, 6), 1.05);
+    ibu(out, cam, 0, 0.68, 4.6, stand("smile_closed", ["tarik", heaveAt(0.7)], 430, -1, -5 - Math.sin(t * 4.4) * 2.5, 6), 1.0, true);
   } else if (id === 3) {
     // Negeri Aboru: warga menyambut, anak melambai, pantai+gunung
     const masuk = ramp(u, 0.1, 0.75);
@@ -512,8 +512,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     simpulFx(out, 0.12, 0.78, 4.55, periksa, 0.9);
   } else if (id === 10) {
     // dua kubu sama besar kiri-kanan, siap di sepanjang tali
-    kubu(-1, 0.15, "smile", 6, 0);
-    kubu(1, 0.15, "smile", 6, 1);
+    kubu(-1, 0.15 + heaveAt(0.5) * 0.3, "smile", 6, 0);
+    kubu(1, 0.15 + heaveAt(0.5) * 0.3, "smile", 6, 1);
     tetua(out, cam, 0, 0, 2.2, stand("stern", "tunjuk", 440, 0, 0, -2), 0.82);
   } else if (id === 11) {
     // aba-aba: tangan meraih rotan bersamaan pas kata "meraih"
