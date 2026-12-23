@@ -198,11 +198,11 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
     const el = Math.asin(Math.min(0.99, Math.max(0.1, SUN.y)));
     const len = Math.min(2.4, Math.max(0.5, 1.6 / Math.tan(el))) * sc, h = len + 0.55 * sc, c = 0.3 * h; // feet at v = .2 of the card
     const tc = hexOf(TAIL, k);
-    out.fx.push({ key: `blob|shadow|${tc}`, cw: 128, ch: 256, draw: (p) => fxShadow(p, tc), x: Math.max(-0.88, Math.min(0.88, x + ox * c)), y: y + 0.018, z: z + oz * c,
+    out.fx.push({ key: `blob|shadow|${tc}`, cw: 128, ch: 256, draw: (p) => fxShadow(p, tc), x: Math.max(-2.8, Math.min(2.8, x + ox * c)), y: y + 0.018, z: z + oz * c,
       w: 0.72 * sc, h, flat: true, rot });
   }
   const cc = hexOf(CONTACT[LNAME], k);
-  out.fx.push({ key: `blob|contact|${cc}`, cw: 128, ch: 128, draw: (p) => fxContact(p, cc), x: Math.max(-0.88, Math.min(0.88, x + ox * 0.03 * sc)), y: y + 0.022, z: z + oz * 0.03 * sc,
+  out.fx.push({ key: `blob|contact|${cc}`, cw: 128, ch: 128, draw: (p) => fxContact(p, cc), x: Math.max(-2.8, Math.min(2.8, x + ox * 0.03 * sc)), y: y + 0.022, z: z + oz * 0.03 * sc,
     w: 0.52 * sc, h: 0.4 * sc, flat: true, rot });
 };
 export type Stage = { places: Place[]; fx: FxPlace[] };
@@ -466,6 +466,51 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     wargaWide(out, cam, 3, 2.02 * spread, 1.2, stand(expr, "pegang", 413, -1, -3, -2), 0.7, true);
   };
   const heaveAt = (speed = 0.55) => 0.5 - 0.5 * Math.cos(t * Math.PI * 2 * speed);
+  /** KERUMUNAN GARIS PANTAI (ref6): dua lapis warga kaos warna-
+   *  warni + ikat kepala merah sebagian (outfit WARGA/IBU/ANAK,
+   *  nol peci/hijab) di strip pantai sempit z2,5-3,1, semua
+   *  menghadap bundel/laut di tengah (facing ke pusat), tangan
+   *  pegang/jangkau menyemangati — bukan 3 aktor menghadap kamera
+   *  di pasir kosong. Posisi x lebar aman: lapis belakang lebih
+   *  jauh = frame lebih lebar, nol kepotong tepi. */
+  const kerumunanPantai = (expr: FrontOpts["expr"], seed = 0) => {
+    const back: [number, number, number][] = [
+      [-1.72, 2.5, 0.8], [-1.18, 2.62, 0.83], [-0.66, 2.48, 0.8],
+      [0.82, 2.55, 0.82], [1.34, 2.66, 0.84], [1.84, 2.52, 0.79],
+    ];
+    back.forEach(([x, z, sc], i) => {
+      const facing = x < 0.1 ? 1 : -1;
+      const fo = stand(expr, i % 3 === 1 ? "jangkau" : "pegang", 410 + seed + i, facing as -1 | 1, facing * 4, 3);
+      if (i % 3 === 2) ibuWide(out, cam, seed + i, x, z, fo, sc, x > 0);
+      else wargaWide(out, cam, seed + i, x, z, fo, sc, x > 0);
+    });
+    const mid: [number, number, number][] = [[-1.5, 3.15, 0.9], [-0.98, 3.3, 0.93], [1.08, 3.25, 0.92], [1.58, 3.1, 0.88]];
+    mid.forEach(([x, z, sc], i) => {
+      const facing = x < 0.1 ? 1 : -1;
+      const fo = stand(expr, i % 2 ? "pegang" : "jangkau", 420 + seed + i, facing as -1 | 1, facing * 5, 4);
+      if (i === 1) anakWide(out, cam, seed + i, x, z, fo, sc * 0.92, x > 0);
+      else if (i === 2) ibuWide(out, cam, seed + i, x, z, fo, sc, x > 0);
+      else wargaWide(out, cam, seed + i, x, z, fo, sc, x > 0);
+    });
+  };
+  /** PENGAWAL DI AIR (ref6): badan tenggelam sebatas pinggang di
+   *  dalam pelampung oranye (ring world, posisi sama), tangan
+   *  memegang/menjangkau garis bundel hijau, menghadap bundel. */
+  const pengawal = (n = 4) => {
+    const defs: [number, number, number, number][] = [
+      // [x, z, skala, varian outfit] — varian 1/4 = topi merah
+      [-0.78, 0.75, 0.88, 1], [0.95, -0.7, 0.82, 4], [-0.68, -2.5, 0.74, 2], [1.0, -4.1, 0.66, 1],
+    ];
+    defs.slice(0, n).forEach(([x, z, sc, v]) => {
+      const facing = x < 0.2 ? 1 : -1;
+      out.places.push({
+        ...person(cam, { i: 410 + v, o: WARGA[v % 6], okey: "warga37_" + (v % 6) },
+          x, -0.8 * sc, z, { side: false, mirror: false },
+          stand("smile", "pegang", 410 + v, facing as -1 | 1, facing * 6, 6), {}, sc),
+        mirror: x > 0.2,
+      });
+    });
+  };
 
   if (id === 1) {
     // HOOK malam tahun baru: warga menggelar tali utama memanjang
@@ -515,6 +560,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       warga(out, cam, 2, -0.42, 4.0, stand("stern", ["parang", k < 0.5 ? k * 2 : 2 - k * 2], 412, 1, 6, 6), 1.08);
       warga(out, cam, 3, 0.62, 4.35, stand("smile", "pegang", 413, -1, -5, 5), 1.0, true);
       anak(out, cam, 0, -0.78, 4.9, stand("shock", "tunjuk", 450, 1, 3, 5), 0.9);
+      anyamCuFx(out, 0.08, 0.82, 4.25, 0.25, 0.85); // sulur/bundel yg ditebas, di antara parang & pemegang
     } else if (u < 0.62) {
       warga(out, cam, 2, -0.52, 4.1, stand("smile", ["tarik", heaveAt(0.7)], 412, 1, -7, 6), 1.04);
       warga(out, cam, 3, 0.54, 4.2, stand("grin", ["tarik", heaveAt(0.7)], 413, -1, 7, 6), 1.0, true);
@@ -802,17 +848,21 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     bangun("anak", 1, 1, 0.55, 0.95, 0.8, 0.5); bangun("anak", 0, -1, 0.55, 0.3, 0.78, 0.1);
   } else if (id === 28) {
     // "diarak" u0,47 / "pantai Aboru" u0,71: iring-iringan panjang
-    // memikul rotan berurutan menyempit perspektif menuju laut.
+    // memikul rotan menuju garis pantai yang SUDAH dipenuhi
+    // kerumunan, pengawal pelampung oranye menunggu di air,
+    // garis bundel hijau mulai masuk laut (set pantaibersih).
     const arak = ramp(u, 0.15, 0.75);
+    kerumunanPantai("grin", 0);
+    pengawal(3);
     const file: [number, number, number, number][] = [
-      [-0.4, 5.0, 1.04, 0], [0.38, 4.2, 0.98, 0.35], [-0.36, 3.3, 0.9, 0.6],
-      [0.34, 2.3, 0.82, 0.15], [-0.3, 1.2, 0.74, 0.45], [0.28, 0.1, 0.66, 0.7],
-      [-0.26, -1.0, 0.58, 0.25], [0.24, -2.0, 0.5, 0.55],
+      [-0.38, 5.15, 1.06, 0], [0.36, 4.55, 1.0, 0.35], [-0.34, 3.95, 0.94, 0.6],
+      [0.32, 3.4, 0.88, 0.15], [-0.3, 2.9, 0.82, 0.45], [0.28, 2.45, 0.76, 0.7],
+      [-0.26, 2.0, 0.7, 0.25], [0.24, 1.6, 0.64, 0.55],
     ];
     file.forEach(([x, z, sc, ph], i) =>
-      warga(out, cam, i, x, z - arak * 1.3, stroll(i % 2 ? "smile" : "grin", "pikulrotan", 410 + i, 1, ph), sc));
-    ibu(out, cam, 1, -0.78, 4.6 - arak * 1.1, stroll("smile", "pikulrotan", 431, 1, 0.5), 0.94);
-    anak(out, cam, 0, 0.76, 4.9 - arak * 1.1, stroll("laugh", "tunjuk", 450, -1, 0.2), 0.9, true);
+      warga(out, cam, i, x, z - arak * 0.85, stroll(i % 2 ? "smile" : "grin", "pikulrotan", 410 + i, 1, ph), sc));
+    ibu(out, cam, 1, -0.68, 4.75 - arak * 0.8, stroll("smile", "pikulrotan", 431, 1, 0.5), 0.96);
+    anak(out, cam, 0, 0.66, 5.0 - arak * 0.8, stroll("laugh", "tunjuk", 450, -1, 0.2), 0.9, true);
   } else if (id === 29) {
     // "tidak boleh menyentuh tanah" u0,43: CU rotan terangkat di
     // bahu, anak menunjuk CELAH rotan-tanah, kaki berjalan, tanah
@@ -824,38 +874,48 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     tetua(out, cam, 1, -0.78, 4.85, stand("stern", "tunjuk", 441, 1, 2, 7), 0.92);
     anak(out, cam, 0, 0.78, 5.0, stand("shock", "tunjuk", 450, -1, -3, 9), 0.9, true);
   } else if (id === 30) {
-    // "batu besar" u0,29 tangan MENGIKAT batu+rotan -> "tenggelam"
-    // u0,82 MENDORONG masuk air beriak. Dua fase berurutan.
+    // "batu besar" u0,29: warga MENGELILINGI batu abu tunggal di
+    // tengah (x0,05 z3,15 world) MENGIKAT urat hijau ke bundel,
+    // semua menghadap batu/bundel bukan kamera; kerumunan garis
+    // pantai + pengawal pelampung oranye di air. -> "tenggelam"
+    // u0,82 MENDORONG batu+bundel masuk air beriak.
+    kerumunanPantai("smile", 2);
+    pengawal(4);
     if (u < 0.62) {
       const ikat = ramp(u, 0.15, 0.45);
-      warga(out, cam, 0, -0.52, 4.1, sit("pained", ["tarik", 0.35 + ikat * 0.55], 410, 1, -6, 9), 1.04, false, 0.08);
-      warga(out, cam, 2, 0.66, 4.3, sit("smile", "jangkau", 412, -1, 6, 9), 1.0, true, 0.08);
-      ibu(out, cam, 2, 0.74, 3.35, sit("smile", ["tarik", 0.3 + ikat * 0.5], 432, -1, 6, 9), 0.88, true, 0.08);
-      tetua(out, cam, 0, -0.78, 4.9, stand("stern", "tunjuk", 440, 1, 2, 6), 0.94);
+      warga(out, cam, 0, -0.58, 4.05, sit("pained", ["tarik", 0.35 + ikat * 0.55], 410, 1, -7, 10), 1.06, false, 0.08);
+      warga(out, cam, 2, 0.66, 4.15, sit("smile", "jangkau", 412, -1, 7, 10), 1.02, true, 0.08);
+      ibu(out, cam, 2, 0.64, 3.3, sit("smile", ["tarik", 0.3 + ikat * 0.5], 432, -1, 7, 10), 0.9, true, 0.08);
+      warga(out, cam, 4, -0.6, 3.25, sit("smile", "jangkau", 414, 1, -7, 10), 0.9, false, 0.08);
+      tetua(out, cam, 0, -0.7, 4.85, stand("stern", "tunjuk", 440, 1, 3, 7), 0.96);
     } else {
       const dorong = ramp(u, 0.62, 0.32);
-      warga(out, cam, 0, -0.52, 4.1 - dorong * 0.9, stroll("pained", "dorong", 410, 1), 1.04);
-      warga(out, cam, 2, 0.64, 4.3 - dorong * 0.9, stroll("pained", "dorong", 412, -1, 0.4), 1.0, true);
-      tetua(out, cam, 0, -0.78, 4.9 - dorong * 0.5, stroll("stern", "tunjuk", 440, 1, 0.2), 0.94);
-      if (u > 0.78) splashFx(out, 0.3, 0.2, 3.0, 1.15, t * 0.9);
-      riakFx(out, 0.3, 0.14, 3.1, t * 0.8, 1.7);
+      warga(out, cam, 0, -0.52, 4.05 - dorong * 0.95, stroll("pained", "dorong", 410, 1), 1.06);
+      warga(out, cam, 2, 0.62, 4.15 - dorong * 0.95, stroll("pained", "dorong", 412, -1, 0.4), 1.02, true);
+      ibu(out, cam, 2, 0.64, 3.3 - dorong * 0.7, stroll("smile", "dorong", 432, -1, 0.7), 0.9, true);
+      tetua(out, cam, 0, -0.7, 4.85 - dorong * 0.55, stroll("stern", "tunjuk", 440, 1, 0.2), 0.96);
+      if (u > 0.78) splashFx(out, 0.08, 0.2, 2.55, 1.15, t * 0.9);
+      riakFx(out, 0.1, 0.14, 2.65, t * 0.8, 1.7);
     }
   } else if (id === 31) {
-    // "tiga ratus meter" u0,31 / "dasar laut" u0,77: rotan masuk
-    // air hilang BERTAHAP (gelembung+riak mengecil, ujung terakhir
-    // tenggelam pas dasar laut), warga menonton menghadap laut.
+    // "tiga ratus meter" u0,31 / "dasar laut" u0,77: bundel+batu
+    // tenggelam PERLAHAN (swap set u0,58), gelembung naik lalu
+    // mengecil, permukaan kembali TENANG; kerumunan garis pantai
+    // + pengawal pelampung oranye mengawal garis bundel hijau,
+    // semua menghadap titik tenggelam/laut, bukan kamera.
     const tenggelam = ramp(u, 0.1, 0.75);
-    warga(out, cam, 0, -0.58, 4.4, stand("smile", "tunjuk", 410, 1, 3, 5), 1.04);
-    warga(out, cam, 2, 0.66, 4.5, stand("smile", "tunjuk", 412, -1, -3, 5), 1.0, true);
-    warga(out, cam, 4, -0.66, 3.4, stand("smile", "tunjuk", 414, 1, 3, 5), 0.86);
-    ibu(out, cam, 2, 0.72, 3.5, stand("smile_closed", "jangkau", 432, -1, -3, 5), 0.84, true);
-    ibu(out, cam, 1, -0.78, 5.0, stand("smile_closed", "doa", 431, 1, 3, 4), 0.94);
-    anak(out, cam, 0, 0.78, 5.05, stand("shock", "tunjuk", 450, -1, -3, 6), 0.9, true);
-    if (tenggelam < 0.92) {
-      gelembungFx(out, 0.3, 0.5, 3.2, t * 0.7, 1.0 - tenggelam * 0.55);
-      splashFx(out, 0.3, 0.2, 3.25, 1.2 - tenggelam * 0.6, t * 0.9);
-    }
-    riakFx(out, 0.3, 0.14, 3.35, t * 0.7, 1.9 - tenggelam * 0.7);
+    kerumunanPantai("smile", 4);
+    pengawal(4);
+    warga(out, cam, 0, -0.56, 4.35, stand("smile", "tunjuk", 410, 1, 4, 6), 1.05);
+    warga(out, cam, 2, 0.64, 4.45, stand("smile", "tunjuk", 412, -1, -4, 6), 1.01, true);
+    ibu(out, cam, 1, -0.7, 4.95, stand("smile_closed", "doa", 431, 1, 3, 5), 0.95);
+    anak(out, cam, 0, 0.7, 5.0, stand("shock", "tunjuk", 450, -1, -3, 7), 0.9, true);
+    if (tenggelam < 0.92)
+      gelembungFx(out, 0.12, 0.48, 2.7, t * 0.7, 1.05 - tenggelam * 0.6);
+    if (tenggelam < 0.35)
+      splashFx(out, 0.1, 0.18, 2.65, 1.05 - tenggelam * 0.9, t * 0.9);
+    // riak melebar + melambat = permukaan tenang di akhir
+    riakFx(out, 0.12, 0.14, 2.8, t * (0.75 - tenggelam * 0.35), 1.6 + tenggelam * 0.7);
   } else if (id === 32) {
     // "sepotong pun" u0,27 / "daratan" u0,70: menyisir jalan
     // kampung (sapu + mata ke tanah), jalan bersih, ibu angkat
@@ -868,8 +928,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 33) {
     // "melepas dendam" u0,35 / "ikatannya tetap dijaga" u0,62:
     // warga berjalan PULANG beriringan sambil BERSALAMAN menuju
-    // kampung, laut tenang di belakang, tokoh tetap terbaca.
+    // kampung, kerumunan garis pantai ikut bubar, pengawal
+    // pelampung oranye masih di air, laut biru tenang + garis
+    // bundel hijau jauh + bukit hutan di belakang.
     const pulang = ramp(u, 0.1, 0.8);
+    kerumunanPantai("grin", 6);
+    pengawal(3);
     tetua(out, cam, 0, -0.42, 4.9 - pulang * 0.8, stroll("grin", "salaman", 440, 1), 1.06);
     ibu(out, cam, 0, 0.4, 4.95 - pulang * 0.8, stroll("smile_closed", "salaman", 430, -1, 0.4), 1.0, true);
     warga(out, cam, 5, -0.74, 4.5 - pulang * 0.9, stroll("grin", "pegang", 415, 1, 0.2), 0.96);
@@ -878,7 +942,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     ibu(out, cam, 2, 0.55, 3.1 - pulang * 0.7, stroll("smile", "salaman", 432, -1, 0.8), 0.82, true);
     warga(out, cam, 1, -0.62, 2.2 - pulang * 0.6, stroll("grin", "pegang", 411, 1, 0.3), 0.74);
     anak(out, cam, 2, 0.64, 2.3 - pulang * 0.6, stroll("laugh", "pegang", 452, -1, 0.9), 0.72, true);
-    riakFx(out, 0.2, 0.14, 2.9, t * 0.6, 1.7);
+    riakFx(out, 0.15, 0.14, 2.75, t * 0.45, 1.9); // permukaan tenang
   }
   return out;
 };
