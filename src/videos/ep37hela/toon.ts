@@ -481,7 +481,7 @@ export type Prop = null | "icecream" | "shako" | ["hammer", number] | "senter" |
   | ["jala", number] | "ikanpegang" | "amplop" | "buku" | ["makan", number] | "piringikan"
   // Ep.37 Hela Rotan: tarik tali dua tangan ke samping (k=heave),
   // pikul bundel rotan di bahu, kapata tangan terangkat, piagam MURI
-  | ["tarik", number] | "pikulrotan" | ["kapata", number] | "piagam";
+  | ["tarik", number] | "pikulrotan" | ["kapata", number] | "piagam" | "salaman";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 108, torso: 1.05, legs: 1.22, tw: 1.22 },
@@ -596,7 +596,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   };
   if (mode === "sit") {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
-    if (prop === "jangkau" || prop === "ulur") // tangan kanan menjangkau hidangan di tikar depan
+    if (Array.isArray(prop) && prop[0] === "makan") { // duduk makan patita: tangan kanan piring di meja -> mulut bergilir
+      const ph2 = ((prop[1] % 1) + 1) % 1, up2 = ph2 < 0.5 ? ph2 * 2 : 2 - ph2 * 2;
+      arms[1] = { pts: [sh(1), [tcx + 1.08 * T.a + 5 * u, sh(1)[1] + 0.42 * HH], [tcx + (0.78 - up2 * 0.5) * T.a, torsoBot + 0.02 * HH - up2 * 0.78 * HH]], front: true };
+    }
+    else if (prop === "jangkau" || prop === "ulur") // tangan kanan menjangkau hidangan di tikar depan
       arms[1] = { pts: [sh(1), [tcx + 1.08 * T.a + 5 * u, sh(1)[1] + 0.42 * HH], [tcx + 0.72 * T.a, torsoBot + 0.1 * HH]], front: true };
     else if (prop === "doa") {
       arms[0] = { pts: [sh(-1), [tcx - 1.05 * T.a - 3 * u, sh(-1)[1] + 0.44 * HH], [tcx - 0.06 * T.a, chin + 0.66 * HH]], front: true };
@@ -624,6 +628,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "meter" || prop === "antena") { // tangan kanan maju ke bawah: ujung alat mengarah ke titik yang diukur
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.12 * T.a + 7 * u, S[1] + 0.44 * HH], [tcx + 1.22 * T.a + 14 * u, S[1] + 0.66 * HH]], front: true });
+    } else if (prop === "salaman") { // salaman antar kubu: lengan kanan turun-maju, telapak di ujung (offset ~214u, tangan bertemu persis bila pusat aktor +-0,46m)
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.18 * T.a + 6 * u, S[1] + 0.34 * HH], [tcx + 1.55 * T.a + 10 * u, S[1] + 0.52 * HH]], front: true });
     } else if (prop === "tunjuk" || prop === "serah" || prop === "ulur") { // lengan kanan lurus ke subjek/penerima (sejajar bahu)
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.35 * T.a + 10 * u, S[1] + 0.1 * HH], [tcx + 1.85 * T.a + 20 * u, S[1] + 0.16 * HH]], front: true });
@@ -1052,6 +1059,10 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.stroke([[hx + 2 * u, hy - 8 * u], [hx + 32 * u, hy - 4 * u]], 3.4 * u, "#8a6a2a");
       p.stroke([[hx + 2 * u, hy + 6 * u], [hx + 32 * u, hy + 10 * u]], 3.4 * u, "#8a6a2a");
       p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "salaman") { // telapak tangan terbuka miring siap menggenggam tangan seberang
+      p.poly([[hx - 4 * u, hy - 20 * u], [hx + 22 * u, hy - 12 * u], [hx + 26 * u, hy + 10 * u], [hx + 2 * u, hy + 20 * u]], "#c99067", 2.6 * u);
+      for (const fy of [-12, -3, 6]) p.stroke([[hx + 8 * u, hy + fy * u], [hx + 24 * u, hy + (fy + 3) * u]], 3 * u, "rgba(120,70,40,0.6)");
+      p.dot(hx, hy, 6 * u);
     } else if (prop === "tunjuk" || prop === "dorong") {
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop) && prop[0] === "karung") {
