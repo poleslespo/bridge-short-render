@@ -885,11 +885,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.band([grip, shoulder, tip], "#8a5a34", 8 * u, 2.4 * u, "round");
         p.stroke([[grip[0] - 3 * u, grip[1]], [tip[0] - 3 * u, tip[1]]], 2.6 * u, "rgba(255,226,180,0.6)");
         // bilah cangkul lebar menggantung di ujung belakang gagang, di atas bahu kiri
-        p.poly([[tip[0] - 52 * u, tip[1] + 2 * u], [tip[0] + 26 * u, tip[1] - 14 * u],
-          [tip[0] + 34 * u, tip[1] + 44 * u], [tip[0] - 38 * u, tip[1] + 62 * u]], "#6e7680", 3.4 * u);
-        p.poly([[tip[0] - 52 * u, tip[1] + 2 * u], [tip[0] + 26 * u, tip[1] - 14 * u],
-          [tip[0] + 30 * u, tip[1] + 12 * u], [tip[0] - 44 * u, tip[1] + 28 * u]], "#98a2ac", 0);
-        p.stroke([[tip[0] - 38 * u, tip[1] + 62 * u], [tip[0] + 34 * u, tip[1] + 44 * u]], 5 * u, "#d7dee6");
+        p.poly([[tip[0] - 44 * u, tip[1] - 8 * u], [tip[0] + 30 * u, tip[1] - 20 * u],
+          [tip[0] + 18 * u, tip[1] + 40 * u], [tip[0] - 52 * u, tip[1] + 52 * u]], "#6e7680", 3.4 * u);
+        p.poly([[tip[0] - 44 * u, tip[1] - 8 * u], [tip[0] + 30 * u, tip[1] - 20 * u],
+          [tip[0] + 24 * u, tip[1] + 6 * u], [tip[0] - 48 * u, tip[1] + 18 * u]], "#98a2ac", 0);
+        p.stroke([[tip[0] - 52 * u, tip[1] + 52 * u], [tip[0] + 18 * u, tip[1] + 40 * u]], 5 * u, "#d7dee6");
         p.dot(grip[0], grip[1], 7.5 * u); // genggaman di gagang
       }
     } else if (prop === "sapubawa") { // gagang tegak di genggaman, lidi di atas
