@@ -111,7 +111,7 @@ const rotanTex = (key: string, repY: number) => rep(ctex(key, 512, 512, (g, r) =
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 8, y + 26 + r() * 36); g.stroke(); }
 }), 2, repY);
 const sandTex = () => rep(ctex("ep37sand", 512, 512, (g, r) => {
-  g.fillStyle = "#c9b088"; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = "#d8c49c"; g.fillRect(0, 0, 512, 512); // pasir putih Aboru, bukan kuning
   for (let i = 0; i < 5200; i++) { const v = 150 + r() * 80 | 0; g.fillStyle = `rgba(${v},${v - 22},${v - 62},${0.16 + r() * 0.2})`; g.fillRect(r() * 512, r() * 512, 4, 3); }
   for (let i = 0; i < 130; i++) { g.fillStyle = `rgba(120,104,80,${0.3 + r() * 0.3})`; g.beginPath(); g.ellipse(r() * 512, r() * 512, 3 + r() * 6, 2 + r() * 4, r() * 3, 0, 7); g.fill(); }
 }), 6, 2);
@@ -339,8 +339,10 @@ export class World {
    *  baris puncak ombak terputus-putus, jarak antar baris menyempit
    *  ke belakang (bukan dinding hijau datar / garis horizontal rata).
    *  Garis pantai miring dari (x0,z0) ke (x1,z1); laut di sisi -z/x+. */
-  private sea(b: Batch, shore: (t: number) => [number, number], depth: number, dir: [number, number] = [0, -1]) {
-    const bands = ["#4fb0b8", "#3798b4", "#2b84ac", "#24719e", "#1f6390", "#1b5682"]; // laut biru ref6
+  private sea(b: Batch, shore: (t: number) => [number, number], depth: number, dir: [number, number] = [0, -1], diag = false) {
+    // BIRU ref6 (bukan hijau dinding): toska terang di garis air ->
+    // biru dalam ke horizon, gradasi kedalaman terbaca dari kamera
+    const bands = ["#63bcd2", "#3f97c0", "#2c7cae", "#22679c", "#1b568a", "#164a7c"];
     const N = bands.length;
     for (let i = 0; i < N; i++) {
       const t0 = i / N, t1 = (i + 1) / N;
@@ -373,6 +375,71 @@ export class World {
           new THREE.Matrix4().makeRotationY(0.16 * Math.sin(k * 2.1 + row * 1.7))
             .setPosition(sx + dir[0] * off + Math.sin(k * 7.7 + row) * 0.5, -0.045 - t * 0.05, sz + dir[1] * off));
       }
+    }
+    if (diag) {
+      // garis arus/riak DIAGONAL memanjang menuju kamera (sumbu x
+      // kotak diarahkan miring ke +z): permukaan terbaca bidang air
+      // berperspektif, bukan dinding. Terang + palung gelap selang-
+      // seling, makin pendek/rapat ke horizon.
+      const arus = lam("ep37arus", () => ({ color: "#bfe6f2", transparent: true, opacity: 0.5 }));
+      const palung = lam("ep37palung", () => ({ color: "#123f68", transparent: true, opacity: 0.35 }));
+      for (let row = 0; row < 13; row++) {
+        const t = Math.pow(row / 12, 1.5);
+        const off = 0.9 + t * depth * 0.8;
+        for (let k = 0; k < 8; k++) {
+          const u = (k + ((row * 29) % 5) * 0.18) / 8;
+          if (u > 1) continue;
+          const [sx, sz] = shore(u);
+          const len = (2.3 - t * 1.45) * (0.75 + ((k * 31 + row * 7) % 4) * 0.18);
+          const yaw = 1.12 + Math.sin(k * 2.9 + row * 1.9) * 0.17; // miring konsisten ke kamera
+          const g = new THREE.BoxGeometry(len, 0.022, 0.085 - t * 0.04);
+          b.add(g, (k + row) % 3 === 2 ? palung : arus,
+            new THREE.Matrix4().makeRotationY(yaw)
+              .setPosition(sx + dir[0] * off + Math.cos(k * 6.1 + row * 2.3) * 0.7,
+                -0.04 - t * 0.055, sz + dir[1] * off + Math.sin(k * 4.7 + row) * 0.35));
+        }
+      }
+    }
+  }
+  /** bukit HUTAN rapat menjulang (ref6): massa lereng hijau tua +
+   *  klaster tajuk asimetris rapat menutupi lereng depan (bukan
+   *  bukit abu polos / gumpalan mulus), 3 lapis warna kedalaman. */
+  private forestHill(b: Batch, cx: number, cz: number, wdt: number, hgt: number, base: string, seed: number) {
+    const mat = M("ep37hill" + base, base);
+    const humps: [number, number, number, number][] = [
+      [-0.4, -0.1, 0.52, 0.66], [-0.13, -0.04, 0.64, 0.92], [0.17, -0.14, 0.6, 1],
+      [0.45, 0, 0.5, 0.76], [-0.27, 0.16, 0.48, 0.54], [0.05, 0.2, 0.54, 0.62], [0.36, 0.14, 0.44, 0.5],
+    ];
+    humps.forEach(([ox, oz, ow, oh], i) => {
+      const g = new THREE.SphereGeometry(1, 18, 12);
+      b.add(g, mat, new THREE.Matrix4().compose(
+        V(cx + ox * wdt, oh * hgt * 0.4 - hgt * 0.24, cz + oz * wdt * 0.3),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i * 0.7 + seed, 0)), V(ow * wdt, oh * hgt * 0.62, wdt * 0.34)));
+    });
+    const greens = ["#2c5a30", "#386c36", "#46803e", "#578f46", "#234c2a", "#639a4e"];
+    const rnd = (i: number, s: number) => { const v = Math.sin(i * 127.1 + s * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
+    for (let i = 0; i < 110; i++) {
+      const fx = (rnd(i, 1) - 0.5) * 1.86; // -0,93..0,93 relatif setengah lebar
+      const profile = Math.max(0.06, 1 - fx * fx * 0.92);
+      const fy = hgt * 0.74 * profile * (0.12 + rnd(i, 2) * 0.92);
+      const r = (0.5 + rnd(i, 3) * 0.75) * (0.55 + hgt * 0.045);
+      const g = new THREE.SphereGeometry(r, 9, 7);
+      b.add(g, M("ep37canopy" + (i % 6), greens[i % 6]),
+        new THREE.Matrix4().compose(
+          V(cx + fx * wdt * 0.5, fy, cz + wdt * 0.16 - fy * 0.32 + (rnd(i, 4) - 0.5) * 1.6),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd(i, 5) * 3, 0.15 * (rnd(i, 6) - 0.5))),
+          V(1.3, 0.88, 0.95)));
+    }
+    // siluet tajuk di punggungan atas: garis langit tidak mulus
+    for (let i = 0; i < 16; i++) {
+      const fx = -0.88 + (i / 15) * 1.76 + (rnd(i, 7) - 0.5) * 0.08;
+      const profile = Math.max(0.08, 1 - fx * fx * 0.92);
+      const r = 0.55 + rnd(i, 8) * 0.6;
+      const g = new THREE.SphereGeometry(r, 9, 7);
+      b.add(g, M("ep37canopy" + (i % 6), greens[(i + 2) % 6]),
+        new THREE.Matrix4().compose(
+          V(cx + fx * wdt * 0.5, hgt * 0.76 * profile + r * 0.3, cz + wdt * 0.05 - hgt * 0.16 * profile),
+          new THREE.Quaternion(), V(1.35, 0.9, 0.95)));
     }
   }
   private rock(b: Batch, x: number, y: number, z: number, s: number) {
@@ -628,9 +695,13 @@ export class World {
    *  DILARANG cincin torus tegak lurus berkala (terbaca ruas bambu)
    *  dan pola silang X teratur (terbaca tikar/pipa bersegmen).
    *  Path = polyline titik [x,y,z] dari dekat kamera ke jauh. */
-  private taliRotanPath(b: Batch, pts: [number, number, number][], r = 0.085, shadow = true, tail = false) {
-    // batang rotan COKLAT (variasi coklat-kekuningan; hijau = bambu)
-    const strandCols = ["#8a623c", "#a67c4a", "#75522f", "#b98f56"];
+  private taliRotanPath(b: Batch, pts: [number, number, number][], r = 0.085, shadow = true, tail = false, green = false) {
+    // batang rotan COKLAT di jalan; green=true khusus garis bundel
+    // masuk laut (ref6: urat segar kehijauan terbaca garis hijau
+    // panjang di air biru — bukan ruas bambu, tanpa segmen)
+    const strandCols = green
+      ? ["#5d8a3c", "#6f9a44", "#4c7834", "#82a84e"]
+      : ["#8a623c", "#a67c4a", "#75522f", "#b98f56"];
     // panjang kumulatif + sampler titik di jarak d
     const cum = [0];
     for (let i = 1; i < pts.length; i++)
@@ -655,7 +726,9 @@ export class World {
               c[2] + (uz * Math.cos(a) + vz * Math.sin(a)) * rr];
     };
     // inti bertekstur urat longitudinal (jarak jauh tetap terbaca serat)
-    const core = MT("ep37rotanUrat" + Math.round(total), rotanTex("ep37rotanUratT" + Math.round(total), Math.max(2, Math.round(total / 1.4))));
+    const core = green
+      ? M("ep37rotanHijauInti", "#44682e")
+      : MT("ep37rotanUrat" + Math.round(total), rotanTex("ep37rotanUratT" + Math.round(total), Math.max(2, Math.round(total / 1.4))));
     for (let i = 1; i < pts.length; i++)
       this.limb(b, core, pts[i - 1][0], pts[i - 1][1], pts[i - 1][2], pts[i][0], pts[i][1], pts[i][2], r * 0.72);
     // 30 urat longitudinal tipis mengelilingi inti, gelombang radial
@@ -663,7 +736,7 @@ export class World {
     // lurus kaku); detail penuh 26 m pertama, sesudahnya tekstur inti
     const detail = Math.min(total, 24), step = 1.5, NU = 20;
     for (let k = 0; k < NU; k++) {
-      const mat = M("ep37uratLong" + (k % 4), strandCols[k % 4]);
+      const mat = M((green ? "ep37uratHijau" : "ep37uratLong") + (k % 4), strandCols[k % 4]);
       const a0 = (k / NU) * Math.PI * 2 + (k % 3) * 0.05;
       const twist = 0.05 + (k % 5) * 0.012; // tiap urat berpilin beda laju
       let prev: [number, number, number] | null = null;
@@ -707,7 +780,7 @@ export class World {
       const a = (k / 18) * Math.PI * 2 + (k % 3) * 0.11;
       const sx = ex + Math.cos(a) * r * 0.72, sy = ey + Math.sin(a) * r * 0.72;
       const len = r * (2.6 + (k % 4) * 0.9);
-      this.limb(b, M("ep37uratLong" + (k % 4), strandCols[k % 4]), sx, sy, ez,
+      this.limb(b, M((green ? "ep37uratHijau" : "ep37uratLong") + (k % 4), strandCols[k % 4]), sx, sy, ez,
         sx + dirE.x * len + Math.cos(a) * r * 0.9,
         Math.max(0.04, sy + dirE.y * len - len * 0.38),
         ez + dirE.z * len + Math.sin(a) * r * 0.4, r * 0.1);
@@ -721,7 +794,7 @@ export class World {
    *  digeser lateral lat=[dx,dz]; ujung awal menyatu (converge),
    *  tiap bundel bergelombang fase beda, diameter setebal betis-paha. */
   private bundelSet(b: Batch, center: [number, number, number][], lat: [number, number],
-    spread: number, n = 5, r = 0.08, converge = true) {
+    spread: number, n = 5, r = 0.08, converge = true, green = false) {
     for (let k = 0; k < n; k++) {
       const off = n === 1 ? 0 : -spread + (2 * spread * k) / (n - 1);
       const phase = k * 1.93;
@@ -731,7 +804,7 @@ export class World {
         return [cx + lat[0] * (off * env + wave), cy + Math.abs(Math.sin(i * 1.3 + phase)) * 0.018,
           cz + lat[1] * (off * env + wave)];
       });
-      this.taliRotanPath(b, pts, r * (0.92 + (k % 3) * 0.07), false);
+      this.taliRotanPath(b, pts, r * (0.92 + (k % 3) * 0.07), false, false, green);
     }
     if (converge) { // lengkung penyatu melingkar di ujung foreground
       const [cx, cy, cz] = center[0];
@@ -741,7 +814,7 @@ export class World {
         arc.push([cx + lat[0] * Math.sin(a) * spread * 0.55 - lat[1] * (1 - Math.cos(a)) * 0.42,
           cy + 0.01, cz + lat[1] * Math.sin(a) * spread * 0.55 + lat[0] * (1 - Math.cos(a)) * 0.42]);
       }
-      this.taliRotanPath(b, arc, r * 0.95, false);
+      this.taliRotanPath(b, arc, r * 0.95, false, false, green);
     }
   }
   /** bundel di permukaan jalan menuju titik hilang (z0 dekat -> z1 jauh) */
@@ -812,11 +885,11 @@ export class World {
     }
     // foreground hanya tepi frame: pisang + pagar tembok sudut;
     // tengah foreground = beton + bundel menyatu (tanpa stik/batu lepas)
-    this.pisang(b, -3.05, 7.2, 1.05);
-    this.pisang(b, 3.2, 7.5, 0.98);
+    this.pisang(b, -4.35, 6.6, 0.8);
+    this.pisang(b, 4.45, 6.9, 0.76);
     this.pagarTembok(b, -3.05, 7.1, -2.8, 5.4, 0.5);
     this.pagarTembok(b, 3.15, 7.2, 2.9, 5.6, 0.5);
-    // 4-5 BUNDEL hijau berkelok sejajar DI PERMUKAAN jalan beton
+    // 4-5 BUNDEL coklat berkelok sejajar DI PERMUKAAN jalan beton
     // menuju titik hilang, menyatu melingkar di foreground (ref1)
     if (cu) this.bundelJalan(b, 4.5, -34, 0.11, 0.82, 5, 0.082);
     else this.bundelJalan(b, 5.6, -68, 0.11, 1.08, 5, 0.082);
@@ -1318,10 +1391,13 @@ export class World {
     b.build(withFood ? this.sets.patita : this.sets.patitasiap);
     this.clouds(withFood ? this.sets.patita : this.sets.patitasiap);
   }
-  /** pantai Aboru v3: pasir lereng + pasir basah, laut berombak
-   *  berperspektif (sea(): pita gradasi + puncak ombak menyempit),
-   *  perahu utuh, tali rotan turun masuk air menghilang di bawah
-   *  permukaan, batu besar UTUH diikat tali pengikat terlihat. */
+  /** pantai Aboru v3 (ref6): pantai SEMPIT di kaki bukit hutan
+   *  rapat menjulang, laut BIRU berarus diagonal menuju kamera,
+   *  garis bundel HIJAU panjang masuk laut mengecil ke jauh,
+   *  kerumunan garis pantai + pengawal pelampung oranye (cast),
+   *  perahu nelayan utuh di dalam frame. bersih=true (28/32/33 +
+   *  akhir 31): batu+segmen dekat sudah tenggelam, tinggal garis
+   *  bundel jauh di permukaan + pelampung pengawal. */
   private buildPantai(bersih: boolean) {
     const b = new Batch();
     const sand = MT("ep37pasir", sandTex());
@@ -1330,17 +1406,18 @@ export class World {
     for (let i = 0; i < SEG; i++) {
       const x0 = -34 + (68 * i) / SEG, x1 = -34 + (68 * (i + 1)) / SEG;
       const s0 = shore(x0), s1 = shore(x1);
-      // garis pantai SEMPIT (ref6): pasir hanya strip tipis, di
-      // belakangnya jalan/halaman BETON tempat kerumunan berdiri —
-      // bukan pasir krem separuh frame
-      b.add(quad(V(x0, 0.06, 15), V(x1, 0.06, 15), V(x1, 0.06, s1 + 3.4), V(x0, 0.06, s0 + 3.4), 1.6, 4),
+      // garis pantai SEMPIT (ref6): pasir kering hanya strip
+      // +-1,1 m, di belakangnya jalan/halaman BETON tempat
+      // kerumunan berdiri — foreground pasir DRASTIS sempit,
+      // bukan pasir kuning separuh frame (still beat30 lama)
+      b.add(quad(V(x0, 0.06, 15), V(x1, 0.06, 15), V(x1, 0.06, s1 + 2.15), V(x0, 0.06, s0 + 2.15), 1.6, 4),
         MT("ep37jalanPantai", betonTex("ep37betonPantai", "#8a8a84")));
-      b.add(quad(V(x0, 0.05, s0 + 3.4), V(x1, 0.05, s1 + 3.4), V(x1, 0.05, s1 + 1.3), V(x0, 0.05, s0 + 1.3), 1.6, 1.2), sand);
+      b.add(quad(V(x0, 0.05, s0 + 2.15), V(x1, 0.05, s1 + 2.15), V(x1, 0.05, s1 + 1.05), V(x0, 0.05, s0 + 1.05), 1.6, 0.8), sand);
       // lereng pasir basah turun ke air (bukan garis potong datar)
-      b.add(quad(V(x0, 0.05, s0 + 1.3), V(x1, 0.05, s1 + 1.3), V(x1, -0.16, s1 - 0.5), V(x0, -0.16, s0 - 0.5), 1.6, 1),
-        lam("ep37pasirBasah", () => ({ map: sandTex(), color: "#a8906c" })));
+      b.add(quad(V(x0, 0.05, s0 + 1.05), V(x1, 0.05, s1 + 1.05), V(x1, -0.16, s1 - 0.5), V(x0, -0.16, s0 - 0.5), 1.6, 1),
+        lam("ep37pasirBasah", () => ({ map: sandTex(), color: "#b39a72" })));
     }
-    this.sea(b, (t) => { const x = -26 + t * 52; return [x, shore(x) - 0.45]; }, 46);
+    this.sea(b, (t) => { const x = -26 + t * 52; return [x, shore(x) - 0.45]; }, 46, [0, -1], true);
     // buih dua garis terputus mengikuti lengkung pantai
     const buih = lam("ep37buih", () => ({ color: "#ffffff", transparent: true, opacity: 0.75 }));
     for (let i = 0; i < 22; i++) {
@@ -1351,86 +1428,122 @@ export class World {
           .setPosition(bx + off * 0.3, -0.03, shore(bx) - off));
       }
     }
-    // bukit hutan rapat MENJULANG mengapit pantai sempit (ref6):
-    // tanjung kiri-kanan dekat + punggungan jauh, bukan dinding datar
-    this.ridge(b, -25, -19, 30, 13.5, "#46684a");
-    this.ridge(b, 25, -21, 32, 15.5, "#3f6244");
-    this.ridge(b, -18, -40, 40, 11, "#557a58");
-    this.ridge(b, 16, -48, 44, 12.5, "#4d7050");
-    for (const [tx, tz, ts] of [[-8.5, -3.5, 1.5], [-11, -7, 1.8], [9, -4, 1.55], [12, -8, 1.85], [-6.8, 0.5, 1.25], [7.2, 0.2, 1.3]] as const)
-      this.tree(b, tx, tz, ts);
-    this.rumahNegeri(b, -4.9, 2.6, 0.84, "#e2d4ae", "#8a4a3a", -1);
-    this.rumahNegeri(b, 5.3, 3.1, 0.8, "#b8c4a8", "#5d6a72", 1);
-    this.kelapa(b, -3.45, 5.5, 1.16, 0.6);
-    this.kelapa(b, 3.7, 5.8, 1.06, -0.55);
-    this.pisang(b, -4.4, 4.6, 1.05);
-    this.pisang(b, 4.7, 4.9, 0.98);
-    this.tree(b, 4.9, 3.3, 1.24);
-    // perahu di pasir (utuh, kiri) + perahu di air (utuh, kanan jauh)
+    // bukit HUTAN rapat MENJULANG mengapit pantai sempit (ref6):
+    // tanjung kiri-kanan MASUK frame vertikal (pusat lama x+-25
+    // tak pernah terlihat) + punggungan jauh di seberang teluk,
+    // klaster tajuk asimetris menutupi lereng — bukan bukit abu
+    this.forestHill(b, -8.6, -12.5, 17, 8.8, "#33543a", 1);
+    this.forestHill(b, 9.2, -14.5, 19, 9.6, "#2e5036", 2);
+    this.forestHill(b, -3, -33, 52, 14, "#3d6346", 3);
+    this.forestHill(b, -15, -23, 30, 11, "#375c3e", 4);
+    // pohon pantai di ujung garis pantai (utuh di dalam frame,
+    // mengapit kerumunan, bukan foreground kepotong tepi)
+    this.kelapa(b, -2.5, 3.1, 0.92, 0.5);
+    this.kelapa(b, 2.65, 3.35, 0.88, -0.45);
+    this.tree(b, -3.1, 2.2, 0.95);
+    this.tree(b, 3.3, 2.4, 1.0);
+    // rumah negeri kecil di kaki bukit dua ujung pantai (jauh,
+    // utuh; rumah foreground kepotong tepi di still lama dibuang)
+    this.rumahNegeri(b, -4.7, 3.4, 0.62, "#e2d4ae", "#8a4a3a", -1);
+    this.rumahNegeri(b, 5.0, 3.7, 0.6, "#b8c4a8", "#5d6a72", 1);
+    // perahu nelayan kecil UTUH di dalam frame (lama: kepotong/
+    // di luar frame semua): lambung runcing dua ujung + lis warna
+    // + tiang, dua di air mengapit garis bundel
     const hull = M("ep37perahu", "#7a5a3a");
-    box(b, hull, -3.35, 0.1, 2.75, -1.55, 0.5, 3.55);
-    b.add(tri(V(-1.55, 0.1, 2.75), V(-1.55, 0.1, 3.55), V(-0.85, 0.44, 3.15)), hull);
-    box(b, M("ep37perahuTrim", "#2e7a8a"), -3.4, 0.48, 2.7, -1.5, 0.58, 3.6);
-    this.limb(b, M("ep37wood", "#6e4f36"), -2.6, 0.55, 3.6, -1.9, 1.05, 4.05, 0.04);
-    box(b, hull, 1.7, -0.04, -5.1, 3.7, 0.34, -4.25);
-    b.add(tri(V(3.7, -0.04, -5.1), V(3.7, -0.04, -4.25), V(4.45, 0.28, -4.68)), hull);
-    box(b, M("ep37perahuTrim2", "#c2453a"), 1.66, 0.32, -5.14, 3.74, 0.42, -4.21);
-    this.limb(b, M("ep37wood", "#6e4f36"), 2.65, 0.32, -4.68, 2.65, 2.2, -4.68, 0.05);
-    this.limb(b, M("ep37wood", "#6e4f36"), 2.65, 2.12, -4.68, 3.45, 0.45, -4.68, 0.032);
-    // perahu kecil kedua di air kiri jauh
-    box(b, hull, -5.4, -0.05, -6.4, -3.7, 0.3, -5.7);
-    b.add(tri(V(-3.7, -0.05, -6.4), V(-3.7, -0.05, -5.7), V(-3.05, 0.24, -6.05)), hull);
-    box(b, M("ep37perahuTrim", "#2e7a8a"), -5.44, 0.28, -6.44, -3.66, 0.37, -5.66);
-    this.limb(b, M("ep37wood", "#6e4f36"), -4.55, 0.3, -6.05, -4.55, 1.9, -6.05, 0.045);
-    if (!bersih) {
-      // GARIS BUNDEL PANJANG masuk laut biru (ref6): 4 bundel hijau
-      // sejajar dari garis pantai membentang jauh ke laut, perlahan
-      // tenggelam di bawah permukaan
+    const perahu = (cx: number, cz: number, len: number, trim: string, mast: number) => {
+      const w2 = len * 0.16;
+      box(b, hull, cx - len / 2, -0.05, cz - w2, cx + len / 2, 0.3, cz + w2);
+      b.add(tri(V(cx + len / 2, -0.05, cz - w2), V(cx + len / 2, -0.05, cz + w2), V(cx + len * 0.72, 0.24, cz)), hull);
+      b.add(tri(V(cx - len / 2, -0.05, cz + w2), V(cx - len / 2, -0.05, cz - w2), V(cx - len * 0.72, 0.24, cz)), hull);
+      box(b, M("ep37perahuTrim" + trim, trim), cx - len / 2 - 0.04, 0.28, cz - w2 - 0.04, cx + len / 2 + 0.04, 0.38, cz + w2 + 0.04);
+      box(b, M("ep37perahuDeck", "#a8845a"), cx - len * 0.32, 0.3, cz - w2 * 0.7, cx + len * 0.32, 0.36, cz + w2 * 0.7);
+      this.limb(b, M("ep37wood", "#6e4f36"), cx, 0.34, cz, cx, 0.34 + mast, cz, 0.04);
+      this.limb(b, M("ep37wood", "#6e4f36"), cx, 0.3 + mast, cz, cx + len * 0.42, 0.42, cz, 0.028);
+      this.shadowBlob(b, cx + 0.15, -0.02, cz + 0.15, len * 0.62, w2 * 1.5);
+    };
+    perahu(1.85, -3.7, 1.7, "#c2453a", 1.55);
+    perahu(-2.0, -5.4, 1.55, "#2e7a8a", 1.35);
+    // GARIS BUNDEL HIJAU PANJANG masuk laut biru (ref6): dari batu/
+    // garis pantai membentang diagonal jauh ke laut, mengecil
+    // perspektif, setengah tenggelam di permukaan. Ada di KEDUA
+    // set; bersih hanya kehilangan batu + segmen dekat (sudah
+    // tenggelam), garis jauh + pengawal tetap terbaca.
+    if (!bersih)
       this.bundelSet(b, [
-        [0.3, 0.38, 6.1], [0.3, 0.26, 4.6], [0.32, 0.14, 3.0], [0.34, 0.02, 1.4],
-        [0.36, -0.1, -0.4], [0.4, -0.2, -2.6], [0.44, -0.3, -5.5], [0.5, -0.38, -9.5], [0.55, -0.42, -15],
-      ], [1, 0], 0.48, 4, 0.08);
-      // pelampung ORANYE pengawal di air mengapit garis bundel
-      const ringM = M("ep37pelampung", "#f2762e");
-      const ringW = M("ep37pelampungPutih", "#f7f2e4");
-      for (const [rx, rz] of [[-0.95, 0.9], [1.35, -0.5], [-0.85, -2.4], [1.25, -4.2], [-0.7, -6.2]] as const) {
-        const ring = new THREE.TorusGeometry(0.3, 0.105, 9, 18);
-        b.add(ring, ringM, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(rx, 0.03, rz));
-        for (const a of [0.5, 2.1, 3.7, 5.3])
-          box(b, ringW, rx + Math.cos(a) * 0.3 - 0.07, 0.1, rz + Math.sin(a) * 0.3 - 0.07,
-            rx + Math.cos(a) * 0.3 + 0.07, 0.16, rz + Math.sin(a) * 0.3 + 0.07);
-      }
-      // BATU BESAR utuh di tepi air + ikatan terlihat: lilitan
-      // mengelilingi batu, tali pengikat menyambung batu<->rotan
-      const bx = 0.92, bz = 3.35, bs = 0.52;
-      const batu = new THREE.SphereGeometry(bs, 13, 10);
-      b.add(batu, M("ep37batuBesar", "#8d8474"),
-        new THREE.Matrix4().compose(V(bx, bs * 0.52, bz),
-          new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, 0.6, 0.14)), V(1.18, 0.82, 0.98)));
-      const batu2 = new THREE.SphereGeometry(bs * 0.55, 11, 8);
-      b.add(batu2, M("ep37rock2", "#7a7264"),
-        new THREE.Matrix4().compose(V(bx - 0.52, bs * 0.3, bz + 0.42), new THREE.Quaternion(), V(1.1, 0.72, 0.92)));
-      const ikat = M("ep37ikatSerat", "#e4d9ae");
-      for (let i = 0; i < 3; i++) {
-        const t = new THREE.TorusGeometry(bs * (1.02 - i * 0.1), 0.04, 7, 20);
-        b.add(t, ikat, new THREE.Matrix4().compose(
-          V(bx, bs * (0.42 + i * 0.3), bz),
-          new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 + 0.22, 0, 0.18)), V(1.18, 0.98, 1)));
-      }
-      // tali pengikat batu -> tali rotan utama (dua jalur menyilang)
-      this.limb(b, ikat, bx - 0.3, 0.55, bz - 0.2, 0.3, 0.34, 4.15, 0.045);
-      this.limb(b, ikat, bx - 0.42, 0.38, bz + 0.25, 0.3, 0.3, 4.35, 0.045);
-      this.limb(b, ikat, bx - 0.2, 0.68, bz + 0.1, 0.32, 0.2, 3.1, 0.04);
-      const simpul = new THREE.SphereGeometry(0.11, 10, 8);
-      b.add(simpul, M("ep37simpulUjung", "#6e5232"), new THREE.Matrix4().makeTranslation(0.3, 0.33, 4.25));
-      this.shadowBlob(b, bx + 0.25, 0.045, bz + 0.2, 0.85, 0.68);
+        [0.02, 0.3, 5.2], [0.04, 0.2, 4.15], [0.06, 0.1, 3.2], [0.1, 0.02, 2.2],
+        [0.16, -0.02, 1.1], [0.24, -0.04, -0.2],
+      ], [1, 0], 0.42, 4, 0.078, true, true);
+    this.bundelSet(b, [
+      [0.24, -0.04, -0.2], [0.34, -0.05, -2.2], [0.46, -0.06, -4.8],
+      [0.6, -0.07, -8.2], [0.74, -0.08, -12.5], [0.86, -0.09, -17],
+    ], [1, 0], 0.3, 3, 0.052, false, true);
+    // pelampung ORANYE pengawal di air mengapit garis bundel
+    // (posisi = pengawal cast, badan di dalam ring)
+    const ringM = M("ep37pelampung", "#f2762e");
+    const ringW = M("ep37pelampungPutih", "#f7f2e4");
+    for (const [rx, rz, rr] of [[-0.78, 0.75, 0.3], [0.95, -0.7, 0.28], [-0.68, -2.5, 0.25], [1.0, -4.1, 0.22]] as const) {
+      const ring = new THREE.TorusGeometry(rr, rr * 0.36, 9, 18);
+      b.add(ring, ringM, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(rx, 0.02, rz));
+      for (const a of [0.5, 2.1, 3.7, 5.3])
+        box(b, ringW, rx + Math.cos(a) * rr - 0.06, 0.09, rz + Math.sin(a) * rr - 0.06,
+          rx + Math.cos(a) * rr + 0.06, 0.14, rz + Math.sin(a) * rr + 0.06);
     }
-    // tepi jalan pantai: pagar tembok rendah sudut + pisang;
-    // foreground tengah = beton garis pantai (kerumunan cast)
-    this.pagarTembok(b, -3.6, 7.2, -2.75, 6.3, 0.5);
-    this.pagarTembok(b, 3.75, 7.3, 2.9, 6.4, 0.5);
-    this.pisang(b, -3.55, 6.6, 0.95);
-    this.pisang(b, 3.8, 6.8, 0.9);
+    if (!bersih) {
+      // BATU BESAR ABU-ABU TUNGGAL (bukan tumpukan piring: torus
+      // horizontal + batu kedua lama DIBUANG) di tepi air tengah
+      // frame, permukaan berfaset tidak rata, diikat URAT HIJAU
+      // diagonal ke bundel — ikatan terlihat jelas.
+      const bx = 0.05, bz = 3.15, bs = 0.58;
+      const batuGeo = new THREE.IcosahedronGeometry(bs, 2);
+      const pos = batuGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+        const n = 1 + Math.sin(vx * 9.1 + vy * 13.7 + vz * 7.3) * 0.09
+          + Math.sin(vy * 21.3 + vz * 11.9) * 0.05;
+        pos.setXYZ(i, vx * n * 1.16, vy * n * 0.84, vz * n * 0.98);
+      }
+      batuGeo.computeVertexNormals();
+      b.add(batuGeo, lam("ep37batuBesar", () => ({ color: "#8a8578", flatShading: true })),
+        new THREE.Matrix4().compose(V(bx, bs * 0.5, bz),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, 0.65, 0.1)), V(1, 1, 1)));
+      // bidang gelap/terang menempel permukaan (faset terbaca,
+      // bukan benda terpisah)
+      for (const [ox, oy, oz, orr, col] of [
+        [-0.34, 0.52, 0.34, 0.26, "#6f6a5e"], [0.36, 0.68, 0.28, 0.22, "#9d978a"],
+        [0.05, 0.86, 0.18, 0.2, "#a49e90"], [-0.42, 0.3, 0.3, 0.2, "#7b7668"],
+      ] as const) {
+        const g = new THREE.IcosahedronGeometry(orr, 1);
+        b.add(g, lam("ep37batuFaset" + col, () => ({ color: col, flatShading: true })),
+          new THREE.Matrix4().compose(V(bx + ox, oy, bz + oz),
+            new THREE.Quaternion().setFromEuler(new THREE.Euler(ox * 2, oz * 3, 0.2)), V(1.15, 0.72, 0.6)));
+      }
+      // urat hijau melilit DIAGONAL mengelilingi batu (2 lilitan
+      // miring berlawanan, segmen mengikuti permukaan ellipsoid)
+      const urat = M("ep37uratIkatBatu", "#5d8a3c");
+      const urat2 = M("ep37uratIkatBatu2", "#6f9a44");
+      for (const [tilt, phase, mat] of [[0.55, 0.4, urat], [-0.5, 2.2, urat2], [0.9, 4.0, urat]] as const) {
+        let prev: [number, number, number] | null = null;
+        for (let i = 0; i <= 18; i++) {
+          const a = phase + (i / 18) * Math.PI * 2;
+          const px = bx + Math.cos(a) * bs * 1.18;
+          const py = bs * 0.5 + Math.sin(a) * bs * 0.86 * Math.cos(tilt) + Math.cos(a) * tilt * 0.16;
+          const pz = bz + Math.sin(a) * bs * 1.0 * Math.sin(tilt) + Math.cos(a) * 0.1;
+          if (prev) this.limb(b, mat, prev[0], Math.max(0.06, prev[1]), prev[2], px, Math.max(0.06, py), pz, 0.042);
+          prev = [px, py, pz];
+        }
+      }
+      // ikatan batu -> bundel utama: 3 jalur urat hijau menyebar
+      // dari lilitan batu ke bundel di belakang + ke garis laut
+      this.limb(b, urat, bx - 0.3, 0.62, bz + 0.3, -0.05, 0.3, 4.35, 0.05);
+      this.limb(b, urat2, bx + 0.05, 0.78, bz + 0.35, 0.08, 0.32, 4.45, 0.05);
+      this.limb(b, urat, bx + 0.38, 0.55, bz + 0.28, 0.2, 0.26, 4.3, 0.05);
+      this.limb(b, urat2, bx + 0.15, 0.5, bz - 0.45, 0.18, 0.08, 2.15, 0.045);
+      const simpul = new THREE.SphereGeometry(0.12, 10, 8);
+      b.add(simpul, M("ep37simpulUjung", "#4c6a30"), new THREE.Matrix4().makeTranslation(0.06, 0.34, 4.38));
+      this.shadowBlob(b, bx + 0.22, 0.045, bz + 0.18, 0.9, 0.7);
+    }
+    // foreground: TANPA pagar/pisang kepotong tepi — beton sempit
+    // di bawah kaki kerumunan saja, subjek mengisi frame
     b.build(bersih ? this.sets.pantaibersih : this.sets.pantai);
     this.clouds(bersih ? this.sets.pantaibersih : this.sets.pantai);
   }
@@ -1466,7 +1579,10 @@ export class World {
     untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
     scene.fog = this.fog;
     scene.background = null;
-    const setName = id === 31 && (f - 3365) / 83 > 0.45 ? "pantaibersih" : s.set;
+    // beat31: batu+segmen dekat tenggelam di paruh akhir (swap ke
+    // pantaibersih: garis bundel jauh+pengawal tetap, permukaan
+    // tenang, gelembung cast mengecil) — bukan hilang mendadak awal
+    const setName = id === 31 && beatLocal(f).u > 0.58 ? "pantaibersih" : s.set;
     for (const n of Object.keys(this.sets)) this.sets[n].visible = n === setName;
     this.sky.visible = s.set !== "interior";
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
