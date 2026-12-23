@@ -348,10 +348,6 @@ const bukuTumpukFx = (out: Stage, x: number, y: number, z: number, k: number, s 
       p.poly([[88 + off, yy + 8], [372 + off, yy + 8], [368 + off, yy + 20], [92 + off, yy + 20]], "#f7f0da", 0);
       p.ell(230 + off, yy + 27, 34, 10, "rgba(232,196,90,0.9)", 0);
     }
-    if (kk >= 5) { // pensil di atas tumpukan
-      p.stroke([[150, 62], [330, 34]], 15, "#f2c94c");
-      p.poly([[330, 34], [362, 28], [336, 48]], "#e8c9a2", 6);
-    }
   }, x, y, z, w: s, h: s * 0.87 });
 };
 /** gerobak odong-odong mainan lewat (simbol julukan, bukan sekolahnya) */
@@ -561,11 +557,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     undan(out, cam, -0.32, 4.35, stand(ejek > 0.4 ? "nervous" : "grin", "pegang", 410, 1, 2, ejek * 5), 1.14);
     anak(out, cam, 1, -0.82, 4.05, stand("grin", "buku", 431, 1, 2, 5), 0.96);
     tetangga(out, cam, 0, 0.6, 4.65, stand(ejek > 0.3 ? "laugh" : "neutral", ejek > 0.2 ? "tunjuk" : "pegang", 420, -1, -3, -ejek * 4), 1.08, true);
-    tetangga(out, cam, 1, 0.88, 4.05, stand(ejek > 0.5 ? "laugh" : "neutral", "pegang", 421, -1, -2), 0.98, true);
+    tetangga(out, cam, 1, 0.78, 4.05, stand(ejek > 0.5 ? "laugh" : "neutral", "pegang", 421, -1, -2), 0.98, true);
   } else if (id === 2) {
     // parkiran kampus: motor+pengendara satu kartu masuk, Undan arahkan petak
     const masuk = ramp(u, 0.05, 0.88);
-    undan(out, cam, 0.86, 4.55, stand("grin", "tunjuk", 410, -1, -3, -3), 1.06, true);
+    undan(out, cam, 0.78, 4.55, stand("grin", "tunjuk", 410, -1, -3, -3), 1.06, true);
     motorRiderFx(out, -0.58 + masuk * 0.38, 0.8, 4.55, t * 1.4, 2.15);
   } else if (id === 3) {
     // tamat SD: ijazah kecil rendah, berpindah ke tangan Undan kecil
@@ -598,13 +594,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     toplesFx(out, 0.38, 0.98, 4.4, 0.2 + isi * 0.75, 0.62);
     const kp = (isi * 2.4) % 1;
     if (isi < 0.97 && kp < 0.92)
-      koinFx(out, 0.0 + kp * 0.38, 1.24 + Math.sin(kp * Math.PI) * 0.16 - kp * kp * 0.06, 4.55, 0.22);
+      koinFx(out, 0.02 + kp * 0.36, 1.18 + Math.sin(kp * Math.PI) * 0.1 - kp * kp * 0.04, 4.55, 0.2);
   } else if (id === 8) {
     // cuci mobil: Undan rapat bodi mobil, sikat+busa di panel pintu
     const gosok = Math.sin(t * 5.2);
-    undan(out, cam, -0.28, 4.05, stand("grin", ["sikat", t * 1.6], 410, 1, 5 + gosok * 3.5, 7), 1.14);
-    busaFx(out, 0.22 + gosok * 0.07, 0.98, 3.85, t * 0.8, 0.85);
-    tetangga(out, cam, 2, 0.86, 4.7, stand("neutral", "emberhijau", 422, -1, -2, 5), 0.94, true);
+    undan(out, cam, 0.18, 4.25, stand("grin", ["sikat", t * 1.6], 410, 1, 5 + gosok * 3.5, 7), 1.16);
+    busaFx(out, 0.68 + gosok * 0.07, 1.0, 3.95, t * 0.8, 0.9);
+    tetangga(out, cam, 2, -0.78, 4.7, stand("neutral", "emberhijau", 422, -1, -2, 5), 0.94, true);
   } else if (id === 9) {
     // 2012 terpuruk: keluarga sempit, toples tipis terlihat di depan
     undan(out, cam, -0.48, 4.0, stand("nervous", "pegang", 410, 1, 3, 9), 1.08);
@@ -655,9 +651,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 15) {
     // disebut odong-odong: wahana carousel berputar, tetangga tertawa menunjuk
     const lewat = ramp(u, 0.35, 0.6);
-    odongFx(out, -0.62 + lewat * 0.55, 1.02, 4.75, t * 0.55, 1.85);
+    odongFx(out, -0.48 + lewat * 0.42, 1.02, 4.75, t * 0.55, 1.85);
     tetangga(out, cam, 0, 0.84, 4.35, stand(lewat > 0.2 ? "laugh" : "neutral", lewat > 0.2 ? "tunjuk" : "pegang", 420, -1, -3, -4), 1.06, true);
-    undan(out, cam, -0.8, 4.05, stand("nervous", "pegang", 410, 1, 2, 7), 1.06);
+    undan(out, cam, -0.86, 4.6, stand("nervous", "pegang", 410, 1, 2, 7), 1.08);
   } else if (id === 16) {
     // Yanti pulang menangis: air mata di pipi, bawa buku, tetangga mencibir
     const jalan = ramp(u, 0.03, 0.92);
@@ -689,7 +685,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     undan(out, cam, -0.52, 4.1, stand("laugh", serah > 0.75 ? "pegang" : "ulur", 410, 1, 3, -3), 1.1);
     anak(out, cam, 3, 0.4, 4.15, stand("laugh", serah > 0.75 ? "pegang" : "ulur", 433, -1, -3, -3), 1.02, true);
     ijazahFx(out, -0.28 + serah * 0.5, 0.95, 4.5, 0.58);
-    yanti(out, cam, 0.8, 4.7, stand("laugh", "doa", 411, -1, -2), 0.98, true);
+    yanti(out, cam, 0.72, 4.95, stand("laugh", "doa", 411, -1, -2), 0.96, true);
   } else if (id === 20) {
     // pindah rumah sewa samping masjid: angkat kardus, berhenti menoleh
     const jalan = ramp(u, 0.08, 0.7);
@@ -740,7 +736,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     donatur(out, cam, -0.52, 4.15, stand("grin", serah > 0.8 ? "pegang" : "ulur", 415, 1, 3), 1.1);
     undan(out, cam, 0.5, 4.15, stand("laugh", serah > 0.8 ? "doa" : "ulur", 410, -1, -3, 5), 1.09, true);
     amplopFx(out, -0.24 + serah * 0.48, 0.98, 4.55, 0.5);
-    tetangga(out, cam, 0, -0.95 + datang * 0.25, 4.8, stroll("grin", "clipboard", 420, 1), 0.98);
+    tetangga(out, cam, 0, -0.92 + datang * 0.18, 5.0, stroll("grin", "clipboard", 420, 1), 0.92);
   } else if (id === 26) {
     // dana pribadi, tanah dibeli, gedung dibangun: bata di tangan -> ke dinding
     const angkat = ramp(u, 0.3, 0.62);
@@ -751,9 +747,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     bataFx(out, 0.62, 0.9, 4.65, 0.6);
   } else if (id === 27) {
     // hero gedung 3 lantai Feb 2020: Undan menyapu halaman
-    undan(out, cam, -0.45, 4.9, stand("grin", ["sapu", t * 0.85], 410, 1, 4, 7), 1.16);
-    anak(out, cam, 1, 0.4, 5.1, stand("laugh", "buku", 431, -1, -2, 4), 1.0, true);
-    yanti(out, cam, 0.8, 4.8, stand("grin", "doa", 411, -1, -2), 1.05, true);
+    undan(out, cam, -0.5, 5.3, stand("grin", ["sapu", t * 0.85], 410, 1, 4, 7), 1.22);
+    anak(out, cam, 1, 0.35, 5.45, stand("laugh", "buku", 431, -1, -2, 4), 1.05, true);
+    yanti(out, cam, 0.78, 5.2, stand("grin", "doa", 411, -1, -2), 1.1, true);
   } else if (id === 28) {
     // kelas warna + perpustakaan + hidroponik: Yanti tunjuk bergilir
     const fase = u < 0.4 ? 0 : u < 0.72 ? 1 : 2;
