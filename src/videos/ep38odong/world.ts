@@ -540,17 +540,17 @@ export class World {
     const cols = ["#c2453a", "#2e7a5a", "#3a6a9a", "#e8c45a", "#7a4a8a"];
     if (warna) {
       for (let i = 0; i < 6; i++) {
-        const px = i < 3 ? -3.55 + (i % 3) * 0.62 : 2.15 + (i % 3) * 0.62;
+        const px = i < 3 ? -2.75 + (i % 3) * 0.62 : 1.35 + (i % 3) * 0.62;
         box(b, M("ep38panel" + cols[i % 5], cols[i % 5]), px, 1.15, 0.16, px + 0.52, 2.05, 0.24);
         box(b, M("ep38panel" + cols[(i + 2) % 5], cols[(i + 2) % 5]), px, 2.2, 0.16, px + 0.52, 3.1, 0.24);
       }
       // rak hidroponik pipa putih + tanaman hijau dekat jendela kanan
       for (let lvl = 0; lvl < 3; lvl++) {
         const pipe = new THREE.CylinderGeometry(0.09, 0.09, 1.7, 10);
-        b.add(pipe, M("ep38pipa", "#f0f0ea"), new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(2.55, 0.75 + lvl * 0.52, 2.2));
-        for (let i = 0; i < 5; i++) this.tuft(b, 1.95 + i * 0.3, 0.82 + lvl * 0.52, 2.2, 0.55);
+        b.add(pipe, M("ep38pipa", "#f0f0ea"), new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(1.95, 0.75 + lvl * 0.52, 2.2));
+        for (let i = 0; i < 5; i++) this.tuft(b, 1.35 + i * 0.3, 0.82 + lvl * 0.52, 2.2, 0.55);
       }
-      for (const px of [1.8, 3.3]) box(b, wood, px - 0.05, 0, 2.12, px + 0.05, 1.95, 2.28);
+      for (const px of [1.2, 2.7]) box(b, wood, px - 0.05, 0, 2.12, px + 0.05, 1.95, 2.28);
     }
     // rak buku kiri
     box(b, wood, -3.86, 0.85, 0.35, -2.75, 1.0, 0.95);
