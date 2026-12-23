@@ -643,25 +643,25 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // tangan menyuap piring->mulut (sit+makan), fase "patita" u~0,21
     const duduk = (v: number, x: number, z: number, sc: number, ph: number) =>
       warga(out, cam, v, x, z, { ...stand("grin", ["makan", t * 0.65 + ph], 410 + v, x < 0 ? 1 : -1, x < 0 ? 4 : -4, 6), mode: "sit" }, sc, x > 0, 0.3);
-    duduk(1, -0.98, 2.75, 1.04, 0);
-    ibu(out, cam, 0, 0.98, 2.75, { ...stand("smile_closed", ["makan", t * 0.65 + 0.5], 430, -1, -4, 6), mode: "sit" }, 1.0, true, 0.3);
-    tetua(out, cam, 0, -0.95, 0.7, { ...stand("grin", ["makan", t * 0.65 + 0.25], 440, 1, 4, 6), mode: "sit" }, 0.88, false, 0.28);
-    ibu(out, cam, 2, 0.95, 0.7, { ...stand("grin", ["makan", t * 0.65 + 0.75], 432, -1, -4, 6), mode: "sit" }, 0.85, true, 0.28);
-    anak(out, cam, 0, -0.9, -1.35, { ...stand("laugh", ["makan", t * 0.75], 450, 1, 4, 6), mode: "sit" }, 0.74, false, 0.24);
-    anak(out, cam, 1, 0.9, -1.35, { ...stand("grin", ["makan", t * 0.75 + 0.4], 451, -1, -4, 6), mode: "sit" }, 0.72, true, 0.24);
+    duduk(1, -0.98, 3.95, 1.04, 0);
+    ibu(out, cam, 0, 0.98, 3.95, { ...stand("smile_closed", ["makan", t * 0.65 + 0.5], 430, -1, -4, 6), mode: "sit" }, 1.0, true, 0.3);
+    tetua(out, cam, 0, -0.95, 1.9, { ...stand("grin", ["makan", t * 0.65 + 0.25], 440, 1, 4, 6), mode: "sit" }, 0.88, false, 0.28);
+    ibu(out, cam, 2, 0.95, 1.9, { ...stand("grin", ["makan", t * 0.65 + 0.75], 432, -1, -4, 6), mode: "sit" }, 0.85, true, 0.28);
+    anak(out, cam, 0, -0.9, -0.15, { ...stand("laugh", ["makan", t * 0.75], 450, 1, 4, 6), mode: "sit" }, 0.74, false, 0.24);
+    anak(out, cam, 1, 0.9, -0.15, { ...stand("grin", ["makan", t * 0.75 + 0.4], 451, -1, -4, 6), mode: "sit" }, 0.72, true, 0.24);
   } else if (id === 27) {
     // selesai makan, aba-aba berkumpul (u~0,34): warga bangkit dari
     // bangku MENJAUH dari meja lalu berbaris, tetua di ujung meja
     const bangkit = ramp(u, 0.32, 0.45);
-    tetua(out, cam, 0, 0, 4.85, stand("stern", ["kapata", t * 0.9], 440, 0, 0, -3), 1.04);
+    tetua(out, cam, 0, 0, 5.55, stand("stern", ["kapata", t * 0.9], 440, 0, 0, -3), 1.04);
     const bangun = (side: -1 | 1, v: number, ph: number) => {
-      if (bangkit < 0.35) warga(out, cam, v, side * 0.98, 2.75, { ...stand("shock", "pegang", 410 + v, side < 0 ? 1 : -1, side * -3, -5), mode: "sit" }, 1.0, side > 0, 0.3);
-      else warga(out, cam, v, side * (0.98 + bangkit * 0.1), 2.75 + bangkit * 1.15, stroll("smile", null, 410 + v, side < 0 ? 1 : -1, ph), 1.0, side > 0);
+      if (bangkit < 0.35) warga(out, cam, v, side * 0.98, 3.95, { ...stand("shock", "pegang", 410 + v, side < 0 ? 1 : -1, side * -3, -5), mode: "sit" }, 1.0, side > 0, 0.3);
+      else warga(out, cam, v, side * (0.98 + bangkit * 0.1), 3.95 + bangkit * 1.0, stroll("smile", null, 410 + v, side < 0 ? 1 : -1, ph), 1.0, side > 0);
     };
     bangun(-1, 1, 0); bangun(1, 2, 0.4);
-    ibu(out, cam, 0, -0.95, 0.7, bangkit < 0.5
+    ibu(out, cam, 0, -0.95, 1.9, bangkit < 0.5
       ? { ...stand("shock", "pegang", 430, 1, 3, -5), mode: "sit" } : stand("smile", "pegang", 430, 1, 3, -2), 0.86, false, bangkit < 0.5 ? 0.28 : 0);
-    if (bangkit > 0.1) kapataFx(out, 0.38, 1.95, 4.6, t * 1.2);
+    if (bangkit > 0.1) kapataFx(out, 0.38, 1.95, 5.3, t * 1.2);
   } else if (id === 28) {
     // arak sisa rotan MENUJU pantai: barisan pikul berjalan ke laut
     // (set pantaibersih, z mengecil ke air), fase "diarak" u~0,47
