@@ -773,12 +773,12 @@ export class World {
     // MEJA PATITA v2: ujung depan UTUH di frame (z=3,7), lebar 1,3 m,
     // alas daun kelapa di tengah, piring sejajar tempat duduk dua sisi,
     // bangku x=+-1,02 sejajar aktor duduk (bukan meja raksasa kepotong).
-    box(b, MT("ep37mejaPatita", plankTex("ep37mejaPatitaT", "#a8845a")), -0.65, 0.6, -9, 0.65, 0.76, 3.7);
-    box(b, wood, -0.65, 0.52, 3.55, 0.65, 0.62, 3.72); // apron ujung depan
-    b.add(quad(V(-0.72, 0.78, 3.72), V(0.72, 0.78, 3.72), V(0.72, 0.78, -9), V(-0.72, 0.78, -9), 1.4, 10),
+    box(b, MT("ep37mejaPatita", plankTex("ep37mejaPatitaT", "#a8845a")), -0.65, 0.6, -7.8, 0.65, 0.76, 4.9);
+    box(b, wood, -0.65, 0.52, 4.75, 0.65, 0.62, 4.92); // apron ujung depan
+    b.add(quad(V(-0.72, 0.78, 4.92), V(0.72, 0.78, 4.92), V(0.72, 0.78, -7.8), V(-0.72, 0.78, -7.8), 1.4, 10),
       lam("ep37daunKelapa", () => ({ map: leafTex(), color: "#9db877", side: THREE.DoubleSide })));
     for (let i = 0; i < 6; i++) {
-      const lz = 3.1 - i * 2.05;
+      const lz = 4.3 - i * 2.05;
       for (const sd of [-1, 1]) box(b, wood, sd * 0.52 - 0.07, 0, lz - 0.07, sd * 0.52 + 0.07, 0.6, lz + 0.07);
       if (withFood) for (const sd of [-1, 1]) {
         const plate = new THREE.CylinderGeometry(0.26, 0.19, 0.06, 14);
@@ -791,8 +791,8 @@ export class World {
       }
     }
     for (const sd of [-1, 1]) {
-      box(b, MT("ep37bangku", plankTex("ep37bangkuT", "#a8845a")), sd * 1.02 - 0.22, 0.42, -8.6, sd * 1.02 + 0.22, 0.54, 3.5);
-      for (let i = 0; i < 5; i++) box(b, wood, sd * 1.02 - 0.16, 0, 3.0 - i * 2.8, sd * 1.02 + 0.16, 0.42, 3.3 - i * 2.8);
+      box(b, MT("ep37bangku", plankTex("ep37bangkuT", "#a8845a")), sd * 1.02 - 0.22, 0.42, -7.4, sd * 1.02 + 0.22, 0.54, 4.7);
+      for (let i = 0; i < 5; i++) box(b, wood, sd * 1.02 - 0.16, 0, 4.2 - i * 2.8, sd * 1.02 + 0.16, 0.42, 4.5 - i * 2.8);
     }
     this.kelapa(b, -4.8, 3.4, 1.15, 0.55);
     this.kelapa(b, 5.0, 3.0, 1.05, -0.5);
