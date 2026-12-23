@@ -404,6 +404,10 @@ export class World {
       }
     }
     box(b, M("ep38door", "#4e3428"), x - 0.62, 0, z + 1.98, x + 0.62, 1.68, z + 2.12);
+    box(b, M("ep38doorLeaf", "#7a5638"), x - 0.52, 0.06, z + 2.1, x + 0.52, 1.6, z + 2.18);
+    box(b, M("ep38doorLeaf", "#6b4a30"), x - 0.05, 0.06, z + 2.16, x + 0.05, 1.6, z + 2.2);
+    const knob = new THREE.SphereGeometry(0.07, 10, 8);
+    b.add(knob, M("ep38gold", "#e8c45a"), new THREE.Matrix4().makeTranslation(x + 0.38, 0.85, z + 2.24));
     this.atapLimas(b, x, H, z, 8.6, 5.6, 1.5, "#7a4a3a");
     this.shadowBlob(b, x + 0.5, 0.03, z + 0.7, 4.4, 2.9);
   }
@@ -419,10 +423,10 @@ export class World {
     this.rumahTembok(b, -6.2, -12.5, 0.9, "#e6d7b8", "#5d6a72");
     // jemuran + pot + pagar foreground sudut
     const wood = M("ep38wood", "#6e4f36");
-    for (const px of [-2.9, 2.9]) box(b, wood, px - 0.06, 0, 2.2, px + 0.06, 2.5, 2.32);
-    this.limb(b, wood, -2.9, 2.42, 2.26, 2.9, 2.42, 2.26, 0.025);
+    for (const px of [-3.4, 3.4]) box(b, wood, px - 0.06, 0, 0.9, px + 0.06, 2.9, 1.02);
+    this.limb(b, wood, -3.4, 2.82, 0.96, 3.4, 2.82, 0.96, 0.025);
     const jemurCols = ["#c2453a", "#3a6a9a", "#f2c94c", "#3fae6a"];
-    jemurCols.forEach((col, i) => box(b, lam("ep38jemur" + col, () => ({ map: fabricTex("ep38jemurF" + col, col) })), -2.2 + i * 1.15, 1.72, 2.2, -1.45 + i * 1.15, 2.4, 2.3));
+    jemurCols.forEach((col, i) => box(b, lam("ep38jemur" + col, () => ({ map: fabricTex("ep38jemurF" + col, col) })), -2.6 + i * 1.25, 2.25, 0.9, -1.95 + i * 1.25, 2.8, 1.0));
     for (const [px, pz] of [[-2.5, 5.2], [2.6, 5.4], [-2.7, 1.2]] as const) {
       const pot = new THREE.CylinderGeometry(0.3, 0.22, 0.5, 12);
       b.add(pot, M("ep38pot", "#a85a44"), new THREE.Matrix4().makeTranslation(px, 0.25, pz));
@@ -486,6 +490,13 @@ export class World {
       lam("ep38flagR", () => ({ color: "#c2453a", side: THREE.DoubleSide })));
     b.add(quad(V(3.02, 4.76, -2.54), V(4.15, 4.62, -2.54), V(4.15, 4.08, -2.54), V(3.02, 4.2, -2.54), 1, 1),
       lam("ep38flagW", () => ({ color: "#f4f1ea", side: THREE.DoubleSide })));
+    // dinding sekolah foreground: pintu beat 5/6 nempel di sini, bukan melayang
+    box(b, MT("ep38sekolahW", plasterTex("ep38sekolahP", "#f0e6c8")), -1.15, 0, 3.28, 2.3, 2.75, 3.52);
+    box(b, M("ep38trimS", "#2e7a5a"), -1.25, 2.62, 3.22, 2.4, 2.88, 3.58);
+    box(b, wood, 1.15, 1.25, 3.5, 2.05, 2.3, 3.62);
+    box(b, MT("ep38glass", glassTex("ep38glassT", "#ffe9b8", "#8ab0c2")), 1.26, 1.36, 3.58, 1.94, 2.19, 3.66);
+    box(b, wood, -1.05, 1.35, 3.5, -0.45, 2.25, 3.62);
+    box(b, MT("ep38glass", glassTex("ep38glassT", "#ffe9b8", "#8ab0c2")), -0.95, 1.45, 3.58, -0.55, 2.15, 3.66);
     this.tree(b, -6.8, -3.2, 1.35); this.tree(b, 7.2, -4.0, 1.3); this.tree(b, -5.4, 4.8, 1.15);
     for (const [fx, fz] of [[-3.4, 6.2], [3.6, 6.3]] as const) this.bush(b, fx, 0, fz, 0.95);
     this.shadowBlob(b, 0.5, 0.03, z + 0.8, 5.2, 2.4);
@@ -507,8 +518,8 @@ export class World {
     // kanopi tempat cuci + tiang + selang gulung
     const wood = M("ep38wood", "#6e4f36");
     for (const [px, pz] of [[-3.4, 3.9], [4.2, 3.9], [-3.4, -0.4], [4.2, -0.4]] as const)
-      box(b, wood, px - 0.09, 0, pz - 0.09, px + 0.09, 3.5, pz + 0.09);
-    b.add(quad(V(-4.0, 3.85, 4.5), V(4.8, 3.85, 4.5), V(4.8, 4.25, -1.0), V(-4.0, 4.25, -1.0), 5, 2),
+      box(b, wood, px - 0.09, 0, pz - 0.09, px + 0.09, 4.3, pz + 0.09);
+    b.add(quad(V(-4.0, 4.55, 4.5), V(4.8, 4.55, 4.5), V(4.8, 4.95, -1.0), V(-4.0, 4.95, -1.0), 5, 2),
       lam("ep38kanopi", () => ({ map: fabricTex("ep38kanopiF", "#2e7a8a"), side: THREE.DoubleSide })));
     for (let r = 0; r < 3; r++) {
       const hose = new THREE.TorusGeometry(0.42 - r * 0.09, 0.055, 8, 22);
@@ -571,7 +582,27 @@ export class World {
   private buildRuang() {
     const b = new Batch();
     this.interior(b, "#e0cda4", "#9a7a4e", ["#ffe9b8", "#8ab0c2"]);
-    this.kelasIsi(b, false);
+    // ruang tamu 16 m2: sofa + rak buku perpustakaan + tikar (bukan kelas)
+    const woodR = M("ep38wood", "#6e4f36");
+    const colsR = ["#c2453a", "#2e7a5a", "#3a6a9a", "#e8c45a", "#7a4a8a"];
+    b.add(quad(V(-3.7, 0.02, 6.0), V(3.7, 0.02, 6.0), V(3.7, 0.02, 2.1), V(-3.7, 0.02, 2.1), 6, 2.6),
+      lam("ep38tikar", () => ({ map: fabricTex("ep38tikarF", "#c9b078"), side: THREE.DoubleSide })));
+    // sofa lipat kiri belakang
+    box(b, lam("ep38sofa", () => ({ map: fabricTex("ep38sofaF", "#7a5a8a") })), -3.6, 0.35, 0.7, -1.7, 0.85, 1.55);
+    box(b, lam("ep38sofa", () => ({ map: fabricTex("ep38sofaF", "#7a5a8a") })), -3.6, 0.85, 0.55, -1.7, 1.75, 0.85);
+    for (const px of [-3.55, -1.85]) box(b, woodR, px, 0, 0.8, px + 0.18, 1.15, 1.5);
+    // rak buku besar kanan utuh (perpustakaan)
+    for (const sy of [0.55, 1.35, 2.15, 2.95]) box(b, woodR, 1.55, sy, 0.35, 3.75, sy + 0.13, 0.95);
+    for (const px of [1.55, 3.62]) box(b, woodR, px, 0.4, 0.35, px + 0.13, 3.1, 0.95);
+    for (let lvl = 0; lvl < 3; lvl++) for (let i = 0; i < 11; i++)
+      box(b, M("ep38buku" + colsR[(i + lvl) % 5], colsR[(i + lvl) % 5]), 1.72 + i * 0.17, 0.68 + lvl * 0.8, 0.45, 1.85 + i * 0.17, 1.28 + lvl * 0.8, 0.85);
+    // kaligrafi simbol dinding tengah (tanpa tulisan terbaca) + jam dinding
+    box(b, M("ep38frame", "#4a4238"), -0.85, 2.5, 0.14, 0.85, 3.6, 0.26);
+    box(b, M("ep38kalig", "#2e5244"), -0.72, 2.63, 0.24, 0.72, 3.47, 0.3);
+    const jam = new THREE.CylinderGeometry(0.34, 0.34, 0.08, 20);
+    b.add(jam, M("ep38jam", "#f4f1ea"), new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 4.05, 0.3));
+    this.limb(b, woodR, 0, 4.05, 0.36, 0.16, 4.22, 0.36, 0.025);
+    this.limb(b, woodR, 0, 4.05, 0.36, -0.2, 3.95, 0.36, 0.025);
     // kasur lipat + bantal di sudut (ruang tamu = tempat tidur malam)
     box(b, lam("ep38kasur", () => ({ map: fabricTex("ep38kasurF", "#5a8fc2") })), -3.85, 0.04, 3.6, -3.05, 0.34, 5.3);
     box(b, lam("ep38kasur2", () => ({ map: fabricTex("ep38kasur2F", "#c25a7a") })), -3.8, 0.34, 3.75, -3.1, 0.6, 5.15);
@@ -610,7 +641,7 @@ export class World {
     b.add(dome, M("ep38gold", "#e8c45a"), new THREE.Matrix4().compose(V(x, 5.05, z), new THREE.Quaternion(), V(1, 0.82, 1)));
     const cres = new THREE.TorusGeometry(0.27, 0.06, 8, 20, Math.PI * 1.45);
     b.add(cres, M("ep38gold", "#e8c45a"), new THREE.Matrix4().makeRotationZ(Math.PI * 0.78).setPosition(x, 5.85, z));
-    this.rumahTembok(b, 3.4, -3.6, 0.88, "#dcc9a4", "#7a4a3a");
+    this.rumahTembok(b, 2.75, -3.6, 0.88, "#dcc9a4", "#7a4a3a");
     this.tree(b, -8.2, 0.8, 1.3); this.tree(b, 8.4, 0.4, 1.25);
     for (const [fx, fz] of [[-5.0, 5.8], [5.2, 5.9]] as const) this.bush(b, fx, 0, fz, 1.0);
     b.build(this.sets.masjidRumah); this.clouds(this.sets.masjidRumah);
@@ -657,6 +688,15 @@ export class World {
       b.add(pot, M("ep38pot", "#a85a44"), new THREE.Matrix4().makeTranslation(px, 0.27, pz));
       this.bush(b, px, 0.46, pz, 0.68);
     }
+    // gerbang masuk sekolah foreground: dinding dua sisi + lintel, pintu
+    // beat 33 nempel di lubangnya, anak benar-benar melewatinya
+    box(b, MT("ep38gedung", plasterTex("ep38gedungP", "#f2e6c4")), -2.5, 0, 3.42, -0.62, 2.5, 3.66);
+    box(b, MT("ep38gedung", plasterTex("ep38gedungP", "#f2e6c4")), 0.46, 0, 3.42, 2.6, 2.5, 3.66);
+    box(b, M("ep38trim", "#2e7a5a"), -2.6, 2.42, 3.36, 2.7, 2.72, 3.72);
+    box(b, M("ep38trim", "#2e7a5a"), -0.72, 0, 3.4, -0.56, 2.5, 3.7);
+    box(b, M("ep38trim", "#2e7a5a"), 0.4, 0, 3.4, 0.56, 2.5, 3.7);
+    box(b, MT("ep38glass", glassTex("ep38glassT", "#cfe8f2", "#7d9ab0")), -2.15, 1.25, 3.64, -1.35, 2.1, 3.7);
+    box(b, MT("ep38glass", glassTex("ep38glassT", "#cfe8f2", "#7d9ab0")), 1.25, 1.25, 3.64, 2.05, 2.1, 3.7);
     this.fenceRun(b, -5.4, 6.8, -3.2, 5.3, 0, 0.9);
     this.fenceRun(b, 5.6, 6.9, 3.4, 5.4, 0, 0.9);
     this.rumahTembok(b, -8.8, -5.6, 0.8, "#e8cdb0", "#6b543a");
