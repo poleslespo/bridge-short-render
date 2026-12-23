@@ -120,21 +120,21 @@ const CAMS: Record<number, CamDef> = {
   7: [C([0, 1.5, 9.8], [0, 1.25, 3.6], 50), C([0, 1.5, 9.8], [0, 1.25, 3.6], 50)], // diam kayu penanda
   8: [C([-1.4, 1.45, 10.8], [-0.65, 1.1, 2.8], 51), C([1.0, 1.45, 10.8], [0.6, 1.1, 2.8], 51)], // track malam tali
   9: [C([0, 1.35, 9.0], [0, 1.05, 3.9], 48), C([0, 1.28, 8.2], [0.05, 1.02, 3.9], 48)], // push periksa ikatan
-  10: [C([0.41, 1.55, 10.45], [0.00, 1.25, 3.60], 52), C([0.41, 1.55, 10.45], [0.00, 1.25, 3.60], 52)], // diam dua kubu hero tarik tambang
-  11: [C([0.34, 1.46, 9.0], [0.00, 1.23, 3.60], 52), C([0.29, 1.42, 8.35], [0.00, 1.20, 3.60], 52)], // push tangan meraih tali
-  12: [C([-0.32, 1.48, 10.15], [0.00, 1.26, 3.60], 53), C([0.36, 1.48, 10.15], [0.00, 1.26, 3.60], 53)], // track pelan sepanjang tali tarik
-  13: [C([0.36, 1.44, 9.4], [0.00, 1.28, 3.60], 52), C([0.36, 1.44, 9.4], [0.00, 1.28, 3.60], 52)], // diam kapata + heave serentak
-  14: [C([-0.36, 1.46, 9.8], [-0.20, 1.28, 3.60], 53), C([0.36, 1.46, 9.8], [0.20, 1.28, 3.60], 53)], // pan tifa antar kubu
-  15: [C([-0.36, 1.50, 10.25], [0.00, 1.26, 3.60], 53), C([0.36, 1.50, 10.25], [0.00, 1.26, 3.60], 53)], // track pelan, cahaya pagi->malam yg berubah
+  10: [C([0.41, 1.62, 11.35], [0.00, 1.30, 3.60], 52), C([0.41, 1.62, 11.35], [0.00, 1.30, 3.60], 52)], // diam dua kubu hero tarik tambang
+  11: [C([0.34, 1.54, 10.0], [0.00, 1.28, 3.60], 52), C([0.29, 1.50, 9.4], [0.00, 1.26, 3.60], 52)], // push tangan meraih tali
+  12: [C([-0.32, 1.56, 11.0], [0.00, 1.31, 3.60], 53), C([0.36, 1.56, 11.0], [0.00, 1.31, 3.60], 53)], // track pelan sepanjang tali tarik
+  13: [C([0.36, 1.52, 10.2], [0.00, 1.32, 3.60], 52), C([0.36, 1.52, 10.2], [0.00, 1.32, 3.60], 52)], // diam kapata + heave serentak
+  14: [C([-0.36, 1.54, 10.7], [-0.20, 1.32, 3.60], 53), C([0.36, 1.54, 10.7], [0.20, 1.32, 3.60], 53)], // pan tifa antar kubu
+  15: [C([-0.36, 1.58, 11.1], [0.00, 1.31, 3.60], 53), C([0.36, 1.58, 11.1], [0.00, 1.31, 3.60], 53)], // track pelan, cahaya pagi->malam yg berubah
   16: [C([0.41, 1.62, 10.85], [0.00, 1.28, 3.40], 53), C([0.41, 3.0, 12.6], [0.00, 1.22, 2.60], 55)], // crane penonton tarik tambang
-  17: [C([0, 1.4, 9.0], [0, 1.1, 3.85], 48), C([0, 1.32, 8.2], [0.05, 1.06, 3.85], 48)], // push piagam
-  18: [C([0.32, 1.42, 9.0], [0.00, 1.27, 3.70], 52), C([0.32, 1.42, 9.0], [0.00, 1.27, 3.70], 52)], // diam salaman antar kubu CU
+  17: [C([0, 1.46, 9.8], [0, 1.12, 3.85], 48), C([0, 1.4, 9.1], [0.05, 1.08, 3.85], 48)], // push piagam
+  18: [C([0.32, 1.52, 9.9], [0.00, 1.31, 3.70], 52), C([0.32, 1.52, 9.9], [0.00, 1.31, 3.70], 52)], // diam salaman antar kubu CU
   19: [C([0, 1.45, 9.6], [-0.1, 1.12, 3.8], 49), C([0, 1.36, 8.7], [0, 1.08, 3.8], 49)], // push tetua
   20: [C([0, 2.3, 11.6], [0, 1.0, 3.0], 52), C([0, 1.7, 10.6], [0, 1.05, 3.2], 51)], // crane turun: empat arah bertemu tengah
   21: [C([-1.5, 1.4, 10.0], [-0.7, 1.12, 3.7], 50), C([1.0, 1.4, 10.0], [0.6, 1.12, 3.7], 50)], // track lambai
   22: [C([0, 2.0, 12.2], [0, 1.55, 2.2], 52), C([0, 2.0, 12.2], [0, 1.55, 2.2], 52)], // diam salam masjid+gereja utuh
   23: [C([0, 1.35, 8.7], [0, 0.98, 3.95], 47), C([0, 1.28, 7.9], [0.05, 0.95, 3.95], 47)], // push ECU simpul
-  24: [C([-0.32, 1.48, 10.15], [0.00, 1.26, 3.60], 53), C([0.36, 1.48, 10.15], [0.00, 1.26, 3.60], 53)], // track tarik tertawa antar kubu
+  24: [C([-0.32, 1.56, 11.0], [0.00, 1.31, 3.60], 53), C([0.36, 1.56, 11.0], [0.00, 1.31, 3.60], 53)], // track tarik tertawa antar kubu
   // patita v4: kamera DEKAT+RENDAH 3/4 menyusuri meja diagonal
   // (tanpa offset samping camAt): aktor depan 40-50% tinggi frame,
   // meja diagonal isi >60% lebar, look naik -> rumput foreground
@@ -142,12 +142,17 @@ const CAMS: Record<number, CamDef> = {
   25: [C([2.05, 1.92, 8.6], [-0.35, 0.82, 2.0], 50), C([1.85, 1.82, 8.1], [-0.35, 0.84, 1.9], 50)], // push pelan menyiapkan meja
   26: [C([2.0, 1.78, 8.25], [-0.35, 0.86, 2.0], 50), C([1.78, 1.68, 7.75], [-0.35, 0.90, 1.8], 50)], // track 3/4 menyusuri meja diagonal
   27: [C([2.05, 1.82, 8.35], [-0.3, 0.91, 2.0], 50), C([1.85, 1.72, 7.9], [-0.28, 0.94, 1.85], 50)], // push bangkit+baris di tali
-  28: [C([-1.5, 1.25, 9.7], [-0.7, 1.16, 3.7], 50), C([1.0, 1.25, 9.7], [0.6, 1.16, 3.7], 50)], // track arak
+  // pantai v3 (28/30/31/33): kamera 3/4 menyamping persis di sini
+  // (bebas offset camAt), agak tinggi supaya laut terbaca BIDANG
+  // biru berarus diagonal + garis bundel hijau masuk laut +
+  // kerumunan garis pantai + bukit hutan; foreground pasir/beton
+  // kepangkas drastis, subjek mengisi frame, nol kepotong tepi.
+  28: [C([1.38, 2.42, 9.35], [-0.12, 1.18, 3.0], 51), C([1.02, 2.34, 9.05], [0.02, 1.16, 2.95], 51)], // track arak ke pantai ramai
   29: [C([0, 1.45, 9.2], [0, 1.15, 3.85], 48), C([0, 1.45, 9.2], [0, 1.15, 3.85], 48)], // diam pikul tinggi
-  30: [C([0, 1.3, 9.0], [0, 1.08, 3.8], 49), C([0, 1.24, 8.15], [0.05, 1.02, 3.8], 49)], // push ikat batu
-  31: [C([0, 1.38, 9.6], [0.15, 0.88, 3.2], 50), C([0, 1.28, 8.8], [0.25, 0.70, 3.1], 49)], // push pelan ke titik tenggelam
+  30: [C([1.34, 2.46, 9.4], [-0.05, 1.14, 3.05], 50), C([1.16, 2.34, 8.7], [0.0, 1.12, 3.0], 50)], // push ikat batu tengah kerumunan
+  31: [C([1.3, 2.5, 9.55], [0.05, 1.1, 2.8], 50), C([1.14, 2.4, 8.95], [0.08, 1.06, 2.7], 50)], // push pelan ke titik tenggelam
   32: [C([-1.4, 1.25, 9.3], [-0.65, 1.10, 3.8], 50), C([1.0, 1.25, 9.3], [0.6, 1.10, 3.8], 50)], // track periksa pantai
-  33: [C([0, 1.42, 10.0], [0, 1.12, 3.4], 51), C([0, 1.38, 9.4], [0, 1.10, 2.9], 50)], // track mengikuti pulang, tokoh tetap terbaca
+  33: [C([1.18, 2.36, 8.95], [-0.05, 1.16, 3.0], 51), C([1.48, 2.72, 9.75], [0.0, 1.1, 2.75], 51)], // crane-out pulang, laut tenang+bukit
 };
 const SIDE: Record<number, number> = Object.fromEntries(
   Array.from({ length: 33 }, (_, i) => [i + 1, i % 2 === 0 ? -1 : 1]),
@@ -156,7 +161,8 @@ export const camAt = (id: number, f: number): Cam => {
   const { u } = beatLocal(f);
   const [a, b] = CAMS[id] ?? CAMS[1];
   const c = mix(full(a), full(b), glide(u));
-  if ((id >= 25 && id <= 27) || (id >= 10 && id <= 16) || id === 18 || id === 24) return c; // patita + tarik tambang: CAMS sudah menyamping persis, offset besar merusak model kiri-vs-kanan
+  if ((id >= 25 && id <= 27) || (id >= 10 && id <= 16) || id === 18 || id === 24
+    || id === 28 || id === 30 || id === 31 || id === 33) return c; // patita + tarik tambang + pantai: CAMS sudah menyamping persis, offset besar merusak model kiri-vs-kanan/komposisi pantai
   const cl = (v: number, m: number) => Math.max(-m, Math.min(m, v));
   const side = SIDE[id] ?? 1;
   const distZ = Math.max(3.5, c.pos[2] - c.look[2]);
