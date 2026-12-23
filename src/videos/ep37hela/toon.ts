@@ -55,6 +55,11 @@ export const OFFICER: Outfit = { ...RIFLEMAN, hat: "shako_tall", buttons: "#e8c4
 export const KID: Outfit = { jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#e2453c", build: "kid" };
 export const PARENT: Outfit = { jacket: "#7b5ac9", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#5a3b2a" };
 export const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
+/** Ep.37 rotan ASLI (ref1/ref4): bundel banyak batang HIJAU segar
+ *  bervariasi antar batang (bukan tali coklat, bukan ruas bambu),
+ *  diikat serat terang melingkar berkala. */
+const ROTAN_COLS = ["#8a623c", "#a67c4a", "#75522f", "#b98f56", "#96703f", "#c2a068"]; // coklat rotan (hijau=bambu)
+const ROTAN_CORE = "#4e3820", ROTAN_FIBER = "#e6d9ae", ROTAN_FIBER_D = "#c9b47e";
 
 export const soldier = (v = 0, extra: Partial<Outfit> = {}): Outfit => {
   const o: Outfit = { ...RIFLEMAN, skin: SKINS[v % 4] };
@@ -384,6 +389,17 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       const [tx, ty] = R([[cx, yb - ht - 6 * u]])[0];
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
+  } else if (o.hat === "ikat" && !o.hijab) { // ikat kepala MERAH Aboru: rambut di atas + band merah di dahi + simpul ekor samping
+    const hairCol = o.hair ?? "#1e140e", bandCol = o.cap ?? "#c92f2f";
+    const cut = crown + 0.2 * HH;
+    const arc = hp.filter(([, y]) => y < cut).map(([x, y]) => [cx + (x - cx) * 1.03, hc + (y - hc) * 1.03] as P2);
+    if (arc.length >= 3) { p.shadedFill(arc, hairCol, mul(hairCol, SH_FELT), light, H.a, 0.35); p.poly(arc, null, ow); }
+    const yT = crown + 0.16 * HH, yB = crown + 0.31 * HH, wb = 48 * u;
+    const bandPts = R([...sag(yT, wb), ...sag(yB, wb).reverse()]);
+    p.shadedFill(bandPts, bandCol, mul(bandCol, SH_FELT), light, wb, 0.35);
+    p.poly(bandPts, null, ow);
+    const ks = side ? -1 : (facing || 1); // simpul di belakang (profil) / sisi hadap (depan)
+    p.poly(R([[cx + ks * 44 * u, yT + 2 * u], [cx + ks * 58 * u, yB + 4 * u], [cx + ks * 50 * u, yB + 22 * u], [cx + ks * 42 * u, yB + 8 * u]]), shade(bandCol, 0.82), ow * 0.8);
   } else if ((o.hat === "cap" || o.hat === "hair") && !o.hijab) {
     const cut = crown + (o.hat === "cap" ? 0.3 : 0.42) * HH;
     const keep = (x: number, y: number) => y < cut || (side && o.hat === "hair" && x < cx - 6 * u && y < hc + 0.42 * H.b);
@@ -598,7 +614,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
     if (Array.isArray(prop) && prop[0] === "makan") { // duduk makan patita: tangan kanan piring di meja -> mulut bergilir
       const ph2 = ((prop[1] % 1) + 1) % 1, up2 = ph2 < 0.5 ? ph2 * 2 : 2 - ph2 * 2;
-      arms[1] = { pts: [sh(1), [tcx + 1.08 * T.a + 5 * u, sh(1)[1] + 0.42 * HH], [tcx + (0.78 - up2 * 0.5) * T.a, torsoBot + 0.02 * HH - up2 * 0.78 * HH]], front: true };
+      arms[1] = { pts: [sh(1), [tcx + 1.08 * T.a + 5 * u, sh(1)[1] + 0.42 * HH], [tcx + (0.74 - up2 * 0.42) * T.a, torsoBot + 0.02 * HH - up2 * 0.98 * HH]], front: true }; // tangan sampai dagu/mulut
     }
     else if (prop === "jangkau" || prop === "ulur") // tangan kanan menjangkau hidangan di tikar depan
       arms[1] = { pts: [sh(1), [tcx + 1.08 * T.a + 5 * u, sh(1)[1] + 0.42 * HH], [tcx + 0.72 * T.a, torsoBot + 0.1 * HH]], front: true };
@@ -1279,23 +1295,38 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.dot(tcx - 32 * u, hy, 6 * u); p.dot(hx, hy, 6 * u);
       }
     } else if (Array.isArray(prop) && prop[0] === "tarik") {
-      if (hx > tcx + 20 * u) { // tali rotan tebal beranyam lewat dua genggaman, memanjang ke kanan kartu
+      if (hx > tcx + 20 * u) { // bundel rotan ASLI lewat dua genggaman:
+        // banyak batang HIJAU segar TEBAL rapat bervolume (diameter
+        // betis-paha kecil), ikatan serat terang melingkar berkala,
+        // ujung batang menyebar sedikit. Bukan tali coklat/papan anyaman.
         const y0 = hy + 6 * u;
-        p.band([[tcx + 18 * u, y0 + 26 * u], [hx + 86 * u, y0 - 8 * u]], "#8a6a44", 21 * u, 2.6 * u, "round");
-        for (let i = 0; i < 5; i++) {
-          const tx = tcx + (34 + i * 24) * u, ty = y0 + 20 * u - i * 6.5 * u;
-          p.stroke([[tx, ty - 11 * u], [tx + 14 * u, ty + 11 * u]], 6 * u, i % 2 ? "#6e543a" : "#b08a58");
+        p.band([[tcx + 16 * u, y0 + 27 * u], [hx + 88 * u, y0 - 9 * u]], ROTAN_CORE, 25 * u, 0, "round");
+        for (let i = 0; i < 13; i++) {
+          const off = (i / 12 - 0.5) * 21 * u, wob = Math.sin(i * 2.4) * 1.6 * u;
+          p.stroke([[tcx + (14 + (i % 3) * 4) * u, y0 + 27 * u + off * 1.3], [tcx + 78 * u, y0 + 12 * u + off + wob],
+            [hx + (84 + (i % 4) * 3) * u, y0 - 9 * u + off * 1.35]], 4.4 * u, ROTAN_COLS[i % 6]);
         }
-        p.dot(tcx + 1.28 * T.a + 12 * u - clamp(prop[1], 0, 1) * 10 * u, chin + 0.98 * HH, 7 * u);
-        p.dot(hx, hy, 7 * u);
+        for (const bx of [44, 118]) for (let j = 0; j < 3; j++) { // ikatan serat terang melingkar
+          const xx = tcx + (bx + j * 6) * u, yy = y0 + (27 - (bx + j * 6) * 0.19) * u;
+          p.stroke([[xx - 5 * u, yy - 14 * u], [xx + 5 * u, yy + 14 * u]], 3.6 * u, j % 2 ? ROTAN_FIBER_D : ROTAN_FIBER);
+        }
+        // tangan = kulit (titik hitam besar terbaca lubang pipa bambu)
+        p.dot(tcx + 1.28 * T.a + 12 * u - clamp(prop[1], 0, 1) * 10 * u, chin + 0.98 * HH, 5.5 * u, skin);
+        p.dot(hx, hy, 5.5 * u, skin);
       }
     } else if (prop === "pikulrotan") {
-      if (hx > tcx) { // bundel urat rotan panjang di bahu, ujung menjuntai dua sisi
-        for (let i = 0; i < 5; i++) {
-          const oy = (i - 2) * 6.5 * u;
-          p.band([[tcx - 118 * u, crown + 34 * u + oy], [tcx + 122 * u, crown - 6 * u + oy]], i % 2 ? "#8a6a44" : "#b08a58", 5.5 * u, 1.6 * u, "round");
+      if (hx > tcx) { // bundel rotan ASLI di bahu: 13 batang COKLAT
+        // TEBAL rapat bervolume melengkung ikut bahu, ujung menyebar +
+        // panjang tak rata, ikatan serat terang melingkar berkala.
+        for (let i = 0; i < 13; i++) {
+          const oy = (i - 6) * 3.3 * u, sag = Math.sin(i * 1.7) * 2.6 * u;
+          p.stroke([[tcx - (118 + (i % 3) * 5) * u, crown + (36 + (i - 6) * 2.0) * u + oy * 0.85],
+            [tcx - 40 * u, crown + 19 * u + oy + sag], [tcx + 44 * u, crown + 2 * u + oy - sag],
+            [tcx + (120 + (i % 4) * 3) * u, crown + (-14 + (6 - i) * 1.6) * u + oy * 0.85]], 4.8 * u, ROTAN_COLS[i % 6]);
         }
-        for (const bx of [-58, 6, 66]) p.stroke([[tcx + bx * u, crown + (16 - bx * 0.17) * u - 15 * u], [tcx + bx * u, crown + (16 - bx * 0.17) * u + 15 * u]], 6 * u, "#5d4630");
+        for (const bx of [-72, -24, 58]) for (let j = 0; j < 3; j++)
+          p.stroke([[tcx + (bx + j * 6 - 7) * u, crown + (11 - bx * 0.17) * u - 22 * u],
+            [tcx + (bx + j * 6 + 7) * u, crown + (11 - bx * 0.17) * u + 22 * u]], 3.8 * u, j % 2 ? ROTAN_FIBER_D : ROTAN_FIBER);
         p.dot(hx, hy, 6.5 * u);
       }
     } else if (prop === "piagam") {
@@ -1392,7 +1423,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
 };
 
 export type SideOpts = {
-  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push"; blink?: boolean | number; stomp?: number; pose?: number;
+  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push" | "tarik"; blink?: boolean | number; stomp?: number; pose?: number;
   /** step length as a multiple of 0.8 m (370 units): matches 1.6 m/s at 2 steps/s; scale by the view's foreshortening */
   stride?: number; light?: number; seed?: number;
   /** push mode: where the hands land at pose 1, in final canvas units (e.g. the swing kid's back) */
@@ -1437,6 +1468,13 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
       legs.push({ ank: [300 + L.x, ankY - L.h], pitch: L.stance ? 0 : rad(35 * Math.sin(Math.PI * L.s) * (1 - 1.6 * L.s)), near });
     lean = 4 + 3 * Math.cos(2 * two * phase); // 7 deg at contact, 1 deg at passing
     nearFwd = nL.x / (S / 2);
+  } else if (mode === "tarik") {
+    // TARIK TAMBANG profil (Rangga 23 Des): menghadap lawan (+x, ke
+    // tengah tali), badan condong MENJAUH ke belakang, kaki kuda-kuda
+    // depan menahan, belakang menjejak. pose = heave 0..1.
+    hipY = ankY - 0.84 * legLen;
+    legs.push({ ank: [300 - 0.54 * legLen, ankY], pitch: rad(-10), near: false }, { ank: [300 + 0.36 * legLen, ankY], pitch: 0, near: true });
+    lean = -(13 + 16 * pose);
   } else if (mode === "push") {
     hipY = ankY - 0.87 * legLen;
     legs.push({ ank: [300 - 0.5 * legLen, ankY], pitch: rad(-8), near: false }, { ank: [300 + 0.32 * legLen, ankY], pitch: 0, near: true });
@@ -1476,6 +1514,13 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const B0: P2 = [tcx + 0.72 * T.a, chin + 0.58 * HH], B1: P2 = [tcx - 0.95 * T.a - 22 * u, crown - 0.4 * HH];
   let near: [P2, P2, P2], far: [P2, P2, P2] | null;
   if (mode === "swing") { near = [S, [S[0] + 12 * u, S[1] - 0.16 * HH], [300 + 6 * u, chin - 0.3 * HH]]; far = [S, [S[0] + 8 * u, S[1] - 0.18 * HH], [300 + 2 * u, chin - 0.36 * HH]]; }
+  else if (mode === "tarik") {
+    // dua tangan menggenggam tali di depan perut/dada, siku menekuk
+    // ke bawah; genggaman lebih jauh saat heave menguat
+    const gx = tcx + (0.52 + 0.1 * pose) * HH;
+    near = [S, [S[0] + 0.3 * HH, S[1] + 0.58 * HH], [gx, chin + 0.94 * HH]];
+    far = [S, [S[0] + 0.24 * HH, S[1] + 0.5 * HH], [gx - 0.09 * HH, chin + 0.82 * HH]];
+  }
   else if (mode === "push") {
     const reach = 0.55 * HH + 0.45 * HH * pose;
     let hN: P2 = [S[0] + reach, S[1] + 0.06 * HH];
