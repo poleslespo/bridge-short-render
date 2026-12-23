@@ -36,13 +36,13 @@ export const ramp = (u: number, u0: number, du: number) => smooth((u - u0) / du)
 
 export type Light = "day" | "golden" | "night";
 export type SetName = "jalan" | "jalancu" | "negeri" | "gunung" | "teras"
-  | "interior" | "penonton" | "empat" | "salam" | "patita" | "patitasiap" | "pantai" | "pantaibersih";
+  | "interior" | "penonton" | "empat" | "salam" | "patita" | "patitasiap" | "pantai" | "pantaibersih" | "tarik";
 export type ShotDef = { id: number; a: number; b: number; light: Light; set: SetName; tau: (t: number) => number };
 const LIGHTS_BEAT: Light[] = [
   "night", "golden", "day", "day", "day", "day", "day", "night",
-  "golden", "golden", "day", "day", "day", "day", "golden", "day",
+  "golden", "golden", "day", "day", "day", "day", "day", "day",
   "day", "golden", "golden", "golden", "day", "day", "day", "day",
-  "golden", "day", "day", "day", "day", "golden", "golden", "day", "golden",
+  "day", "day", "day", "day", "day", "golden", "golden", "day", "golden",
 ];
 const SETS_BEAT: SetName[] = [
   "jalan",    //1 malam 31 Des gelar tali 300 m hero
@@ -54,21 +54,21 @@ const SETS_BEAT: SetName[] = [
   "jalancu",  //7 kayu besar penanda tengah dipasang
   "jalan",    //8 malam tali digelar menunggu 1 Jan
   "jalancu",  //9 perantau periksa ikatan
-  "jalan",    //10 dua kubu sama besar hero
-  "jalancu",  //11 aba-aba tangan meraih
-  "jalan",    //12 tarik berlawanan
-  "jalancu",  //13 kapata sambil tarik kompak
-  "teras",    //14 kapata + tifa penyemangat
-  "jalan",    //15 pagi sampai malam tarik terus
-  "penonton", //16 ~10.000 hadir
+  "tarik",    //10 dua kubu sama besar hero tarik tambang
+  "tarik",    //11 aba-aba tangan meraih tali melintang
+  "tarik",    //12 tarik berlawanan kiri vs kanan
+  "tarik",    //13 kapata sambil tarik kompak
+  "tarik",    //14 kapata + tifa, kubu tetap menarik
+  "tarik",    //15 pagi sampai malam tarik terus
+  "tarik",    //16 ~10.000 hadir menonton tarik tambang
   "jalancu",  //17 piagam MURI
-  "jalancu",  //18 salaman bukan adu kuat
+  "tarik",    //18 salaman antar kubu bukan adu kuat
   "teras",    //19 tetua cerita akar 1627
   "empat",    //20 empat petuanan disatukan
   "empat",    //21 Aboru Pelauw Oma Rohomoni lambai bergilir
   "salam",    //22 Salam-Sarane masjid+gereja
   "jalancu",  //23 ECU simpul ikatan rotan
-  "jalan",    //24 kubu berhadapan merayakan persatuan
+  "tarik",    //24 kubu berhadapan merayakan persatuan
   "patitasiap", //25 esoknya belum bubar, meja disiapkan
   "patita",   //26 makan patita meja panjang daun kelapa
   "patita",   //27 aba-aba berkumpul, bangkit
@@ -83,6 +83,16 @@ export const SHOTS: ShotDef[] = SETS_BEAT.map((set, i) => ({
   id: i + 1, a: 0, b: TOTAL,
   light: LIGHTS_BEAT[i], set, tau: (t: number) => t,
 }));
+/** perubahan cahaya DALAM beat (audit 23 Des): world.ts menginterpolasi
+ *  LIGHTS/LOOK dari->to sebesar k. null = cahaya statis SHOTS.light. */
+export const lightPhaseAt = (id: number, u: number): { from: Light; to: Light; k: number } | null => {
+  if (id === 8) return { from: "night", to: "golden", k: ramp(u, 0.55, 0.45) }; // langit ujung jalan terang pas "satu Januari" u0,77
+  if (id === 15) // "pagi sampai malam" u0,57: pagi terang -> siang -> senja -> lampu malam
+    return u < 0.55 ? { from: "day", to: "golden", k: ramp(u, 0.3, 0.25) }
+                    : { from: "golden", to: "night", k: ramp(u, 0.55, 0.4) };
+  if (id === 19) return { from: "golden", to: "night", k: ramp(u, 0.57, 0.3) * 0.55 }; // flashback kampung lama pas "1627"
+  return null;
+};
 export const visualAt = (f: number): number => VISUAL_ID[beatAt(f) - 1];
 export const FLASH_AT = 99999;
 export const shotAt = (f: number) => SHOTS[visualAt(f) - 1];
@@ -98,42 +108,46 @@ const mix = (a: Cam, b: Cam, k: number): Cam => ({
 const full = (c: Shot): Cam => ({ fov: 47, roll: 0, ...c });
 type CamDef = [Shot, Shot];
 const C = (pos: V3, look: V3, fov = 47, roll = 0): Shot => ({ pos, look, fov, roll });
-// Zona aman aktor x +-0.97 (CU +-0.6), fx x +-0.88. Kamera 3/4 miring
+// Zona aman v3 aktor x +-0.78, fx x +-0.88 (audit 23 Des). Kamera 3/4 miring
 // +-20-24 derajat (offset samping di camAt), sisi bergantian per beat.
 const CAMS: Record<number, CamDef> = {
-  1: [C([0, 1.9, 12.6], [0, 1.05, 2.2], 52), C([0, 1.55, 10.6], [0, 1.0, 2.6], 51)], // push gelar tali hero
+  1: [C([0, 1.65, 12.0], [0, 1.12, 2.2], 52), C([0, 1.42, 10.2], [0, 1.08, 2.6], 51)], // push gelar tali hero
   2: [C([0, 1.35, 8.6], [0, 0.95, 3.95], 47), C([0, 1.35, 8.6], [0, 0.95, 3.95], 47)], // diam ECU anyam
   3: [C([0, 1.7, 11.4], [-0.3, 1.15, 2.6], 52), C([0, 1.7, 11.4], [0.3, 1.1, 2.8], 52)], // pan negeri
   4: [C([-1.5, 1.3, 9.6], [-0.7, 1.15, 3.8], 50), C([1.0, 1.55, 9.6], [0.6, 1.35, 3.8], 50)], // track naik gunung
   5: [C([0, 1.55, 8.8], [0, 1.25, 3.9], 48), C([0, 1.2, 8.8], [0.1, 0.8, 4.0], 48)], // tilt potong->pikul
-  6: [C([-1.5, 1.3, 9.8], [-0.7, 1.0, 3.6], 50), C([1.0, 1.3, 9.8], [0.6, 1.0, 3.6], 50)], // track anyam
+  6: [C([-1.5, 1.22, 9.4], [-0.7, 1.08, 3.6], 50), C([1.0, 1.22, 9.4], [0.6, 1.08, 3.6], 50)], // track anyam
   7: [C([0, 1.5, 9.8], [0, 1.25, 3.6], 50), C([0, 1.5, 9.8], [0, 1.25, 3.6], 50)], // diam kayu penanda
-  8: [C([-1.4, 1.6, 11.4], [-0.65, 1.0, 2.8], 51), C([1.0, 1.6, 11.4], [0.6, 1.0, 2.8], 51)], // track malam tali
+  8: [C([-1.4, 1.45, 10.8], [-0.65, 1.1, 2.8], 51), C([1.0, 1.45, 10.8], [0.6, 1.1, 2.8], 51)], // track malam tali
   9: [C([0, 1.35, 9.0], [0, 1.05, 3.9], 48), C([0, 1.28, 8.2], [0.05, 1.02, 3.9], 48)], // push periksa ikatan
-  10: [C([0, 1.55, 10.9], [0, 1.0, 2.8], 51), C([0, 1.55, 10.9], [0, 1.0, 2.8], 51)], // diam dua kubu hero
-  11: [C([0, 1.4, 9.2], [0, 1.05, 3.85], 48), C([0, 1.32, 8.3], [0.05, 1.0, 3.85], 48)], // push tangan meraih
-  12: [C([-1.5, 1.35, 10.0], [-0.7, 1.05, 3.6], 50), C([1.0, 1.35, 10.0], [0.6, 1.05, 3.6], 50)], // track tarik
-  13: [C([0, 1.4, 9.0], [0, 1.08, 3.85], 48), C([0, 1.4, 9.0], [0, 1.08, 3.85], 48)], // diam kapata
-  14: [C([0, 1.45, 9.4], [-0.6, 1.05, 3.8], 49), C([0, 1.45, 9.4], [0.6, 1.05, 3.8], 49)], // pan tifa
-  15: [C([0, 1.25, 10.2], [0, 0.95, 3.4], 50), C([0, 2.5, 11.2], [0, 1.7, 2.2], 51)], // tilt matahari
-  16: [C([0, 1.5, 11.0], [0, 1.1, 3.2], 51), C([0, 3.1, 13.2], [0, 1.0, 2.2], 53)], // crane penonton
+  10: [C([0.41, 1.55, 10.45], [0.00, 1.25, 3.60], 52), C([0.41, 1.55, 10.45], [0.00, 1.25, 3.60], 52)], // diam dua kubu hero tarik tambang
+  11: [C([0.34, 1.46, 9.0], [0.00, 1.23, 3.60], 52), C([0.29, 1.42, 8.35], [0.00, 1.20, 3.60], 52)], // push tangan meraih tali
+  12: [C([-0.32, 1.48, 10.15], [0.00, 1.26, 3.60], 53), C([0.36, 1.48, 10.15], [0.00, 1.26, 3.60], 53)], // track pelan sepanjang tali tarik
+  13: [C([0.36, 1.44, 9.4], [0.00, 1.28, 3.60], 52), C([0.36, 1.44, 9.4], [0.00, 1.28, 3.60], 52)], // diam kapata + heave serentak
+  14: [C([-0.36, 1.46, 9.8], [-0.20, 1.28, 3.60], 53), C([0.36, 1.46, 9.8], [0.20, 1.28, 3.60], 53)], // pan tifa antar kubu
+  15: [C([-0.36, 1.50, 10.25], [0.00, 1.26, 3.60], 53), C([0.36, 1.50, 10.25], [0.00, 1.26, 3.60], 53)], // track pelan, cahaya pagi->malam yg berubah
+  16: [C([0.41, 1.62, 10.85], [0.00, 1.28, 3.40], 53), C([0.41, 3.0, 12.6], [0.00, 1.22, 2.60], 55)], // crane penonton tarik tambang
   17: [C([0, 1.4, 9.0], [0, 1.1, 3.85], 48), C([0, 1.32, 8.2], [0.05, 1.06, 3.85], 48)], // push piagam
-  18: [C([0, 1.38, 8.8], [0, 1.08, 4.0], 48), C([0, 1.38, 8.8], [0, 1.08, 4.0], 48)], // diam salaman CU
+  18: [C([0.32, 1.42, 9.0], [0.00, 1.27, 3.70], 52), C([0.32, 1.42, 9.0], [0.00, 1.27, 3.70], 52)], // diam salaman antar kubu CU
   19: [C([0, 1.45, 9.6], [-0.1, 1.12, 3.8], 49), C([0, 1.36, 8.7], [0, 1.08, 3.8], 49)], // push tetua
-  20: [C([0, 1.8, 10.8], [-0.65, 1.1, 3.0], 51), C([0, 1.8, 10.8], [0.65, 1.1, 3.0], 51)], // pan empat
+  20: [C([0, 2.3, 11.6], [0, 1.0, 3.0], 52), C([0, 1.7, 10.6], [0, 1.05, 3.2], 51)], // crane turun: empat arah bertemu tengah
   21: [C([-1.5, 1.4, 10.0], [-0.7, 1.12, 3.7], 50), C([1.0, 1.4, 10.0], [0.6, 1.12, 3.7], 50)], // track lambai
   22: [C([0, 2.0, 12.2], [0, 1.55, 2.2], 52), C([0, 2.0, 12.2], [0, 1.55, 2.2], 52)], // diam salam masjid+gereja utuh
   23: [C([0, 1.35, 8.7], [0, 0.98, 3.95], 47), C([0, 1.28, 7.9], [0.05, 0.95, 3.95], 47)], // push ECU simpul
-  24: [C([-1.5, 1.35, 10.0], [-0.7, 1.05, 3.6], 50), C([1.0, 1.35, 10.0], [0.6, 1.05, 3.6], 50)], // track tarik tertawa
-  25: [C([0, 1.6, 10.6], [0, 0.88, 3.1], 52), C([0, 1.6, 10.6], [0, 0.88, 3.1], 52)], // diam berkumpul
-  26: [C([0, 1.65, 10.8], [-0.18, 0.85, 3.1], 52), C([0, 1.65, 10.8], [0.18, 0.85, 3.1], 52)], // pan patita
-  27: [C([0, 1.6, 10.6], [0, 0.9, 3.1], 52), C([0, 1.55, 10.1], [0.05, 0.92, 3.1], 52)], // push bangkit
-  28: [C([-1.5, 1.35, 10.2], [-0.7, 1.1, 3.7], 50), C([1.0, 1.35, 10.2], [0.6, 1.1, 3.7], 50)], // track arak
+  24: [C([-0.32, 1.48, 10.15], [0.00, 1.26, 3.60], 53), C([0.36, 1.48, 10.15], [0.00, 1.26, 3.60], 53)], // track tarik tertawa antar kubu
+  // patita v4: kamera DEKAT+RENDAH 3/4 menyusuri meja diagonal
+  // (tanpa offset samping camAt): aktor depan 40-50% tinggi frame,
+  // meja diagonal isi >60% lebar, look naik -> rumput foreground
+  // kepangkas. Posisi di sini = posisi kamera sebenarnya.
+  25: [C([2.05, 1.92, 8.6], [-0.35, 0.82, 2.0], 50), C([1.85, 1.82, 8.1], [-0.35, 0.84, 1.9], 50)], // push pelan menyiapkan meja
+  26: [C([2.0, 1.78, 8.25], [-0.35, 0.86, 2.0], 50), C([1.78, 1.68, 7.75], [-0.35, 0.90, 1.8], 50)], // track 3/4 menyusuri meja diagonal
+  27: [C([2.05, 1.82, 8.35], [-0.3, 0.91, 2.0], 50), C([1.85, 1.72, 7.9], [-0.28, 0.94, 1.85], 50)], // push bangkit+baris di tali
+  28: [C([-1.5, 1.25, 9.7], [-0.7, 1.16, 3.7], 50), C([1.0, 1.25, 9.7], [0.6, 1.16, 3.7], 50)], // track arak
   29: [C([0, 1.45, 9.2], [0, 1.15, 3.85], 48), C([0, 1.45, 9.2], [0, 1.15, 3.85], 48)], // diam pikul tinggi
-  30: [C([0, 1.4, 9.4], [0, 1.0, 3.8], 49), C([0, 1.32, 8.5], [0.05, 0.95, 3.8], 49)], // push ikat batu
-  31: [C([0, 1.5, 10.0], [0, 0.95, 3.2], 50), C([0, 1.5, 10.0], [0, 0.95, 3.2], 50)], // diam tenggelam
-  32: [C([-1.4, 1.35, 9.8], [-0.65, 1.02, 3.8], 50), C([1.0, 1.35, 9.8], [0.6, 1.02, 3.8], 50)], // track periksa pantai
-  33: [C([0, 1.6, 10.8], [0, 1.05, 3.2], 51), C([0, 2.8, 12.8], [0, 1.0, 2.4], 53)], // crane-out penutup
+  30: [C([0, 1.3, 9.0], [0, 1.08, 3.8], 49), C([0, 1.24, 8.15], [0.05, 1.02, 3.8], 49)], // push ikat batu
+  31: [C([0, 1.38, 9.6], [0.15, 0.88, 3.2], 50), C([0, 1.28, 8.8], [0.25, 0.70, 3.1], 49)], // push pelan ke titik tenggelam
+  32: [C([-1.4, 1.25, 9.3], [-0.65, 1.10, 3.8], 50), C([1.0, 1.25, 9.3], [0.6, 1.10, 3.8], 50)], // track periksa pantai
+  33: [C([0, 1.42, 10.0], [0, 1.12, 3.4], 51), C([0, 1.38, 9.4], [0, 1.10, 2.9], 50)], // track mengikuti pulang, tokoh tetap terbaca
 };
 const SIDE: Record<number, number> = Object.fromEntries(
   Array.from({ length: 33 }, (_, i) => [i + 1, i % 2 === 0 ? -1 : 1]),
@@ -142,14 +156,20 @@ export const camAt = (id: number, f: number): Cam => {
   const { u } = beatLocal(f);
   const [a, b] = CAMS[id] ?? CAMS[1];
   const c = mix(full(a), full(b), glide(u));
+  if ((id >= 25 && id <= 27) || (id >= 10 && id <= 16) || id === 18 || id === 24) return c; // patita + tarik tambang: CAMS sudah menyamping persis, offset besar merusak model kiri-vs-kanan
   const cl = (v: number, m: number) => Math.max(-m, Math.min(m, v));
   const side = SIDE[id] ?? 1;
   const distZ = Math.max(3.5, c.pos[2] - c.look[2]);
   let off = cl(distZ * 0.34, 2.2);
   if (off < 1.5) off = 1.5;
   const posX = c.look[0] * 0.85 + side * off + (c.pos[0] - c.look[0]) * 0.3;
-  c.pos = [cl(posX, 3.2), c.pos[1] + 0.22, c.pos[2] + 0.7];
+  const near = [1, 6, 8, 28, 30, 31, 32, 33].includes(id); // jalan/pantai: lebih dekat+rendah, foreground kosong kepangkas (3/4 samping tetap)
+  c.pos = [cl(posX, 3.2), c.pos[1] + (near ? 0.02 : 0.22), c.pos[2] + (near ? 0.3 : 0.7)];
   c.look = [cl(c.look[0], 0.3), c.look[1] - 0.02, c.look[2]]; c.fov += 2;
+  if (id === 21) { // sorot bergilir Aboru/Pelauw/Oma/Rohomoni (u 0,03/0,24/0,38/0,49)
+    const gx = u < 0.24 ? -0.72 : u < 0.38 ? -0.25 : u < 0.49 ? 0.25 : 0.72;
+    c.look = [gx * 0.8, c.look[1], c.look[2]];
+  }
   return c;
 };
 const DOF_BEAT = [0,1,0,1,1,1,1,0,1,0,1,1,1,1,0,0,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,0];
