@@ -504,7 +504,7 @@ export class World {
     this.rock(b, 3.0, 0, 6.1, 0.32);
     if (cu) {
       // tali diagonal besar melintasi foreground (anyaman terbaca)
-      this.taliRotan(b, 0.35, 0.82, 5.9, -30, 0.14);
+      this.taliRotan(b, 0, 0.8, 4.9, -30, 0.11);
       // bundel urat rotan belum dianyam di tepi jalan
       for (let i = 0; i < 6; i++)
         this.limb(b, M("ep37urat", i % 2 ? "#8a6a44" : "#b08a58"),
@@ -513,7 +513,7 @@ export class World {
         this.limb(b, M("ep37urat", i % 2 ? "#b08a58" : "#8a6a44"),
           1.85 - i * 0.12, 0.15 + (i % 2) * 0.11, 5.4, 1.35 - i * 0.12, 0.18 + (i % 2) * 0.11, 2.6, 0.045);
     } else {
-      this.taliRotan(b, 0, 0.8, 6.4, -68, 0.13);
+      this.taliRotan(b, 0, 0.8, 5.2, -68, 0.11);
     }
     // kayu besar penanda tengah: balok tegak + palang + lilitan rotan
     const wood = M("ep37kayuPenanda", "#5d4630");
