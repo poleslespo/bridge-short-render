@@ -235,7 +235,7 @@ const ANAK: Outfit[] = [
 ];
 type Who2 = { i: number; o: Outfit; okey: string };
 const addPerson = (out: Stage, cam: CamInfo, who: Who2, x0: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false, shadow = true) => {
-  const x = z > 1.5 ? Math.max(-0.97, Math.min(0.97, x0)) : x0; // zona aman foreground; barisan jauh di jalan boleh melebar
+  const x = z > 1.5 ? Math.max(-0.98, Math.min(0.98, x0)) : x0; // zona aman foreground; barisan jauh di jalan boleh melebar
   out.places.push({ ...person(cam, who, x, y, z, { side: false, mirror: false }, fo, {}, scale), mirror });
   if (shadow) blob(out, x, y, z, scale);
 };
@@ -243,8 +243,8 @@ const warga = (out: Stage, cam: CamInfo, v: number, x: number, z: number, fo: Fr
   addPerson(out, cam, { i: 410 + v, o: WARGA[v % 6], okey: "warga37_" + (v % 6) }, x, y, z, fo, scale, mirror, y >= -0.05);
 const ibu = (out: Stage, cam: CamInfo, v: number, x: number, z: number, fo: FrontOpts, scale = 1.0, mirror = false, y = 0) =>
   addPerson(out, cam, { i: 430 + v, o: IBU[v % 3], okey: "ibu37_" + (v % 3) }, x, y, z, fo, scale, mirror, y >= -0.05);
-const tetua = (out: Stage, cam: CamInfo, v: number, x: number, z: number, fo: FrontOpts, scale = 1.0, mirror = false) =>
-  addPerson(out, cam, { i: 440 + v, o: v % 2 ? TETUA2 : TETUA, okey: "tetua37_" + (v % 2) }, x, 0, z, fo, scale, mirror);
+const tetua = (out: Stage, cam: CamInfo, v: number, x: number, z: number, fo: FrontOpts, scale = 1.0, mirror = false, y = 0) =>
+  addPerson(out, cam, { i: 440 + v, o: v % 2 ? TETUA2 : TETUA, okey: "tetua37_" + (v % 2) }, x, y, z, fo, scale, mirror, y >= -0.05);
 const perantau = (out: Stage, cam: CamInfo, x: number, z: number, fo: FrontOpts, scale = 1.0, mirror = false) =>
   addPerson(out, cam, { i: 445, o: PERANTAU, okey: "perantau37" }, x, 0, z, fo, scale, mirror);
 const anak = (out: Stage, cam: CamInfo, v: number, x: number, z: number, fo: FrontOpts, scale = 0.95, mirror = false, y = 0) =>
@@ -255,25 +255,29 @@ const anak = (out: Stage, cam: CamInfo, v: number, x: number, z: number, fo: Fro
  *  k = kemajuan anyam (urat baru melilit masuk dari kanan) */
 const anyamCuFx = (out: Stage, x: number, y: number, z: number, k: number, s = 2.1) => {
   const kk = Math.round(Math.max(0, Math.min(1, k)) * 10);
-  out.fx.push({ key: `anyamCu37_${kk}`, cw: 720, ch: 460, draw: (p) => {
+  out.fx.push({ key: `anyamCu37v2_${kk}`, cw: 720, ch: 460, draw: (p) => {
     const t = kk / 10;
-    // badan tali diagonal kiri-bawah ke kanan-atas
-    p.band([[30, 380], [690, 90]], "#a87c4a", 118, 7, "round");
-    p.band([[30, 356], [690, 66]], "#c9a86a", 34, 0, "round");
-    // lilitan urat menyilang di badan tali
-    for (let i = 0; i < 13; i++) {
-      const cx = 70 + i * 50, cy = 362 - i * 22;
-      p.stroke([[cx - 26, cy - 52], [cx + 30, cy + 52]], 17, i % 2 ? "#7d5a34" : "#8a6a44");
-      p.stroke([[cx - 30, cy + 48], [cx + 26, cy - 48]], 11, "rgba(201,168,106,0.85)");
+    // badan tali diagonal: alas gelap lalu puluhan urat tipis
+    p.band([[30, 380], [690, 90]], "#6e543a", 124, 7, "round");
+    // urat memanjang sepanjang tali (serat rotan)
+    for (let i = 0; i < 15; i++) {
+      const off = -52 + i * 7.5;
+      p.stroke([[36, 380 + off], [360, 235 + off * 0.92], [686, 92 + off * 0.85]], 5.5,
+        i % 3 === 0 ? "#c9a86a" : i % 3 === 1 ? "#a8845a" : "#8a6a44");
+    }
+    // anyaman diagonal tipis dua arah menyilang rapat (over-under)
+    for (let i = 0; i < 26; i++) {
+      const cx = 52 + i * 25, cy = 372 - i * 11;
+      p.stroke([[cx - 15, cy - 56], [cx + 17, cy + 56]], 8, i % 2 ? "#7d5a34" : "#b08a58");
+      p.stroke([[cx - 17, cy + 52], [cx + 15, cy - 52]], 6, i % 2 ? "rgba(201,168,106,0.9)" : "rgba(109,82,50,0.9)");
     }
     // urat lepas masuk dari kanan-bawah, makin melilit sesuai k
-    for (let i = 0; i < 5; i++) {
-      const bend = t * (70 + i * 16);
-      p.stroke([[700, 430 - i * 26], [560 - bend * 0.4, 360 - i * 30], [470 - bend, 268 - i * 22]], 13 - i, i % 2 ? "#8a6a44" : "#b08a58");
+    for (let i = 0; i < 7; i++) {
+      const bend = t * (70 + i * 14);
+      p.stroke([[700, 438 - i * 20], [560 - bend * 0.4, 366 - i * 24], [470 - bend, 272 - i * 18]], 9 - i * 0.7, i % 2 ? "#8a6a44" : "#b08a58");
     }
-    // ujung urat menjuntai kiri
-    for (let i = 0; i < 4; i++)
-      p.stroke([[44, 372 + i * 10], [8, 420 + i * 12]], 9, i % 2 ? "#8a6a44" : "#b08a58");
+    for (let i = 0; i < 6; i++)
+      p.stroke([[44, 366 + i * 9], [8, 412 + i * 11]], 6.5, i % 2 ? "#8a6a44" : "#b08a58");
   }, x, y, z, w: s, h: s * 0.64 });
 };
 /** ECU simpul ikatan rotan melilit kayu penanda */
@@ -287,9 +291,11 @@ const simpulFx = (out: Stage, x: number, y: number, z: number, k: number, s = 1.
     // tali horizontal masuk dua sisi
     p.band([[6, 268], [300, 246]], "#a87c4a", 62, 6, "round");
     p.band([[634, 238], [340, 246]], "#a87c4a", 62, 6, "round");
-    for (let i = 0; i < 6; i++) {
-      p.stroke([[30 + i * 46, 222], [62 + i * 46, 292]], 13, i % 2 ? "#7d5a34" : "#c9a86a");
-      p.stroke([[610 - i * 46, 196], [578 - i * 46, 266]], 13, i % 2 ? "#c9a86a" : "#7d5a34");
+    for (let i = 0; i < 12; i++) {
+      p.stroke([[24 + i * 23, 220], [44 + i * 23, 294]], 8, i % 2 ? "#7d5a34" : "#c9a86a");
+      p.stroke([[616 - i * 23, 194], [596 - i * 23, 268]], 8, i % 2 ? "#c9a86a" : "#7d5a34");
+      p.stroke([[24 + i * 23, 292], [44 + i * 23, 222]], 5, "rgba(138,106,68,0.85)");
+      p.stroke([[616 - i * 23, 266], [596 - i * 23, 196]], 5, "rgba(138,106,68,0.85)");
     }
     // lilitan simpul mengencang sesuai k
     const wraps = 2 + Math.round(t * 4);
@@ -352,7 +358,7 @@ const kapataFx = (out: Stage, x: number, y: number, z: number, ph: number, flip 
 const matahariFx = (out: Stage, k: number) => {
   const kk = Math.round(Math.max(0, Math.min(1, k)) * 10);
   const t = kk / 10;
-  const x = -1.55 + t * 3.1, y = 3.1 + Math.sin(t * Math.PI) * 1.5;
+  const x = -1.05 + t * 2.1, y = 3.0 + Math.sin(t * Math.PI) * 1.35;
   out.fx.push({ key: `matahari37_${kk}`, cw: 300, ch: 300, draw: (p) => {
     const col = t > 0.8 ? "#e8763a" : t < 0.15 ? "#ffb36b" : "#ffd98a";
     p.ell(150, 150, 86, 86, "rgba(255,214,130,0.35)", 0);
@@ -369,17 +375,6 @@ const bundelFx = (out: Stage, x: number, y: number, z: number, s = 1.5, rot = 0)
     }
     for (const bx of [170, 330, 480]) p.stroke([[bx, 44], [bx + 14, 214]], 9, "#5d4630");
   }, x, y, z, w: s, h: s * 0.41, rot });
-};
-/** potongan rotan kecil tertinggal di pasir */
-const potonganFx = (out: Stage, x: number, y: number, z: number, s = 0.85) => {
-  out.fx.push({ key: "potongan37", cw: 420, ch: 200, draw: (p) => {
-    p.band([[30, 150], [390, 60]], "#a87c4a", 44, 6, "round");
-    for (let i = 0; i < 7; i++) {
-      const cx = 66 + i * 50, cy = 140 - i * 12;
-      p.stroke([[cx - 16, cy - 24], [cx + 18, cy + 24]], 11, i % 2 ? "#7d5a34" : "#c9a86a");
-    }
-    for (let i = 0; i < 4; i++) p.stroke([[384, 62 + i * 8], [414, 44 + i * 14]], 7, "#b08a58");
-  }, x, y, z, w: s, h: s * 0.48 });
 };
 /** gelembung tali tenggelam */
 const gelembungFx = (out: Stage, x: number, y: number, z: number, ph: number) => {
@@ -444,27 +439,27 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     warga(out, cam, 2, 0.66 - gelar * 0.3, 4.35, stroll("grin", ["tarik", gelar * 0.7], 412, -1, 0.4), 1.04, true);
     warga(out, cam, 3, -0.55, 1.4, stand("smile", ["tarik", 0.4], 413, 1, -6), 0.8);
     warga(out, cam, 4, 0.58, 0.6, stand("smile", ["tarik", 0.4], 414, -1, 6), 0.74, true);
-    anak(out, cam, 0, -0.92, 5.1, stand("shock", "tunjuk", 450, 1, 3, -5), 0.92);
+    anak(out, cam, 0, -0.78, 5.0, stand("shock", "tunjuk", 450, 1, 3, -5), 0.92);
     debuFx(out, 0, 0.35, 4.6, t * 0.7, 1.5);
   } else if (id === 2) {
     // ECU 500 urat: tangan menganyam urat masuk ke tali raksasa
-    anyamCuFx(out, 0.02, 1.0, 4.85, ramp(u, 0.15, 0.8), 2.3);
-    warga(out, cam, 1, -0.8, 4.4, stand("smile", "pegang", 411, 1, 5, 6), 1.05);
-    ibu(out, cam, 0, 0.82, 4.45, stand("smile_closed", "pegang", 430, -1, -5, 6), 1.0, true);
+    anyamCuFx(out, 0.0, 0.92, 4.35, ramp(u, 0.5, 0.45), 1.55);
+    warga(out, cam, 1, -0.68, 4.55, stand("smile", ["tarik", heaveAt(0.7)], 411, 1, 5, 6), 1.05);
+    ibu(out, cam, 0, 0.68, 4.6, stand("smile_closed", ["tarik", heaveAt(0.7)], 430, -1, -5, 6), 1.0, true);
   } else if (id === 3) {
     // Negeri Aboru: warga menyambut, anak melambai, pantai+gunung
     const masuk = ramp(u, 0.1, 0.75);
-    tetua(out, cam, 0, -0.45, 4.1, stand("grin", "tunjuk", 440, 1, 2, -3), 1.06);
-    ibu(out, cam, 1, 0.42, 4.3, stand("grin", null, 431, -1, -2), 1.0, true);
-    anak(out, cam, 1, -0.82 + masuk * 0.3, 4.9, { ...stand("laugh", null, 451, 1, 3), wave: Math.sin(t * 6) }, 0.95);
-    warga(out, cam, 5, 0.85 - masuk * 0.25, 3.4, stroll("grin", "pikulrotan", 415, -1), 0.92, true);
+    tetua(out, cam, 0, -0.48, 4.55, stand("grin", "tunjuk", 440, 1, 2, -3), 1.18);
+    ibu(out, cam, 1, 0.44, 4.7, stand("grin", null, 431, -1, -2), 1.12, true);
+    anak(out, cam, 1, -0.72 + masuk * 0.25, 4.9, { ...stand("laugh", null, 451, 1, 3), wave: Math.sin(t * 6) }, 0.95);
+    warga(out, cam, 5, 0.72 - masuk * 0.2, 3.4, stroll("grin", "pikulrotan", 415, -1), 0.92, true);
   } else if (id === 4) {
     // naik Gunung Hatuasa: barisan pikul kosong naik jalur diagonal
     const naik = ramp(u, 0.05, 0.9);
-    warga(out, cam, 2, -0.75 + naik * 1.35, 4.15, stroll("smile", ["parang", 0.15], 412, 1), 1.05);
-    warga(out, cam, 3, -0.9 + naik * 1.1, 4.85, stroll("neutral", null, 413, 1, 0.35), 0.96);
+    warga(out, cam, 2, -0.7 + naik * 1.15, 4.15, stroll("smile", ["parang", 0.15], 412, 1), 1.05);
+    warga(out, cam, 3, -0.8 + naik * 0.95, 4.85, stroll("neutral", null, 413, 1, 0.35), 0.96);
     warga(out, cam, 0, -0.45 + naik * 0.9, 2.6, stroll("smile", null, 410, 1, 0.6), 0.82);
-    anak(out, cam, 2, 0.8 - naik * 0.5, 5.0, stand("grin", "tunjuk", 452, -1, -3, -6), 0.92, true);
+    anak(out, cam, 2, 0.72 - naik * 0.35, 5.0, stand("grin", "tunjuk", 452, -1, -3, -6), 0.92, true);
   } else if (id === 5) {
     // fase kata: "dipotong" parang menebas sulur -> "dibersihkan"
     // urat ditarik lurus -> "dipikul turun" pikul bundel jalan turun
@@ -472,15 +467,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const k = (u / 0.42) % 1;
       warga(out, cam, 2, -0.35, 4.0, stand("stern", ["parang", k < 0.5 ? k * 2 : 2 - k * 2], 412, 1, 6, 5), 1.1);
       warga(out, cam, 3, 0.55, 4.35, stand("smile", "pegang", 413, -1, -4, 4), 1.0, true);
-      bundelFx(out, 0.62, 0.32, 4.7, 1.25, -0.08);
+      bundelFx(out, 0.45, 0.3, 4.7, 1.0, -0.08);
     } else if (u < 0.68) {
       warga(out, cam, 2, -0.5, 4.1, stand("smile", ["tarik", heaveAt(0.7)], 412, 1, -6, 4), 1.06);
       warga(out, cam, 3, 0.52, 4.2, stand("grin", ["tarik", heaveAt(0.7)], 413, -1, 6, 4), 1.02, true);
-      bundelFx(out, 0, 0.3, 4.85, 1.7, 0);
+      bundelFx(out, 0, 0.3, 4.85, 1.35, 0);
     } else {
       const turun = ramp(u, 0.68, 0.3);
       warga(out, cam, 2, 0.7 - turun * 1.3, 4.15, stroll("grin", "pikulrotan", 412, -1), 1.08, true);
-      warga(out, cam, 3, 0.85 - turun * 1.05, 4.85, stroll("smile", "pikulrotan", 413, -1, 0.4), 0.97, true);
+      warga(out, cam, 3, 0.75 - turun * 0.95, 4.85, stroll("smile", "pikulrotan", 413, -1, 0.4), 0.97, true);
       warga(out, cam, 0, -0.75 + turun * 0.4, 3.2, stroll("smile", "pikulrotan", 410, 1, 0.7), 0.88);
     }
   } else if (id === 6) {
@@ -490,41 +485,42 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     warga(out, cam, 4, -0.6, 2.2, stand("smile", "pegang", 414, 1, 6, 7), 0.84);
     ibu(out, cam, 0, 0.62, 1.5, stand("smile", "pegang", 430, -1, -6, 7), 0.78, true);
     warga(out, cam, 5, -0.5, -0.6, stand("neutral", "pegang", 415, 1, 6, 7), 0.64);
-    bundelFx(out, -0.85, 0.28, 5.0, 1.15, 0.06);
-    bundelFx(out, 0.88, 0.28, 5.1, 1.1, -0.06);
+    bundelFx(out, -0.55, 0.26, 5.0, 0.95, 0.06);
+    bundelFx(out, 0.58, 0.26, 5.05, 0.92, -0.06);
   } else if (id === 7) {
     // kayu besar penanda dipasang tegak di tengah (gotong -> tegak)
     const tegak = ramp(u, 0.18, 0.55);
     warga(out, cam, 0, -0.62, 4.2, stand("pained", "dorong", 410, 1, 4 + tegak * 6, 4), 1.06);
     warga(out, cam, 2, 0.64, 4.25, stand("pained", "dorong", 412, -1, -4 - tegak * 6, 4), 1.04, true);
-    tetua(out, cam, 0, -0.88, 4.9, stand(tegak > 0.8 ? "grin" : "stern", "tunjuk", 440, 1, 2), 0.98);
-    anak(out, cam, 0, 0.88, 5.0, stand("shock", "pegang", 450, -1, -3), 0.92, true);
+    tetua(out, cam, 0, -0.74, 4.9, stand(tegak > 0.8 ? "grin" : "stern", "tunjuk", 440, 1, 2), 0.98);
+    anak(out, cam, 0, 0.74, 5.0, stand("shock", "pegang", 450, -1, -3), 0.92, true);
     debuFx(out, 0, 0.3, 4.5, t * 0.6, 1.3);
   } else if (id === 8) {
     // malam: tali digelar menunggu pagi, warga pulang, penjaga duduk
     const pulang = ramp(u, 0.15, 0.8);
-    warga(out, cam, 3, -0.8 + pulang * 1.5, 4.6, stroll("relief", null, 413, 1), 1.0);
-    ibu(out, cam, 1, 0.85 - pulang * 1.4, 4.9, stroll("smile_closed", null, 431, -1, 0.4), 0.96, true);
+    warga(out, cam, 3, -0.75 + pulang * 1.25, 4.6, stroll("relief", null, 413, 1), 1.0);
+    ibu(out, cam, 1, 0.78 - pulang * 1.2, 4.9, stroll("smile_closed", null, 431, -1, 0.4), 0.96, true);
     warga(out, cam, 1, 0.62, 3.3, { ...stand("smile", "pegang", 411, -1, -2), mode: "sit" }, 0.95, true);
     anak(out, cam, 1, -0.62, 3.6, { ...stand("neutral", null, 451, 1, 2), mode: "sit" }, 0.9);
   } else if (id === 9) {
     // perantau pulang memeriksa ikatan: jongkok tarik simpul, tetua awasi
     const periksa = ramp(u, 0.48, 0.42); // "memeriksa ikatan" frac 0,57
-    perantau(out, cam, -0.3, 4.05, stand("smile", ["tarik", 0.3 + periksa * 0.6], 445, 1, 8, 8), 1.1);
+    if (u < 0.45) perantau(out, cam, -0.78 + ramp(u, 0.05, 0.38) * 0.45, 4.3, stroll("grin", null, 445, 1), 1.08);
+    else perantau(out, cam, -0.33, 4.05, stand("smile", ["tarik", 0.3 + periksa * 0.6], 445, 1, 8, 8), 1.1);
     tetua(out, cam, 1, 0.58, 4.35, stand("grin", "tunjuk", 441, -1, -3, 3), 1.02, true);
-    ibu(out, cam, 0, -0.9, 4.6, stand("grin", "pegang", 430, 1, 3), 0.92);
-    simpulFx(out, 0.45, 0.82, 4.9, periksa, 1.2);
+    ibu(out, cam, 0, -0.76, 4.6, stand("grin", "pegang", 430, 1, 3), 0.92);
+    simpulFx(out, 0.12, 0.78, 4.55, periksa, 0.9);
   } else if (id === 10) {
     // dua kubu sama besar kiri-kanan, siap di sepanjang tali
     kubu(-1, 0.15, "smile", 6, 0);
     kubu(1, 0.15, "smile", 6, 1);
-    tetua(out, cam, 0, 0, 5.15, stand("stern", ["kapata", t * 0.5], 440, 0, 0, -2), 1.0);
+    tetua(out, cam, 0, 0, 2.2, stand("stern", "tunjuk", 440, 0, 0, -2), 0.82);
   } else if (id === 11) {
     // aba-aba: tangan meraih rotan bersamaan pas kata "meraih"
     const raih = ramp(u, 0.55, 0.22); // "meraih rotan" frac 0,63
     warga(out, cam, 0, -0.6, 4.1, stand(raih > 0.5 ? "stern" : "smile", raih > 0.05 ? ["tarik", raih * 0.55] : "jangkau", 410, 1, -3 - raih * 6, 3), 1.12);
     warga(out, cam, 2, 0.62, 4.2, stand(raih > 0.5 ? "stern" : "smile", raih > 0.05 ? ["tarik", raih * 0.55] : "jangkau", 412, -1, 3 + raih * 6, 3), 1.08, true);
-    tetua(out, cam, 0, 0, 5.05, stand("stern", ["kapata", t * 0.9], 440, 0, 0, -3), 1.02);
+    tetua(out, cam, 0, 0, 2.4, stand("stern", ["kapata", t * 0.9], 440, 0, 0, -3), 0.85);
     if (raih > 0.6) kapataFx(out, 0.35, 1.85, 4.9, t * 1.2);
   } else if (id === 12) {
     // tarik berlawanan sekuat tenaga, debu kaki
@@ -545,9 +541,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // kapata nyanyian adat: tifa dipukul, ibu+anak ikut chant
     warga(out, cam, 4, -0.55, 4.15, stand("laugh", ["tifa", t * 1.1], 414, 1, 4, -3), 1.08);
     ibu(out, cam, 1, 0.5, 4.3, stand("laugh", ["kapata", t * 0.55], 431, -1, -3, -4), 1.02, true);
-    anak(out, cam, 2, -0.88, 4.95, stand("grin", ["kapata", t * 0.55 + 0.3], 452, 1, 3, -4), 0.94);
-    tetua(out, cam, 1, 0.86, 4.7, stand("grin", "pegang", 441, -1, -2), 0.96, true);
-    kapataFx(out, 0.8, 1.95, 4.15, t * 1.0);
+    anak(out, cam, 2, -0.76, 4.95, stand("grin", ["kapata", t * 0.55 + 0.3], 452, 1, 3, -4), 0.94);
+    tetua(out, cam, 1, 0.76, 4.7, stand("grin", "pegang", 441, -1, -2), 0.96, true);
+    kapataFx(out, 0.55, 1.95, 4.15, t * 1.0);
   } else if (id === 15) {
     // pagi sampai malam: matahari melintas, tarik terus bergantian
     matahariFx(out, ramp(u, 0.08, 0.85));
@@ -556,46 +552,46 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     kubu(1, h, u > 0.75 ? "pained" : "smile", 4, 1);
   } else if (id === 16) {
     // ~10.000 hadir: kerumunan bertingkat dua sisi + penarik tengah
-    kerumunanFx(out, -2.0, 1.75, -0.5, 3.9, 1);
-    kerumunanFx(out, 2.0, 1.75, -0.5, 3.9, 2);
-    kerumunanFx(out, -2.4, 2.5, -7.5, 5.0, 3);
-    kerumunanFx(out, 2.4, 2.5, -7.5, 5.0, 4);
+    kerumunanFx(out, -1.6, 1.7, -0.5, 3.0, 1);
+    kerumunanFx(out, 1.6, 1.7, -0.5, 3.0, 2);
+    kerumunanFx(out, -1.9, 2.45, -7.5, 3.9, 3);
+    kerumunanFx(out, 1.9, 2.45, -7.5, 3.9, 4);
     const h = heaveAt(0.55);
     kubu(-1, h, "pained", 4, 0);
     kubu(1, h, "pained", 4, 1);
-    anak(out, cam, 0, -0.88, 5.1, { ...stand("laugh", null, 450, 1, 3), wave: Math.sin(t * 7) }, 0.95);
-    anak(out, cam, 1, 0.9, 5.15, { ...stand("laugh", null, 451, -1, -3), wave: Math.cos(t * 7) }, 0.93, true);
+    anak(out, cam, 0, -0.76, 5.05, { ...stand("laugh", null, 450, 1, 3), wave: Math.sin(t * 7) }, 0.95);
+    anak(out, cam, 1, 0.76, 5.05, { ...stand("laugh", null, 451, -1, -3), wave: Math.cos(t * 7) }, 0.93, true);
   } else if (id === 17) {
     // piagam MURI diserahkan, penarik tetap pegang tali
     const serah = ramp(u, 0.42, 0.4); // "piagam rekor muri" frac 0,50
-    tetua(out, cam, 0, -0.38, 4.45, stand("grin", serah > 0.5 ? "piagam" : "serah", 440, 1, 2, -2), 1.14);
-    warga(out, cam, 1, 0.55, 4.5, stand("grin", serah > 0.5 ? "pegang" : "serah", 411, -1, -3, -2), 1.06, true);
-    ibu(out, cam, 2, -0.9, 3.7, stand("laugh", null, 432, 1, 3), 0.9);
-    anak(out, cam, 2, 0.88, 4.95, { ...stand("laugh", null, 452, -1, -3), wave: Math.sin(t * 6) }, 0.92, true);
+    tetua(out, cam, 0, -0.36, 4.45, stand("grin", serah > 0.6 ? "serah" : "piagam", 440, 1, 2, -2), 1.12);
+    warga(out, cam, 1, 0.48, 4.5, stand("grin", serah > 0.6 ? "piagam" : "jangkau", 411, -1, -3, -2), 1.05, true);
+    ibu(out, cam, 2, -0.78, 3.7, stand("laugh", null, 432, 1, 3), 0.9);
+    anak(out, cam, 2, 0.76, 4.95, { ...stand("laugh", null, 452, -1, -3), wave: Math.sin(t * 6) }, 0.92, true);
   } else if (id === 18) {
     // bukan adu kuat: lepas tali, dua kubu salaman + tertawa
-    const lepas = ramp(u, 0.25, 0.45);
-    warga(out, cam, 0, -0.42 + lepas * 0.14, 4.45, stand("laugh", lepas > 0.4 ? "serah" : ["tarik", 0.6 - lepas * 0.6], 410, 1, -6 + lepas * 8, -2), 1.1);
-    warga(out, cam, 2, 0.44 - lepas * 0.14, 4.5, stand("laugh", lepas > 0.4 ? "serah" : ["tarik", 0.6 - lepas * 0.6], 412, -1, 6 - lepas * 8, -2), 1.06, true);
+    const lepas = ramp(u, 0.34, 0.4);
+    warga(out, cam, 0, -0.68 + lepas * 0.22, 4.6, stand("laugh", lepas > 0.4 ? "salaman" : ["tarik", 0.6 - lepas * 0.6], 410, 1, -6 + lepas * 8, -2), 1.1);
+    warga(out, cam, 2, 0.68 - lepas * 0.22, 4.65, stand("laugh", lepas > 0.4 ? "salaman" : ["tarik", 0.6 - lepas * 0.6], 412, -1, 6 - lepas * 8, -2), 1.06, true);
     tetua(out, cam, 1, 0, 3.55, stand("grin", "doa", 441, 0, 0, -2), 0.94);
   } else if (id === 19) {
     // tetua bercerita akar 1627, anak-anak mendengar di teras
     tetua(out, cam, 0, -0.35, 4.0, stand("smile", "tunjuk", 440, 1, 2, -3), 1.12);
     anak(out, cam, 0, 0.42, 4.45, { ...stand("shock", "pegang", 450, -1, -3, -6), mode: "sit" }, 0.98, true);
-    anak(out, cam, 1, 0.82, 4.85, { ...stand("smile", null, 451, -1, -2, -5), mode: "sit" }, 0.94, true);
-    ibu(out, cam, 0, -0.92, 4.55, stand("smile_closed", "pegang", 430, 1, 3, 2), 0.94);
+    anak(out, cam, 1, 0.74, 4.85, { ...stand("smile", null, 451, -1, -2, -5), mode: "sit" }, 0.94, true);
+    ibu(out, cam, 0, -0.78, 4.55, stand("smile_closed", "pegang", 430, 1, 3, 2), 0.94);
   } else if (id === 20) {
     // empat petuanan disatukan: empat kelompok bertemu di tengah
-    const temu = ramp(u, 0.12, 0.75);
+    const temu = ramp(u, 0.2, 0.3);
     warga(out, cam, 0, -0.9 + temu * 0.55, 4.3, stroll("grin", null, 410, 1), 1.04);
     warga(out, cam, 2, 0.9 - temu * 0.55, 4.35, stroll("grin", null, 412, -1, 0.3), 1.02, true);
     ibu(out, cam, 1, -0.55 + temu * 0.3, 2.9, stroll("smile", null, 431, 1, 0.5), 0.86);
     ibu(out, cam, 2, 0.58 - temu * 0.3, 2.75, stroll("smile", null, 432, -1, 0.7), 0.84, true);
-    tetua(out, cam, 0, -0.28, 5.0, stand("grin", "serah", 440, 1, 2), 1.0);
-    tetua(out, cam, 1, 0.3, 5.05, stand("grin", "serah", 441, -1, -2), 0.98, true);
+    tetua(out, cam, 0, -0.47, 4.95, stand("grin", "salaman", 440, 1, 2), 1.04);
+    tetua(out, cam, 1, 0.47, 5.0, stand("grin", "salaman", 441, -1, -2), 1.04, true);
   } else if (id === 21) {
     // Aboru Pelauw Oma Rohomoni: empat kelompok lambai bergilir
-    const gilir = u < 0.2 ? 0 : u < 0.34 ? 1 : u < 0.45 ? 2 : 3; // nama frac 0,03/0,24/0,38/0,49
+    const gilir = u < 0.24 ? 0 : u < 0.38 ? 1 : u < 0.49 ? 2 : 3; // nama frac 0,03/0,24/0,38/0,49
     const pos: [number, number, number][] = [[-0.78, 4.2, 1.05], [-0.27, 4.35, 1.02], [0.27, 4.35, 1.02], [0.78, 4.2, 1.05]];
     pos.forEach(([x, z, sc], i) => {
       const aktif = i === gilir;
@@ -603,18 +599,18 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         ? { ...stand("laugh", null, 410 + i, x < 0 ? 1 : -1, x < 0 ? 3 : -3, -4), wave: Math.sin(t * 7 + i) }
         : stand("smile", "pegang", 410 + i, x < 0 ? 1 : -1, x < 0 ? 2 : -2), sc, x > 0);
     });
-    anak(out, cam, 0, -0.55, 5.1, stand("grin", null, 450, 1, 3), 0.92);
-    anak(out, cam, 1, 0.58, 5.12, stand("grin", null, 451, -1, -3), 0.9, true);
+    anak(out, cam, 0, -0.52, 5.05, stand("grin", null, 450, 1, 3), 0.92);
+    anak(out, cam, 1, 0.54, 5.05, stand("grin", null, 451, -1, -3), 0.9, true);
   } else if (id === 22) {
     // Salam-Sarane: dua tetua jalan bersama di antara masjid-gereja
     const jalan = ramp(u, 0.1, 0.8);
     tetua(out, cam, 0, -0.42, 4.6 - jalan * 0.7, stroll("grin", "pegang", 440, 1), 1.06);
     tetua(out, cam, 1, 0.44, 4.65 - jalan * 0.7, stroll("grin", "pegang", 441, -1, 0.4), 1.04, true);
-    ibu(out, cam, 0, -0.85, 4.95, stroll("smile", null, 430, 1, 0.2), 0.96);
-    ibu(out, cam, 1, 0.88, 5.0, stroll("smile", null, 431, -1, 0.6), 0.94, true);
+    ibu(out, cam, 0, -0.76, 4.95, stroll("smile", null, 430, 1, 0.2), 0.96);
+    ibu(out, cam, 1, 0.76, 5.0, stroll("smile", null, 431, -1, 0.6), 0.94, true);
   } else if (id === 23) {
     // ECU simpul ikatan mengencang, tangan dua sisi menarik ujung
-    simpulFx(out, 0.02, 1.02, 4.85, ramp(u, 0.35, 0.55), 2.0); // "satu ikatan" frac 0,76
+    simpulFx(out, 0.0, 0.95, 4.5, ramp(u, 0.4, 0.5), 1.45); // "satu ikatan" frac 0,76
     warga(out, cam, 1, -0.74, 4.55, stand("smile", ["tarik", heaveAt(0.6)], 411, 1, -6, 5), 1.0);
     warga(out, cam, 3, 0.76, 4.6, stand("smile", ["tarik", heaveAt(0.6)], 413, -1, 6, 5), 0.98, true);
   } else if (id === 24) {
@@ -627,83 +623,90 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     } else {
       warga(out, cam, 0, -0.62, 4.15, { ...stand("laugh", null, 410, 1, 3, -5), wave: Math.sin(t * 7) }, 1.08);
       warga(out, cam, 2, 0.64, 4.2, { ...stand("laugh", null, 412, -1, -3, -5), wave: Math.cos(t * 7) }, 1.05, true);
-      ibu(out, cam, 1, -0.88, 4.9, { ...stand("laugh", null, 431, 1, 3, -4), wave: Math.sin(t * 6 + 1) }, 0.97);
-      anak(out, cam, 0, 0.9, 5.0, { ...stand("laugh", null, 450, -1, -3, -5), wave: Math.cos(t * 8) }, 0.93, true);
+      ibu(out, cam, 1, -0.76, 4.9, { ...stand("laugh", null, 431, 1, 3, -4), wave: Math.sin(t * 6 + 1) }, 0.97);
+      anak(out, cam, 0, 0.76, 5.0, { ...stand("laugh", null, 450, -1, -3, -5), wave: Math.cos(t * 8) }, 0.93, true);
       tetua(out, cam, 0, 0, 5.1, stand("grin", ["kapata", t * 0.6], 440, 0, 0, -4), 1.0);
     }
   } else if (id === 25) {
-    // esoknya belum bubar: warga menyiapkan meja patita
-    const siap = ramp(u, 0.1, 0.8);
-    warga(out, cam, 0, -0.7 + siap * 0.5, 4.3, stroll("grin", "nampan", 410, 1), 1.04);
-    ibu(out, cam, 1, 0.72 - siap * 0.45, 4.45, stroll("smile", "nampan", 431, -1, 0.4), 1.0, true);
-    warga(out, cam, 4, -0.6, 2.6, stand("smile", "jangkau", 414, 1, 7, 7), 0.86);
-    anak(out, cam, 2, 0.85, 5.05, stand("grin", "pegang", 452, -1, -3), 0.92, true);
+    // esoknya belum bubar: meja patita disiapkan, nampan dibawa ke meja
+    // (set patitasiap: meja+daun kelapa TANPA hidangan; makanan datang
+    // bersama warga, bukan sudah penuh sebelum patita disebut)
+    const siap = ramp(u, 0.3, 0.6);
+    warga(out, cam, 0, -0.78 + siap * 0.28, 4.35, stroll("grin", "nampan", 410, 1), 1.02);
+    ibu(out, cam, 1, 0.78 - siap * 0.28, 4.5, stroll("smile", "nampan", 431, -1, 0.4), 0.98, true);
+    warga(out, cam, 4, -0.62, 2.7, stand("smile", "jangkau", 414, 1, 7, 7), 0.84);
+    ibu(out, cam, 2, 0.64, 2.55, stand("smile", "jangkau", 432, -1, -7, 7), 0.82, true);
+    anak(out, cam, 2, 0.74, 5.0, stand("grin", "pegang", 452, -1, -3), 0.9, true);
   } else if (id === 26) {
-    // makan patita meja panjang: duduk dua sisi, menyuap bergilir
-    warga(out, cam, 1, -0.92, 4.75, { ...stand("grin", ["makan", t * 0.7], 411, 1, 4, 6), mode: "sit" }, 1.06);
-    ibu(out, cam, 0, 0.94, 4.8, { ...stand("smile_closed", ["makan", t * 0.7 + 0.5], 430, -1, -4, 6), mode: "sit" }, 1.02, true);
-    tetua(out, cam, 0, -0.72, 2.9, { ...stand("grin", ["makan", t * 0.7 + 0.25], 440, 1, 4, 6), mode: "sit" }, 0.88);
-    ibu(out, cam, 2, 0.74, 2.75, { ...stand("grin", ["makan", t * 0.7 + 0.75], 432, -1, -4, 6), mode: "sit" }, 0.85, true);
-    anak(out, cam, 0, -0.66, 1.5, { ...stand("laugh", ["makan", t * 0.8], 450, 1, 4, 6), mode: "sit" }, 0.72);
-    anak(out, cam, 1, 0.68, 1.4, { ...stand("grin", ["makan", t * 0.8 + 0.4], 451, -1, -4, 6), mode: "sit" }, 0.7, true);
+    // makan patita: duduk DI BANGKU dua sisi meja (x=+-1,02 di world,
+    // aktor x=+-0,98 y=0,3 seat), piring x=+-0,4 sejajar z aktor,
+    // tangan menyuap piring->mulut (sit+makan), fase "patita" u~0,21
+    const duduk = (v: number, x: number, z: number, sc: number, ph: number) =>
+      warga(out, cam, v, x, z, { ...stand("grin", ["makan", t * 0.65 + ph], 410 + v, x < 0 ? 1 : -1, x < 0 ? 4 : -4, 6), mode: "sit" }, sc, x > 0, 0.3);
+    duduk(1, -0.98, 2.75, 1.04, 0);
+    ibu(out, cam, 0, 0.98, 2.75, { ...stand("smile_closed", ["makan", t * 0.65 + 0.5], 430, -1, -4, 6), mode: "sit" }, 1.0, true, 0.3);
+    tetua(out, cam, 0, -0.95, 0.7, { ...stand("grin", ["makan", t * 0.65 + 0.25], 440, 1, 4, 6), mode: "sit" }, 0.88, false, 0.28);
+    ibu(out, cam, 2, 0.95, 0.7, { ...stand("grin", ["makan", t * 0.65 + 0.75], 432, -1, -4, 6), mode: "sit" }, 0.85, true, 0.28);
+    anak(out, cam, 0, -0.9, -1.35, { ...stand("laugh", ["makan", t * 0.75], 450, 1, 4, 6), mode: "sit" }, 0.74, false, 0.24);
+    anak(out, cam, 1, 0.9, -1.35, { ...stand("grin", ["makan", t * 0.75 + 0.4], 451, -1, -4, 6), mode: "sit" }, 0.72, true, 0.24);
   } else if (id === 27) {
-    // aba-aba berkumpul: bangkit dari meja, tetua angkat tangan
-    const bangkit = ramp(u, 0.35, 0.45);
-    tetua(out, cam, 0, 0, 4.5, stand("stern", ["kapata", t * 0.9], 440, 0, 0, -3), 1.08);
-    warga(out, cam, 1, -0.75, 4.6, bangkit > 0.4
-      ? stroll("smile", null, 411, 1) : { ...stand("shock", "pegang", 411, 1, 3, -5), mode: "sit" }, 1.0);
-    ibu(out, cam, 0, 0.78, 4.65, bangkit > 0.4
-      ? stroll("smile", null, 430, -1, 0.4) : { ...stand("shock", "pegang", 430, -1, -3, -5), mode: "sit" }, 0.97, true);
-    if (bangkit > 0.2) kapataFx(out, 0.4, 1.95, 4.35, t * 1.2);
+    // selesai makan, aba-aba berkumpul (u~0,34): warga bangkit dari
+    // bangku MENJAUH dari meja lalu berbaris, tetua di ujung meja
+    const bangkit = ramp(u, 0.32, 0.45);
+    tetua(out, cam, 0, 0, 4.85, stand("stern", ["kapata", t * 0.9], 440, 0, 0, -3), 1.04);
+    const bangun = (side: -1 | 1, v: number, ph: number) => {
+      if (bangkit < 0.35) warga(out, cam, v, side * 0.98, 2.75, { ...stand("shock", "pegang", 410 + v, side < 0 ? 1 : -1, side * -3, -5), mode: "sit" }, 1.0, side > 0, 0.3);
+      else warga(out, cam, v, side * (0.98 + bangkit * 0.1), 2.75 + bangkit * 1.15, stroll("smile", null, 410 + v, side < 0 ? 1 : -1, ph), 1.0, side > 0);
+    };
+    bangun(-1, 1, 0); bangun(1, 2, 0.4);
+    ibu(out, cam, 0, -0.95, 0.7, bangkit < 0.5
+      ? { ...stand("shock", "pegang", 430, 1, 3, -5), mode: "sit" } : stand("smile", "pegang", 430, 1, 3, -2), 0.86, false, bangkit < 0.5 ? 0.28 : 0);
+    if (bangkit > 0.1) kapataFx(out, 0.38, 1.95, 4.6, t * 1.2);
   } else if (id === 28) {
-    // arak sisa rotan menuju pantai: barisan pikul bundel
-    const arak = ramp(u, 0.05, 0.9);
-    warga(out, cam, 0, -0.8 + arak * 1.5, 4.2, stroll("grin", "pikulrotan", 410, 1), 1.07);
-    warga(out, cam, 2, -0.95 + arak * 1.25, 4.9, stroll("smile", "pikulrotan", 412, 1, 0.35), 0.98);
-    ibu(out, cam, 1, 0.85 - arak * 0.6, 3.5, stroll("smile", "pegang", 431, -1, 0.6), 0.92, true);
-    anak(out, cam, 0, 0.8 - arak * 1.2, 5.15, stroll("laugh", null, 450, -1, 0.2), 0.93, true);
-    bundelFx(out, -0.35 + arak * 0.8, 1.62, 3.4, 1.5, 0.05);
+    // arak sisa rotan MENUJU pantai: barisan pikul berjalan ke laut
+    // (set pantaibersih, z mengecil ke air), fase "diarak" u~0,47
+    const arak = ramp(u, 0.3, 0.65);
+    warga(out, cam, 0, -0.55, 4.9 - arak * 1.7, stroll("grin", "pikulrotan", 410, 1), 1.06);
+    warga(out, cam, 2, 0.45, 5.15 - arak * 1.55, stroll("smile", "pikulrotan", 412, 1, 0.35), 1.0);
+    ibu(out, cam, 1, -0.78, 4.4 - arak * 1.2, stroll("smile", "pegang", 431, 1, 0.6), 0.94);
+    anak(out, cam, 0, 0.76, 4.7 - arak * 1.1, stroll("laugh", null, 450, -1, 0.2), 0.92, true);
   } else if (id === 29) {
-    // CU pikul tinggi: rotan tidak menyentuh tanah kampung
-    warga(out, cam, 2, -0.38, 4.05, stroll("stern", "pikulrotan", 412, 1), 1.14);
-    warga(out, cam, 3, 0.48, 4.4, stroll("smile", "pikulrotan", 413, 1, 0.45), 1.04);
-    tetua(out, cam, 1, -0.94, 4.7, stand("stern", "tunjuk", 441, 1, 2, 6), 0.92);
-    debuFx(out, 0, 0.22, 4.8, t * 0.8, 1.35);
+    // CU pikul tinggi di bahu: celah rotan-tanah terlihat, tetua awasi
+    warga(out, cam, 2, -0.36, 4.05, stroll("stern", "pikulrotan", 412, 1), 1.12);
+    warga(out, cam, 3, 0.44, 4.4, stroll("smile", "pikulrotan", 413, 1, 0.45), 1.02);
+    tetua(out, cam, 1, -0.76, 4.85, stand("stern", "tunjuk", 441, 1, 2, 6), 0.92);
+    anak(out, cam, 0, 0.76, 5.0, stand("shock", "tunjuk", 450, -1, -3, 6), 0.9, true);
+    debuFx(out, 0, 0.2, 4.85, t * 0.8, 1.2);
   } else if (id === 30) {
     // pantai: batu besar diikatkan ke ujung rotan
     const ikat = ramp(u, 0.25, 0.6); // "batu besar" frac 0,29
     warga(out, cam, 0, -0.55, 4.1, stand("pained", ["tarik", 0.35 + ikat * 0.55], 410, 1, 7, 8), 1.1);
     warga(out, cam, 2, 0.62, 4.3, stand("smile", "jangkau", 412, -1, -7, 8), 1.04, true);
-    tetua(out, cam, 0, -0.88, 4.9, stand("stern", "tunjuk", 440, 1, 2, 4), 0.97);
+    tetua(out, cam, 0, -0.76, 4.9, stand("stern", "tunjuk", 440, 1, 2, 4), 0.95);
     riakFx(out, 0.3, 0.16, 3.1, t * 0.8, 1.9);
   } else if (id === 31) {
     // tali hilang ke dasar laut: warga dorong ujung, gelembung naik
     const tenggelam = ramp(u, 0.12, 0.8);
     warga(out, cam, 0, -0.6, 4.2, stand("smile", "dorong", 410, 1, 6 + tenggelam * 5, 6), 1.06);
     warga(out, cam, 2, 0.64, 4.3, stand("smile", "dorong", 412, -1, -6 - tenggelam * 5, 6), 1.03, true);
-    ibu(out, cam, 1, -0.88, 4.95, stand("smile_closed", "doa", 431, 1, 3, 4), 0.96);
+    ibu(out, cam, 1, -0.76, 4.95, stand("smile_closed", "doa", 431, 1, 3, 4), 0.94);
     gelembungFx(out, 0.35, 0.55, 3.2, t * 0.7);
     splashFx(out, 0.35, 0.22, 3.25, 1.25, t * 0.9);
     riakFx(out, 0.35, 0.14, 3.4, t * 0.75, 2.1);
   } else if (id === 32) {
-    // periksa pantai: potongan kecil ditemukan -> dipungut -> dibawa
-    if (u < 0.55) {
-      potonganFx(out, 0.42, 0.3, 4.55, 1.0);
-      anak(out, cam, 0, -0.35, 4.2, stand("shock", "tunjuk", 450, 1, 5, 7), 1.0);
-      warga(out, cam, 3, 0.72, 4.5, stand("stern", "jangkau", 413, -1, -7, 8), 1.02, true);
-    } else {
-      const bawa = ramp(u, 0.55, 0.4);
-      warga(out, cam, 3, 0.6 - bawa * 0.9, 4.35, stroll("grin", "pikulrotan", 413, -1), 1.05, true);
-      anak(out, cam, 0, -0.5 + bawa * 0.5, 4.7, stroll("laugh", null, 450, 1, 0.3), 0.96);
-      ibu(out, cam, 2, -0.85, 4.1, stand("smile", "pegang", 432, 1, 3, 3), 0.95);
-    }
-    riakFx(out, -0.2, 0.14, 3.2, t * 0.7, 1.8);
+    // periksa daratan: menyisir pantai, TIDAK ada potongan tertinggal
+    // (jangan tampilkan potongan ditemukan — narasi bilang tak sepotong pun)
+    const sisir = ramp(u, 0.1, 0.8);
+    warga(out, cam, 3, -0.72 + sisir * 1.3, 4.35, stroll("stern", "jangkau", 413, 1), 1.04);
+    anak(out, cam, 0, 0.72 - sisir * 1.15, 4.75, stroll("smile", "tunjuk", 450, -1, 0.3), 0.95, true);
+    ibu(out, cam, 2, -0.62, 3.4, stand(u > 0.7 ? "grin" : "smile", u > 0.7 ? "serah" : "pegang", 432, 1, 3, 3), 0.92);
+    riakFx(out, -0.2, 0.14, 3.2, t * 0.7, 1.7);
   } else if (id === 33) {
     // penutup: lepas dendam, ikatan dijaga — lambai + doa di pantai
-    tetua(out, cam, 0, -0.45, 4.6, stand("grin", "doa", 440, 1, 2, -2), 1.14);
-    ibu(out, cam, 0, 0.48, 4.7, stand("smile_closed", "doa", 430, -1, -2, -2), 1.08, true);
-    anak(out, cam, 1, -0.85, 4.95, { ...stand("laugh", null, 451, 1, 3, -5), wave: Math.sin(t * 6) }, 0.95);
-    warga(out, cam, 5, 0.88, 4.85, { ...stand("grin", null, 415, -1, -3, -4), wave: Math.cos(t * 6) }, 0.98, true);
+    tetua(out, cam, 0, -0.34, 4.6, stand("grin", u > 0.55 ? "serah" : "doa", 440, 1, 2, -2), 1.1);
+    ibu(out, cam, 0, 0.38, 4.7, stand("smile_closed", u > 0.55 ? "serah" : "doa", 430, -1, -2, -2), 1.05, true);
+    anak(out, cam, 1, -0.76, 4.95, { ...stand("laugh", null, 451, 1, 3, -5), wave: Math.sin(t * 6) }, 0.95);
+    warga(out, cam, 5, 0.76, 4.85, { ...stand("grin", null, 415, -1, -3, -4), wave: Math.cos(t * 6) }, 0.98, true);
     riakFx(out, 0.2, 0.14, 3.1, t * 0.65, 2.0);
   }
   return out;
