@@ -506,9 +506,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     tetangga(out, cam, 2, mx - 0.12, 4.62, sit("neutral", "pegang", 422, 1), 0.98, false, 0.38);
   } else if (id === 3) {
     // tamat SD: Undan kecil terima ijazah di depan sekolah desa
-    const terima = ramp(u, 0.45, 0.4);
-    kecil(out, cam, -0.42, 3.95, stand(terima > 0.4 ? "grin" : "neutral", terima > 0.4 ? "pegang" : "ulur", 412, 1, 2, 4), 1.02);
-    tetangga(out, cam, 0, 0.48, 3.9, stand("grin", terima > 0.4 ? "pegang" : "ulur", 420, -1, -3), 1.05, true);
+    const terima = ramp(u, 0.28, 0.5);
+    kecil(out, cam, -0.42, 3.95, stand(terima > 0.4 ? "grin" : "neutral", terima > 0.4 ? "pegang" : "ulur", 412, 1, 2 + Math.sin(t * 2.1) * 2, 4 + Math.sin(t * 2.1) * 3), 1.02);
+    tetangga(out, cam, 0, 0.48, 3.9, stand("grin", terima > 0.4 ? "pegang" : "ulur", 420, -1, -3, Math.sin(t * 1.8) * 3), 1.05, true);
     if (terima > 0.15) ijazahFx(out, -0.22 + (1 - terima) * 0.34, 1.0, 4.35, 0.7);
   } else if (id === 4) {
     // kecil bawa cangkul lewat depan sekolah menuju sawah (track)
@@ -556,25 +556,25 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     toplesFx(out, 0.0, 0.42, 4.6, 0.18, 0.55);
   } else if (id === 10) {
     // modal 300rb beli buku: serah uang, tumpukan buku tumbuh
-    const beli = ramp(u, 0.4, 0.55);
+    const beli = ramp(u, 0.32, 0.63);
     undan(out, cam, -0.55, 3.95, stand("grin", beli > 0.5 ? "pegang" : "ulur", 410, 1, 3), 1.07);
     tetangga(out, cam, 0, 0.62, 3.95, stand("grin", beli > 0.5 ? "ulur" : "pegang", 420, -1, -3), 1.04, true);
     bukuTumpukFx(out, 0.05, 0.55, 4.5, 0.2 + beli * 0.8, 1.0);
     if (beli < 0.55) amplopFx(out, -0.02, 0.98, 4.35, 0.55);
   } else if (id === 11) {
     // buka TPA gratis: anak-anak masuk rumah, Undan menyambut di pintu
-    const masuk = ramp(u, 0.45, 0.5);
+    const masuk = ramp(u, 0.12, 0.8);
     undan(out, cam, 0.6, 3.9, stand("laugh", "ulur", 410, -1, -3, -3), 1.08, true);
     anak(out, cam, 0, -0.85 + masuk * 1.05, 4.15, stroll("laugh", "buku", 430, 1), 0.96);
     anak(out, cam, 1, -0.9 + masuk * 0.95, 4.7, stroll("grin", "pegang", 431, 1, 0.4), 0.92);
     yanti(out, cam, 0.86, 4.55, stand("laugh", "doa", 411, -1, -2), 0.98, true);
   } else if (id === 12) {
     // Bu Yanti mengajar murid pertama di kelas
-    yanti(out, cam, -0.6, 3.95, stand("grin", "buku", 411, 1, 2, 6), 1.08);
-    anak(out, cam, 0, -0.05, 4.6, sit("grin", "buku", 430, -1), 0.98, true);
-    anak(out, cam, 1, 0.52, 4.75, sit("laugh", "buku", 431, -1), 0.95, true);
-    anak(out, cam, 2, -0.8, 4.85, sit("grin", "buku", 432, 1), 0.92);
-    anak(out, cam, 3, 0.86, 4.5, sit("grin", "buku", 433, -1), 0.92, true);
+    yanti(out, cam, -0.6, 3.95, stand("grin", "buku", 411, 1, 2 + Math.sin(t * 2.2) * 2, 6 + Math.sin(t * 2.2) * 3.5), 1.08);
+    anak(out, cam, 0, -0.05, 4.6, sit("grin", "buku", 430, -1), 0.98, true, Math.sin(t * 2.6) * 0.035);
+    anak(out, cam, 1, 0.52, 4.75, sit("laugh", "buku", 431, -1), 0.95, true, Math.sin(t * 2.6 + 1.4) * 0.035);
+    anak(out, cam, 2, -0.8, 4.85, sit("grin", "buku", 432, 1), 0.92, false, Math.sin(t * 2.6 + 2.8) * 0.035);
+    anak(out, cam, 3, 0.86, 4.5, sit("grin", "buku", 433, -1), 0.92, true, Math.sin(t * 2.6 + 4.2) * 0.035);
     bukuLesehanFx(out, -0.05, 0.34, 5.05, 0.56);
     bukuLesehanFx(out, 0.52, 0.34, 5.18, 0.54);
   } else if (id === 13) {
@@ -604,9 +604,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     tetangga(out, cam, 1, 0.78, 3.8, stand("neutral", "pegang", 421, -1, -2), 0.9, true);
   } else if (id === 17) {
     // Undan menenangkan Yanti di teras rumah
-    const tenang = ramp(u, 0.45, 0.45);
+    const tenang = ramp(u, 0.22, 0.6);
     undan(out, cam, -0.48, 3.95, stand("grin", tenang > 0.3 ? "ulur" : "pegang", 410, 1, 3, tenang * -3), 1.08);
-    yanti(out, cam, 0.45, 3.95, stand(tenang > 0.55 ? "relief" : "nervous", tenang > 0.55 ? "doa" : "kepala", 411, -1, -2, 8 - tenang * 6), 1.04, true);
+    yanti(out, cam, 0.45, 3.95, stand(tenang > 0.55 ? "relief" : "nervous", tenang > 0.55 ? "doa" : "kepala", 411, -1, -2 + Math.sin(t * 3.1) * (1 - tenang) * 2, 8 - tenang * 6 + Math.sin(t * 3.1) * (1 - tenang) * 3), 1.04, true);
   } else if (id === 18) {
     // murid bertambah + dua relawan membantu mengajar
     const masuk = ramp(u, 0.1, 0.8);
