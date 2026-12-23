@@ -699,9 +699,7 @@ export class World {
     // batang rotan COKLAT di jalan; green=true khusus garis bundel
     // masuk laut (ref6: urat segar kehijauan terbaca garis hijau
     // panjang di air biru — bukan ruas bambu, tanpa segmen)
-    const strandCols = green
-      ? ["#5d8a3c", "#6f9a44", "#4c7834", "#82a84e"]
-      : ["#8a623c", "#a67c4a", "#75522f", "#b98f56"];
+    const strandCols = ["#8a623c", "#a67c4a", "#75522f", "#b98f56"]; // coklat semua (hijau=bambu, koreksi gate v3)
     // panjang kumulatif + sampler titik di jarak d
     const cum = [0];
     for (let i = 1; i < pts.length; i++)
@@ -726,9 +724,7 @@ export class World {
               c[2] + (uz * Math.cos(a) + vz * Math.sin(a)) * rr];
     };
     // inti bertekstur urat longitudinal (jarak jauh tetap terbaca serat)
-    const core = green
-      ? M("ep37rotanHijauInti", "#44682e")
-      : MT("ep37rotanUrat" + Math.round(total), rotanTex("ep37rotanUratT" + Math.round(total), Math.max(2, Math.round(total / 1.4))));
+    const core = MT("ep37rotanUrat" + Math.round(total), rotanTex("ep37rotanUratT" + Math.round(total), Math.max(2, Math.round(total / 1.4))));
     for (let i = 1; i < pts.length; i++)
       this.limb(b, core, pts[i - 1][0], pts[i - 1][1], pts[i - 1][2], pts[i][0], pts[i][1], pts[i][2], r * 0.72);
     // 30 urat longitudinal tipis mengelilingi inti, gelombang radial
@@ -736,7 +732,7 @@ export class World {
     // lurus kaku); detail penuh 26 m pertama, sesudahnya tekstur inti
     const detail = Math.min(total, 24), step = 1.5, NU = 20;
     for (let k = 0; k < NU; k++) {
-      const mat = M((green ? "ep37uratHijau" : "ep37uratLong") + (k % 4), strandCols[k % 4]);
+      const mat = M("ep37uratLong" + (k % 4), strandCols[k % 4]);
       const a0 = (k / NU) * Math.PI * 2 + (k % 3) * 0.05;
       const twist = 0.05 + (k % 5) * 0.012; // tiap urat berpilin beda laju
       let prev: [number, number, number] | null = null;
@@ -780,7 +776,7 @@ export class World {
       const a = (k / 18) * Math.PI * 2 + (k % 3) * 0.11;
       const sx = ex + Math.cos(a) * r * 0.72, sy = ey + Math.sin(a) * r * 0.72;
       const len = r * (2.6 + (k % 4) * 0.9);
-      this.limb(b, M((green ? "ep37uratHijau" : "ep37uratLong") + (k % 4), strandCols[k % 4]), sx, sy, ez,
+      this.limb(b, M("ep37uratLong" + (k % 4), strandCols[k % 4]), sx, sy, ez,
         sx + dirE.x * len + Math.cos(a) * r * 0.9,
         Math.max(0.04, sy + dirE.y * len - len * 0.38),
         ez + dirE.z * len + Math.sin(a) * r * 0.4, r * 0.1);
@@ -1519,8 +1515,8 @@ export class World {
       }
       // urat hijau melilit DIAGONAL mengelilingi batu (2 lilitan
       // miring berlawanan, segmen mengikuti permukaan ellipsoid)
-      const urat = M("ep37uratIkatBatu", "#5d8a3c");
-      const urat2 = M("ep37uratIkatBatu2", "#6f9a44");
+      const urat = M("ep37uratIkatBatu", "#8a623c");
+      const urat2 = M("ep37uratIkatBatu2", "#a67c4a");
       for (const [tilt, phase, mat] of [[0.55, 0.4, urat], [-0.5, 2.2, urat2], [0.9, 4.0, urat]] as const) {
         let prev: [number, number, number] | null = null;
         for (let i = 0; i <= 18; i++) {
@@ -1539,7 +1535,7 @@ export class World {
       this.limb(b, urat, bx + 0.38, 0.55, bz + 0.28, 0.2, 0.26, 4.3, 0.05);
       this.limb(b, urat2, bx + 0.15, 0.5, bz - 0.45, 0.18, 0.08, 2.15, 0.045);
       const simpul = new THREE.SphereGeometry(0.12, 10, 8);
-      b.add(simpul, M("ep37simpulUjung", "#4c6a30"), new THREE.Matrix4().makeTranslation(0.06, 0.34, 4.38));
+      b.add(simpul, M("ep37simpulUjung", "#75522f"), new THREE.Matrix4().makeTranslation(0.06, 0.34, 4.38));
       this.shadowBlob(b, bx + 0.22, 0.045, bz + 0.18, 0.9, 0.7);
     }
     // foreground: TANPA pagar/pisang kepotong tepi — beton sempit
