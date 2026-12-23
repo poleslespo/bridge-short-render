@@ -59,6 +59,26 @@ const plankTex = (key: string, base: string) => rep(ctex(key, 512, 512, (g, r) =
       g.beginPath(); const gx = x + 8 + r() * 48; g.moveTo(gx, 0); g.bezierCurveTo(gx + 6, 170, gx - 6, 340, gx + 3, 512); g.stroke(); }
   }
 }), 3, 1);
+const rotanTex = (key: string, repY: number) => rep(ctex(key, 512, 512, (g, r) => {
+  g.fillStyle = "#8a6a44"; g.fillRect(0, 0, 512, 512);
+  // urat memanjang (sumbu v tekstur = sepanjang tali)
+  for (let x = 0; x < 512; x += 14) {
+    g.strokeStyle = `rgba(${120 + r() * 70 | 0},${88 + r() * 46 | 0},${44 + r() * 26 | 0},0.9)`;
+    g.lineWidth = 7 + r() * 5; g.beginPath();
+    g.moveTo(x + r() * 6, -10); g.bezierCurveTo(x + 14, 170, x - 14, 340, x + r() * 6, 522); g.stroke();
+  }
+  // anyaman diagonal dua arah menyilang di atas urat (over-under)
+  for (let i = -8; i < 24; i++) {
+    g.strokeStyle = i % 2 ? "rgba(109,82,50,0.85)" : "rgba(176,138,88,0.85)"; g.lineWidth = 13;
+    g.beginPath(); g.moveTo(i * 36, -16); g.lineTo(i * 36 + 190, 528); g.stroke();
+    g.strokeStyle = i % 2 ? "rgba(160,124,78,0.7)" : "rgba(96,72,44,0.7)"; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(i * 36 + 190, -16); g.lineTo(i * 36, 528); g.stroke();
+  }
+  // serat halus memanjang
+  for (let i = 0; i < 700; i++) { const x = r() * 512, y = r() * 512;
+    g.strokeStyle = `rgba(70,50,30,${0.1 + r() * 0.18})`; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 10, y + 22 + r() * 30); g.stroke(); }
+}), 3, repY);
 const sandTex = () => rep(ctex("ep37sand", 512, 512, (g, r) => {
   g.fillStyle = "#c9b088"; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 5200; i++) { const v = 150 + r() * 80 | 0; g.fillStyle = `rgba(${v},${v - 22},${v - 62},${0.16 + r() * 0.2})`; g.fillRect(r() * 512, r() * 512, 4, 3); }
@@ -102,13 +122,13 @@ export class World {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     R.add(this.hemi, this.sun, this.sun.target);
-    for (const n of ["jalan","jalancu","negeri","gunung","teras","interior","penonton","empat","salam","patita","pantai","pantaibersih"]) {
+    for (const n of ["jalan","jalancu","negeri","gunung","teras","interior","penonton","empat","salam","patita","patitasiap","pantai","pantaibersih"]) {
       this.sets[n] = new THREE.Group(); R.add(this.sets[n]);
     }
     this.buildJalanTali(false); this.buildJalanTali(true);
     this.buildNegeri(); this.buildGunung(); this.buildTeras();
     this.buildInteriorSet(); this.buildPenonton(); this.buildEmpat();
-    this.buildSalam(); this.buildPatita(); this.buildPantai(false); this.buildPantai(true);
+    this.buildSalam(); this.buildPatita(true); this.buildPatita(false); this.buildPantai(false); this.buildPantai(true);
   }
 
   private actor(i: number): Actor {
@@ -145,38 +165,43 @@ export class World {
     }
   }
   private tree(b: Batch, x: number, z: number, s: number, y = 0) {
-    // Pohon bukan lollipop (dikunci 22 Des): batang miring + cabang,
-    // tajuk asimetris bervariasi deterministik dari posisi x/z.
+    // Pohon berdimensi (v2): batang miring berakar + cabang terlihat
+    // menjalar ke klaster tajuk pipih asimetris berlapis beda tinggi/z,
+    // BUKAN gumpalan bola segaris gaya Ep.36.
     const trunk = M("ep37trunk", "#6e4f36");
-    const j = Math.sin(x * 12.9898 + z * 78.233) * 0.5; // jitter -0.5..0.5
-    const lean = j * 0.14;
-    const tg = new THREE.CylinderGeometry(0.1 * s, 0.19 * s, 2.25 * s, 9);
-    b.add(tg, trunk, new THREE.Matrix4().makeRotationZ(lean).setPosition(x + lean * 1.2 * s, y + 1.12 * s, z));
-    for (const [bx, by, ba] of [[0.55, 2.1, -0.75], [-0.5, 2.35, 0.8], [0.3, 2.65, -0.45]] as const) {
-      const bg = new THREE.CylinderGeometry(0.035 * s, 0.07 * s, 1.15 * s, 7);
-      b.add(bg, trunk, new THREE.Matrix4().makeRotationZ(ba + j * 0.3)
-        .setPosition(x + bx * s, y + by * s, z + bx * 0.22 * s));
-    }
-    const leaf = lam("ep37leafM", () => ({ map: leafTex(), color: "#cbd9b4" }));
-    const leaf2 = M("ep37leaf2", "#557c46");
-    const leaf3 = M("ep37leaf3", "#6d9455");
-    const blobs: [number, number, number, number][] = [
-      [j * 0.5, 3.13 + j * 0.4, 0, 1.02], [0.92 + j * 0.3, 2.63, 0.3, 0.68],
-      [-0.85, 2.83 - j * 0.3, -0.28, 0.76], [0.3, 3.73 + j * 0.35, -0.2, 0.64],
-      [-0.45 - j * 0.3, 2.4, 0.42, 0.56], [0.62, 3.3, -0.44, 0.52],
-      [1.18, 3.2, -0.12, 0.46], [-1.12, 3.4, 0.16, 0.49], [0.05, 2.2, 0.58, 0.5],
+    const j = Math.sin(x * 12.9898 + z * 78.233) * 0.5;
+    const lean = j * 0.16, topX = x + lean * 2.1 * s, topY = y + 2.35 * s;
+    this.limb(b, trunk, x, y - 0.05, z, x + lean * 0.8 * s, y + 1.25 * s, z, 0.2 * s);
+    this.limb(b, trunk, x + lean * 0.8 * s, y + 1.25 * s, z, topX, topY, z + j * 0.2 * s, 0.13 * s);
+    for (const [rx, rz] of [[-0.34, 0.1], [0.3, -0.14], [0.05, 0.36]] as const)
+      this.limb(b, trunk, x, y + 0.22 * s, z, x + rx * s, y - 0.02, z + rz * s, 0.07 * s);
+    const leaf = lam("ep37leafM", () => ({ map: leafTex(), color: "#b9c99e" }));
+    const leaf2 = M("ep37leaf2", "#4e7440");
+    const leaf3 = M("ep37leaf3", "#638a4c");
+    const dark = M("ep37leafDark", "#38582f");
+    // klaster: [ox,oy,oz,r,sy] pipih, menyebar tidak simetris
+    const blobs: [number, number, number, number, number][] = [
+      [j * 0.6, 3.35 + j * 0.5, -0.15, 0.95, 0.58], [1.15 + j * 0.3, 2.85, 0.35, 0.72, 0.55],
+      [-1.05, 3.0 - j * 0.4, -0.3, 0.8, 0.6], [0.45, 3.95 + j * 0.4, -0.35, 0.62, 0.55],
+      [-0.55 - j * 0.3, 2.55, 0.5, 0.58, 0.52], [0.85, 3.55, -0.55, 0.55, 0.5],
+      [1.45, 3.3, -0.2, 0.46, 0.5], [-1.4, 3.5, 0.2, 0.5, 0.52], [0.1, 2.7, 0.7, 0.52, 0.5],
+      [-0.2, 4.25, 0.05, 0.44, 0.5],
     ];
-    // sisi bawah tajuk lebih gelap + bayangan kontak: pohon menempel tanah
-    const under = new THREE.SphereGeometry(0.78 * s, 12, 9);
-    b.add(under, M("ep37leafDark", "#3f6638"),
-      new THREE.Matrix4().compose(V(x + j * 0.3 * s, y + 2.3 * s, z + 0.1 * s), new THREE.Quaternion(), V(1.15, 0.72, 1)));
-    this.shadowBlob(b, x + 0.35 * s, y + 0.03, z + 0.2 * s, 1.25 * s, 0.8 * s);
-    blobs.forEach(([ox, oy, oz, orr], i) => {
-      const g = new THREE.SphereGeometry(orr * s, 12, 9);
-      b.add(g, i % 3 === 0 ? leaf : i % 3 === 1 ? leaf2 : leaf3,
-        new THREE.Matrix4().compose(V(x + ox * s, y + oy * s, z + oz * s),
-          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, j * 2 + i, 0)), V(1.12, 0.92, 1.0)));
+    blobs.forEach(([ox, oy, oz, orr, sy], i) => {
+      const cx = x + ox * s, cy = y + oy * s, cz = z + oz * s;
+      if (i % 2 === 0) this.limb(b, trunk, topX, topY - 0.25 * s, z, cx, cy - orr * sy * s * 0.7, cz, 0.05 * s);
+      const g = new THREE.SphereGeometry(orr * s, 11, 8);
+      b.add(g, i % 4 === 3 ? dark : i % 3 === 0 ? leaf : i % 3 === 1 ? leaf2 : leaf3,
+        new THREE.Matrix4().compose(V(cx, cy, cz),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(j * 0.4, j * 2 + i * 1.3, j * 0.3)), V(1.25, sy, 1.05)));
     });
+    // lapisan bawah tajuk gelap menggantung tidak rata
+    for (const [ox, oz, orr] of [[-0.7, 0.35, 0.5], [0.65, 0.45, 0.46], [0, -0.5, 0.55]] as const) {
+      const g = new THREE.SphereGeometry(orr * s, 10, 7);
+      b.add(g, dark, new THREE.Matrix4().compose(V(x + ox * s, y + (2.35 + j * 0.2) * s, z + oz * s),
+        new THREE.Quaternion(), V(1.3, 0.48, 1.0)));
+    }
+    this.shadowBlob(b, x + 0.4 * s, y + 0.03, z + 0.2 * s, 1.45 * s, 0.9 * s);
   }
   private bush(b: Batch, x: number, y: number, z: number, s: number) {
     const leaf = lam("ep37bush", () => ({ map: leafTex(), color: "#a4b28e" }));
@@ -414,20 +439,23 @@ export class World {
   /** tali rotan raksasa memanjang sumbu z: silinder beranyam (cincin
    *  urat + lilitan diagonal) dari foreground ke titik hilang. */
   private taliRotan(b: Batch, x: number, y: number, z0: number, z1: number, r = 0.17) {
-    const core = M("ep37rotanCore", "#8a6a44");
-    const len = Math.abs(z1 - z0);
-    const g = new THREE.CylinderGeometry(r, r, len, 12);
+    const len = Math.abs(z1 - z0), dir = Math.sign(z1 - z0) || 1;
+    const core = MT("ep37rotanAnyam" + Math.round(len), rotanTex("ep37rotanAnyamT" + Math.round(len), Math.max(2, Math.round(len / 1.1))));
+    const g = new THREE.CylinderGeometry(r, r, len, 14);
     b.add(g, core, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, y, (z0 + z1) / 2));
-    const ring1 = M("ep37rotanRing", "#6e543a");
-    const ring2 = M("ep37rotanRing2", "#a8845a");
-    const ringEnd = Math.max(z1, -16);
-    const n = Math.floor(Math.abs(ringEnd - z0) / 0.62);
-    for (let i = 0; i <= n; i++) {
-      const z = z0 + ((ringEnd - z0) * i) / Math.max(1, n);
-      const t = new THREE.TorusGeometry(r * 1.02, r * 0.15, 6, 14);
-      b.add(t, i % 2 ? ring1 : ring2, new THREE.Matrix4().setPosition(x, y, z));
-      if (i < n) this.limb(b, i % 2 ? ring2 : ring1,
-        x - r * 0.9, y + r * 0.55, z, x + r * 0.9, y - r * 0.55, z + ((ringEnd - z0) / Math.max(1, n)) * 0.9, r * 0.2);
+    // tiga urat besar melilit heliks sepanjang bagian dekat kamera:
+    // terbaca anyaman 500 urat, bukan pipa bersegmen ruas bambu
+    const strandCols = ["#7d5a34", "#a8845a", "#8a6a44"];
+    const nearLen = Math.min(len, 22), pitch = 0.62, step = 0.16;
+    for (let k = 0; k < 3; k++) {
+      const mat = M("ep37uratHeliks" + k, strandCols[k]);
+      let prev: [number, number, number] | null = null;
+      for (let d = 0; d <= nearLen; d += step) {
+        const a = (d / pitch) * Math.PI * 2 + (k * Math.PI * 2) / 3;
+        const px = x + Math.cos(a) * r * 0.94, py = y + Math.sin(a) * r * 0.94, pz = z0 + dir * d;
+        if (prev) this.limb(b, mat, prev[0], prev[1], prev[2], px, py, pz, r * 0.21);
+        prev = [px, py, pz];
+      }
     }
     this.shadowBlob(b, x + 0.22, 0.035, (z0 + z1) / 2, r * 1.5, len / 2);
   }
@@ -476,7 +504,7 @@ export class World {
     this.rock(b, 3.0, 0, 6.1, 0.32);
     if (cu) {
       // tali diagonal besar melintasi foreground (anyaman terbaca)
-      this.taliRotan(b, 0.55, 0.85, 7.2, -30, 0.17);
+      this.taliRotan(b, 0.35, 0.82, 5.9, -30, 0.14);
       // bundel urat rotan belum dianyam di tepi jalan
       for (let i = 0; i < 6; i++)
         this.limb(b, M("ep37urat", i % 2 ? "#8a6a44" : "#b08a58"),
@@ -485,13 +513,13 @@ export class World {
         this.limb(b, M("ep37urat", i % 2 ? "#b08a58" : "#8a6a44"),
           1.85 - i * 0.12, 0.15 + (i % 2) * 0.11, 5.4, 1.35 - i * 0.12, 0.18 + (i % 2) * 0.11, 2.6, 0.045);
     } else {
-      this.taliRotan(b, 0, 0.8, 9.5, -68, 0.135);
+      this.taliRotan(b, 0, 0.8, 6.4, -68, 0.13);
     }
     // kayu besar penanda tengah: balok tegak + palang + lilitan rotan
     const wood = M("ep37kayuPenanda", "#5d4630");
     const kz = cu ? 1.79 : -4.2;
-    box(b, wood, -0.2, 0, kz - 0.2, 0.2, cu ? 2.65 : 2.15, kz + 0.2);
-    box(b, wood, -0.72, cu ? 2.32 : 1.88, kz - 0.11, 0.72, cu ? 2.54 : 2.08, kz + 0.11);
+    box(b, wood, -0.17, 0, kz - 0.17, 0.17, cu ? 2.0 : 2.15, kz + 0.17);
+    box(b, wood, -0.55, cu ? 1.72 : 1.88, kz - 0.1, 0.55, cu ? 1.92 : 2.08, kz + 0.1);
     box(b, M("ep37kayuPenanda2", "#6e543a"), -0.48, 0, kz - 0.4, 0.48, 0.38, kz + 0.4);
     for (let i = 0; i < 4; i++) {
       const t = new THREE.TorusGeometry(0.32, 0.06, 7, 14);
@@ -514,14 +542,14 @@ export class World {
     b.add(quad(V(-1.7, 0.025, 10), V(1.7, 0.025, 10), V(0.9, 0.025, -18), V(-0.9, 0.025, -18), 2, 9),
       MT("ep37jalanTanah", sandTex()));
     // pantai + laut di latar kanan: pasir miring, air diagonal, perahu
-    b.add(quad(V(5.2, 0.06, 9), V(34, 0.06, 9), V(34, 0.06, -26), V(5.2, 0.06, -26), 6, 6),
+    b.add(quad(V(3.1, 0.06, 9), V(34, 0.06, 9), V(34, 0.06, -26), V(3.1, 0.06, -26), 6, 6),
       MT("ep37pasir", sandTex()));
-    b.add(quad(V(10.5, 0.1, 9), V(60, 0.1, 9), V(60, 0.1, -40), V(10.5, 0.1, -40), 8, 6),
+    b.add(quad(V(5.4, 0.1, 9), V(60, 0.1, 9), V(60, 0.1, -40), V(5.4, 0.1, -40), 8, 6),
       M("ep37lautPolos", "#3d9184"));
     const hull = M("ep37perahu", "#7a5a3a");
-    box(b, hull, 11.5, 0.12, -3.4, 15.2, 0.55, -2.4);
-    b.add(tri(V(15.2, 0.12, -3.4), V(15.2, 0.12, -2.4), V(16.3, 0.5, -2.9)), hull);
-    this.limb(b, M("ep37wood", "#6e4f36"), 13.2, 0.5, -2.9, 13.2, 2.6, -2.9, 0.06);
+    box(b, hull, 6.2, 0.12, -3.4, 9.4, 0.55, -2.4);
+    b.add(tri(V(9.4, 0.12, -3.4), V(9.4, 0.12, -2.4), V(10.4, 0.5, -2.9)), hull);
+    this.limb(b, M("ep37wood", "#6e4f36"), 7.7, 0.5, -2.9, 7.7, 2.6, -2.9, 0.06);
     this.kelapa(b, -5.6, 2.6, 1.15, 0.55);
     this.kelapa(b, 5.9, 1.8, 1.05, -0.5);
     this.kelapa(b, -7.8, -1.5, 1.0, 0.4);
@@ -555,11 +583,18 @@ export class World {
     rows.forEach(([ry, rz, sc, n], r) => {
       for (let i = 0; i < n; i++) {
         const x = -((n - 1) * 4.9) / 2 + i * 4.9 + Math.sin(i * 6.7 + r * 3.1) * 1.3 + r * 1.6;
-        this.tree(b, x, rz - Math.abs(Math.sin(i * 2.9 + r)) * 1.8, sc * (0.88 + ((i * 31 + r * 7) % 5) * 0.08), ry);
+        this.tree(b, x, rz - Math.abs(Math.sin(i * 2.9 + r)) * 1.8, sc * (0.82 + ((i * 31 + r * 7) % 6) * 0.11), ry);
+      }
+      // lapis selingan di antara baris: hutan tidak segaris
+      for (let i = 0; i < n - 1; i++) {
+        const x = -((n - 1) * 4.9) / 2 + (i + 0.5) * 4.9 + Math.cos(i * 5.1 + r) * 1.1;
+        this.tree(b, x, rz - 2.6 - (i % 2) * 1.4, sc * (0.7 + ((i * 17 + r) % 4) * 0.1), ry + 0.35);
       }
     });
-    this.tree(b, -5.4, 4.6, 1.35);
-    this.tree(b, 6.2, 4.2, 1.28);
+    this.tree(b, -5.6, 5.2, 1.5);
+    this.tree(b, 6.4, 4.8, 1.42);
+    this.tree(b, -7.6, 1.8, 1.25);
+    this.tree(b, 8.2, 1.2, 1.2);
     // rotan menjalar: sulur melengkung turun dari tajuk + lilitan batang
     const sulur = M("ep37sulur", "#8a6a44");
     const sulur2 = M("ep37sulur2", "#a8845a");
@@ -728,40 +763,44 @@ export class World {
     b.build(this.sets.salam); this.clouds(this.sets.salam);
   }
   /** meja patita panjang beralas daun kelapa di jalan negeri */
-  private buildPatita() {
+  private buildPatita(withFood: boolean) {
     const b = new Batch();
     this.groundKampung(b, true);
     this.rumahNegeri(b, -5.6, -4.4, 0.95, "#e2d4ae", "#8a4a3a", -1);
     this.rumahNegeri(b, 6.0, -5.4, 0.9, "#b8c4a8", "#5d6a72", 1);
     this.rumahNegeri(b, 0.4, -11.5, 0.85, "#d8b88a", "#7a4a3a", 1);
     const wood = M("ep37wood", "#6e4f36");
-    // meja sangat panjang memanjang ke belakang + alas daun kelapa
-    box(b, MT("ep37mejaPatita", plankTex("ep37mejaPatitaT", "#a8845a")), -0.85, 0.62, -14, 0.85, 0.78, 5.6);
-    b.add(quad(V(-0.95, 0.8, 5.7), V(0.95, 0.8, 5.7), V(0.95, 0.8, -14), V(-0.95, 0.8, -14), 1.6, 12),
+    // MEJA PATITA v2: ujung depan UTUH di frame (z=3,7), lebar 1,3 m,
+    // alas daun kelapa di tengah, piring sejajar tempat duduk dua sisi,
+    // bangku x=+-1,02 sejajar aktor duduk (bukan meja raksasa kepotong).
+    box(b, MT("ep37mejaPatita", plankTex("ep37mejaPatitaT", "#a8845a")), -0.65, 0.6, -9, 0.65, 0.76, 3.7);
+    box(b, wood, -0.65, 0.52, 3.55, 0.65, 0.62, 3.72); // apron ujung depan
+    b.add(quad(V(-0.72, 0.78, 3.72), V(0.72, 0.78, 3.72), V(0.72, 0.78, -9), V(-0.72, 0.78, -9), 1.4, 10),
       lam("ep37daunKelapa", () => ({ map: leafTex(), color: "#9db877", side: THREE.DoubleSide })));
-    for (let i = 0; i < 7; i++) {
-      const lz = 5.2 - i * 3.1;
-      for (const s of [-1, 1]) box(b, wood, s * 0.72 - 0.08, 0, lz - 0.08, s * 0.72 + 0.08, 0.62, lz + 0.08);
-      // piring + hidangan berderet di atas daun
-      for (const s of [-1, 1]) {
-        const plate = new THREE.CylinderGeometry(0.3, 0.22, 0.07, 14);
-        b.add(plate, M("ep37piring", "#f4f1ea"), new THREE.Matrix4().makeTranslation(s * 0.48, 0.86, lz + 0.7));
-        const food = new THREE.SphereGeometry(0.2, 10, 8);
+    for (let i = 0; i < 6; i++) {
+      const lz = 3.1 - i * 2.05;
+      for (const sd of [-1, 1]) box(b, wood, sd * 0.52 - 0.07, 0, lz - 0.07, sd * 0.52 + 0.07, 0.6, lz + 0.07);
+      if (withFood) for (const sd of [-1, 1]) {
+        const plate = new THREE.CylinderGeometry(0.26, 0.19, 0.06, 14);
+        b.add(plate, M("ep37piring", "#f4f1ea"), new THREE.Matrix4().makeTranslation(sd * 0.4, 0.83, lz - 0.35));
+        const food = new THREE.SphereGeometry(0.17, 10, 8);
         b.add(food, M("ep37hidangan", i % 2 ? "#e8d8b4" : "#c97a4a"),
-          new THREE.Matrix4().compose(V(s * 0.48, 0.94, lz + 0.7), new THREE.Quaternion(), V(1, 0.55, 1)));
+          new THREE.Matrix4().compose(V(sd * 0.4, 0.9, lz - 0.35), new THREE.Quaternion(), V(1, 0.55, 1)));
+        const bowl = new THREE.CylinderGeometry(0.13, 0.09, 0.09, 12);
+        b.add(bowl, M("ep37mangkuk", "#7a9a8a"), new THREE.Matrix4().makeTranslation(sd * 0.16, 0.84, lz - 0.75));
       }
     }
-    // bangku panjang dua sisi meja
-    for (const s of [-1, 1]) {
-      box(b, MT("ep37bangku", plankTex("ep37bangkuT", "#a8845a")), s * 1.45 - 0.28, 0.4, -13, s * 1.45 + 0.28, 0.54, 5.4);
-      for (let i = 0; i < 6; i++) box(b, wood, s * 1.45 - 0.2, 0, 4.6 - i * 3.4, s * 1.45 + 0.2, 0.4, 4.95 - i * 3.4);
+    for (const sd of [-1, 1]) {
+      box(b, MT("ep37bangku", plankTex("ep37bangkuT", "#a8845a")), sd * 1.02 - 0.22, 0.42, -8.6, sd * 1.02 + 0.22, 0.54, 3.5);
+      for (let i = 0; i < 5; i++) box(b, wood, sd * 1.02 - 0.16, 0, 3.0 - i * 2.8, sd * 1.02 + 0.16, 0.42, 3.3 - i * 2.8);
     }
     this.kelapa(b, -4.8, 3.4, 1.15, 0.55);
     this.kelapa(b, 5.0, 3.0, 1.05, -0.5);
     this.tree(b, -6.6, -1.5, 1.3);
     this.tree(b, 7.0, -2.0, 1.25);
     for (const [fx, fz] of [[-3.6, 6.4], [3.8, 6.5]] as const) this.bush(b, fx, 0, fz, 0.95);
-    b.build(this.sets.patita); this.clouds(this.sets.patita);
+    b.build(withFood ? this.sets.patita : this.sets.patitasiap);
+    this.clouds(withFood ? this.sets.patita : this.sets.patitasiap);
   }
   /** pantai Aboru: pasir lereng, laut diagonal bervolume, perahu,
    *  kelapa, tali rotan masuk air, batu besar */
@@ -812,7 +851,7 @@ export class World {
     // tali rotan dari pasir masuk ke laut + batu besar pengikat
     // (bersih=true: rotan sudah tenggelam, tak sepotong pun tertinggal)
     if (!bersih) {
-      this.taliRotan(b, 0.35, 0.42, 7.6, -20, 0.16);
+      this.taliRotan(b, 0.3, 0.42, 5.9, -20, 0.15);
       this.rock(b, 0.95, 0.02, 3.55, 0.85);
     }
     this.rock(b, -2.9, 0, 4.4, 0.42);
@@ -851,7 +890,8 @@ export class World {
     untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
     scene.fog = this.fog;
     scene.background = null;
-    for (const n of Object.keys(this.sets)) this.sets[n].visible = n === s.set;
+    const setName = id === 31 && (f - 3365) / 83 > 0.45 ? "pantaibersih" : s.set;
+    for (const n of Object.keys(this.sets)) this.sets[n].visible = n === setName;
     this.sky.visible = s.set !== "interior";
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
