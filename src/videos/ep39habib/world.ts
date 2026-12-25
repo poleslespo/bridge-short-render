@@ -706,7 +706,7 @@ export class World {
     b.add(quad(V(-11, 0.75, 2.2), V(2.2, 0.75, 4.6), V(3.5, 0.06, 7.5), V(-11, 0.06, 5.5), 6, 1), MT("ep39lereng", sandTex()));
     b.add(quad(V(-3.5, 0.06, -8), V(11, 0.06, -6), V(9.8, 0.8, -9.2), V(-4.5, 0.8, -11), 6, 1), MT("ep39lereng", sandTex()));
     const batuM = M("ep39batu", "#8a8f94");
-    for (const [bx, bz, bs] of [[-4.6, 4.4, 0.55], [1.8, 5.6, 0.7], [5.2, -1.8, 0.6], [-2.2, -4.6, 0.65], [7.4, 1.2, 0.5]] as const) {
+    for (const [bx, bz, bs] of [[-4.6, 4.4, 0.55], [2.6, 4.6, 0.5], [5.2, -1.8, 0.6], [-2.2, -4.6, 0.65], [7.4, 1.2, 0.5]] as const) {
       const batu = new THREE.SphereGeometry(bs, 11, 8);
       b.add(batu, batuM, new THREE.Matrix4().compose(V(bx, bs * 0.32, bz), new THREE.Quaternion(), V(1.15, 0.62, 0.95)));
       this.shadowBlob(b, bx + 0.3, 0.06, bz + 0.3, bs * 1.25, bs);
