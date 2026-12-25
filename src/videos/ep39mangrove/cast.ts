@@ -211,7 +211,7 @@ export type Stage = { places: Place[]; fx: FxPlace[] };
 // Pak Mashuri (topi, jaket teal), Bu Murti (hijab), Pak Rusdi (peci,
 // mantan kades), warga pesisir, anak, mitra yayasan, pejabat istana.
 // Zona aman x +-0.97, fx +-0.92, nol sparkle dekoratif.
-const MASHURI: Outfit = { jacket: "#2e7a8a", pants: "#4a4238", boots: "#2b2b33", hat: "cap", cap: "#c98a2e", skin: "#a8744e", belt: null };
+const MASHURI: Outfit = { jacket: "#2e7a8a", pants: "#4a4238", boots: "#2b2b33", hat: "cap", cap: "#2e6a4a", skin: "#a8744e", belt: null };
 const MURTI: Outfit = { jacket: "#3fae6a", dress: "#2e6a4a", pants: "#37404d", boots: "#4a3426", hat: "hair", hair: "#241a14", hijab: "#e8c45a", skin: "#c99067", gamis: true };
 const RUSDI: Outfit = { jacket: "#f2ead8", pants: "#5a4a38", boots: "#4a3426", hat: "peci", skin: "#8a5f3f", build: "stout", moustache: "#3a2a20", belt: null };
 const WARGA: Outfit[] = [
@@ -278,21 +278,26 @@ const bibitTanamFx = (out: Stage, x: number, y: number, z: number, k: number, s 
 /** ombak pasang: gulungan air + buih, bergerak mendekat */
 const ombakFx = (out: Stage, x: number, y: number, z: number, ph: number, s = 2.3) => {
   const k = Math.round(((ph % 1) + 1) % 1 * 6);
-  out.fx.push({ key: `ombak39_${k}`, cw: 820, ch: 420, draw: (p) => {
-    const lift = Math.sin(k / 6 * Math.PI * 2) * 16;
-    p.poly([[20, 400], [60, 240 - lift], [200, 130 - lift], [420, 96 - lift], [640, 130 - lift], [770, 250 - lift], [800, 400]],
-      "rgba(70,150,180,0.92)", 12);
-    p.poly([[60, 400], [110, 270 - lift], [300, 185 - lift], [560, 185 - lift], [720, 280 - lift], [750, 400]],
-      "rgba(110,185,205,0.85)", 0);
-    for (let i = 0; i < 11; i++) {
-      const px = 90 + i * 66 + (k % 3) * 12, py = 150 - lift + Math.sin(i * 1.7 + k) * 26;
-      p.ell(px, py, 42, 26, "rgba(244,250,248,0.95)", 6);
+  out.fx.push({ key: `ombak39_${k}`, cw: 860, ch: 400, draw: (p) => {
+    const lift = Math.sin(k / 6 * Math.PI * 2) * 14;
+    // badan ombak: punggung melengkung, bukan trapesium
+    p.poly([[6, 392], [30, 300], [110, 208 - lift], [250, 142 - lift], [430, 112 - lift], [610, 132 - lift], [740, 196 - lift], [820, 300], [854, 392]],
+      "rgba(64,146,178,0.94)", 12);
+    p.poly([[40, 392], [80, 312], [190, 238 - lift], [360, 196 - lift], [560, 204 - lift], [700, 262 - lift], [790, 392]],
+      "rgba(104,182,204,0.88)", 0);
+    p.poly([[90, 392], [150, 330], [300, 286 - lift], [500, 292 - lift], [660, 336 - lift], [720, 392]],
+      "rgba(150,208,220,0.75)", 0);
+    // buih di puncak gulungan
+    for (let i = 0; i < 13; i++) {
+      const px = 90 + i * 58 + (k % 3) * 10;
+      const py = 150 - lift + Math.abs(i - 6) * 13 + Math.sin(i * 1.6 + k) * 12;
+      p.ell(px, py, 44, 27, "rgba(246,251,249,0.96)", 6);
     }
-    for (let i = 0; i < 14; i++) {
-      const px = 70 + (i * 53 + k * 29) % 700, py = 300 + (i % 3) * 34;
-      p.ell(px, py, 30, 13, "rgba(238,248,246,0.8)", 4);
+    for (let i = 0; i < 12; i++) {
+      const px = 80 + (i * 61 + k * 31) % 720, py = 322 + (i % 3) * 26;
+      p.ell(px, py, 34, 14, "rgba(240,249,247,0.75)", 4);
     }
-  }, x, y, z, w: s, h: s * 0.51, soft: true });
+  }, x, y, z, w: s, h: s * 0.465, soft: true });
 };
 /** lilin menyala di genggaman (kutipan Mashadi) */
 const lilinFx = (out: Stage, x: number, y: number, z: number, ph: number, s = 0.5) => {
@@ -463,9 +468,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
 
   if (id === 1) {
     // HOOK: Mashuri menancapkan bibit di lumpur, warga tertawa @dianggap gila
-    const ejek = ramp(u, 0.3, 0.35), tumbuh = ramp(u, 0.45, 0.5);
+    const ejek = ramp(u, 0.12, 0.3), tumbuh = ramp(u, 0.3, 0.45);
     mashuri(out, cam, -0.42, 4.35, tanam(ejek > 0.4 ? "nervous" : "grin", 510, 1), 1.14);
-    bibitTanamFx(out, -0.02, 0.42, 4.75, 0.25 + tumbuh * 0.6, 0.85);
+    bibitTanamFx(out, -0.02, 0.46, 4.75, 0.35 + tumbuh * 0.6, 1.02);
     ombakFx(out, 0.1, 0.62, 3.05, t * 0.5, 2.0);
     warga(out, cam, 0, 0.62, 4.6, stand(ejek > 0.3 ? "laugh" : "neutral", ejek > 0.2 ? "tunjuk" : "pegang", 520, -1, -3, -ejek * 4), 1.06, true);
     warga(out, cam, 2, 0.86, 4.05, stand(ejek > 0.55 ? "laugh" : "neutral", "pegang", 522, -1, -2), 0.96, true);
