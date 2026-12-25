@@ -465,41 +465,41 @@ export class World {
       b.add(rail, baja, new THREE.Matrix4().makeRotationY(Math.atan(0.1)).setPosition(0, 0.2, 1.5 + dz));
     }
     // rambu silang perlintasan (crossbuck) + lampu peringatan
-    const px = 2.35, pz = 3.1;
-    box(b, M("ep40tiang", "#4a4a52"), px - 0.06, 0, pz - 0.06, px + 0.06, 2.9, pz + 0.06);
+    const px = 1.38, pz = 3.1;
+    box(b, M("ep40tiang", "#4a4a52"), px - 0.06, 0, pz - 0.06, px + 0.06, 2.55, pz + 0.06);
     for (const a of [0.62, -0.62]) {
       const papan = new THREE.BoxGeometry(1.15, 0.2, 0.05);
       b.add(papan, M("ep40rambu", "#f4f1ea"),
-        new THREE.Matrix4().makeRotationZ(a).setPosition(px, 2.72, pz + 0.05));
+        new THREE.Matrix4().makeRotationZ(a).setPosition(px, 2.38, pz + 0.05));
     }
     for (const dx of [-0.24, 0.24]) {
       const lampu = new THREE.SphereGeometry(0.13, 12, 9);
       b.add(lampu, lam("ep40lampuMerah", () => ({ color: "#e2453c", emissive: "#c22a20", emissiveIntensity: 1.2 })),
-        new THREE.Matrix4().makeTranslation(px + dx, 2.28, pz + 0.1));
+        new THREE.Matrix4().makeTranslation(px + dx, 1.98, pz + 0.1));
     }
-    box(b, M("ep40tiang", "#4a4a52"), px - 0.42, 2.12, pz - 0.02, px + 0.42, 2.44, pz + 0.08);
+    box(b, M("ep40tiang", "#4a4a52"), px - 0.42, 1.84, pz - 0.02, px + 0.42, 2.14, pz + 0.08);
     if (sirene) {
       // dua speaker sirene corong + lampu rotary di tiang sendiri (beli sendiri)
-      const sx = -2.5, sz = 3.3;
-      box(b, M("ep40tiang", "#4a4a52"), sx - 0.06, 0, sz - 0.06, sx + 0.06, 3.1, sz + 0.06);
+      const sx = -0.95, sz = 3.3;
+      box(b, M("ep40tiang", "#4a4a52"), sx - 0.06, 0, sz - 0.06, sx + 0.06, 2.8, sz + 0.06);
       for (const dx of [-0.34, 0.34]) {
         const corong = new THREE.ConeGeometry(0.3, 0.5, 14, 1, true);
         b.add(corong, lam("ep40corong", () => ({ color: "#d8d4c8", side: THREE.DoubleSide })),
-          new THREE.Matrix4().makeRotationX(-Math.PI / 2.4).setPosition(sx + dx, 2.86, sz + 0.12));
+          new THREE.Matrix4().makeRotationX(-Math.PI / 2.4).setPosition(sx + dx, 2.52, sz + 0.12));
       }
       const rotary = new THREE.SphereGeometry(0.17, 12, 9);
       b.add(rotary, lam("ep40rotary", () => ({ color: "#f2a03c", emissive: "#e8843a", emissiveIntensity: 1.5 })),
-        new THREE.Matrix4().makeTranslation(sx, 3.32, sz));
-      box(b, M("ep40tiang", "#4a4a52"), sx - 0.5, 2.62, sz - 0.05, sx + 0.5, 2.72, sz + 0.05);
+        new THREE.Matrix4().makeTranslation(sx, 2.92, sz));
+      box(b, M("ep40tiang", "#4a4a52"), sx - 0.5, 2.3, sz - 0.05, sx + 0.5, 2.4, sz + 0.05);
     }
     if (palang) {
       // palang pintu resmi: tiang mesin + lengan merah-putih melintang jalan
-      const gx = -1.5, gz = 4.35;
+      const gx = -1.3, gz = 2.7;
       box(b, M("ep40mesin", "#e8c45a"), gx - 0.34, 0, gz - 0.3, gx + 0.34, 1.25, gz + 0.3);
       for (let i = 0; i < 6; i++) {
-        const seg = new THREE.BoxGeometry(0.72, 0.17, 0.09);
+        const seg = new THREE.BoxGeometry(0.66, 0.17, 0.09);
         b.add(seg, M(i % 2 ? "ep40palangP" : "ep40palangM", i % 2 ? "#f4f1ea" : "#c2453a"),
-          new THREE.Matrix4().makeRotationY(-0.32).setPosition(gx + 0.55 + i * 0.68, 1.32, gz - i * 0.22));
+          new THREE.Matrix4().makeRotationY(-0.72).setPosition(gx + 0.42 + i * 0.44, 1.18, gz - i * 0.42));
       }
       // pos jaga kecil di seberang
       this.rumahTembok(b, 5.6, -0.6, 0.62, "#dfe8ee", "#3a6a9a");
@@ -557,6 +557,7 @@ export class World {
       }
     }
     for (const dx of [-0.55, 0.55]) {
+      box(b, M("ep40spkbody", "#37404d"), dx - 0.3, 2.14, 0.5, dx + 0.3, 2.86, 0.92);
       const corong = new THREE.ConeGeometry(0.34, 0.55, 14, 1, true);
       b.add(corong, lam("ep40corong", () => ({ color: "#d8d4c8", side: THREE.DoubleSide })),
         new THREE.Matrix4().makeRotationX(-Math.PI / 2.2).setPosition(dx, 2.5, 0.95));
