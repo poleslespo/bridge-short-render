@@ -494,7 +494,7 @@ export class World {
     }
     if (palang) {
       // palang pintu resmi: tiang mesin + lengan merah-putih melintang jalan
-      const gx = -1.95, gz = 4.6;
+      const gx = -1.5, gz = 4.35;
       box(b, M("ep40mesin", "#e8c45a"), gx - 0.34, 0, gz - 0.3, gx + 0.34, 1.25, gz + 0.3);
       for (let i = 0; i < 6; i++) {
         const seg = new THREE.BoxGeometry(0.72, 0.17, 0.09);
