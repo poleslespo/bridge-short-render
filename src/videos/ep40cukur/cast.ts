@@ -654,7 +654,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // sepuluh meter dari perlintasan: jalan dari pangkas ke rel
     const jalan = ramp(u, 0.08, 0.85);
     siswanto(out, cam, -0.85 + jalan * 1.15, 4.5, stroll("grin", "pegang", 510, 1), 1.1);
-    tetangga(out, cam, 0, 0.82, 4.0, stand("neutral", "pegang", 520, -1, -2), 0.98, true);
+    tetangga(out, cam, 0, 0.88, 4.6, stand("neutral", "pegang", 520, -1, -2), 0.98, true);
   } else if (id === 4) {
     // rel memotong jalan warga: warga + motor menyeberang bergantian
     const lewat = ramp(u, 0.05, 0.9);
@@ -676,7 +676,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // angkutan tertabrak: kereta melintas, angkot terguncang miring, warga kaget
     const tabrak = ramp(u, 0.42, 0.18);
     angkotFx(out, 0.35 + tabrak * 0.35, 0.85, 3.35, 2.05);
-    keretaFx(out, -3.0 + ramp(u, 0.3, 0.62) * 6.0, 1.5, 2.5, t * 2.6, 3.6);
+    keretaFx(out, -3.2 + ramp(u, 0.3, 0.62) * 6.4, 0.88, 2.2, t * 2.6, 4.3);
     siswanto(out, cam, -0.72, 4.7, stand(tabrak > 0.3 ? "shock" : "nervous", "pegang", 510, 1, 3, -5), 1.1);
     tetangga(out, cam, 0, 0.85, 4.85, stand(tabrak > 0.3 ? "shock" : "neutral", "pegang", 520, -1, -2), 0.98, true);
   } else if (id === 8) {
@@ -690,15 +690,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const masuk = ramp(u, 0.05, 0.42);
     if (masuk < 0.95) siswanto(out, cam, 0.9 - masuk * 0.95, 4.6, stroll("stern", "pegang", 510, -1), 1.12, true);
     else siswanto(out, cam, -0.05, 4.6, stand("stern", "tahanstop", 510, 1, 0, -3), 1.13);
-    keretaFx(out, -3.0 + ramp(u, 0.38, 0.6) * 6.0, 1.5, 2.5, t * 2.6, 3.6);
+    keretaFx(out, -3.2 + ramp(u, 0.38, 0.6) * 6.4, 0.88, 2.2, t * 2.6, 4.3);
     tetangga(out, cam, 2, 0.82, 4.9, stand("neutral", "pegang", 522, -1, -2), 0.98, true);
   } else if (id === 10) {
     // motor + mobil ditahan, pejalan kaki berhenti, kereta lewat
     siswanto(out, cam, 0, 4.75, stand("stern", "tahanstop", 510, 1, 0, -3), 1.14);
-    motorRiderFx(out, -0.72, 0.78, 4.15, 0, 1.85);
-    mobilFx(out, 0.78, 0.72, 3.7, 1.9);
-    tetangga(out, cam, 1, -0.85, 5.1, stand("neutral", "pegang", 521, 1, 2, 4), 0.96);
-    keretaFx(out, -3.0 + ramp(u, 0.25, 0.68) * 6.0, 1.5, 2.4, t * 2.6, 3.6);
+    motorRiderFx(out, -0.8, 0.72, 4.95, 0, 1.65);
+    mobilFx(out, 0.6, 0.62, 3.55, 1.55);
+    tetangga(out, cam, 1, -0.88, 5.35, stand("neutral", "pegang", 521, 1, 2, 4), 0.92);
+    keretaFx(out, -3.2 + ramp(u, 0.25, 0.68) * 6.4, 0.88, 2.2, t * 2.6, 4.3);
   } else if (id === 11) {
     // bukan petugas: warga heran menunjuk, siswanto geleng
     const geleng = u > 0.35 ? Math.sin(t * 5.5) * 7 : 0;
@@ -710,7 +710,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     siswanto(out, cam, -0.1, 4.65, stand("stern", "tahanstop", 510, 1, 0, -3), 1.13);
     tetangga(out, cam, 1, -0.8, 4.95, stand("grin", "pegang", 521, 1, 2, 4), 0.98);
     anak(out, cam, 0, 0.72, 4.9, stand("grin", "pegang", 530, -1, -2, 4), 0.94, true);
-    keretaFx(out, -3.0 + ramp(u, 0.3, 0.65) * 6.0, 1.5, 2.45, t * 2.6, 3.6);
+    keretaFx(out, -3.2 + ramp(u, 0.3, 0.65) * 6.4, 0.88, 2.2, t * 2.6, 4.3);
   } else if (id === 13) {
     // menyisihkan uang: koin masuk toples di meja
     const isi = ramp(u, 0.12, 0.83);
@@ -737,7 +737,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     siswanto(out, cam, -0.3, 4.4, stand("grin", "tunjuk", 510, -1, -3, -5), 1.12, true);
     amplopFx(out, -0.3, 0.8, 4.75, 0.4);
     tetangga(out, cam, 1, 0.62, 4.6, stand("grin", "doa", 521, -1, -2), 1.0, true);
-    keretaFx(out, -3.0 + ramp(u, 0.35, 0.6) * 6.0, 1.5, 2.45, t * 2.6, 3.6);
+    keretaFx(out, -3.2 + ramp(u, 0.35, 0.6) * 6.4, 0.88, 2.2, t * 2.6, 4.3);
   } else if (id === 17) {
     // viral 2018: warga berkerumun tepuk tangan, kereta lewat
     siswanto(out, cam, 0, 4.7, stand("laugh", "pegang", 510, 1, 2, -3), 1.14);
@@ -745,12 +745,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     tetangga(out, cam, 1, 0.72, 4.85, stand("laugh", "doa", 521, -1, -2, 4), 1.0, true);
     anak(out, cam, 2, -0.88, 5.25, stand("laugh", "pegang", 532, 1, 2, 5), 0.92);
     anak(out, cam, 3, 0.88, 5.25, stand("laugh", "pegang", 533, -1, -2, 5), 0.92, true);
-    keretaFx(out, -3.0 + ramp(u, 0.2, 0.72) * 6.0, 1.5, 2.4, t * 2.6, 3.6);
+    keretaFx(out, -3.2 + ramp(u, 0.2, 0.72) * 6.4, 0.88, 2.2, t * 2.6, 4.3);
   } else if (id === 18) {
     // kini dikelola dinas + KAI: petugas jaga palang, kereta lewat
     petugas(out, cam, -0.35, 4.6, stand("stern", "tahanstop", 515, 1, 0, -3), 1.12);
     siswanto(out, cam, 0.62, 4.85, stand("grin", "pegang", 510, -1, -2, 3), 1.05, true);
-    keretaFx(out, -3.0 + ramp(u, 0.25, 0.68) * 6.0, 1.5, 2.45, t * 2.6, 3.6);
+    keretaFx(out, -3.2 + ramp(u, 0.25, 0.68) * 6.4, 0.88, 2.2, t * 2.6, 4.3);
   } else if (id === 19) {
     // kebaikan tak berhenti: jalan pergi bawa tas cukur
     const jalan = ramp(u, 0.1, 0.85);
@@ -768,8 +768,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     anak(out, cam, 0, 0.55, 4.2, sit("laugh", "pegang", 530, -1), 0.98, true, 0.3);
     rambutFx(out, 0.55, 1.32, 4.55, t * 0.9);
     lansia(out, cam, -0.85, 4.95, stand("grin", "pegang", 512, 1, 2, 5), 0.98);
-    difabel(out, cam, 0.78, 4.9, sit("grin", "pegang", 513, -1), 0.98, true, 0.05);
-    odgj(out, cam, 0.55, 5.3, stand("neutral", "pegang", 514, -1, -2, 6), 0.95, true);
+    difabel(out, cam, 0.88, 4.55, sit("grin", "pegang", 513, -1), 0.98, true, 0.05);
+    odgj(out, cam, 0.6, 5.4, stand("neutral", "pegang", 514, -1, -2, 6), 0.95, true);
   } else if (id === 22) {
     // Jumat ke panti: jalan masuk bawa tas, anak menyambut
     const masuk = ramp(u, 0.08, 0.85);
@@ -831,8 +831,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // dulu menahan orang di rel (kilas balik)
     siswanto(out, cam, 0, 4.7, stand("stern", "tahanstop", 510, 1, 0, -3), 1.14);
     tetangga(out, cam, 1, -0.8, 5.0, stand("grin", "pegang", 521, 1, 2, 4), 0.98);
-    motorRiderFx(out, 0.78, 0.78, 4.2, 0, 1.85);
-    keretaFx(out, -3.0 + ramp(u, 0.2, 0.7) * 6.0, 1.5, 2.45, t * 2.6, 3.6);
+    motorRiderFx(out, 0.8, 0.72, 4.95, 0, 1.65);
+    keretaFx(out, -3.2 + ramp(u, 0.2, 0.7) * 6.4, 0.88, 2.2, t * 2.6, 4.3);
   } else if (id === 32) {
     // sekarang merapikan rambut yang terlupakan: cukur ODGJ senyum
     siswanto(out, cam, -0.18, 4.35, cukur(510, 1), 1.12);
