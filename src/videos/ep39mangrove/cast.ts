@@ -293,10 +293,6 @@ const ombakFx = (out: Stage, x: number, y: number, z: number, ph: number, s = 2.
       const py = 150 - lift + Math.abs(i - 6) * 13 + Math.sin(i * 1.6 + k) * 12;
       p.ell(px, py, 44, 27, "rgba(246,251,249,0.96)", 6);
     }
-    for (let i = 0; i < 12; i++) {
-      const px = 80 + (i * 61 + k * 31) % 720, py = 322 + (i % 3) * 26;
-      p.ell(px, py, 34, 14, "rgba(240,249,247,0.75)", 4);
-    }
   }, x, y, z, w: s, h: s * 0.465, soft: true });
 };
 /** lilin menyala di genggaman (kutipan Mashadi) */
@@ -464,7 +460,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const sit = (expr: FrontOpts["expr"], prop: FrontOpts["prop"], i: number, facing: -1 | 0 | 1 = 1): FrontOpts =>
     ({ mode: "sit", expr, prop, facing, look: facing, tilt: facing * 2, headTilt: 8, blink: lidAt(t, i) });
   const tanam = (expr: FrontOpts["expr"], i: number, facing: -1 | 0 | 1 = 1): FrontOpts =>
-    ({ mode: "stand", expr, prop: "jangkau", facing, look: facing, tilt: 7 + Math.sin(t * 3.1 + i) * 2.5, headTilt: 11, blink: lidAt(t, i) });
+    ({ mode: "stand", expr, prop: "jangkau", facing, look: facing, tilt: 15 + Math.sin(t * 3.1 + i) * 3, headTilt: 17, blink: lidAt(t, i) });
 
   if (id === 1) {
     // HOOK: Mashuri menancapkan bibit di lumpur, warga tertawa @dianggap gila
@@ -511,8 +507,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // 2004 pindah Pandansari: Mashuri+Murti bawa kardus masuk kampung
     const jalan = ramp(u, 0.08, 0.85);
     mashuri(out, cam, -0.85 + jalan * 1.05, 4.5, stroll("grin", "kardus", 510, 1), 1.1);
-    murti(out, cam, -0.95 + jalan * 0.95, 5.05, stroll("grin", "pegang", 511, 1, 0.4), 1.02);
-    bibitFx(out, -0.93 + jalan * 0.95, 0.84, 5.42, 0.48);
+    murti(out, cam, -0.95 + jalan * 0.8, 4.75, stroll("grin", "pegang", 511, 1, 0.4), 1.02);
+    bibitFx(out, -0.93 + jalan * 0.8, 0.84, 5.12, 0.48);
     warga(out, cam, 0, 0.84, 4.05, stand("grin", "ulur", 520, -1, -3, 3), 1.0, true);
   } else if (id === 8) {
     // 1.900 ha tambak jadi lautan: Mashuri tunjuk hamparan air + tiang tenggelam
@@ -578,12 +574,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 16) {
     // tidak berhenti, ajak belajar: Mashuri tunjuk layar, warga duduk
     mashuri(out, cam, -0.68, 4.1, stand("grin", "tunjuk", 510, 1, 3, 2), 1.1);
-    layarFilmFx(out, 0.18, 2.15, 1.6, 2.15);
+    layarFilmFx(out, 0.05, 2.15, 1.6, 1.85);
     for (let i = 0; i < 4; i++)
       warga(out, cam, i, -0.55 + i * 0.42, 4.95 + (i % 2) * 0.3, sit(i % 2 ? "grin" : "neutral", "pegang", 520 + i, 1), 0.94, false, Math.sin(t * 2.4 + i * 1.7) * 0.025);
   } else if (id === 17) {
     // film dokumenter bakau menahan ombak: layar besar, warga menonton
-    layarFilmFx(out, 0, 2.3, 1.7, 2.6);
+    layarFilmFx(out, 0, 2.3, 1.7, 2.1);
     mashuri(out, cam, -0.82, 4.35, stand("grin", "tunjuk", 510, 1, 3, -3), 1.04);
     for (let i = 0; i < 5; i++)
       warga(out, cam, i, -0.62 + i * 0.34, 5.0 + (i % 2) * 0.32, sit(i % 2 ? "laugh" : "grin", "pegang", 520 + i, 1), 0.92, false, Math.sin(t * 2.6 + i * 1.4) * 0.025);
@@ -622,8 +618,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 22) {
     // akar rapat menahan lumpur memecah ombak: akar besar + ombak pecah
     const pecah = ramp(u, 0.45, 0.45);
-    akarFx(out, 0.05, 0.95, 3.9, 1.85);
-    ombakFx(out, -0.15, 0.52, 4.85, t * 0.7, 1.5 - pecah * 0.35);
+    akarFx(out, 0.05, 1.2, 3.9, 2.35);
+    ombakFx(out, -0.15, 0.45, 4.85, t * 0.7, 1.25 - pecah * 0.3);
     mashuri(out, cam, -0.82, 4.8, stand("grin", "tunjuk", 510, 1, 3, 4), 1.04);
     anak(out, cam, 1, 0.82, 4.9, stand("laugh", "pegang", 531, -1, -2, 4), 0.92, true);
   } else if (id === 23) {
@@ -639,8 +635,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const terbang = ramp(u, 0.1, 0.85);
     burungFx(out, -0.75 + terbang * 1.35, 2.15, 3.6, t * 1.6, 1.05);
     kuraFx(out, -0.45 + terbang * 0.85, 0.32, 5.15, t * 0.9, 1.0);
-    mashuri(out, cam, 0.68, 4.6, stand("laugh", "tunjuk", 510, -1, -3, -4), 1.06, true, 0.55);
-    anak(out, cam, 0, -0.8, 4.85, stand("laugh", "pegang", 530, 1, 2, -4), 0.94, false, 0.55);
+    mashuri(out, cam, 0.68, 4.6, stand("laugh", "tunjuk", 510, -1, -3, -4), 1.06, true);
+    anak(out, cam, 0, -0.8, 4.85, stand("laugh", "pegang", 530, 1, 2, -4), 0.94);
   } else if (id === 25) {
     // 4,35 juta bibit: tanam massal pelajar + warga
     const massal = ramp(u, 0.4, 0.55);
@@ -671,7 +667,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     pejabat(out, cam, -0.55, 4.3, stand("grin", serah > 0.8 ? "pegang" : "ulur", 514, 1, 3), 1.1);
     mashuri(out, cam, 0.5, 4.3, stand("laugh", serah > 0.8 ? "pegang" : "ulur", 510, -1, -3, 5), 1.12, true);
     piagamFx(out, -0.26 + serah * 0.5, 0.98, 4.68, 0.62);
-    murti(out, cam, 0.88, 4.95, stand("laugh", "doa", 511, -1, -2, 4), 0.98, true);
+    murti(out, cam, -0.9, 4.9, stand("laugh", "doa", 511, 1, 2, 4), 0.96);
   } else if (id === 29) {
     // desa wisata mangrove: pengunjung masuk gerbang boardwalk
     const masuk = ramp(u, 0.35, 0.6);
