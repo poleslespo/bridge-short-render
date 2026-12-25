@@ -394,9 +394,9 @@ export class World {
     // horizontal kertas bergaris) + horizon + lapis bakau jauh
     b.add(quad(V(-45, -0.12, 3.2), V(45, -0.12, 3.2), V(45, -0.12, -55), V(-45, -0.12, -55), 10, 8),
       lam("ep39sea", () => ({ map: sandTex(), color: "#5d9db8" })));
-    const foam = lam("ep39foam", () => ({ color: "#eef6f2", transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
-    for (let i = 0; i < 7; i++) {
-      const z = 2.4 - i * 2.6, off = (i % 2) * 3.5;
+    const foam = lam("ep39foam", () => ({ color: "#eef6f2", transparent: true, opacity: 0.42, side: THREE.DoubleSide }));
+    for (let i = 0; i < 5; i++) {
+      const z = 2.2 - i * 3.4, off = (i % 2) * 3.5;
       b.add(quad(V(-16 + off, -0.05, z), V(2 + off, -0.05, z - 1.1), V(2.4 + off, -0.05, z - 1.45), V(-15.6 + off, -0.05, z - 0.35), 4, 1), foam);
       b.add(quad(V(4 - off, -0.05, z - 0.6), V(18 - off, -0.05, z - 1.8), V(18.4 - off, -0.05, z - 2.1), V(4.4 - off, -0.05, z - 0.95), 4, 1), foam);
     }
