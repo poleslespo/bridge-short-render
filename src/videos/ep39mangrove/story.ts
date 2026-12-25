@@ -70,7 +70,7 @@ export const camAt = (id: number, f: number): Cam => {
   if (off < 1.6) off = 1.6;
   if (id === 27 || id === 33 || id === 26) off = Math.min(off, 2.3);
   const posX = c.look[0] * 0.85 + side * off + (c.pos[0] - c.look[0]) * 0.45;
-  const closer = (id === 26 || id === 27 || id === 33) ? 0.94 : 0.84;
+  const closer = (id === 26 || id === 27 || id === 33) ? 1.1 : 0.99;
   c.pos = [cl(posX, 3.6), c.pos[1] + 0.1, c.look[2] + (c.pos[2] - c.look[2]) * closer];
   c.look = [cl(c.look[0], 0.45), c.look[1] - 0.04, c.look[2]];
   return c;
