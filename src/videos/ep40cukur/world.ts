@@ -537,7 +537,7 @@ export class World {
       const bt = new THREE.CylinderGeometry(0.09, 0.1, 0.42, 10);
       b.add(bt, M("ep40botol" + c, c), new THREE.Matrix4().makeTranslation(-1.35 + i * 0.42, 1.13, 0.8));
     });
-    this.kursiCukur3d(b, 0.42, 4.05);
+    this.kursiCukur3d(b, 0.58, 4.05);
     this.kursiCukur3d(b, -1.9, 3.5);
     this.tiangCukur(b, 2.85, 3.4);
     // bangku tunggu + pot
@@ -584,14 +584,14 @@ export class World {
     const b = new Batch();
     this.halaman(b);
     this.gedungBesar(b, -0.6, -4.9, 2, "#f2e6c4", "#c25a7a");
-    this.kursiCukur3d(b, 0.38, 4.1);
+    this.kursiCukur3d(b, 0.55, 4.1);
     b.build(this.sets.panti); this.clouds(this.sets.panti);
   }
   private buildGraha() {
     const b = new Batch();
     this.halaman(b);
     this.gedungBesar(b, -0.6, -4.9, 1, "#dfe8ee", "#3a6a9a");
-    this.kursiCukur3d(b, -0.45, 4.05);
+    this.kursiCukur3d(b, -0.58, 4.05);
     // ramp kursi roda diagonal ke pintu
     b.add(quad(V(-1.2, 0.03, 4.6), V(0.2, 0.03, 4.6), V(0.2, 0.34, -2.2), V(-1.2, 0.34, -2.2), 1, 4),
       lam("ep40ramp", () => ({ map: sandTex(), color: "#b8b0a0" })));
@@ -604,7 +604,7 @@ export class World {
     this.halaman(b);
     this.rumahTembok(b, -0.4, -3.2, 1.05, "#e6d7b8", "#8a4a3a");
     this.tiangCukur(b, 2.6, 0.6);
-    this.kursiCukur3d(b, 0.45, 4.1);
+    this.kursiCukur3d(b, 0.58, 4.1);
     b.build(this.sets.rumah); this.clouds(this.sets.rumah);
   }
   private buildDinas() {
