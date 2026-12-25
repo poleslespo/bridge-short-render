@@ -524,22 +524,22 @@ export class World {
     }
     b.build(this.sets.ruang);
   }
-  private boardwalk(b: Batch, y = 0.55) {
+  private boardwalk(b: Batch, y = 0.55, xoff = 0) {
     // jembatan kayu wisata: papan melintang individual + balok + tiang
     // pancang masuk air + pagar dua sisi, mengalir diagonal ke belakang
     const wood = M("ep38wood", "#6e4f36");
     const plank = MT("ep39board", plankTex("ep39boardT", "#a8845a"));
     for (let i = 0; i < 16; i++) {
-      const z = 8.6 - i * 0.92, x = Math.sin(i * 0.32) * 0.55;
+      const z = 6.1 - i * 0.92, x = xoff + Math.sin(i * 0.32) * 0.55;
       box(b, plank, x - 1.25, y - 0.09, z - 0.4, x + 1.25, y, z + 0.4);
       if (i % 2 === 0) for (const sd of [-1, 1]) {
-        box(b, wood, x + sd * 1.12 - 0.08, -0.7, z - 0.08, x + sd * 1.12 + 0.08, y + 0.85, z + 0.08);
+        box(b, wood, x + sd * 1.12 - 0.06, -0.7, z - 0.06, x + sd * 1.12 + 0.06, y + 0.78, z + 0.06);
       }
     }
     for (const sd of [-1, 1]) {
       for (let i = 0; i < 15; i++) {
-        const z0 = 8.6 - i * 0.92, z1 = 8.6 - (i + 1) * 0.92;
-        const x0 = Math.sin(i * 0.32) * 0.55 + sd * 1.12, x1 = Math.sin((i + 1) * 0.32) * 0.55 + sd * 1.12;
+        const z0 = 6.1 - i * 0.92, z1 = 6.1 - (i + 1) * 0.92;
+        const x0 = xoff + Math.sin(i * 0.32) * 0.55 + sd * 1.12, x1 = xoff + Math.sin((i + 1) * 0.32) * 0.55 + sd * 1.12;
         this.limb(b, M("ep36bamboo", "#c9b86a"), x0, y + 0.85, z0, x1, y + 0.85, z1, 0.05);
         this.limb(b, M("ep36bamboo", "#c9b86a"), x0, y + 0.45, z0, x1, y + 0.45, z1, 0.04);
       }
@@ -555,7 +555,7 @@ export class World {
     this.mangrove(b, -2.8, -6.8, 1.9); this.mangrove(b, 3.1, -7.4, 1.85);
     for (let i = 0; i < 7; i++) this.mangrove(b, -16 + i * 5.2 + Math.sin(i * 3.7) * 1.2, -13 - (i % 3) * 2.6, 2.0 + (i % 3) * 0.35);
     this.seedlingRow(b, -3.2, 3.4, 5, 0.8, -0.3, 1.0);
-    this.boardwalk(b);
+    this.boardwalk(b, 0.55, 2.6);
     b.build(this.sets.hutan); this.clouds(this.sets.hutan);
   }
   private buildWisata() {
