@@ -649,7 +649,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     siswanto(out, cam, -0.35, 4.25, cukur(510, 1), 1.13);
     pelanggan(out, cam, 0.58, 4.15, sit("grin", "pegang", 511, -1), 1.04, true, 0.45);
     rambutFx(out, 0.58, 1.42, 4.55, t * 0.9);
-    anak(out, cam, 0, -0.85, 4.9, sit("grin", "pegang", 530, 1), 0.92);
+    anak(out, cam, 0, -0.7, 4.9, sit("grin", "pegang", 530, 1), 0.92);
   } else if (id === 3) {
     // sepuluh meter dari perlintasan: jalan dari pangkas ke rel
     const jalan = ramp(u, 0.08, 0.85);
@@ -671,7 +671,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // waswas: menatap rel, angkot mendekat dari kanan
     const dekat = ramp(u, 0.15, 0.8);
     siswanto(out, cam, -0.45, 4.35, stand("nervous", "pegang", 510, 1, 3, -4), 1.12);
-    angkotFx(out, 1.55 - dekat * 0.85, 0.85, 3.3, 2.0);
+    angkotFx(out, 1.25 - dekat * 0.7, 0.78, 3.3, 1.7);
   } else if (id === 7) {
     // angkutan tertabrak: kereta melintas, angkot terguncang miring, warga kaget
     const tabrak = ramp(u, 0.42, 0.18);
