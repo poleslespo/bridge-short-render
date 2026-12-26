@@ -232,7 +232,7 @@ const ANAK: Outfit[] = [
 ];
 type Who2 = { i: number; o: Outfit; okey: string };
 const addPerson = (out: Stage, cam: CamInfo, who: Who2, x0: number, y: number, z: number, fo: FrontOpts, scale = 1, mirror = false, shadow = true) => {
-  const x = Math.max(-0.82, Math.min(0.82, x0 * 0.84));
+  const x = Math.max(-0.74, Math.min(0.74, x0 * 0.78)); // v4: zona aman framing sedang, tokoh utuh
   out.places.push({ ...person(cam, who, x, y, z, { side: false, mirror: false }, fo, {}, scale), mirror });
   if (shadow) blob(out, x, y, z, scale);
 };
@@ -937,7 +937,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   }
   for (const fx of out.fx) {
     if (fx.key.startsWith("blob|") || fx.key.startsWith("kereta40") || fx.key.startsWith("angkot40") || fx.key.startsWith("mobil40") || fx.key.startsWith("motorRider")) continue;
-    fx.x = Math.max(-0.88, Math.min(0.88, fx.x * 0.94));
+    fx.x = Math.max(-0.80, Math.min(0.80, fx.x * 0.88)); // v4 selaras kompres tokoh
   }
   return out;
 };
