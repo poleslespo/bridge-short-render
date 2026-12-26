@@ -306,7 +306,10 @@ export class Scene3d {
     const A = this.snapshot();
     const cB = this.updateBeat(frame, B + 1, uCurr, frame - startCurr);
     const Bs = this.snapshot();
-    const w = ease((frame - (startCurr - 7)) / 14);
+    const heroA = A[this.snapList!.indexOf(this.hero.group)], heroB = Bs[this.snapList!.indexOf(this.hero.group)];
+    const disp = heroA.p.distanceTo(heroB.p);
+    const half = disp > 1.5 ? 2 : 7; // lompatan adegan besar: morph cepat, bukan meluncur jauh
+    const w = ease(Math.max(0, Math.min(1, (frame - (startCurr - half)) / (2 * half))));
     if (!this.slideSet) this.slideSet = new Set([...this.all.map((p) => p.group), this.motorA.group, this.motorB.group, this.carA.group]);
     for (let i = 0; i < A.length; i++) {
       const a = A[i], b = Bs[i], o = a.o;
@@ -314,12 +317,15 @@ export class Scene3d {
       o.visible = true;
       const slide = this.slideSet.has(o);
       let pa = a.p, pb = b.p, sa = a.s, sb = b.s;
-      if (!a.v) { // muncul: tokoh/kendaraan masuk dari samping, prop membesar di tempat
+      const helm = o === this.helmet || o === this.helmet2;
+      if (!a.v) { // muncul: tokoh/kendaraan masuk dari samping, prop membesar, helm turun ke kepala
         if (slide) { pa = b.p.clone(); pa.x += (b.p.x >= 0 ? 2.1 : -2.1); }
+        else if (helm) { pa = b.p.clone(); pa.y += 0.55; sa = b.s.clone().multiplyScalar(0.55); }
         else { pa = b.p; sa = b.s.clone().multiplyScalar(0.01); }
       }
       if (!b.v) {
         if (slide) { pb = a.p.clone(); pb.x += (a.p.x >= 0 ? 2.1 : -2.1); }
+        else if (helm) { pb = a.p.clone(); pb.y += 0.55; sb = a.s.clone().multiplyScalar(0.55); }
         else { pb = a.p; sb = a.s.clone().multiplyScalar(0.01); }
       }
       o.position.lerpVectors(pa, pb, w);
@@ -383,7 +389,7 @@ export class Scene3d {
         side = -1.5; dist = 4.0; break;
       }
       case 3: { // narik penumpang keliling: motor jalan + penumpang, latar paralaks
-        const x = lerp(-1.55, 1.95, seg(u, 0.05, 0.95));
+        const x = lerp(-1.55, 1.15, seg(u, 0.05, 0.95));
         this.ride(H, this.motorA.group, x, 0.85, 0, "senyum"); this.helmetOn(H);
         this.show(this.pass);
         this.pass.pose({ x: x - 0.62, z: 0.85, y: 0.52, rotY: Math.PI / 2, expr: "senyum", sit: 1, legL: [-1.15, 1.55], legR: [-1.15, 1.55], handLTarget: [0.24, 0.72, 0.30], handRTarget: [-0.24, 0.72, 0.30] });
@@ -393,7 +399,7 @@ export class Scene3d {
       case 4: { // menghantam lubang -> terjatuh (fase: jalan, hantam, jatuh)
         hole();
         const t = seg(u, 0.05, 0.55);
-        const x = lerp(-2.4, holeX - 0.55, t);
+        const x = lerp(-1.45, holeX - 0.55, t);
         const fall = seg(u, 0.55, 0.8);
         this.motorA.group.visible = true;
         this.motorA.group.position.set(x + fall * 0.35, fall * 0.02, 0.72);
@@ -406,14 +412,14 @@ export class Scene3d {
             armL: [-0.4 - fall * 1.8, 0.3 + fall * 0.4, 0.4 - fall * 0.1], armR: [-0.4 - fall * 1.0, 0.3 + fall * 0.6, 0.4 + fall * 0.1] });
         }
         this.helmetOn(H);
-        side = -1.6; dist = 4.5; lookX = 0.12; break;
+        side = -1.6; dist = 4.5; lookX = -0.15; break;
       }
       case 5: { // handphone retak: bangun, pungut, lihat layar retak (CU)
         hole(); this.motorA.group.visible = true;
         this.motorA.group.position.set(0.95, 0.02, 0.35); this.motorA.group.rotation.set(1.25, 0.1, 0.15); this.motorA.group.scale.setScalar(0.88);
         const rise = seg(u, 0.1, 0.45);
         this.show(H);
-        H.pose({ x: -0.12, z: 0.75, y: lerp(-0.55, 0, rise), rotY: 0.45, roll: (1 - rise) * 0.9, lean: 0.35 - rise * 0.2,
+        H.pose({ x: 0.02, z: 0.75, y: lerp(-0.40, 0, rise), rotY: 0.45, roll: (1 - rise) * 0.6, lean: 0.35 - rise * 0.2,
           expr: "sedih", headPitch: 0.35, legL: [-0.8 + rise * 0.75, 1.0 - rise * 0.9], legR: [-0.2, 0.5 - rise * 0.4],
           armR: [-0.9, 0.25, 0.55], armL: [-0.4, 0.3, 0.4] });
         this.helmetOn(H);
@@ -749,7 +755,7 @@ export class Scene3d {
         this.motorB.group.rotation.x = Math.sin(u * 40) * 0.16 * wob;
         this.kid.group.rotation.z = Math.sin(u * 40) * 0.13 * wob;
         this.helmetOn(this.kid, this.helmet2);
-        this.walk(H, u, 0.45, 0.8, -1.15, 1.35, mx + 0.15, 1.15, 1.2, { expr: "serius", armR: [-1.1, 0.25, 0.25] });
+        this.walk(H, u, 0.45, 0.8, -0.85, 1.35, mx + 0.15, 1.15, 1.2, { expr: "serius", armR: [-1.1, 0.25, 0.25] });
         this.helmetOn(H);
         side = -1.65; dist = 4.55; lookX = -0.3; break;
       }
