@@ -318,7 +318,7 @@ export class Scene3d {
         this.show(H);
         const lift = seg(u, 0.25, 0.6);
         H.pose({ x: 0.28, z: 0.35, rotY: 0.28, expr: u > 0.6 ? "senyum" : "serius", blink, mouth,
-          armL: [-0.3 - lift * 0.55, 0.35, 0.3 + lift * 0.35], armR: [-0.3 - lift * 1.55, 0.35, 0.3 + lift * 0.75], headPitch: -lift * 0.15 });
+          armL: [-0.3 - lift * 0.55, 0.35, 0.3 + lift * 0.35], armR: [-0.3 - lift * 0.85, 0.35, 0.3 + lift * 0.45], headPitch: -lift * 0.15 });
         this.helmet.visible = true;
         H.group.updateMatrixWorld(true);
         const hp = V3(); H.head.getWorldPosition(hp);
@@ -332,7 +332,7 @@ export class Scene3d {
         this.show(this.pass);
         this.pass.pose({ x: x - 0.62, z: 0.85, y: 0.52, rotY: Math.PI / 2, expr: "senyum", sit: 1, legL: [-1.15, 1.55], legR: [-1.15, 1.55], handLTarget: [0.24, 0.72, 0.30], handRTarget: [-0.24, 0.72, 0.30] });
         this.helmetOn(this.pass, this.helmet2);
-        side = 1.3; dist = 4.6; lookX = x * 0.88; break;
+        side = 1.3; dist = 4.95; lookX = x * 0.88 - 0.18; break;
       }
       case 4: { // menghantam lubang -> terjatuh (fase: jalan, hantam, jatuh)
         hole();
@@ -345,11 +345,11 @@ export class Scene3d {
         this.show(H);
         if (fall < 0.05) { this.ride(H, this.motorA.group, x, 0.72, 0, u > 0.4 ? "kaget" : "serius"); this.motorA.group.rotation.set(0, 0, 0); }
         else {
-          H.pose({ x: x + fall * 0.42, z: 0.95, y: lerp(0.52, -0.38, fall), rotY: Math.PI / 2, roll: fall * 0.78, lean: fall * 0.4,
+          H.pose({ x: x + fall * 0.10, z: 0.95, y: lerp(0.52, -0.38, fall), rotY: Math.PI / 2, roll: fall * 0.45, lean: fall * 0.4,
             expr: "kaget", mouth: 0.9, legL: [-0.9, 0.9], legR: [-0.3, 1.3], armL: [-2.2, 0.7, 0.3], armR: [-1.4, 0.9, 0.5] });
         }
         this.helmetOn(H);
-        side = -1.6; dist = 4.5; lookX = x * 0.85; break;
+        side = -1.6; dist = 4.5; lookX = 0.12; break;
       }
       case 5: { // handphone retak: bangun, pungut, lihat layar retak (CU)
         hole(); this.motorA.group.visible = true;
@@ -363,7 +363,7 @@ export class Scene3d {
         this.attach(this.phone1, H, "R", -0.5, 0, 0, 0.05);
         this.crackLines.visible = u > 0.45;
         this.crackLines.position.copy(this.phone1.position); this.crackLines.rotation.copy(this.phone1.rotation);
-        side = 1.15; dist = 3.45; camY = 1.75; lookY = 0.95; break;
+        side = 1.15; dist = 3.65; camY = 1.75; lookY = 0.95; lookX = -0.12; break;
       }
       case 6: { // aplikasi tak bisa dipakai: ketuk layar, geleng, order berhenti
         this.motorA.group.visible = true; this.motorA.group.position.set(-1.05, 0, 0.5); this.motorA.group.rotation.y = 0.2;
