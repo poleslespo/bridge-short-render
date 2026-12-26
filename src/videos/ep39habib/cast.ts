@@ -549,9 +549,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 2) {
     // Habib melintas penuh kiri->kanan; tetangga mundur, tunjuk, tertawa
     const jalan = seg(0.02, 0.98), ejek = seg(0.45, 0.8);
-    tetangga(out, cam, 0, 0.35 + ejek * 0.3, 4.0, stand(ejek > 0.3 ? "laugh" : "neutral", ejek > 0.2 ? "tunjuk" : "pegang", 520, -1, -4, -ejek * 5), 1.1, true);
+    tetangga(out, cam, 0, 0.5 + ejek * 0.32, 4.0, stand(ejek > 0.3 ? "laugh" : "neutral", ejek > 0.2 ? "tunjuk" : "pegang", 520, -1, -4, -ejek * 5), 1.1, true);
     tetangga(out, cam, 1, 0.72 + ejek * 0.18, 4.65, stand(ejek > 0.6 ? "laugh" : "neutral", ejek > 0.5 ? "tunjuk" : "pegang", 521, -1, -3), 0.99, true);
-    habib(out, cam, -0.92 + jalan * 1.72, 5.05, stroll(ejek > 0.4 ? "nervous" : "neutral", "pegang", 510, 1), 1.12);
+    habib(out, cam, -0.92 + jalan * 1.55, 5.35, stroll(ejek > 0.4 ? "nervous" : "neutral", "pegang", 510, 1), 1.12);
   } else if (id === 3) {
     // usung keranda melintas + mendekat kamera melewati nisan
     const usung = seg(0.02, 0.98);
@@ -577,8 +577,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // duduk -> rebah, selimut ditarik menutup; orang lewat mengabaikan
     const rebah = seg(0.25, 0.7), lewat = seg(0.1, 0.95);
     kasurFx(out, -0.35, 5.15);
-    muda(out, cam, -0.5, 4.75, sit("nervous", "pegang", 511, 1), 1.08, false, -0.1 - rebah * 0.18);
-    selimutFx(out, -0.35, 0.16 + rebah * 0.3, 5.35 - rebah * 0.25, 1.35 + rebah * 0.45);
+    muda(out, cam, -0.5, 4.75, sit("nervous", "pegang", 511, 1), 1.08, false, -0.06 - rebah * 0.08);
+    selimutFx(out, -0.3, 0.14 + rebah * 0.2, 5.4 - rebah * 0.15, 1.3 + rebah * 0.35);
     tetangga(out, cam, 0, 0.9 - lewat * 1.5, 4.15, stroll("neutral", "pegang", 520, -1), 1.02, true);
   } else if (id === 7) {
     // papan diangkat berdua -> dipaku -> terpasang; anak mengintip pintu
@@ -632,12 +632,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     kerandaFx(out, 0.25, 0.72, 4.35, 1.9);
     emberFx(out, -0.78, 0.42, 5.15, u, 0.6);
     habib(out, cam, -0.55, 4.75, stand("stern", "siram", 510, 1, 7, 10), 1.14);
-    gayungAirFx(out, -0.45 + siram * 0.55, 0.85 + siram * 0.45, 5.05, t * 1.2, 0.9);
+    gayungAirFx(out, -0.25 + siram * 0.5, 0.8 + siram * 0.4, 5.1, t * 1.2, 0.9);
     relawan(out, cam, 0.88, 4.85, stand("stern", "dorong", 514, -1, -4, 9), 1.02, true);
   } else if (id === 13) {
     // salat sinkron: berdiri -> rukuk -> sujud -> berdiri
     const rukuk = seg(0.3, 0.45) - seg(0.55, 0.65), sujud = seg(0.6, 0.75) - seg(0.88, 1.0);
-    const tilt = rukuk * 40 + sujud * 55, drop = sujud * 0.42;
+    const tilt = rukuk * 40 + sujud * 55, drop = sujud * 0.16;
     kerandaFx(out, 0.05, 0.5, 3.95, 1.6);
     habib(out, cam, -0.42, 4.9, sujud > 0.5 ? sit("stern", "doa", 510, 1) : stand("stern", "doa", 510, 1, 2 + tilt, 10 + tilt * 0.4), 1.14, false, -drop);
     relawan(out, cam, 0.3, 4.95, sujud > 0.5 ? sit("stern", "doa", 514, 1) : stand("stern", "doa", 514, 1, 2 + tilt, 10 + tilt * 0.4), 1.06, false, -drop);
@@ -645,7 +645,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 14) {
     // gali -> lubang/gundukan tumbuh -> keranda turun tali -> timbun
     const gali = seg(0.05, 0.55), turun = seg(0.58, 0.8), timbun = seg(0.8, 1.0);
-    galianFx(out, 0.3, 0.3, 4.85, gali * (1 - timbun * 0.75), 1.6);
+    galianFx(out, 0.3, 0.34, 5.0, gali * (1 - timbun * 0.75), 1.95);
     if (turun > 0.02 && timbun < 0.6) {
       taliFx(out, 0.05, 1.15 - turun * 0.55, 4.7, 1.55);
       kerandaFx(out, 0.05, 1.05 - turun * 0.72, 4.75, 1.5);
@@ -707,7 +707,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     penghuni(out, cam, 0, -0.05, 5.0, sit("grin", pindah > 0.6 ? ["makan", (t * 0.85 + 0.3) % 1] : "pegang", 530, 1), 1.0, false, -0.08);
     penghuni(out, cam, 2, 0.62, 4.85, sit("neutral", "pegang", 532, -1), 0.99, true, -0.08);
     if (pindah > 0.75) selimutFx(out, 0.62, 0.3, 5.3, 0.95);
-    relawan(out, cam, rx, 4.35, stroll("grin", "nampan", 514, 1), 1.05);
+    relawan(out, cam, rx, 5.45, stroll("grin", "nampan", 514, 1), 1.08);
     habib(out, cam, -0.88, 4.1, stand("grin", "pegang", 510, 1, 2, 4), 1.04);
   } else if (id === 21) {
     // suapi -> selimut menutup -> dampingi pegang tangan
@@ -715,7 +715,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     penghuni(out, cam, 0, 0.45, 4.9, sit("grin", "pegang", 530, -1), 1.04, true, -0.08);
     habib(out, cam, -0.5 + damping * 0.35, 4.6, damping > 0.4 ? sit("grin", "jangkau", 510, 1) : stand("grin", "ulur", 510, 1, 5, 8), 1.12, false, damping > 0.4 ? -0.08 : 0);
     piringFx(out, -0.12 + Math.sin(Math.min(1, suap) * Math.PI * 3) * 0.14 + suap * 0.2, 0.95, 5.15, 0.56);
-    selimutFx(out, 0.45, 0.18 + tutup * 0.32, 5.4 - tutup * 0.3, 1.05 + tutup * 0.25);
+    selimutFx(out, 0.45, 0.14 + tutup * 0.18, 5.45 - tutup * 0.15, 0.95 + tutup * 0.15);
   } else if (id === 22) {
     // pejabat masuk -> medali terpasang di dada -> jabat tangan
     const masuk = seg(0.05, 0.4), pasang = seg(0.45, 0.75), jabat = seg(0.75, 0.95);
@@ -771,9 +771,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     // motor tegak melintas, berhenti di keranda, Habib turun
     const jalan = seg(0.02, 0.72), turun = seg(0.75, 0.95);
     kerandaFx(out, 0.72, 0.45, 4.25, 1.35);
-    if (turun < 0.6) motorRiderFx(out, -0.85 + jalan * 1.15, 0.82, 4.95, t * 1.8, 2.25);
+    if (turun < 0.6) motorRiderFx(out, -0.85 + jalan * 1.15, 0.88, 5.15, t * 1.8, 2.5);
     else {
-      motorRiderFx(out, 0.3, 0.82, 4.95, 0, 2.25);
+      motorRiderFx(out, 0.3, 0.88, 5.15, 0, 2.5);
       habib(out, cam, 0.78, 5.35, stroll("stern", "pegang", 510, 1), 1.1);
     }
     relawan(out, cam, -0.85, 4.0, stand("stern", "tunjuk", 514, 1, 3), 0.94);
@@ -799,7 +799,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     daunFx(out, -0.25, 0.32, 5.2, seg(0.05, 0.9), 0.9);
     penghuni(out, cam, 3, -0.85 + bola * 1.5, 5.45, stroll("laugh", "pegang", 533, 1), 0.94);
     bolaFx(out, -0.55 + bola * 1.5, 0.3, 5.65, t * 1.6, 0.4);
-    jemurFx(out, 0.45, 1.15, 4.15, jemur, 1.45);
+    jemurFx(out, 0.3, 1.35, 5.0, jemur, 1.35);
     relawan(out, cam, 0.82, 4.7, stand("grin", jemur < 0.95 ? "ulur" : "pegang", 514, -1, -4, -6), 1.03, true);
   } else if (id === 31) {
     // suapi + bantu lansia berdiri jalan pelan melintas
@@ -823,9 +823,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 33) {
     // pasang nisan polos + tabur + doa -> jalan pulang mendekat kamera
     const pasang = seg(0.05, 0.4), tabur = seg(0.4, 0.65), pulang = seg(0.7, 1.0);
-    nisanFx(out, -0.35, 0.25 + pasang * 0.45, 4.6, 1.25);
+    nisanFx(out, -0.4, 0.3 + pasang * 0.5, 4.9, 1.45);
     if (tabur > 0.03) bungaFx(out, -0.32, 0.55, 5.05, tabur, 1.05);
-    habib(out, cam, 0.35 + pulang * 0.3, 5.0 - pulang * 0.85,
+    habib(out, cam, 0.35 + pulang * 0.35, 5.25 - pulang * 0.9,
       pulang > 0.03 ? stroll("relief", "pegang", 510, 1)
         : stand("stern", tabur > 0.05 && tabur < 0.95 ? "ulur" : "doa", 510, -1, -4, 11),
       1.12 + pulang * 0.18, pulang <= 0.03);
