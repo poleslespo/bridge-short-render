@@ -104,18 +104,21 @@ export function bush(scale = 1): THREE.Group {
 export function barberChair(): THREE.Group {
   const g = new THREE.Group();
   const red = mat("#a62b2b", 0.55), chrome = mat("#c8ccd2", 0.3, { metalness: 0.75 });
-  const seat = mesh(new THREE.BoxGeometry(0.56, 0.13, 0.54), red, 0, 0.56, 0);
-  const back = mesh(new THREE.BoxGeometry(0.54, 0.62, 0.11), red, 0, 0.95, -0.27); back.rotation.x = -0.10;
-  const head = mesh(new THREE.BoxGeometry(0.30, 0.16, 0.09), red, 0, 1.34, -0.31);
-  const post = mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.5, 12), chrome, 0, 0.28, 0);
+  const seat = mesh(new THREE.BoxGeometry(0.56, 0.13, 0.54), red, 0, 0.50, 0);
+  const back = mesh(new THREE.BoxGeometry(0.58, 0.62, 0.11), red, 0, 0.88, -0.27); back.rotation.x = -0.10;
+  const head = mesh(new THREE.BoxGeometry(0.34, 0.16, 0.09), red, 0, 1.26, -0.32);
+  const post = mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.44, 12), chrome, 0, 0.24, 0);
   const base = mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.07, 20), chrome, 0, 0.035, 0);
   g.add(seat, back, head, post, base);
   for (const sx of [-1, 1]) {
-    const arm = mesh(new THREE.BoxGeometry(0.09, 0.06, 0.46), red, sx * 0.34, 0.80, 0.02);
-    const leg = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8), chrome, sx * 0.34, 0.67, 0.16);
-    g.add(arm, leg);
+    const arm = mesh(new THREE.BoxGeometry(0.10, 0.06, 0.48), red, sx * 0.385, 0.74, 0.02);
+    const leg = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8), chrome, sx * 0.385, 0.61, 0.17);
+    const legB = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8), chrome, sx * 0.385, 0.61, -0.15);
+    g.add(arm, leg, legB);
   }
-  const foot = mesh(new THREE.BoxGeometry(0.44, 0.04, 0.22), chrome, 0, 0.16, 0.38); foot.rotation.x = 0.35; g.add(foot);
+  const foot = mesh(new THREE.BoxGeometry(0.46, 0.04, 0.24), chrome, 0, 0.15, 0.40); foot.rotation.x = 0.30; g.add(foot);
+  const footBar = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 8), chrome, 0, 0.30, 0.30);
+  footBar.rotation.x = 0.7; g.add(footBar);
   return g;
 }
 export function simpleChair(color = "#2e6da4"): THREE.Group {
@@ -140,7 +143,7 @@ export function wheelchair(): THREE.Group {
     }
     const small = mesh(new THREE.TorusGeometry(0.09, 0.025, 8, 18), dark, sx * 0.26, 0.10, 0.34);
     small.rotation.y = Math.PI / 2; g.add(small);
-    const arm = mesh(new THREE.BoxGeometry(0.06, 0.05, 0.42), frame, sx * 0.31, 0.72, 0.02); g.add(arm);
+    const arm = mesh(new THREE.BoxGeometry(0.07, 0.05, 0.44), frame, sx * 0.345, 0.70, 0.02); g.add(arm);
     const foot = mesh(new THREE.BoxGeometry(0.16, 0.03, 0.24), frame, sx * 0.15, 0.12, 0.42); g.add(foot);
   }
   return g;
@@ -270,9 +273,9 @@ export function scissors(): { group: THREE.Group; bladeA: THREE.Group; bladeB: T
   return { group: g, bladeA, bladeB };
 }
 export function comb(): THREE.Group {
-  const g = new THREE.Group(); const m = mat("#22252a", 0.6);
-  g.add(mesh(new THREE.BoxGeometry(0.035, 0.30, 0.012), m, 0, 0, 0, false));
-  for (let i = 0; i < 9; i++) g.add(mesh(new THREE.BoxGeometry(0.055, 0.012, 0.010), m, 0.042, -0.13 + i * 0.032, 0, false));
+  const g = new THREE.Group(); const m = mat("#a85a2a", 0.55);
+  g.add(mesh(new THREE.BoxGeometry(0.045, 0.32, 0.016), m, 0, 0, 0, false));
+  for (let i = 0; i < 9; i++) g.add(mesh(new THREE.BoxGeometry(0.095, 0.014, 0.012), m, 0.065, -0.14 + i * 0.035, 0, false));
   return g;
 }
 export function flag(): { group: THREE.Group; cloth: THREE.Mesh } {
@@ -335,11 +338,50 @@ export function phone(): THREE.Group {
   g.add(mesh(new THREE.BoxGeometry(0.13, 0.27, 0.006), mat("#bfe0f2", 0.25, { emissive: 0x9fcbe8, emissiveIntensity: 0.55 }), 0, 0, 0.016, false));
   return g;
 }
-export function cape(color = "#31517d"): THREE.Mesh {
-  const m = mesh(new THREE.CylinderGeometry(0.19, 0.43, 0.68, 20, 1, true),
-    mat(color, 0.85), 0, 0, 0);
-  (m.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
-  return m;
+export function cape(color = "#31517d"): THREE.Group {
+  // Cape cukur asli: kerah ketat di leher bawah dagu, drape menutup dada +
+  // pangkuan, hem berhenti di atas lutut. Origin grup = pusat kerah.
+  // Profil lathe (radius, y): kerah 0.34 -> hem -0.36 (total jatuh 0.70).
+  const g = new THREE.Group();
+  const pts = [
+    new THREE.Vector2(0.175, 0.34), new THREE.Vector2(0.225, 0.27),
+    new THREE.Vector2(0.295, 0.12), new THREE.Vector2(0.355, -0.06),
+    new THREE.Vector2(0.405, -0.22), new THREE.Vector2(0.43, -0.34),
+    new THREE.Vector2(0.435, -0.37),
+  ];
+  const drapeGeo = new THREE.LatheGeometry(pts, 26);
+  // deformasi: depan hem maju+turun menutup pangkuan/lutut, belakang hem naik
+  // memperlihatkan sandaran kursi — siluet kain jatuh, bukan kerucut gaun.
+  const pos = drapeGeo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const r = Math.hypot(x, z) || 1;
+    const front = Math.max(0, z / r), back = Math.max(0, -z / r);
+    const low = Math.max(0, Math.min(1, (0.05 - y) / 0.42));
+    pos.setZ(i, z + front * low * 0.10);
+    pos.setY(i, y - front * low * 0.055 + back * low * 0.13);
+    pos.setX(i, x * (1 - low * 0.06));
+  }
+  drapeGeo.computeVertexNormals();
+  const drape = mesh(drapeGeo,
+    matTex(canvasTex(`cape-${color}`, 256, 128, (c, w, h) => {
+      c.fillStyle = color; c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(255,255,255,0.13)";
+      for (let x = 0; x < w; x += 18) c.fillRect(x, 0, 5, h);
+      c.fillStyle = "rgba(0,0,0,0.10)";
+      for (let x = 9; x < w; x += 18) c.fillRect(x, 0, 3, h);
+    }, 3, 1), 0.88), 0, 0, 0);
+  (drape.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+  g.add(drape);
+  // kerah leher putih + pita hem: penanda kain cape, bukan gaun
+  const collar = mesh(new THREE.TorusGeometry(0.178, 0.032, 10, 24), mat("#f6f1e6", 0.9), 0, 0.345, 0, false);
+  collar.rotation.x = Math.PI / 2; g.add(collar);
+  const neckBand = mesh(new THREE.CylinderGeometry(0.182, 0.195, 0.07, 22, 1, true),
+    mat("#f6f1e6", 0.9, { side: THREE.DoubleSide }), 0, 0.31, 0, false);
+  g.add(neckBand);
+  const hem = mesh(new THREE.TorusGeometry(0.433, 0.016, 8, 30), mat("#f6f1e6", 0.9), 0, -0.365, 0, false);
+  hem.rotation.x = Math.PI / 2; g.add(hem);
+  return g;
 }
 
 export interface WorldParts {
@@ -393,7 +435,7 @@ export function buildWorld(): WorldParts {
   const tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(0.075, 0.22, 6), mat("#4c8f36", 0.95, { flatShading: true }), 260);
   for (let i = 0; i < 260; i++) {
     let x = -11 + rnd() * 24, z = 4.5 - rnd() * 17;
-    if (Math.abs(x - ROAD_X) < 1.8 || Math.abs(z - RAIL_Z) < 1.5 || (x < 0.85 && x > -5.4 && z > -1.9 && z < 3.2)) { x -= 6.5; z -= 2.5; }
+    if (Math.abs(x - ROAD_X) < 1.8 || Math.abs(z - RAIL_Z) < 1.5 || (x < 1.3 && x > -6.4 && z > -2.3 && z < 3.9)) { x -= 7.5; z -= 3.0; }
     dummy.position.set(x, 0.14, z); dummy.rotation.set((rnd() - 0.5) * 0.3, rnd() * 3, (rnd() - 0.5) * 0.3);
     const sc = 0.7 + rnd() * 1.2; dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); tufts.setMatrixAt(i, dummy.matrix);
   }
