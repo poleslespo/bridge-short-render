@@ -556,7 +556,7 @@ const keretaFx = (out: Stage, x: number, y: number, z: number, ph: number, s = 3
     for (const wx of [110, 240, 410, 540, 720, 860, 980]) {
       p.ell(wx, 308, 34, 34, "#26262e", 7);
       p.ell(wx, 308, 13, 13, "#9aa0a8", 4);
-      p.stroke([[wx - 26, 308], [wx + 26, 308]], 7, "#4a4a52");
+      const ra = k / 8 * Math.PI * 2; p.stroke([[wx - Math.cos(ra) * 27, 308 - Math.sin(ra) * 27], [wx + Math.cos(ra) * 27, 308 + Math.sin(ra) * 27]], 7, "#4a4a52"); p.stroke([[wx - Math.cos(ra + 1.57) * 27, 308 - Math.sin(ra + 1.57) * 27], [wx + Math.cos(ra + 1.57) * 27, 308 + Math.sin(ra + 1.57) * 27]], 6, "#4a4a52");
     }
     p.stroke([[40, 344], [1060, 344]], 8, "#6e7680");
   }, x, y, z, w: s, h: s * 0.345 });
@@ -615,6 +615,72 @@ const tasFx = (out: Stage, x: number, y: number, z: number, s = 0.62) => {
   }, x, y, z, w: s, h: s * 0.79 });
 };
 
+
+/** tumpukan potongan rambut di lantai, tumbuh sesuai k (hasil cukur terbawa) */
+const pileRambutFx = (out: Stage, x: number, y: number, z: number, k: number) => {
+  const kk = Math.round(Math.max(0, Math.min(1, k)) * 8);
+  out.fx.push({ key: `pileRambut40_${kk}`, cw: 360, ch: 200, draw: (p) => {
+    const w = 40 + kk * 34, h = 16 + kk * 15;
+    p.ell(180, 168, w, h, "#3a2a20", 6);
+    p.ell(150, 158 - kk * 4, w * 0.62, h * 0.72, "#4a3628", 0);
+    for (let i = 0; i < kk * 3; i++) p.stroke([[180 - w + (i * 47) % Math.max(30, w * 2), 150 - (i % 4) * 9], [196 - w + (i * 47) % Math.max(30, w * 2), 138 - (i % 4) * 9]], 6, "#241a14");
+  }, x, y, z, w: 0.72, h: 0.4 });
+};
+/** bendera merah penahan di tangan (tiang nempel genggaman kanan tokoh di x) */
+const benderaFx = (out: Stage, x: number, y: number, z: number, angkat: number) => {
+  const k = Math.round(Math.max(0, Math.min(1, angkat)) * 6);
+  out.fx.push({ key: `bendera40_${k}`, cw: 320, ch: 520, draw: (p) => {
+    const f = k / 6, topY = 470 - f * 330;
+    p.stroke([[70, 505], [70, topY]], 15, "#6e4f36");
+    p.poly([[70, topY], [292, topY + 34 + (1-f)*60], [70, topY + 118]], "#c2453a", 9);
+    p.poly([[70, topY], [200, topY + 22 + (1-f)*40], [70, topY + 70]], "#e05a4a", 0);
+  }, x, y, z, w: 0.62, h: 1.0 });
+};
+/** lembar uang kertas */
+const uangFx = (out: Stage, x: number, y: number, z: number, s = 0.44) => {
+  out.fx.push({ key: "uang40", cw: 380, ch: 220, draw: (p) => {
+    p.poly([[24, 44], [356, 44], [356, 180], [24, 180]], "#7ab08a", 9);
+    p.poly([[48, 64], [332, 64], [332, 160], [48, 160]], "#a8d0b2", 5);
+    p.ell(190, 112, 42, 34, "#e8e4c8", 6);
+  }, x, y, z, w: s, h: s * 0.58 });
+};
+/** speaker sirene corong + rotary berputar (k fase putar, nyala) */
+const speakerFx = (out: Stage, x: number, y: number, z: number, ph: number, nyala: boolean, s = 0.8) => {
+  const k = nyala ? Math.round(((ph % 1) + 1) % 1 * 8) : 0;
+  out.fx.push({ key: `speaker40_${nyala ? k : "off"}`, cw: 460, ch: 420, draw: (p) => {
+    for (const dx of [-105, 105]) {
+      p.poly([[230 + dx - 88, 70], [230 + dx + 88, 70], [230 + dx + 34, 215], [230 + dx - 34, 215]], "#d8d4c8", 10);
+      p.ell(230 + dx, 72, 88, 30, "#8a8f96", 8);
+      p.ell(230 + dx, 72, 44, 16, "#454b54", 5);
+    }
+    p.poly([[120, 215], [340, 215], [340, 258], [120, 258]], "#37404d", 8);
+    // rotary: kubah oranye + sorot berputar
+    if (nyala) { const a = k / 8 * Math.PI * 2;
+      p.poly([[230, 330], [230 + Math.cos(a) * 205, 330 + Math.sin(a) * 52 - 26], [230 + Math.cos(a) * 205, 330 + Math.sin(a) * 52 + 26]], "rgba(255,190,80,0.55)", 0); }
+    p.ell(230, 322, 58, 52, nyala ? "#ffb03c" : "#c98a4a", 9);
+    p.poly([[172, 368], [288, 368], [288, 398], [172, 398]], "#26262e", 7);
+  }, x, y, z, w: s, h: s * 0.91 });
+};
+/** tiang speaker terpasang: tinggi naik sesuai k, kabel menjuntai */
+const tiangSpeakerFx = (out: Stage, x: number, y: number, z: number, k: number, ph: number) => {
+  const kk = Math.round(Math.max(0, Math.min(1, k)) * 8);
+  out.fx.push({ key: `tiangSpk40_${kk}`, cw: 300, ch: 760, draw: (p) => {
+    const top = 730 - (kk / 8) * 560;
+    p.stroke([[150, 740], [150, top]], 34, "#4a4a52");
+    p.stroke([[150, top + 60], [238, 740]], 9, "#26262e"); // kabel turun ke tanah
+    p.poly([[96, 716], [204, 716], [220, 748], [80, 748]], "#6e7680", 7);
+  }, x, y, z, w: 0.58, h: 1.46 });
+  if (k > 0.55) speakerFx(out, x, y + 0.62 + k * 0.55, z + 0.06, ph, k > 0.9, 0.85);
+};
+/** gelombang bunyi sirene/kereta fisik dari speaker */
+const bunyiFx = (out: Stage, x: number, y: number, z: number, ph: number) => {
+  const k = Math.round(((ph % 1) + 1) % 1 * 6);
+  out.fx.push({ key: `bunyi40_${k}`, cw: 420, ch: 300, draw: (p) => {
+    for (let i = 0; i < 3; i++) { const r = 42 + ((i + k / 6) % 3) * 52;
+      p.arc(60, 150, r, r * 0.72, -52, 52, 11, "rgba(90,140,190,0.75)"); }
+  }, x, y, z, w: 0.85, h: 0.61, soft: true });
+};
+
 /** kereta melintas linear: selalu sebagian terlihat, loco masuk dari kiri */
 const keretaLewat = (out: Stage, u: number, t: number, u0 = 0.02, u1 = 0.99) => {
   const k = Math.max(0, Math.min(1, (u - u0) / (u1 - u0)));
@@ -633,226 +699,245 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const stand = (expr: FrontOpts["expr"], prop: FrontOpts["prop"], i: number, facing: -1 | 0 | 1 = 1, tilt = 2, headTilt = 0): FrontOpts =>
     ({ mode: "stand", expr, prop, facing, look: facing, tilt, headTilt, blink: lidAt(t, i) });
   const stroll = (expr: FrontOpts["expr"], prop: FrontOpts["prop"], i: number, facing: -1 | 0 | 1 = 1, ph = 0): FrontOpts =>
-    ({ mode: "stroll", phase: (t * 1.65 + ph) % 1, expr, prop, facing, look: facing, tilt: 2, blink: lidAt(t, i) });
+    ({ mode: "stroll", phase: (t * 2.1 + ph) % 1, expr, prop, facing, look: facing, tilt: facing * 5, blink: lidAt(t, i) });
   const sit = (expr: FrontOpts["expr"], prop: FrontOpts["prop"], i: number, facing: -1 | 0 | 1 = 1): FrontOpts =>
     ({ mode: "sit", expr, prop, facing, look: facing, tilt: facing * 2, headTilt: 8, blink: lidAt(t, i) });
-  const cukur = (i: number, facing: -1 | 0 | 1 = 1): FrontOpts =>
-    stand("grin", ["gunting", t * 1.7], i, facing, facing * 4, 6);
+  // cukur NYATA: tukang mengorbit kursi pelanggan (x+z berubah), gunting buka-tutup cepat
+  const cukurAt = (cx: number, cz: number, k: number, sc = 1.12) => {
+    const ox = -0.72 + k * 0.78, oz = cz + 0.52 - Math.sin(k * Math.PI) * 0.22;
+    siswanto(out, cam, cx + ox, oz, stand("grin", ["gunting", t * 2.6], 510, 1, 6, 8), sc);
+    rambutFx(out, cx + 0.05, 1.42, cz + 0.42, t * 1.3);
+    pileRambutFx(out, cx + 0.12, 0.22, cz + 0.62, 0.15 + k * 0.8);
+  };
 
   if (id === 1) {
-    // HOOK: lagi mencukur, pas "lari" (u~0,62) lari ke rel, pelanggan kaget
-    const lari = ramp(u, 0.7, 0.28);
-    pelanggan(out, cam, 0.58, 4.15, sit(lari > 0.2 ? "shock" : "grin", "pegang", 511, -1), 1.04, true, 0.45);
-    if (lari < 0.05) {
-      siswanto(out, cam, -0.3, 4.3, cukur(510, 1), 1.12);
-      rambutFx(out, 0.58, 1.42, 4.55, t * 0.9);
-    } else {
-      siswanto(out, cam, -0.26 - lari * 0.32, 4.55 + lari * 0.4, stroll("shock", ["gunting", 0.3], 510, -1), 1.12, true);
-    }
+    const dengar = ramp(u, 0.5, 0.1), lari = ramp(u, 0.58, 0.3);
+    pelanggan(out, cam, 0.42, 4.15, sit(lari > 0.15 ? "shock" : "grin", "pegang", 511, -1), 1.06, true, 0.45);
+    mejaFx(out, -0.62, 0.4, 4.75, 0.72);
+    if (lari < 0.04) cukurAt(0.42, 4.15, ramp(u, 0, 0.55) * (1 - dengar * 0.2));
+    else siswanto(out, cam, -0.05 + lari * 0.85, 4.5 + lari * 0.75, stroll("shock", "pegang", 510, 1), 1.14);
+    if (dengar > 0.3 && lari < 0.9) bunyiFx(out, 0.55, 1.75, 4.3, t * 1.4);
   } else if (id === 2) {
-    // perkenalan di pangkas rambutnya
-    siswanto(out, cam, -0.35, 4.25, cukur(510, 1), 1.13);
-    pelanggan(out, cam, 0.58, 4.15, sit("grin", "pegang", 511, -1), 1.04, true, 0.45);
-    rambutFx(out, 0.58, 1.42, 4.55, t * 0.9);
+    const masuk = ramp(u, 0.05, 0.35), kerja = ramp(u, 0.42, 0.55);
+    pelanggan(out, cam, 0.45, 4.1, sit("grin", "pegang", 511, -1), 1.08, true, 0.45);
+    if (kerja < 0.04) siswanto(out, cam, -0.85 + masuk * 0.45, 4.55 - masuk * 0.2, stroll("laugh", ["gunting", 0.2], 510, 1), 1.18);
+    else cukurAt(0.45, 4.1, kerja, 1.18);
   } else if (id === 3) {
-    // sepuluh meter dari perlintasan: jalan dari pangkas ke rel
-    const jalan = ramp(u, 0.08, 0.85);
-    siswanto(out, cam, -0.68 + jalan * 0.95, 4.5, stroll("grin", "pegang", 510, 1), 1.1);
-    tetangga(out, cam, 0, 0.68, 4.6, stand("neutral", "pegang", 520, -1, -2), 0.98, true);
+    const jalan = ramp(u, 0.06, 0.88);
+    siswanto(out, cam, -0.85 + jalan * 1.55, 4.9 - jalan * 0.5, stroll("grin", "pegang", 510, 1), 1.08);
+    tetangga(out, cam, 0, 0.85 - jalan * 1.5, 5.15, stroll("neutral", "pegang", 520, -1, 0.4), 0.98, true);
+    keretaFx(out, -4.6 + jalan * 5.2, 0.8, 1.9, t * 2.2, 3.6);
   } else if (id === 4) {
-    // rel memotong jalan warga: warga + motor menyeberang bergantian
-    const lewat = ramp(u, 0.05, 0.9);
-    tetangga(out, cam, 1, -0.62 + lewat * 1.2, 4.6, stroll("grin", "pegang", 521, 1), 1.02);
-    anak(out, cam, 2, -0.58 + Math.max(0, lewat - 0.25) * 1.35, 5.05, stroll("laugh", "pegang", 532, 1, 0.4), 0.94);
-    motorRiderFx(out, 0.85 - lewat * 1.5, 0.62, 5.35, t * 1.5, 1.55);
+    const lewat = ramp(u, 0.04, 0.92);
+    tetangga(out, cam, 1, -0.9 + lewat * 1.8, 4.75, stroll("grin", "pegang", 521, 1), 1.02);
+    anak(out, cam, 2, -0.9 + Math.max(0, lewat - 0.18) * 1.9, 5.2, stroll("laugh", "pegang", 532, 1, 0.4), 0.94);
+    motorRiderFx(out, 1.05 - lewat * 2.1, 0.6, 5.5, t * 2.0, 1.5);
   } else if (id === 5) {
-    // hafal bunyi kereta: cukur, kereta lewat, menoleh pas "bunyi"
-    const dengar = ramp(u, 0.48, 0.2);
-    siswanto(out, cam, -0.18, 4.3, stand(dengar > 0.4 ? "shock" : "grin", ["gunting", dengar > 0.4 ? 0.3 : t * 1.7], 510, 1, 4, dengar * -8), 1.12);
-    pelanggan(out, cam, 0.58, 4.15, sit("grin", "pegang", 511, -1), 1.04, true, 0.45);
-    if (dengar < 0.4) rambutFx(out, 0.58, 1.42, 4.55, t * 0.9);
+    const dengar = ramp(u, 0.5, 0.12), kePintu = ramp(u, 0.64, 0.34);
+    pelanggan(out, cam, 0.45, 4.1, sit(kePintu > 0.2 ? "shock" : "grin", "pegang", 511, -1), 1.08, true, 0.45);
+    if (kePintu < 0.04) cukurAt(0.45, 4.1, ramp(u, 0, 0.52), 1.18);
+    else siswanto(out, cam, 0.05 + kePintu * 0.8, 4.45 + kePintu * 0.6, stroll("shock", "pegang", 510, 1), 1.16);
+    if (dengar > 0.3) bunyiFx(out, 0.6, 1.8, 4.25, t * 1.4);
   } else if (id === 6) {
-    // waswas: menatap rel, angkot mendekat dari kanan
-    const dekat = ramp(u, 0.15, 0.8);
-    siswanto(out, cam, -0.52, 4.35, stand("nervous", "pegang", 510, 1, 3, -4), 1.12);
-    angkotFx(out, 0.9 - dekat * 0.72, 0.6, 4.15, 1.45);
+    const maju = ramp(u, 0.1, 0.4), rem = ramp(u, 0.35, 0.5);
+    const ax = 1.15 - (rem * rem * (3 - 2 * rem)) * 0.75;
+    angkotFx(out, ax, 0.58, 4.0, 1.5);
+    if (maju < 0.96) siswanto(out, cam, -0.8 + maju * 0.55, 4.75, stroll("nervous", "pegang", 510, 1), 1.13);
+    else { siswanto(out, cam, -0.25, 4.75, stand("stern", "tahanstop", 510, 1, 0, -4), 1.14); benderaFx(out, -0.02, 0.95, 5.0, ramp(u, 0.5, 0.3)); }
+    keretaLewat(out, u, t, 0.45, 0.99);
   } else if (id === 7) {
-    // angkutan tertabrak: kereta melintas, angkot terguncang miring, warga kaget
-    const tabrak = ramp(u, 0.56, 0.2);
-    angkotFx(out, 0.72 - ramp(u, 0.05, 0.5) * 0.42 + tabrak * 0.34, 0.64 + tabrak * 0.08, 4.95, 1.5, -tabrak * 0.16);
-    keretaFx(out, -6.2 + Math.max(0, Math.min(1, (u - 0.2) / 0.65)) * 6.2, 0.92, 2.35, t * 2.6, 4.8);
-    siswanto(out, cam, -0.6, 4.7, stand(tabrak > 0.3 ? "shock" : "nervous", "pegang", 510, 1, 3, -5), 1.1);
-    tetangga(out, cam, 0, 0.66, 4.85, stand(tabrak > 0.3 ? "shock" : "neutral", "pegang", 520, -1, -2), 0.98, true);
+    const masuk = ramp(u, 0.05, 0.45), tabrak = ramp(u, 0.56, 0.22), lari = ramp(u, 0.6, 0.38);
+    angkotFx(out, 0.95 - masuk * 0.75 + tabrak * 0.5, 0.6 + tabrak * 0.14, 4.9, 1.55, -tabrak * 0.2);
+    keretaFx(out, -6.4 + Math.max(0, Math.min(1, (u - 0.18) / 0.7)) * 7.4, 0.9, 2.3, t * 2.8, 4.9);
+    if (lari < 0.04) siswanto(out, cam, -0.85, 4.8, stand("nervous", "pegang", 510, 1, 3, -5), 1.1);
+    else siswanto(out, cam, -0.85 + lari * 0.45, 4.8 + lari * 0.25, stroll("shock", "pegang", 510, 1), 1.12);
+    tetangga(out, cam, 0, 0.55 + tabrak * 0.3, 5.0, tabrak > 0.3 ? stand("shock", "kepala", 520, -1, -4) : stand("neutral", "pegang", 520, -1, -2), 0.98, true);
   } else if (id === 8) {
-    // tak bisa menonton: bangkit, lari keluar
-    const lari = ramp(u, 0.52, 0.44);
-    pelanggan(out, cam, 0.58, 4.15, sit(lari > 0.2 ? "shock" : "grin", "pegang", 511, -1), 1.04, true, 0.45);
-    if (lari < 0.05) siswanto(out, cam, -0.3, 4.3, cukur(510, 1), 1.12);
-    else siswanto(out, cam, -0.26 - lari * 0.32, 4.55 + lari * 0.4, stroll("stern", ["gunting", 0.3], 510, -1), 1.12, true);
+    const stop = ramp(u, 0.4, 0.12), lari = ramp(u, 0.52, 0.36);
+    pelanggan(out, cam, 0.45, 4.1, sit(lari > 0.15 ? "shock" : "grin", "pegang", 511, -1), 1.06, true, 0.45);
+    mejaFx(out, -0.62, 0.4, 4.75, 0.72);
+    if (lari < 0.04) cukurAt(0.45, 4.1, ramp(u, 0, 0.45) * (1 - stop * 0.15));
+    else siswanto(out, cam, -0.02 + lari * 0.88, 4.5 + lari * 0.75, stroll("stern", "pegang", 510, 1), 1.14);
   } else if (id === 9) {
-    // kereta mendekat: lari masuk, tahan pengguna jalan, kereta lewat
-    const masuk = ramp(u, 0.05, 0.42);
-    if (masuk < 0.95) siswanto(out, cam, 0.68 - masuk * 0.73, 4.6, stroll("stern", "pegang", 510, -1), 1.12, true);
-    else siswanto(out, cam, -0.05, 4.6, stand("stern", "tahanstop", 510, 1, 0, -3), 1.13);
-    keretaLewat(out, u, t);
-    tetangga(out, cam, 2, 0.66, 4.9, stand("neutral", "pegang", 522, -1, -2), 0.98, true);
+    const masuk = ramp(u, 0.04, 0.36), jalanLagi = ramp(u, 0.84, 0.16);
+    const mx = -1.15 + ramp(u, 0.15, 0.35) * 0.72 + jalanLagi * 1.7;
+    motorRiderFx(out, mx, 0.58, 5.15, jalanLagi > 0.02 || u < 0.5 ? t * 2.0 : 0, 1.4);
+    if (masuk < 0.96) siswanto(out, cam, -0.9 + masuk * 0.72, 4.7, stroll("stern", "pegang", 510, 1), 1.13);
+    else { siswanto(out, cam, -0.18, 4.7, stand("stern", jalanLagi > 0.4 ? "pegang" : "tahanstop", 510, 1, 0, -3), 1.14); benderaFx(out, 0.05, 0.95, 4.95, 1 - jalanLagi); }
+    keretaLewat(out, u, t, 0.38, 0.86);
   } else if (id === 10) {
-    // motor + mobil ditahan, pejalan kaki berhenti, kereta lewat
-    siswanto(out, cam, 0, 4.75, stand("stern", "tahanstop", 510, 1, 0, -3), 1.14);
-    motorRiderFx(out, -0.28, 0.56, 5.05, 0, 1.22);
-    mobilFx(out, 0.4, 0.42, 3.7, 1.22);
-    tetangga(out, cam, 1, -0.4, 4.85, stand("neutral", "pegang", 521, 1, 2, 4), 0.86);
-    keretaLewat(out, u, t);
+    const datang = ramp(u, 0.05, 0.4), jalanLagi = ramp(u, 0.82, 0.18);
+    const ease = datang * datang * (3 - 2 * datang);
+    motorRiderFx(out, -1.25 + ease * 0.85 + jalanLagi * 1.9, 0.56, 5.2, u < 0.45 || jalanLagi > 0.02 ? t * 2.0 : 0, 1.3);
+    mobilFx(out, 1.3 - ease * 0.85 - jalanLagi * 1.9, 0.42, 3.65, 1.35);
+    tetangga(out, cam, 1, -0.75 + ease * 0.4 + jalanLagi * 0.9, 4.8, jalanLagi > 0.05 || u < 0.4 ? stroll("neutral", "pegang", 521, 1) : stand("neutral", "pegang", 521, 1, 2, 4), 0.94);
+    siswanto(out, cam, 0, 4.85, stand("stern", jalanLagi > 0.4 ? "pegang" : "tahanstop", 510, 1, 0, -3), 1.15);
+    benderaFx(out, 0.24, 0.98, 5.1, 1 - jalanLagi);
+    keretaLewat(out, u, t, 0.42, 0.84);
   } else if (id === 11) {
-    // bukan petugas: warga heran menunjuk, siswanto geleng
-    const geleng = u > 0.35 ? Math.sin(t * 5.5) * 7 : 0;
-    siswanto(out, cam, -0.35, 4.35, stand("grin", "pegang", 510, 1, 2, geleng), 1.12);
-    tetangga(out, cam, 0, 0.55, 4.2, stand("shock", "tunjuk", 520, -1, -3, -4), 1.04, true);
-    tetangga(out, cam, 2, 0.56, 4.65, stand("neutral", "pegang", 522, -1, -2), 0.9, true);
+    const mundur = ramp(u, 0.3, 0.35), ambil = ramp(u, 0.68, 0.3);
+    tetangga(out, cam, 0, 0.62 - ambil * 0.15, 4.25, stand("shock", "tunjuk", 520, -1, -3, -4), 1.05, true);
+    tetangga(out, cam, 2, 0.7, 4.85, stroll("neutral", "pegang", 522, -1), 0.92, true);
+    if (ambil < 0.04) siswanto(out, cam, -0.15 - mundur * 0.35, 4.4, stand("grin", "pegang", 510, 1, 2, -mundur * 9), 1.13);
+    else siswanto(out, cam, -0.5 + ambil * 0.42, 4.55 + ambil * 0.3, stroll("stern", "pegang", 510, 1), 1.13);
+    if (ambil > 0.8) benderaFx(out, 0.16, 0.95, 5.1, ramp(u, 0.9, 0.1));
   } else if (id === 12) {
-    // sukarela tanpa bayaran: jaga rel bersirene, warga menunggu rapi
-    siswanto(out, cam, -0.1, 4.65, stand("stern", "tahanstop", 510, 1, 0, -3), 1.13);
-    tetangga(out, cam, 1, -0.3, 4.8, stand("grin", "pegang", 521, 1, 2, 4), 0.92);
-    anak(out, cam, 0, 0.62, 4.9, stand("grin", "pegang", 530, -1, -2, 4), 0.94, true);
-    keretaLewat(out, u, t);
+    const patroli = ramp(u, 0.05, 0.55), seberang = ramp(u, 0.82, 0.18);
+    const sx = -0.65 + patroli * 1.15;
+    if (patroli < 0.97) siswanto(out, cam, sx, 4.8, stroll("stern", "pegang", 510, 1), 1.13);
+    else siswanto(out, cam, 0.5, 4.8, stand("stern", seberang > 0.4 ? "pegang" : "tahanstop", 510, -1, 0, -3), 1.14, true);
+    benderaFx(out, sx + 0.24, 0.95, 5.05, ramp(u, 0.55, 0.25) * (1 - seberang));
+    tetangga(out, cam, 1, -0.7 + seberang * 1.25, 5.15, seberang > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.95);
+    anak(out, cam, 0, -0.85 + seberang * 1.3, 5.45, seberang > 0.03 ? stroll("grin", "pegang", 530, 1, 0.4) : stand("grin", "pegang", 530, 1, 2, 4), 0.92);
+    keretaLewat(out, u, t, 0.5, 0.84);
   } else if (id === 13) {
-    // menyisihkan uang: koin masuk toples di meja
-    const isi = ramp(u, 0.12, 0.83);
-    siswanto(out, cam, -0.52, 4.15, stand("grin", "ulur", 510, 1, 4, 8), 1.12);
-    mejaFx(out, 0.38, 0.42, 4.35, 1.05);
-    toplesFx(out, 0.38, 0.98, 4.4, 0.2 + isi * 0.75, 0.62);
-    const kp = (isi * 2.4) % 1;
-    if (isi < 0.97 && kp < 0.92)
-      koinFx(out, 0.02 + kp * 0.36, 1.18 + Math.sin(kp * Math.PI) * 0.1 - kp * kp * 0.04, 4.55, 0.2);
+    const isi = ramp(u, 0.1, 0.85);
+    mejaFx(out, 0.3, 0.42, 4.4, 1.1);
+    toplesFx(out, 0.3, 0.98, 4.45, 0.12 + isi * 0.85, 0.68);
+    siswanto(out, cam, -0.62 + isi * 0.22, 4.2, stand("grin", "ulur", 510, 1, 5, 9), 1.16);
+    const kp = (isi * 3) % 1;
+    if (isi < 0.98) uangFx(out, -0.28 + kp * 0.55, 1.22 + Math.sin(kp * Math.PI) * 0.16, 4.65, 0.42);
+    uangFx(out, -0.5, 0.78, 4.7, 0.4); uangFx(out, -0.42, 0.86, 4.72, 0.4);
   } else if (id === 14) {
-    // beli dua speaker + rotary: serah uang, tunjuk alat di rak
-    const serah = ramp(u, 0.35, 0.45);
-    siswanto(out, cam, -0.55, 4.2, stand("grin", serah > 0.8 ? "tunjuk" : "ulur", 510, 1, 3, -4), 1.11);
-    tetangga(out, cam, 0, 0.55, 4.2, stand("grin", serah > 0.8 ? "pegang" : "ulur", 520, -1, -3), 1.05, true);
-    if (serah < 0.85) amplopFx(out, -0.28 + serah * 0.52, 0.98, 4.55, 0.48);
+    const serah = ramp(u, 0.18, 0.4), turun = ramp(u, 0.58, 0.38);
+    siswanto(out, cam, -0.58, 4.2, stand("grin", serah > 0.9 ? "tunjuk" : "ulur", 510, 1, 3, -4), 1.13);
+    tetangga(out, cam, 0, 0.55, 4.2, stand("grin", turun > 0.05 && turun < 0.95 ? "ulur" : "pegang", 520, -1, -3), 1.06, true);
+    mejaFx(out, 0.05, 0.4, 4.65, 1.0);
+    if (serah < 0.92) uangFx(out, -0.32 + serah * 0.62, 1.05, 4.6, 0.46);
+    speakerFx(out, 0.42, 1.95 - turun * 0.95, 4.35, t, false, 0.78);
   } else if (id === 15) {
-    // biaya 1,5 juta: tas alat berpindah ke siswanto
-    const serah = ramp(u, 0.4, 0.45);
-    tetangga(out, cam, 0, -0.55, 4.2, stand("grin", serah > 0.85 ? "pegang" : "ulur", 520, 1, 3), 1.05);
-    siswanto(out, cam, 0.52, 4.2, stand("laugh", serah > 0.85 ? "pegang" : "ulur", 510, -1, -3, 4), 1.11, true);
-    tasFx(out, -0.25 + serah * 0.55, 0.82, 4.55, 0.6);
+    const angkat = ramp(u, 0.15, 0.65), nyala = ramp(u, 0.82, 0.18);
+    tiangSpeakerFx(out, 0.18, 0.15, 4.55, angkat, t * 1.6);
+    siswanto(out, cam, -0.45 + angkat * 0.18, 4.5, stand("grin", angkat < 0.95 ? "ulur" : "tunjuk", 510, 1, 4, -8), 1.12);
+    tetangga(out, cam, 0, 0.68, 4.6, stand("grin", angkat < 0.95 ? "ulur" : "doa", 520, -1, -4, -6), 1.04, true);
+    tasFx(out, -0.72, 0.32, 4.95, 0.54);
+    if (nyala > 0.2) bunyiFx(out, 0.45, 2.15, 4.6, t * 1.6);
   } else if (id === 16) {
-    // tak diganti: kantong sendiri, tunjuk sirene terpasang
-    siswanto(out, cam, -0.3, 4.4, stand("grin", "pegang", 510, 1, 2, -3), 1.12);
-    amplopFx(out, -0.12, 0.92, 4.75, 0.42);
-    tetangga(out, cam, 1, 0.62, 4.6, stand("grin", "doa", 521, -1, -2), 1.0, true);
-    keretaLewat(out, u, t);
+    const keTiang = ramp(u, 0.08, 0.4), seberang = ramp(u, 0.78, 0.22);
+    if (keTiang < 0.96) siswanto(out, cam, -0.85 + keTiang * 0.55, 4.7, stroll("grin", "pegang", 510, 1), 1.12);
+    else siswanto(out, cam, -0.3, 4.7, stand("stern", seberang > 0.4 ? "pegang" : "tahanstop", 510, 1, 0, -6), 1.13);
+    bunyiFx(out, -0.55, 2.2, 4.35, t * 1.6);
+    tetangga(out, cam, 1, -0.8 + seberang * 1.45, 5.2, seberang > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.96);
+    keretaLewat(out, u, t, 0.45, 0.8);
   } else if (id === 17) {
-    // viral 2018: warga berkerumun tepuk tangan, kereta lewat
-    siswanto(out, cam, 0, 4.7, stand("laugh", "pegang", 510, 1, 2, -3), 1.14);
-    tetangga(out, cam, 0, -0.64, 4.85, stand("laugh", "doa", 520, 1, 2, 4), 1.0);
-    tetangga(out, cam, 1, 0.64, 4.85, stand("laugh", "doa", 521, -1, -2, 4), 1.0, true);
-    anak(out, cam, 2, -0.7, 5.25, stand("laugh", "pegang", 532, 1, 2, 5), 0.92);
-    anak(out, cam, 3, 0.7, 5.25, stand("laugh", "pegang", 533, -1, -2, 5), 0.92, true);
-    keretaLewat(out, u, t);
+    const kumpul = ramp(u, 0.08, 0.7);
+    siswanto(out, cam, 0, 4.75, stand("laugh", "doa", 510, 1, 2, -3), 1.14);
+    tetangga(out, cam, 0, -1.0 + kumpul * 0.42, 4.95, kumpul < 0.97 ? stroll("laugh", "pegang", 520, 1) : stand("laugh", "doa", 520, 1, 2, 4), 1.0);
+    tetangga(out, cam, 1, 1.0 - kumpul * 0.42, 4.95, kumpul < 0.97 ? stroll("laugh", "pegang", 521, -1, 0.3) : stand("laugh", "doa", 521, -1, -2, 4), 1.0, true);
+    anak(out, cam, 2, -1.05 + kumpul * 0.45, 5.4, stroll("laugh", "pegang", 532, 1, 0.5), 0.92);
+    anak(out, cam, 3, 1.05 - kumpul * 0.45, 5.4, stroll("laugh", "pegang", 533, -1, 0.2), 0.92, true);
+    keretaLewat(out, u, t, 0.55, 0.99);
   } else if (id === 18) {
-    // kini dikelola dinas + KAI: petugas jaga palang, kereta lewat
-    petugas(out, cam, -0.35, 4.6, stand("stern", "tahanstop", 515, 1, 0, -3), 1.12);
-    siswanto(out, cam, 0.62, 4.85, stand("grin", "pegang", 510, -1, -2, 3), 1.05, true);
-    keretaLewat(out, u, t);
+    const ambil = ramp(u, 0.08, 0.45), jalanLagi = ramp(u, 0.84, 0.16);
+    if (ambil < 0.96) petugas(out, cam, -0.9 + ambil * 0.75, 4.7, stroll("stern", "pegang", 515, 1), 1.12);
+    else petugas(out, cam, -0.15, 4.7, stand("stern", jalanLagi > 0.4 ? "pegang" : "tahanstop", 515, 1, 0, -3), 1.13);
+    siswanto(out, cam, 0.25 + ambil * 0.45, 4.95, ambil < 0.96 ? stroll("grin", "pegang", 510, 1, 0.4) : stand("grin", "doa", 510, -1, -2, 3), 1.06, ambil > 0.9);
+    motorRiderFx(out, -0.55 + jalanLagi * 1.8, 0.56, 5.3, jalanLagi > 0.02 ? t * 2.0 : 0, 1.25);
+    keretaLewat(out, u, t, 0.45, 0.86);
   } else if (id === 19) {
-    // kebaikan tak berhenti: jalan pergi bawa tas cukur
-    const jalan = ramp(u, 0.1, 0.85);
-    petugas(out, cam, -0.64, 4.35, stand("stern", "tahanstop", 515, 1, 0, -3), 1.06);
-    siswanto(out, cam, -0.25 + jalan * 0.8, 4.7, stroll("grin", "pegang", 510, 1), 1.1);
-    tasFx(out, -0.25 + jalan * 0.8 + 0.17, 0.55, 4.95, 0.52);
+    const jalan = ramp(u, 0.06, 0.88);
+    petugas(out, cam, -0.7, 4.45, stand("stern", "tahanstop", 515, 1, 0, -3), 1.07);
+    siswanto(out, cam, -0.45 + jalan * 1.15, 4.85, stroll("grin", "pegang", 510, 1), 1.11);
+    tasFx(out, -0.45 + jalan * 1.15 + 0.2, 0.52, 5.1, 0.54);
+    lansia(out, cam, 0.85 - jalan * 0.18, 4.6, stand("laugh", "doa", 512, -1, -2, 4), 0.98, true);
   } else if (id === 20) {
-    // gunting bekerja gratis: lansia dicukur
-    siswanto(out, cam, -0.3, 4.3, cukur(510, 1), 1.12);
-    lansia(out, cam, 0.58, 4.15, sit("grin", "pegang", 512, -1), 1.03, true, 0.45);
-    rambutFx(out, 0.58, 1.42, 4.55, t * 0.9);
+    const selesai = ramp(u, 0.78, 0.2);
+    if (selesai < 0.5) { lansia(out, cam, 0.45, 4.1, sit("grin", "pegang", 512, -1), 1.05, true, 0.45); cukurAt(0.45, 4.1, ramp(u, 0, 0.78), 1.18); }
+    else { lansia(out, cam, 0.45, 4.35, stand("laugh", "doa", 512, -1, -2, 4), 1.06, true); siswanto(out, cam, -0.35, 4.4, stand("laugh", "pegang", 510, 1, 2, 4), 1.15); pileRambutFx(out, 0.57, 0.22, 4.72, 0.95); }
   } else if (id === 21) {
-    // lansia, difabel, ODGJ, yatim: antrean + cukur anak
-    siswanto(out, cam, -0.34, 4.55, cukur(510, 1), 1.11);
-    anak(out, cam, 0, 0.62, 4.2, sit("laugh", "pegang", 530, -1), 0.98, true, 0.3);
-    rambutFx(out, 0.68, 1.3, 4.55, t * 0.9);
-    lansia(out, cam, -0.72, 3.85, stand("grin", "pegang", 512, 1, 2, 5), 0.95);
-    difabel(out, cam, 0.76, 3.9, sit("grin", "pegang", 513, -1), 0.92, true, 0.05);
-    odgj(out, cam, -0.45, 3.7, stand("neutral", "pegang", 514, 1, 2, 6), 0.92);
+    const ganti = ramp(u, 0.45, 0.45);
+    siswanto(out, cam, -0.35 + ganti * 0.15, 4.5, stand("grin", ["gunting", t * 2.6], 510, 1, 6, 8), 1.12);
+    if (ganti < 0.5) { anak(out, cam, 0, 0.5, 4.15, sit("laugh", "pegang", 530, -1), 1.0, true, 0.3); rambutFx(out, 0.55, 1.32, 4.55, t * 1.3); }
+    else anak(out, cam, 0, 0.5 + (ganti - 0.5) * 1.5, 4.7, stroll("laugh", "pegang", 530, 1), 0.98);
+    lansia(out, cam, -0.88 + ganti * 1.3, 3.75 + ganti * 0.6, ganti < 0.92 ? stroll("grin", "pegang", 512, 1) : sit("grin", "pegang", 512, -1), 1.0, ganti > 0.9, ganti > 0.92 ? 0.45 : 0);
+    difabel(out, cam, 0.85 - ganti * 0.3, 3.7, sit("grin", "pegang", 513, -1), 0.88, true, 0.05);
+    odgj(out, cam, -0.5 + ganti * 0.3, 3.55, ganti > 0.05 ? stroll("neutral", "pegang", 514, 1, 0.4) : stand("neutral", "pegang", 514, 1, 2, 6), 0.94);
+    pileRambutFx(out, 0.62, 0.22, 4.75, 0.4 + ganti * 0.5);
   } else if (id === 22) {
-    // Jumat ke panti: jalan masuk bawa tas, anak menyambut
-    const masuk = ramp(u, 0.08, 0.85);
-    siswanto(out, cam, -0.68 + masuk * 0.92, 4.6, stroll("laugh", "pegang", 510, 1), 1.1);
-    tasFx(out, -0.68 + masuk * 0.92 + 0.17, 0.55, 4.85, 0.52);
-    anak(out, cam, 1, 0.7, 4.65, stand("laugh", "doa", 531, -1, -2, 4), 0.86, true);
-    lansia(out, cam, -0.62, 4.3, stand("grin", "pegang", 512, 1, 2, 5), 0.95);
+    const masuk = ramp(u, 0.06, 0.72), letak = ramp(u, 0.8, 0.2);
+    siswanto(out, cam, -0.9 + masuk * 1.05, 4.7, letak > 0.5 ? stand("laugh", "doa", 510, 1, 2, 5) : stroll("laugh", "pegang", 510, 1), 1.11);
+    tasFx(out, -0.9 + masuk * 1.05 + 0.2, 0.52 - letak * 0.22, 4.95, 0.54);
+    anak(out, cam, 1, 0.9 - masuk * 0.3, 4.75, masuk < 0.95 ? stroll("laugh", "pegang", 531, -1, 0.3) : stand("laugh", "doa", 531, -1, -2, 4), 0.9, true);
+    anak(out, cam, 3, 0.95 - masuk * 0.35, 5.2, stroll("laugh", "pegang", 533, -1, 0.6), 0.88, true);
+    lansia(out, cam, -0.7, 4.3, stand("grin", "pegang", 512, 1, 2, 5), 0.96);
   } else if (id === 23) {
-    // graha difabel: cukur difabel duduk
-    const datang = ramp(u, 0.05, 0.4);
-    difabel(out, cam, -0.58, 4.15, sit("laugh", "pegang", 513, 1), 1.02, false, 0.3);
-    if (datang < 0.95) siswanto(out, cam, 0.66 - datang * 0.56, 4.55, stroll("grin", "pegang", 510, -1), 1.1, true);
-    else { siswanto(out, cam, -0.02, 4.4, cukur(510, -1), 1.11, true); rambutFx(out, -0.44, 1.38, 4.55, t * 0.9); }
-    tasFx(out, 0.55, 0.34, 4.9, 0.52);
+    const datang = ramp(u, 0.04, 0.38), kerja = ramp(u, 0.46, 0.52);
+    difabel(out, cam, -0.45, 4.1, sit("laugh", "pegang", 513, 1), 1.04, false, 0.3);
+    tasFx(out, 0.62, 0.3, 4.9, 0.54);
+    if (kerja < 0.04) siswanto(out, cam, 0.9 - datang * 0.75, 4.65, stroll("grin", "pegang", 510, -1), 1.11, true);
+    else { const ox = 0.62 - kerja * 0.72; siswanto(out, cam, -0.45 + ox, 4.3 + Math.sin(kerja * Math.PI) * 0.3, stand("grin", ["gunting", t * 2.6], 510, -1, -6, 8), 1.12, true);
+      rambutFx(out, -0.5, 1.4, 4.55, t * 1.3); pileRambutFx(out, -0.35, 0.22, 4.72, 0.15 + kerja * 0.8); }
   } else if (id === 24) {
-    // penghasilan 3 juta, tak pernah rugi: toples + senyum cukur
-    siswanto(out, cam, -0.3, 4.25, cukur(510, 1), 1.12);
-    pelanggan(out, cam, 0.58, 4.15, sit("grin", "pegang", 511, -1), 1.03, true, 0.45);
-    mejaFx(out, -0.55, 0.42, 4.6, 0.78);
-    toplesFx(out, -0.55, 0.9, 4.65, 0.45, 0.5);
+    const hitung = ramp(u, 0.08, 0.5), beri = ramp(u, 0.62, 0.36);
+    mejaFx(out, 0.05, 0.42, 4.55, 1.05);
+    siswanto(out, cam, -0.62 + beri * 0.3, 4.25, stand("grin", "ulur", 510, 1, 4, 8), 1.14);
+    lansia(out, cam, 0.72, 4.35, stand("laugh", beri > 0.6 ? "doa" : "pegang", 512, -1, -2, 4), 1.0, true);
+    const n = Math.floor(hitung * 4);
+    for (let i = 0; i <= n; i++) uangFx(out, -0.25 + i * 0.16 + beri * 0.45, 0.82 + i * 0.05, 4.8, 0.42);
+    toplesFx(out, -0.55, 0.95, 4.6, 0.85, 0.52);
   } else if (id === 25) {
-    // kebaikan ditanam: cukur lansia di teras rumah
-    siswanto(out, cam, -0.18, 4.35, cukur(510, 1), 1.12);
-    lansia(out, cam, 0.58, 4.2, sit("laugh", "doa", 512, -1), 1.03, true, 0.45);
-    rambutFx(out, 0.58, 1.42, 4.6, t * 0.9);
+    const selesai = ramp(u, 0.75, 0.23);
+    if (selesai < 0.5) { lansia(out, cam, 0.45, 4.15, sit("laugh", "pegang", 512, -1), 1.05, true, 0.45); cukurAt(0.45, 4.15, ramp(u, 0, 0.75), 1.18); }
+    else { lansia(out, cam, 0.42, 4.45, stand("laugh", "ulur", 512, -1, -3, 4), 1.07, true);
+      siswanto(out, cam, -0.28, 4.45, stand("laugh", "ulur", 510, 1, 3, 4), 1.15); pileRambutFx(out, 0.57, 0.22, 4.77, 0.95); }
   } else if (id === 26) {
-    // senyum setelah rapi
-    siswanto(out, cam, -0.35, 4.35, cukur(510, 1), 1.11);
-    anak(out, cam, 3, 0.55, 4.2, sit("laugh", "pegang", 533, -1), 0.98, true, 0.3);
-    rambutFx(out, 0.55, 1.32, 4.55, t * 0.9);
-    lansia(out, cam, 0.74, 3.9, stand("laugh", "doa", 512, -1, -2, 4), 0.95, true);
+    const selesai = ramp(u, 0.55, 0.4);
+    if (selesai < 0.45) { anak(out, cam, 3, 0.45, 4.15, sit("laugh", "pegang", 533, -1), 1.0, true, 0.3); cukurAt(0.45, 4.15, ramp(u, 0, 0.55), 1.14); }
+    else { anak(out, cam, 3, 0.45, 4.5, stand("laugh", "doa", 533, -1, -2, 5), 1.0, true);
+      siswanto(out, cam, -0.4, 4.45, stand("laugh", "tunjuk", 510, 1, 2, 3), 1.13); pileRambutFx(out, 0.57, 0.22, 4.77, 0.9); }
+    lansia(out, cam, 0.8 - selesai * 0.15, 4.0, stand("laugh", "doa", 512, -1, -2, 4), 0.96, true);
   } else if (id === 27) {
-    // orang terlantar lewat, dirayu dicukur: berhenti berbalik
-    const lewat = ramp(u, 0.05, 0.55), rayu = ramp(u, 0.55, 0.35);
-    const ox = -0.68 + lewat * 0.92 - rayu * 0.44;
-    odgj(out, cam, ox, 4.95, rayu > 0.5 ? stand("grin", "pegang", 514, -1, -2, 5) : stroll("neutral", "pegang", 514, 1), 1.05, rayu > 0.5);
-    siswanto(out, cam, 0.62, 4.55, stand("grin", rayu > 0.2 ? "ulur" : "pegang", 510, -1, -3, 3), 1.1, true);
+    const lewat = ramp(u, 0.04, 0.42), balik = ramp(u, 0.52, 0.42);
+    const ox = -0.9 + lewat * 1.05 - balik * 0.55;
+    if (balik > 0.92) odgj(out, cam, 0.42, 4.15, sit("grin", "pegang", 514, -1), 1.05, true, 0.45);
+    else odgj(out, cam, ox, 4.85 - balik * 0.4, stroll(balik > 0.2 ? "grin" : "neutral", "pegang", 514, balik > 0.2 ? -1 : 1), 1.06, balik > 0.2);
+    siswanto(out, cam, 0.68 - balik * 0.35, 4.55, stand("grin", balik > 0.15 ? "ulur" : "pegang", 510, -1, -3, 3), 1.11, true);
+    if (balik > 0.92) rambutFx(out, 0.47, 1.45, 4.55, t * 1.3);
   } else if (id === 28) {
-    // kedua anak diajak: bawa tas + sisir, bantu
-    siswanto(out, cam, -0.3, 4.35, cukur(510, 1), 1.11);
-    lansia(out, cam, 0.58, 4.2, sit("grin", "pegang", 512, -1), 1.02, true, 0.45);
-    rambutFx(out, 0.58, 1.42, 4.6, t * 0.9);
-    anak(out, cam, 2, -0.58, 4.8, stand("laugh", "pegang", 532, 1, 2, 4), 0.92);
-    tasFx(out, -0.5, 0.55, 5.05, 0.5);
-    anak(out, cam, 3, 0.58, 4.85, stand("laugh", "ulur", 533, -1, -2, 4), 0.92, true);
+    const bawa = ramp(u, 0.06, 0.6);
+    lansia(out, cam, 0.45, 4.15, sit("grin", "pegang", 512, -1), 1.03, true, 0.45);
+    cukurAt(0.45, 4.15, ramp(u, 0, 0.95), 1.1);
+    anak(out, cam, 2, -0.95 + bawa * 0.55, 5.0, stroll("laugh", "pegang", 532, 1), 0.93);
+    tasFx(out, -0.95 + bawa * 0.55 + 0.18, 0.48, 5.22, 0.5);
+    anak(out, cam, 3, 0.85 - bawa * 0.3, 4.9, bawa < 0.95 ? stroll("laugh", "pegang", 533, -1, 0.4) : stand("laugh", "ulur", 533, -1, -2, 4), 0.93, true);
   } else if (id === 29) {
-    // penghargaan dinas sosial: sertifikat pindah tangan
-    const serah = ramp(u, 0.45, 0.45);
-    pejabat(out, cam, -0.55, 4.2, stand("grin", serah > 0.85 ? "pegang" : "ulur", 516, 1, 3), 1.08);
-    siswanto(out, cam, 0.52, 4.2, stand("laugh", serah > 0.85 ? "pegang" : "ulur", 510, -1, -3, 4), 1.11, true);
-    sertifikatFx(out, -0.26 + serah * 0.52, 1.05, 4.55, 0.72);
+    const serah = ramp(u, 0.3, 0.45), salaman = ramp(u, 0.78, 0.2);
+    pejabat(out, cam, -0.62 + salaman * 0.18, 4.25, stand("grin", serah > 0.85 ? "ulur" : "ulur", 516, 1, 3), 1.1);
+    siswanto(out, cam, 0.62 - salaman * 0.2, 4.25, stand("laugh", "ulur", 510, -1, -3, 4), 1.13, true);
+    sertifikatFx(out, -0.3 + serah * 0.58, 1.02, 4.6, 0.72);
   } else if (id === 30) {
-    // bukan target, hanya bonus: pegang sertifikat, tunjuk warga
-    siswanto(out, cam, -0.3, 4.35, stand("laugh", "tunjuk", 510, 1, 2, -3), 1.12);
-    sertifikatFx(out, -0.08, 0.98, 4.7, 0.62);
-    lansia(out, cam, 0.48, 4.25, stand("laugh", "doa", 512, -1, -2, 4), 0.96, true);
-    anak(out, cam, 0, 0.6, 4.75, stand("laugh", "pegang", 530, -1, -2, 5), 0.88, true);
+    const letak = ramp(u, 0.1, 0.35), kerja = ramp(u, 0.5, 0.48);
+    mejaFx(out, -0.6, 0.42, 4.7, 0.85);
+    sertifikatFx(out, -0.25 - letak * 0.35, 1.05 - letak * 0.32, 4.75, 0.62);
+    lansia(out, cam, 0.48, 4.15, sit("laugh", "pegang", 512, -1), 1.03, true, 0.45);
+    if (kerja < 0.04) siswanto(out, cam, -0.15 + letak * 0.1, 4.45, stand("laugh", letak < 0.9 ? "ulur" : "pegang", 510, 1, 2, 5), 1.13);
+    else cukurAt(0.48, 4.15, kerja, 1.13);
+    anak(out, cam, 0, 0.85 - kerja * 0.25, 4.9, stroll("laugh", "pegang", 530, -1, 0.3), 0.9, true);
   } else if (id === 31) {
-    // dulu menahan orang di rel (kilas balik)
-    siswanto(out, cam, 0, 4.85, stand("stern", "tahanstop", 510, 1, 0, -3), 1.14);
-    tetangga(out, cam, 1, -0.66, 4.5, stand("grin", "pegang", 521, 1, 2, 4), 0.92);
-    motorRiderFx(out, 0.28, 0.56, 5.0, 0, 1.22);
-    keretaLewat(out, u, t);
+    const datang = ramp(u, 0.05, 0.4), jalanLagi = ramp(u, 0.82, 0.18);
+    const ease = datang * datang * (3 - 2 * datang);
+    motorRiderFx(out, -1.3 + ease * 0.9 + jalanLagi * 1.95, 0.56, 5.2, u < 0.45 || jalanLagi > 0.02 ? t * 2.0 : 0, 1.35);
+    siswanto(out, cam, 0.15, 4.85, stand("stern", jalanLagi > 0.4 ? "pegang" : "tahanstop", 510, 1, 0, -3), 1.15);
+    benderaFx(out, 0.4, 0.98, 5.1, 1 - jalanLagi);
+    tetangga(out, cam, 1, -0.8 + jalanLagi * 1.2, 4.65, jalanLagi > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.94);
+    keretaLewat(out, u, t, 0.42, 0.84);
   } else if (id === 32) {
-    // sekarang merapikan rambut yang terlupakan: cukur ODGJ senyum
-    siswanto(out, cam, -0.18, 4.35, cukur(510, 1), 1.12);
-    odgj(out, cam, 0.58, 4.2, sit("laugh", "pegang", 514, -1), 1.04, true, 0.45);
-    rambutFx(out, 0.58, 1.45, 4.6, t * 0.9);
+    const selesai = ramp(u, 0.72, 0.26);
+    if (selesai < 0.5) { odgj(out, cam, 0.45, 4.15, sit("laugh", "pegang", 514, -1), 1.06, true, 0.45); cukurAt(0.45, 4.15, ramp(u, 0, 0.72), 1.18); }
+    else { odgj(out, cam, 0.42, 4.45, stand("laugh", "ulur", 514, -1, -3, 4), 1.07, true);
+      siswanto(out, cam, -0.28, 4.45, stand("laugh", "ulur", 510, 1, 3, 4), 1.15); pileRambutFx(out, 0.57, 0.22, 4.77, 0.95); }
   } else if (id === 33) {
-    // penutup: warga menyeberang aman, siswanto melambai di sisi rel
-    const seberang = ramp(u, 0.15, 0.8);
-    siswanto(out, cam, 0.22, 4.85, stand("laugh", "doa", 510, -1, -2, -3), 1.13, true);
-    tetangga(out, cam, 1, -0.68 + seberang * 0.82, 4.55, stroll("laugh", "pegang", 521, 1), 1.0);
-    anak(out, cam, 0, -0.66 + Math.max(0, seberang - 0.2) * 0.82, 5.1, stroll("laugh", "pegang", 530, 1, 0.4), 0.94);
-    lansia(out, cam, 0.74, 3.8, stand("laugh", "pegang", 512, -1, -2, 4), 0.97, true);
+    const seberang = ramp(u, 0.08, 0.7), pulang = ramp(u, 0.55, 0.42);
+    tetangga(out, cam, 1, -0.95 + seberang * 1.7, 4.7, stroll("laugh", "pegang", 521, 1), 1.0);
+    anak(out, cam, 0, -0.95 + Math.max(0, seberang - 0.15) * 1.75, 5.15, stroll("laugh", "pegang", 530, 1, 0.4), 0.94);
+    lansia(out, cam, 0.9 - seberang * 0.25, 4.35, seberang < 0.9 ? stroll("laugh", "pegang", 512, -1, 0.2) : stand("laugh", "doa", 512, -1, -2, 4), 0.98, true);
+    if (pulang < 0.96) { siswanto(out, cam, 0.55 - pulang * 0.85, 4.95 - pulang * 0.35, stroll("laugh", "pegang", 510, -1), 1.12, true);
+      tasFx(out, 0.55 - pulang * 0.85 - 0.2, 0.52, 5.18 - pulang * 0.35, 0.52); }
+    else siswanto(out, cam, -0.3, 4.6, stand("laugh", "doa", 510, 1, 2, -3), 1.14);
   }
   for (const fx of out.fx) {
-    if (fx.key.startsWith("blob|") || fx.key.startsWith("kereta40") || fx.key.startsWith("angkot40") || fx.key.startsWith("mobil40")) continue;
-    fx.x = Math.max(-0.85, Math.min(0.85, fx.x * 0.92));
+    if (fx.key.startsWith("blob|") || fx.key.startsWith("kereta40") || fx.key.startsWith("angkot40") || fx.key.startsWith("mobil40") || fx.key.startsWith("motorRider")) continue;
+    fx.x = Math.max(-0.88, Math.min(0.88, fx.x * 0.94));
   }
   return out;
 };
