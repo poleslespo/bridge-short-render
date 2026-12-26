@@ -181,6 +181,7 @@ export function motor(color = "#c0392b"): { group: THREE.Group; wheels: THREE.Me
     const w = mesh(new THREE.TorusGeometry(0.27, 0.075, 10, 24), dark, wx, 0.30, 0);
     const hub = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.09, 12), mat("#b9bec6", 0.35, { metalness: 0.7 }), wx, 0.30, 0);
     hub.rotation.x = Math.PI / 2; g.add(w, hub); wheels.push(w);
+    for (let i = 0; i < 3; i++) { const sp = mesh(new THREE.BoxGeometry(0.5, 0.045, 0.04), mat("#8a929c", 0.4, { metalness: 0.6 }), 0, 0, 0, false); sp.rotation.z = i * Math.PI / 3; w.add(sp); }
   }
   const floor = mesh(new THREE.BoxGeometry(0.85, 0.10, 0.34), bodyM, -0.02, 0.42, 0);
   const front = mesh(new THREE.BoxGeometry(0.24, 0.50, 0.33), bodyM, 0.48, 0.64, 0); front.rotation.z = -0.28;
