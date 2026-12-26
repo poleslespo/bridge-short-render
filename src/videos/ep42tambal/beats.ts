@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { Person, Pose, ease, lerp, seg, pulse, mat, mesh, V3, canvasTex, matTex, limbBetween, tube } from "./people";
 import { house, tree, bush, motor, car, phone, moneyStack, jar, bag } from "./world";
-import { beatLocal } from "./timing";
+import { beatLocal, BEAT_START, BEAT_FRAMES } from "./timing";
 
 function coneProp() {
   const g = new THREE.Group();
@@ -251,10 +251,10 @@ export class Scene3d {
     this.show(person);
     const t = seg(u, a, b);
     const x = lerp(fx, tx, t), z = lerp(fz, tz, t);
-    const moving = t > 0.001 && t < 0.999;
     const phase = t * Math.hypot(tx - fx, tz - fz) * 8.5;
     const base: Pose = { x, z, rotY, expr: "serius", ...extra };
-    person.pose(moving ? person.walkPose(base, phase) : base);
+    const amp = Math.min(1, Math.sin(Math.PI * Math.max(0.015, Math.min(0.985, t))) * 2.4);
+    person.pose(person.walkPose(base, phase, amp));
   }
   private ride(person: Person, motorG: THREE.Group, x: number, z: number, rotY: number, expr: Pose["expr"] = "serius", lean = 0.12, y = 0) {
     this.show(person); motorG.visible = true;
@@ -283,10 +283,61 @@ export class Scene3d {
       (s.material as THREE.MeshStandardMaterial).opacity = 0.42 * (1 - ph);
     }
   }
+  private snapList: THREE.Object3D[] | null = null;
+  private snapshot() {
+    if (!this.snapList) { this.snapList = []; this.root.traverse((o) => this.snapList!.push(o)); }
+    return this.snapList.map((o) => ({ o, p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone(), v: o.visible }));
+  }
+  private slideSet: Set<THREE.Object3D> | null = null;
   update(frame: number, cam: THREE.PerspectiveCamera) {
-    const { beat, u, lf } = beatLocal(frame);
+    // JEMBATAN antar-beat 15 frame (B-7..B+7): pose/posisi/kamera diinterpolasi
+    // easeInOut dari beat lama ke beat baru — nol teleport/pop/kamera lompat.
+    let B = -1;
+    for (let i = 1; i < BEAT_START.length; i++) if (Math.abs(frame - BEAT_START[i]) <= 7) B = i;
+    if (B < 0) {
+      const { beat, u, lf } = beatLocal(frame);
+      const c = this.updateBeat(frame, beat, u, lf);
+      this.applyCam(cam, c); return;
+    }
+    const startPrev = BEAT_START[B - 1], startCurr = BEAT_START[B];
+    const uPrev = (frame - startPrev) / Math.max(1, BEAT_FRAMES[B - 1] - 1);
+    const uCurr = (frame - startCurr) / Math.max(1, BEAT_FRAMES[B] - 1);
+    const cA = this.updateBeat(frame, B, uPrev, frame - startPrev);
+    const A = this.snapshot();
+    const cB = this.updateBeat(frame, B + 1, uCurr, frame - startCurr);
+    const Bs = this.snapshot();
+    const w = ease((frame - (startCurr - 7)) / 14);
+    if (!this.slideSet) this.slideSet = new Set([...this.all.map((p) => p.group), this.motorA.group, this.motorB.group, this.carA.group]);
+    for (let i = 0; i < A.length; i++) {
+      const a = A[i], b = Bs[i], o = a.o;
+      if (!a.v && !b.v) { o.visible = false; continue; }
+      o.visible = true;
+      const slide = this.slideSet.has(o);
+      let pa = a.p, pb = b.p, sa = a.s, sb = b.s;
+      if (!a.v) { // muncul: tokoh/kendaraan masuk dari samping, prop membesar di tempat
+        if (slide) { pa = b.p.clone(); pa.x += (b.p.x >= 0 ? 2.1 : -2.1); }
+        else { pa = b.p; sa = b.s.clone().multiplyScalar(0.01); }
+      }
+      if (!b.v) {
+        if (slide) { pb = a.p.clone(); pb.x += (a.p.x >= 0 ? 2.1 : -2.1); }
+        else { pb = a.p; sb = a.s.clone().multiplyScalar(0.01); }
+      }
+      o.position.lerpVectors(pa, pb, w);
+      o.quaternion.slerpQuaternions(a.q, b.q, w);
+      o.scale.set(lerp(sa.x, sb.x, w), lerp(sa.y, sb.y, w), lerp(sa.z, sb.z, w));
+    }
+    const c = { side: lerp(cA.side, cB.side, w), dist: lerp(cA.dist, cB.dist, w), camY: lerp(cA.camY, cB.camY, w),
+      lookX: lerp(cA.lookX, cB.lookX, w), lookY: lerp(cA.lookY, cB.lookY, w), lookZ: lerp(cA.lookZ, cB.lookZ, w), drift: lerp(cA.drift, cB.drift, w) };
+    this.applyCam(cam, c);
+  }
+  private applyCam(cam: THREE.PerspectiveCamera, c: { side: number; dist: number; camY: number; lookX: number; lookY: number; lookZ: number; drift: number }) {
+    cam.position.set(c.lookX + c.side + c.drift, c.camY + 0.25, c.lookZ + c.dist + 0.85);
+    cam.lookAt(c.lookX, c.lookY, c.lookZ);
+    cam.fov = 46; cam.updateProjectionMatrix();
+  }
+  private updateBeat(frame: number, beat: number, u: number, lf: number) {
     this.hideAll();
-    const blink = (lf % 78) < 4 ? 1 : 0;
+    const blink = (frame % 78) < 4 ? 1 : 0;
     const mouth = 0.25 + 0.3 * Math.abs(Math.sin(frame * 0.55));
     // kamera: side = offset menyamping 3/4, dist = jarak, look tetap dekat tengah
     let side = 1.55, dist = 4.35, camY = 1.95, lookX = 0, lookY = 0.88, lookZ = 0;
@@ -310,6 +361,7 @@ export class Scene3d {
         if (u > 0.62) {
           this.walk(H, u, 0.62, 0.92, -0.45, 0.95, -0.28, 0.72, 1.05, { expr: "serius", armR: [-0.75, 0.25, 0.25] });
           this.helmetOn(H); this.attach(this.bucket, H, "R", 0, 0, 0, -0.38);
+          this.bucket.scale.setScalar(0.01 + 0.99 * seg(u, 0.62, 0.78));
         }
         side = 1.7; dist = 4.5; lookX = rx * 0.92; break;
       }
@@ -323,11 +375,15 @@ export class Scene3d {
         H.group.updateMatrixWorld(true);
         const hp = V3(); H.head.getWorldPosition(hp);
         this.helmet.position.set(hp.x + lift * 0.42, hp.y + 0.16 - lift * 0.88, hp.z + lift * 0.22); this.helmet.scale.setScalar(0.94);
-        this.helmet.rotation.set(lift * 0.4, 0.28, lift * 0.3); if (lift > 0.55) this.attach(this.helmet, H, "R", 0.3, 0, 0.2, -0.05);
+        this.helmet.rotation.set(lift * 0.4, 0.28, lift * 0.3);
+        if (lift > 0.4) { // helm mendarat ke tangan berfase, nempel tangan di akhir
+          const hp2 = V3(); H.handRObj.getWorldPosition(hp2); hp2.y -= 0.05;
+          this.helmet.position.lerp(hp2, seg(u, 0.42, 0.72));
+        }
         side = -1.5; dist = 4.0; break;
       }
       case 3: { // narik penumpang keliling: motor jalan + penumpang, latar paralaks
-        const x = lerp(-2.6, 2.4, seg(u, 0.05, 0.95));
+        const x = lerp(-1.55, 1.95, seg(u, 0.05, 0.95));
         this.ride(H, this.motorA.group, x, 0.85, 0, "senyum"); this.helmetOn(H);
         this.show(this.pass);
         this.pass.pose({ x: x - 0.62, z: 0.85, y: 0.52, rotY: Math.PI / 2, expr: "senyum", sit: 1, legL: [-1.15, 1.55], legR: [-1.15, 1.55], handLTarget: [0.24, 0.72, 0.30], handRTarget: [-0.24, 0.72, 0.30] });
@@ -346,7 +402,8 @@ export class Scene3d {
         if (fall < 0.05) { this.ride(H, this.motorA.group, x, 0.72, 0, u > 0.4 ? "kaget" : "serius"); this.motorA.group.rotation.set(0, 0, 0); }
         else {
           H.pose({ x: x + fall * 0.10, z: 0.95, y: lerp(0.52, -0.38, fall), rotY: Math.PI / 2, roll: fall * 0.45, lean: fall * 0.4,
-            expr: "kaget", mouth: 0.9, legL: [-0.9, 0.9], legR: [-0.3, 1.3], armL: [-2.2, 0.7, 0.3], armR: [-1.4, 0.9, 0.5] });
+            expr: "kaget", mouth: 0.9, legL: [-0.9, 0.9], legR: [-0.3, 1.3],
+            armL: [-0.4 - fall * 1.8, 0.3 + fall * 0.4, 0.4 - fall * 0.1], armR: [-0.4 - fall * 1.0, 0.3 + fall * 0.6, 0.4 + fall * 0.1] });
         }
         this.helmetOn(H);
         side = -1.6; dist = 4.5; lookX = 0.12; break;
@@ -361,7 +418,7 @@ export class Scene3d {
           armR: [-0.9, 0.25, 0.55], armL: [-0.4, 0.3, 0.4] });
         this.helmetOn(H);
         this.attach(this.phone1, H, "R", -0.5, 0, 0, 0.05);
-        this.crackLines.visible = u > 0.45;
+        this.crackLines.visible = u > 0.45; this.crackLines.scale.setScalar(0.2 + 0.8 * seg(u, 0.45, 0.65));
         this.crackLines.position.copy(this.phone1.position); this.crackLines.rotation.copy(this.phone1.rotation);
         side = 1.15; dist = 3.65; camY = 1.75; lookY = 0.95; lookX = -0.12; break;
       }
@@ -439,7 +496,7 @@ export class Scene3d {
         side = -1.3; dist = 3.65; lookY = 0.85; break;
       }
       case 13: { // delapan puluh ribu sehari: terima uang penumpang, lihat receh
-        const x = lerp(-1.6, -0.55, seg(u, 0, 0.4));
+        const x = lerp(-1.2, -0.55, seg(u, 0, 0.4));
         this.ride(H, this.motorA.group, x, 0.8, 0, "serius"); this.helmetOn(H);
         this.show(this.pass);
         const off = seg(u, 0.4, 0.65);
@@ -447,7 +504,7 @@ export class Scene3d {
           expr: "senyum", sit: 1 - off, legL: [-1.15 + off * 1.1, 1.55 - off * 1.45], legR: [-1.15 + off * 1.1, 1.55 - off * 1.45],
           armR: [-0.4 - seg(u, 0.65, 0.85) * 0.8, 0.25, 0.3], armL: [-0.4, 0.3, 0.4] });
         this.helmetOn(this.pass, this.helmet2);
-        if (u > 0.65) { this.money.visible = true; this.money.scale.setScalar(0.8); this.attach(this.money, this.pass, "R", 0, 0, 0, 0.02); }
+        if (u > 0.65) { this.money.visible = true; this.attach(this.money, this.pass, "R", 0, 0, 0, 0.02); this.money.scale.setScalar(0.8 * (0.15 + 0.85 * seg(u, 0.65, 0.8))); }
         side = 1.6; dist = 4.55; lookX = x * 0.85; break;
       }
       case 14: { // sisihkan uang: masukkan ke toples, toples makin penuh
@@ -504,7 +561,7 @@ export class Scene3d {
       }
       case 18: { // kembali bawa peralatan: motor datang bawa ember+sekop+kerucut
         hole();
-        const x = lerp(-3.0, -0.85, seg(u, 0.05, 0.75));
+        const x = lerp(-2.25, -0.85, seg(u, 0.05, 0.75));
         this.ride(H, this.motorA.group, x, 1.15, 0, "serius"); this.helmetOn(H);
         this.bucket.visible = true; this.bucket.position.set(x - 0.72, 0.62, 1.15);
         this.shovel.visible = true; this.shovel.position.set(x - 0.55, 0.95, 0.88); this.shovel.rotation.z = 1.25;
@@ -534,8 +591,8 @@ export class Scene3d {
         this.cone2.visible = t2 > 0;
         if (t2 > 0 && t2 < 1) this.attach(this.cone2, H, "R", 0, 0, 0, -0.42);
         else if (t2 >= 1) this.cone2.position.set(1.25, 0, 1.05);
-        this.sign.visible = u > 0.55;
-        this.sign.position.set(-0.85, 0, 0.15); this.sign.rotation.y = 0.35;
+        this.sign.visible = u > 0.5;
+        this.sign.position.set(-0.85, -0.55 + 0.55 * seg(u, 0.5, 0.72), 0.15); this.sign.rotation.y = 0.35;
         const cx = lerp(-3.4, 3.4, seg(u, 0.45, 1));
         this.carA.group.visible = true; this.carA.group.position.set(cx, 0, -0.55); this.carA.group.rotation.y = 0;
         side = -1.7; dist = 4.85; camY = 2.1; lookX = lerp(-0.7, 0.65, seg(u, 0.05, 0.9)); break;
@@ -564,7 +621,8 @@ export class Scene3d {
           H.pose({ x: -0.38, z: 0.8, y: -0.18, rotY: 1.05, lean: 0.5, expr: "serius", headPitch: 0.4,
             legL: [-1.2, 1.9], legR: [-0.4, 1.6], armR: [-1.15, 0.2, 0.3], armL: [-1.0, 0.3, 0.45] });
           this.bucket.visible = true;
-          this.bucket.position.set(holeX - 0.42, 0.62, holeZ + 0.18);
+          const bk = seg(u, 0.66, 0.8);
+          this.bucket.position.set(lerp(-0.85, holeX - 0.42, bk), lerp(0.02, 0.62, bk), lerp(1.2, holeZ + 0.18, bk));
           this.bucket.rotation.z = -tilt; this.bucket.rotation.x = tilt * 0.25;
           if (tilt > 0.35) {
             this.pourStream.visible = true;
@@ -660,10 +718,11 @@ export class Scene3d {
         this.helmetOn(H);
         this.tamper.visible = true; this.tamper.position.set(holeX - 0.12, tamp * 0.28, holeZ + 0.08); this.tamper.rotation.z = 0.12;
         const arrive = seg(u, 0.1, 0.45);
+        const swA = Math.sin(arrive * 9) * 0.5 * Math.min(1, Math.sin(Math.PI * Math.max(0.02, Math.min(0.98, arrive))) * 2.4);
         this.woman.pose({ x: lerp(2.2, 1.05, arrive), z: 1.25, rotY: -1.05, expr: "kaget", mouth: 0.65,
-          armR: [-1.25 * seg(u, 0.45, 0.65), 0.15, 0.1], armL: [-0.4, 0.3, 0.45], legL: [-0.15, 0.12], legR: [0.18, 0.14] });
+          armR: [-1.25 * seg(u, 0.45, 0.65), 0.15, 0.1], armL: [-0.4, 0.3, 0.45], legL: [swA, 0.3], legR: [-swA, 0.3] });
         this.kid.pose({ x: lerp(2.5, 1.42, arrive), z: 1.5, rotY: -1.0, expr: "kaget", mouth: 0.7,
-          armR: [-1.3 * seg(u, 0.5, 0.7), 0.2, 0.08], armL: [-0.4, 0.3, 0.4] });
+          armR: [-1.3 * seg(u, 0.5, 0.7), 0.2, 0.08], armL: [-0.4, 0.3, 0.4], legL: [-swA, 0.35], legR: [swA, 0.35] });
         side = -1.7; dist = 4.6; break;
       }
       case 28: { // tidak menyalahkan: geleng tenang, tangan terbuka, lanjut tambal
@@ -677,6 +736,7 @@ export class Scene3d {
           H.pose({ x: -0.35, z: 0.85, rotY: 1.05, lean: 0.42 + tamp * 0.12, expr: "serius", headPitch: 0.4,
             legL: [-0.22, 0.3], legR: [0.28, 0.35], armR: [-1.05 - tamp * 0.28, 0.18, 0.3], armL: [-0.95 - tamp * 0.28, 0.25, 0.4] });
           this.tamper.visible = true; this.tamper.position.set(holeX - 0.12, tamp * 0.28, holeZ + 0.08); this.tamper.rotation.z = 0.12;
+          this.tamper.scale.setScalar(0.15 + 0.85 * seg(u, 0.6, 0.75));
         }
         this.helmetOn(H);
         side = 1.6; dist = 4.2; break;
@@ -760,10 +820,12 @@ export class Scene3d {
       }
     }
     if (beat !== 16 && beat !== 31) this.sun.position.set(7, 11, 6);
-    // kamera 3/4 menyamping, gerak hanya track halus mengikuti aksi bila perlu
-    const drift = beat === 3 || beat === 26 ? Math.sin(u * Math.PI) * 0.35 : 0;
-    cam.position.set(lookX + side + drift, camY + 0.25, lookZ + dist + 0.85);
-    cam.lookAt(lookX, lookY, lookZ);
-    cam.fov = 46; cam.updateProjectionMatrix();
+    // roda berputar mengikuti perpindahan kendaraan (tegak, jalan lurus)
+    for (const m of [this.motorA, this.motorB]) for (const wh of m.wheels) wh.rotation.z = -m.group.position.x / 0.345;
+    for (const wh of this.carA.wheels) wh.rotation.y = -this.carA.group.position.x / 0.32;
+    // sumbu kamera SATU sisi sepanjang episode (dulu tanda side flip tiap beat
+    // = background cermin lompat); gerak hanya track halus mengikuti aksi
+    const drift = beat === 3 || beat === 26 ? Math.sin(Math.max(0, Math.min(1, u)) * Math.PI) * 0.35 : 0;
+    return { side: Math.abs(side) * 0.92, dist, camY, lookX, lookY, lookZ, drift };
   }
 }
