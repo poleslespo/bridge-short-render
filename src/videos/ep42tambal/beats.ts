@@ -320,12 +320,12 @@ export class Scene3d {
       const helm = o === this.helmet || o === this.helmet2;
       if (!a.v) { // muncul: tokoh/kendaraan masuk dari samping, prop membesar, helm turun ke kepala
         if (slide) { pa = b.p.clone(); pa.x += (b.p.x >= 0 ? 2.1 : -2.1); }
-        else if (helm) { pa = b.p.clone(); pa.y += 0.55; sa = b.s.clone().multiplyScalar(0.55); }
+        else if (o === this.helmet) { pa = b.p.clone(); pa.y += 0.55; sa = b.s.clone().multiplyScalar(0.55); }
         else { pa = b.p; sa = b.s.clone().multiplyScalar(0.01); }
       }
       if (!b.v) {
         if (slide) { pb = a.p.clone(); pb.x += (a.p.x >= 0 ? 2.1 : -2.1); }
-        else if (helm) { pb = a.p.clone(); pb.y += 0.55; sb = a.s.clone().multiplyScalar(0.55); }
+        else if (helm) { pb = a.p; sb = a.s.clone().multiplyScalar(0.01); }
         else { pb = a.p; sb = a.s.clone().multiplyScalar(0.01); }
       }
       o.position.lerpVectors(pa, pb, w);
@@ -399,7 +399,7 @@ export class Scene3d {
       case 4: { // menghantam lubang -> terjatuh (fase: jalan, hantam, jatuh)
         hole();
         const t = seg(u, 0.05, 0.55);
-        const x = lerp(-1.45, holeX - 0.55, t);
+        const x = lerp(-1.05, holeX - 0.55, t);
         const fall = seg(u, 0.55, 0.8);
         this.motorA.group.visible = true;
         this.motorA.group.position.set(x + fall * 0.35, fall * 0.02, 0.72);
