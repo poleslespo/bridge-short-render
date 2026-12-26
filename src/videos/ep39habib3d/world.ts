@@ -23,7 +23,7 @@ const ground = (kind: "grass" | "dirt" | "asphalt" | "tile" | "sand", w = 40, d 
 };
 const pathStrip = (w: number, len: number, color: string, x: number, z: number, ry = 0) => {
   const ms = new THREE.Mesh(new THREE.PlaneGeometry(w, len), matTex(groundTex("dirt"), 1, 6));
-  (ms.material as THREE.MeshStandardMaterial).color.set(color);
+  (ms.material as THREE.MeshStandardMaterial).color.set(color).lerp(new THREE.Color("#ffffff"), 0.55);
   ms.rotation.x = -Math.PI / 2; ms.rotation.z = ry; ms.position.set(x, 0.012, z); ms.receiveShadow = true; return ms;
 };
 
@@ -328,7 +328,7 @@ export function makeSets(): Record<SetName, THREE.Group> {
     const big = house(0, -7.4, 0.10, 2.0, "#f0e6cc", "#2e7d74"); g.add(big);
     g.add(house(-5.2, -9.5, 0.4, 1.4, "#e8dcc0", "#b5533c"), house(5.4, -10, -0.35, 1.45, "#dfe8d8", "#8a4a3a"));
     // tiang jemuran + kain
-    const jemur = new THREE.Group(); jemur.position.set(2.75, 0, -2.9); jemur.rotation.y = -0.4;
+    const jemur = new THREE.Group(); jemur.position.set(2.05, 0, -2.7); jemur.rotation.y = -0.4;
     for (const px of [-1.1, 1.1]) jemur.add(cyl(0.04, 0.04, 1.7, mat("#7a5c38"), px, 0.85, 0));
     const line = cyl(0.012, 0.012, 2.2, mat("#444444"), 0, 1.62, 0); line.rotation.z = Math.PI / 2; jemur.add(line);
     const clothCols = ["#d1603d", "#2f5d8a", "#e8e2d2", "#4c956c"];
@@ -360,8 +360,8 @@ export function makeSets(): Record<SetName, THREE.Group> {
       g.add(box(0.8, 0.15, 0.45, mat("#f6f1e2"), bx, 0.62, -2.62));
     });
     // meja makan panjang
-    g.add(box(2.6, 0.08, 0.95, matTex(woodTex()), 0, 0.74, 0.55));
-    for (const [lx, lz] of [[-1.2, 0.2], [1.2, 0.2], [-1.2, 0.9], [1.2, 0.9]]) g.add(cyl(0.04, 0.04, 0.74, mat("#6b4a2c"), lx, 0.37, lz));
+    g.add(box(0.95, 0.08, 2.6, matTex(woodTex()), -2.75, 0.74, -0.6));
+    for (const [lx, lz] of [[-3.1, -1.8], [-2.4, -1.8], [-3.1, 0.6], [-2.4, 0.6]]) g.add(cyl(0.04, 0.04, 0.74, mat("#6b4a2c"), lx, 0.37, lz));
     sets.ruangPanti = g;
   }
   return sets;
