@@ -157,8 +157,6 @@ export class Person {
     } else if (hairKind === "peci") {
       const peci = mesh(new THREE.CylinderGeometry(0.235, 0.255, 0.19, 24), mat("#1d1d22", 0.85), 0, 0.235, -0.01);
       peci.rotation.x = -0.06; peci.scale.z = 0.94; this.head.add(peci);
-      const hairBack = mesh(new THREE.SphereGeometry(0.298, 24, 12, Math.PI * 0.92, Math.PI * 1.16, Math.PI * 0.40, Math.PI * 0.32), hairM, 0, 0.01, -0.015);
-      this.head.add(hairBack);
     } else if (hairKind === "topi") {
       const dome = mesh(new THREE.SphereGeometry(0.30, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(o.hairColor ?? "#2e5e8c", 0.8), 0, 0.045, 0);
       const brim = mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.025, 20, 1, false, -Math.PI / 2.6, Math.PI / 1.3), mat(o.hairColor ?? "#2e5e8c", 0.8), 0, 0.075, 0.20);
