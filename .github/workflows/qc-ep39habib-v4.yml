@@ -28,7 +28,9 @@ jobs:
           REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
           TEMP: ${{ runner.temp }}/remotion-tmp
           TMP: ${{ runner.temp }}/remotion-tmp
-        run: node qc-stills-ep39habib-v4.mjs "${{ matrix.beats }}" --force
+        run: |
+          mkdir -p "${{ runner.temp }}/remotion-tmp"
+          node qc-stills-ep39habib-v4.mjs "${{ matrix.beats }}" --force
       - uses: actions/upload-artifact@v4
         with:
           name: stills39v4-${{ strategy.job-index }}
