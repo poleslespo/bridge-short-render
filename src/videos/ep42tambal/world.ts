@@ -183,7 +183,7 @@ export function motor(color = "#c0392b"): { group: THREE.Group; wheels: THREE.Me
     hub.rotation.x = Math.PI / 2; g.add(w, hub); wheels.push(w);
   }
   const floor = mesh(new THREE.BoxGeometry(0.85, 0.10, 0.34), bodyM, -0.02, 0.42, 0);
-  const front = mesh(new THREE.BoxGeometry(0.30, 0.62, 0.36), bodyM, 0.48, 0.72, 0); front.rotation.z = -0.18;
+  const front = mesh(new THREE.BoxGeometry(0.24, 0.50, 0.33), bodyM, 0.48, 0.64, 0); front.rotation.z = -0.28;
   const seat = mesh(new THREE.BoxGeometry(0.72, 0.13, 0.36), dark, -0.28, 0.82, 0);
   const tail = mesh(new THREE.BoxGeometry(0.42, 0.30, 0.38), bodyM, -0.55, 0.62, 0);
   const bar = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.58, 8), mat("#3a3f46", 0.4, { metalness: 0.6 }), 0.42, 1.06, 0);
