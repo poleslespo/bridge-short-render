@@ -393,7 +393,7 @@ export function buildWorld(): WorldParts {
   const tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(0.075, 0.22, 6), mat("#4c8f36", 0.95, { flatShading: true }), 260);
   for (let i = 0; i < 260; i++) {
     let x = -11 + rnd() * 24, z = 4.5 - rnd() * 17;
-    if (Math.abs(x - ROAD_X) < 1.8 || Math.abs(z - RAIL_Z) < 1.5 || (x < 0.25 && x > -5.4 && z > -1.9 && z < 2.9)) { x -= 5.5; z -= 2; }
+    if (Math.abs(x - ROAD_X) < 1.8 || Math.abs(z - RAIL_Z) < 1.5 || (x < 0.85 && x > -5.4 && z > -1.9 && z < 3.2)) { x -= 6.5; z -= 2.5; }
     dummy.position.set(x, 0.14, z); dummy.rotation.set((rnd() - 0.5) * 0.3, rnd() * 3, (rnd() - 0.5) * 0.3);
     const sc = 0.7 + rnd() * 1.2; dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); tufts.setMatrixAt(i, dummy.matrix);
   }
@@ -471,7 +471,7 @@ export function buildWorld(): WorldParts {
   }
   const treeSpots: [number, number, number][] = [
     [-5.6, 1.9, 1.15], [-6.4, -3.4, 1.3], [4.9, 0.6, 1.05], [6.2, -4.4, 1.25], [-1.2, -6.2, 1.2],
-    [3.4, -6.8, 1.35], [-9.5, -1.5, 1.4], [10.5, -2.5, 1.3], [5.2, 3.4, 0.95], [-5.0, -6.0, 1.1],
+    [3.4, -6.8, 1.35], [-9.5, -1.5, 1.4], [10.5, -2.5, 1.3], [6.6, 4.4, 0.95], [-5.0, -6.0, 1.1],
   ];
   for (const [x, z, sc] of treeSpots) { const t = tree(sc, 24); t.position.set(x, 0, z); outdoor.add(t); }
   for (const [x, z, sc] of [[-4.6, 2.6, 1], [0.2, 2.9, 0.8], [4.0, -0.9, 0.9], [-0.6, -4.3, 1], [3.6, 2.2, 0.75]] as [number, number, number][]) {
