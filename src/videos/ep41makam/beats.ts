@@ -82,7 +82,8 @@ export class Scene3d {
   private tagged: THREE.Object3D[] = [];
   private personRoots = new Set<THREE.Object3D>();
   private graveRoots = new Set<THREE.Object3D>();
-  private actorRoots = new Set<THREE.Object3D>(); // motor/kucing: meluncur tepi
+  private actorRoots = new Set<THREE.Object3D>(); // kucing: meluncur tepi
+  private propRoots = new Set<THREE.Object3D>(); // prop: fade masuk/keluar
   constructor() {
     this.w = buildWorld(); this.root.add(this.w.root);
     this.hemi = new THREE.HemisphereLight(0xbfe0f5, 0x8a7a56, 0.95); this.root.add(this.hemi);
@@ -142,8 +143,9 @@ export class Scene3d {
     }
     for (const o of [this.broomP, this.shearsP.group, this.brushP, this.markerP, this.pack,
       this.basket, this.jerry, this.tripod.group, this.phone1, this.phone2, this.money,
-      this.envelope, this.wallet, this.leafPile, ...this.petals]) tag(o, "prop");
-    this.actorRoots.add(this.w.motorG); tag(this.w.motorG, "actor");
+      this.envelope, this.wallet, this.leafPile, this.w.motorG, ...this.petals]) {
+      this.propRoots.add(o); tag(o, "prop");
+    }
     this.actorRoots.add(this.w.catG.group); tag(this.w.catG.group, "actor");
   }
   private hideAll() {
@@ -155,6 +157,10 @@ export class Scene3d {
     this.leafPile.visible = false;
     this.pack.scale.setScalar(0.8);
     this.basket.scale.setScalar(1);
+    for (const r of this.propRoots) r.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (m && typeof m.opacity === "number") { m.opacity = 1; m.transparent = false; }
+    });
     this.w.motorG.visible = false;
     this.w.catG.group.visible = true;
     this.w.catG.group.position.set(-2.75, 0, 0.55);
@@ -306,7 +312,7 @@ export class Scene3d {
       sky: [this.skyU.top.value.clone(), this.skyU.mid.value.clone(), this.skyU.bot.value.clone()],
     };
   }
-  private blend(s0: Snapshot, s1: Snapshot, t: number, camera: THREE.PerspectiveCamera, beat: number) {
+  private blend(s0: Snapshot, s1: Snapshot, t: number, camera: THREE.PerspectiveCamera, beat: number, tMove = t, tCam = t) {
     // vektor kanan layar (dunia) utk arah masuk/keluar aktor
     const right = V3(1, 0, 0).applyQuaternion(s1.camQuat); right.y = 0; right.normalize();
     const personIdx = new Map<THREE.Object3D, number>();
@@ -315,13 +321,13 @@ export class Scene3d {
     const rootState = new Map<THREE.Object3D, "in" | "out" | "stay">();
     for (let i = 0; i < s0.objs.length; i++) {
       const a = s0.objs[i], b = s1.objs[i];
-      if (this.personRoots.has(a.o) || this.actorRoots.has(a.o) || this.graveRoots.has(a.o))
+      if (this.personRoots.has(a.o) || this.actorRoots.has(a.o) || this.graveRoots.has(a.o) || this.propRoots.has(a.o))
         rootState.set(a.o, !a.vis && b.vis ? "in" : a.vis && !b.vis ? "out" : "stay");
     }
     const parentRoot = (o: THREE.Object3D): THREE.Object3D | null => {
       let cur: THREE.Object3D | null = o;
       while (cur) {
-        if (this.personRoots.has(cur) || this.actorRoots.has(cur) || this.graveRoots.has(cur)) return cur;
+        if (this.personRoots.has(cur) || this.actorRoots.has(cur) || this.graveRoots.has(cur) || this.propRoots.has(cur)) return cur;
         cur = cur.parent;
       }
       return null;
@@ -335,6 +341,17 @@ export class Scene3d {
         // anak tokoh masuk/keluar: pose dari sisi yang terlihat, grup meluncur
         const src = state === "in" ? b : a;
         o.visible = src.vis; o.position.copy(src.pos); o.quaternion.copy(src.quat); o.scale.copy(src.scale);
+        continue;
+      }
+      if (cat === "prop" && state && state !== "stay") {
+        // prop masuk/keluar: fade di tempat (menyusut terbaca ajaib di gate)
+        const src = state === "in" ? b : a;
+        o.visible = src.vis; o.position.copy(src.pos); o.quaternion.copy(src.quat); o.scale.copy(src.scale);
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (m && typeof m.opacity === "number") {
+          m.opacity = state === "in" ? t : 1 - t;
+          m.transparent = m.opacity < 0.999;
+        }
         continue;
       }
       if (!a.vis && !b.vis) { o.visible = false; continue; }
@@ -356,13 +373,14 @@ export class Scene3d {
       } else if (a.vis && !b.vis) {
         pb = a.pos; sb = a.scale.clone().multiplyScalar(0.02);
       }
-      o.position.lerpVectors(pa, pb, t);
+      const tPos = isRoot ? tMove : t;
+      o.position.lerpVectors(pa, pb, tPos);
       // bob langkah saat tokoh berpindah jauh / masuk-keluar
       if (isRoot && cat === "person") {
         const dist = pa.distanceTo(pb);
-        if (dist > 0.55) o.position.y += Math.abs(Math.sin(t * Math.PI * 3)) * Math.min(0.05, dist * 0.028);
+        if (dist > 0.55) o.position.y += Math.abs(Math.sin(tMove * Math.PI * 3)) * Math.min(0.05, dist * 0.028);
       }
-      o.quaternion.slerpQuaternions(a.quat, b.quat, t);
+      o.quaternion.slerpQuaternions(a.quat, b.quat, tPos);
       o.scale.set(lerp(sa.x, sb.x, t), lerp(sa.y, sb.y, t), lerp(sa.z, sb.z, t));
       if (a.opacity !== null && b.opacity !== null) {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial;
@@ -370,26 +388,29 @@ export class Scene3d {
         if (m.opacity < 0.999) m.transparent = true;
       }
     }
-    camera.position.lerpVectors(s0.camPos, s1.camPos, t);
-    camera.quaternion.slerpQuaternions(s0.camQuat, s1.camQuat, t);
-    this.sun.intensity = lerp(s0.sunI, s1.sunI, t);
-    this.sun.color.lerpColors(s0.sunC, s1.sunC, t);
-    this.sun.position.lerpVectors(s0.sunPos, s1.sunPos, t);
-    this.sun.target.position.lerpVectors(s0.sunTgt, s1.sunTgt, t);
-    this.hemi.intensity = lerp(s0.hemiI, s1.hemiI, t);
-    this.skyU.top.value.lerpColors(s0.sky[0], s1.sky[0], t);
-    this.skyU.mid.value.lerpColors(s0.sky[1], s1.sky[1], t);
-    this.skyU.bot.value.lerpColors(s0.sky[2], s1.sky[2], t);
+    camera.position.lerpVectors(s0.camPos, s1.camPos, tCam);
+    camera.quaternion.slerpQuaternions(s0.camQuat, s1.camQuat, tCam);
+    this.sun.intensity = lerp(s0.sunI, s1.sunI, tCam);
+    this.sun.color.lerpColors(s0.sunC, s1.sunC, tCam);
+    this.sun.position.lerpVectors(s0.sunPos, s1.sunPos, tCam);
+    this.sun.target.position.lerpVectors(s0.sunTgt, s1.sunTgt, tCam);
+    this.hemi.intensity = lerp(s0.hemiI, s1.hemiI, tCam);
+    this.skyU.top.value.lerpColors(s0.sky[0], s1.sky[0], tCam);
+    this.skyU.mid.value.lerpColors(s0.sky[1], s1.sky[1], tCam);
+    this.skyU.bot.value.lerpColors(s0.sky[2], s1.sky[2], tCam);
   }
   update(frame: number, camera: THREE.PerspectiveCamera) {
     const { beat, lf } = beatLocal(frame);
     const locCut = beat === 27 || beat === 29; // ganti lokasi: cut di batas kalimat
-    if (beat > 1 && lf < TRANS && !locCut) {
+    if (beat > 1 && lf < 24 && !locCut) {
       this.renderAt(BEAT_START[beat - 1] - 1, camera);
       const s0 = this.snapshot(camera);
       this.renderAt(frame, camera);
       const s1 = this.snapshot(camera);
-      this.blend(s0, s1, ease((lf + 1) / TRANS), camera, beat);
+      // pose 14f, perpindahan/masuk-keluar 20f, kamera+cahaya 24f:
+      // perubahan besar tidak jadi whip-pan (gate lokal b5/b14)
+      this.blend(s0, s1, ease(clamp01((lf + 1) / TRANS)), camera, beat,
+        ease(clamp01((lf + 1) / 20)), ease(clamp01((lf + 1) / 24)));
       return;
     }
     for (const [b, uSw] of INTRA_SWITCHES) {
@@ -506,13 +527,14 @@ export class Scene3d {
         this.clean(B, 0.45, 0.4, 0.2, 0.4, 0.4);
         this.clean(C, 0.75, 0.7, 0.5, 0.65, 0.55);
         if (u <= 0.62) {
-          this.walk(this.hero, u, 0.03, 0.62, { x: -1.55, z: 1.00 }, { x: 0.12, z: 0.58 }, 1.35, { expr: "serius" });
+          this.walk(this.hero, u, 0.03, 0.62, { x: 0.55, z: 0.95 }, { x: -0.95, z: 0.80 }, -1.67,
+            { expr: "serius", headYaw: Math.sin(lf * 0.13) * 0.3, headPitch: 0.15 });
         } else {
           // berputar + menunjuk berinterpolasi (v1 snap rotY 1.25 -> -0.75)
           const k = seg(u, 0.62, 0.82);
           this.show(this.hero);
           this.hero.pose({
-            x: 0.12, z: 0.58, rotY: lerp(1.35, -0.75, k), expr: "serius",
+            x: -0.95, z: 0.80, rotY: lerp(-1.67, -0.75, k), expr: "serius",
             headPitch: 0.22 * k, headYaw: Math.sin(lf * 0.13) * 0.22 * k,
             armR: [lerp(0.12, -1.35 + Math.sin(lf * 0.28) * 0.14, k), lerp(0.18, 0.15, k), lerp(0.25, 0.08, k)],
             armL: [0.2 + Math.sin(lf * 0.17) * 0.10, 0.3, 0.5], lean: 0.12 * k,
