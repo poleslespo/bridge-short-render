@@ -124,10 +124,10 @@ export class Char {
       brim.position.set(0, 0.085, 0.27);
       this.headG.add(dome, brim);
     } else if (cfg.hat === "kerudung") {
-      const k = new THREE.Mesh(new THREE.SphereGeometry(0.35, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.72), mat(hc, 0.95));
-      k.scale.set(1, 1.08, 1); k.position.set(0, 0.05, -0.05); k.rotation.x = -0.30; k.castShadow = true;
+      const k = new THREE.Mesh(new THREE.SphereGeometry(0.35, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.56), mat(hc, 0.95));
+      k.scale.set(1, 1.08, 1); k.position.set(0, 0.06, -0.10); k.rotation.x = -0.52; k.castShadow = true;
       const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.40, 0.42, 24, 1, true), mat(hc, 0.95));
-      drape.material.side = THREE.DoubleSide; drape.position.set(0, -0.34, -0.04);
+      drape.material.side = THREE.DoubleSide; drape.position.set(0, -0.36, -0.10);
       this.headG.add(k, drape);
     }
     this.headG.position.y = 0.74;
