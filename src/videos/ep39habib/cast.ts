@@ -582,7 +582,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     tetangga(out, cam, 0, 0.9 - lewat * 1.5, 4.15, stroll("neutral", "pegang", 520, -1), 1.02, true);
   } else if (id === 7) {
     // papan diangkat berdua -> dipaku -> terpasang; anak mengintip pintu
-    const angkat = seg(0.3, 0.65), paku = seg(0.65, 0.9);
+    const angkat = seg(0.05, 0.55), paku = seg(0.55, 0.95);
     habib(out, cam, -0.55, 4.35, stand("grin", paku > 0.1 && paku < 0.95 ? ["hammer", (t * 1.4) % 1] : "ulur", 510, 1, 3, -5), 1.14);
     relawan(out, cam, 0.58, 4.35, stand("grin", "ulur", 514, -1, -3, -5), 1.06, true);
     out.fx.push({ key: "papan39", cw: 640, ch: 300, draw: (p) => {
@@ -636,7 +636,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     relawan(out, cam, 0.88, 4.85, stand("stern", "dorong", 514, -1, -4, 9), 1.02, true);
   } else if (id === 13) {
     // salat sinkron: berdiri -> rukuk -> sujud -> berdiri
-    const rukuk = seg(0.3, 0.45) - seg(0.55, 0.65), sujud = seg(0.6, 0.75) - seg(0.88, 1.0);
+    const rukuk = seg(0.08, 0.3) - seg(0.42, 0.55), sujud = seg(0.55, 0.72) - seg(0.85, 0.98);
     const tilt = rukuk * 40 + sujud * 55, drop = sujud * 0.16;
     kerandaFx(out, 0.05, 0.5, 3.95, 1.6);
     habib(out, cam, -0.42, 4.9, sujud > 0.5 ? sit("stern", "doa", 510, 1) : stand("stern", "doa", 510, 1, 2 + tilt, 10 + tilt * 0.4), 1.14, false, -drop);
@@ -657,7 +657,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (timbun > 0.4) nisanFx(out, 0.3, 0.35 + (timbun - 0.4) * 0.5, 4.35, 0.85);
   } else if (id === 15) {
     // tabur bunga terakumulasi -> berdua pergi berlawanan, makam sepi
-    const tabur = seg(0.1, 0.55), pergi = seg(0.6, 1.0);
+    const tabur = seg(0.02, 0.5), pergi = seg(0.5, 0.98);
     nisanFx(out, 0.05, 0.6, 4.3, 1.05);
     bungaFx(out, 0.05, 0.55, 4.85, tabur, 1.05);
     habib(out, cam, -0.45 - pergi * 0.5, 4.85, pergi > 0.03 ? stroll("stern", "pegang", 510, -1) : stand("stern", "ulur", 510, 1, 5, 11), 1.12, pergi > 0.03);
