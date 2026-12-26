@@ -273,14 +273,22 @@ export class Person {
     this.mouthOpen.scale.set(0.9, 1.15 * Math.max(0.4, mo), 0.45);
   }
   walkPose(base: Pose, phase: number, amp = 1): Pose {
-    const sw = Math.sin(phase) * 0.55 * amp;
+    // amp = envelope mulai/berhenti lembut (0 di ujung langkah): kaki/tangan
+    // membaur dari pose diam, tidak snap saat mulai/berhenti jalan.
+    const a = clamp01(amp);
+    const sw = Math.sin(phase) * 0.55 * a;
+    const mixArm = (fixed: [number, number, number] | undefined, swing: [number, number, number]): [number, number, number] => {
+      const rest: [number, number, number] = fixed ?? [0.12, 0.18, 0.25];
+      const target = fixed ?? swing;
+      return [lerp(rest[0], target[0], a), lerp(rest[1], target[1], a), lerp(rest[2], target[2], a)];
+    };
     return {
-      ...base, y: (base.y ?? 0) + Math.abs(Math.cos(phase)) * 0.045 * amp,
-      lean: (base.lean ?? 0.10),
-      legL: [sw, Math.max(0.05, -Math.sin(phase - 0.6)) * 0.7 * amp],
-      legR: [-sw, Math.max(0.05, Math.sin(phase - 0.6)) * 0.7 * amp],
-      armL: base.armL ?? [-sw * 0.8 + 0.1, 0.22, 0.5],
-      armR: base.armR ?? [sw * 0.8 + 0.1, 0.22, 0.5],
+      ...base, y: (base.y ?? 0) + Math.abs(Math.cos(phase)) * 0.045 * a,
+      lean: lerp(base.lean ?? 0, base.lean ?? 0.10, a),
+      legL: [sw, lerp(0.04, Math.max(0.05, -Math.sin(phase - 0.6)) * 0.7, a)],
+      legR: [-sw, lerp(0.04, Math.max(0.05, Math.sin(phase - 0.6)) * 0.7, a)],
+      armL: mixArm(base.armL, [-sw * 0.8 + 0.1, 0.22, 0.5]),
+      armR: mixArm(base.armR, [sw * 0.8 + 0.1, 0.22, 0.5]),
     };
   }
 }
