@@ -311,7 +311,7 @@ export class Scene3d {
           this.walk(H, u, 0.62, 0.92, -0.45, 0.95, -0.28, 0.72, 1.05, { expr: "serius", armR: [-0.75, 0.25, 0.25] });
           this.helmetOn(H); this.attach(this.bucket, H, "R", 0, 0, 0, -0.38);
         }
-        side = 1.7; dist = 4.5; lookX = rx * 0.78; break;
+        side = 1.7; dist = 4.5; lookX = rx * 0.92; break;
       }
       case 2: { // perkenalkan: berdiri samping motor, lepas helm, senyum ke kamera
         this.motorA.group.visible = true; this.motorA.group.position.set(-0.85, 0, 0.55); this.motorA.group.rotation.y = 0.25;
@@ -323,7 +323,7 @@ export class Scene3d {
         H.group.updateMatrixWorld(true);
         const hp = V3(); H.head.getWorldPosition(hp);
         this.helmet.position.set(hp.x + lift * 0.42, hp.y + 0.16 - lift * 0.88, hp.z + lift * 0.22); this.helmet.scale.setScalar(0.94);
-        this.helmet.rotation.set(lift * 0.4, 0.28, lift * 0.3);
+        this.helmet.rotation.set(lift * 0.4, 0.28, lift * 0.3); if (lift > 0.55) this.attach(this.helmet, H, "R", 0.3, 0, 0.2, -0.05);
         side = -1.5; dist = 4.0; break;
       }
       case 3: { // narik penumpang keliling: motor jalan + penumpang, latar paralaks
@@ -332,7 +332,7 @@ export class Scene3d {
         this.show(this.pass);
         this.pass.pose({ x: x - 0.62, z: 0.85, y: 0.52, rotY: Math.PI / 2, expr: "senyum", sit: 1, legL: [-1.15, 1.55], legR: [-1.15, 1.55], handLTarget: [0.24, 0.72, 0.30], handRTarget: [-0.24, 0.72, 0.30] });
         this.helmetOn(this.pass, this.helmet2);
-        side = 1.3; dist = 4.6; lookX = x * 0.78; break;
+        side = 1.3; dist = 4.6; lookX = x * 0.88; break;
       }
       case 4: { // menghantam lubang -> terjatuh (fase: jalan, hantam, jatuh)
         hole();
@@ -345,18 +345,18 @@ export class Scene3d {
         this.show(H);
         if (fall < 0.05) { this.ride(H, this.motorA.group, x, 0.72, 0, u > 0.4 ? "kaget" : "serius"); this.motorA.group.rotation.set(0, 0, 0); }
         else {
-          H.pose({ x: x + fall * 0.42, z: 0.95, y: lerp(0.52, -0.38, fall), rotY: Math.PI / 2, roll: fall * 1.15, lean: fall * 0.4,
+          H.pose({ x: x + fall * 0.42, z: 0.95, y: lerp(0.52, -0.38, fall), rotY: Math.PI / 2, roll: fall * 0.78, lean: fall * 0.4,
             expr: "kaget", mouth: 0.9, legL: [-0.9, 0.9], legR: [-0.3, 1.3], armL: [-2.2, 0.7, 0.3], armR: [-1.4, 0.9, 0.5] });
         }
         this.helmetOn(H);
-        side = -1.6; dist = 4.5; lookX = x * 0.62; break;
+        side = -1.6; dist = 4.5; lookX = x * 0.85; break;
       }
       case 5: { // handphone retak: bangun, pungut, lihat layar retak (CU)
         hole(); this.motorA.group.visible = true;
-        this.motorA.group.position.set(0.75, 0.02, 0.45); this.motorA.group.rotation.set(1.25, 0.1, 0.15);
+        this.motorA.group.position.set(0.95, 0.02, 0.35); this.motorA.group.rotation.set(1.25, 0.1, 0.15); this.motorA.group.scale.setScalar(0.88);
         const rise = seg(u, 0.1, 0.45);
         this.show(H);
-        H.pose({ x: -0.35, z: 0.75, y: lerp(-0.55, 0, rise), rotY: 0.45, roll: (1 - rise) * 0.9, lean: 0.35 - rise * 0.2,
+        H.pose({ x: -0.12, z: 0.75, y: lerp(-0.55, 0, rise), rotY: 0.45, roll: (1 - rise) * 0.9, lean: 0.35 - rise * 0.2,
           expr: "sedih", headPitch: 0.35, legL: [-0.8 + rise * 0.75, 1.0 - rise * 0.9], legR: [-0.2, 0.5 - rise * 0.4],
           armR: [-0.9, 0.25, 0.55], armL: [-0.4, 0.3, 0.4] });
         this.helmetOn(H);
@@ -448,7 +448,7 @@ export class Scene3d {
           armR: [-0.4 - seg(u, 0.65, 0.85) * 0.8, 0.25, 0.3], armL: [-0.4, 0.3, 0.4] });
         this.helmetOn(this.pass, this.helmet2);
         if (u > 0.65) { this.money.visible = true; this.money.scale.setScalar(0.8); this.attach(this.money, this.pass, "R", 0, 0, 0, 0.02); }
-        side = 1.6; dist = 4.4; lookX = -0.3; break;
+        side = 1.6; dist = 4.55; lookX = x * 0.85; break;
       }
       case 14: { // sisihkan uang: masukkan ke toples, toples makin penuh
         this.show(H);
@@ -510,7 +510,7 @@ export class Scene3d {
         this.shovel.visible = true; this.shovel.position.set(x - 0.55, 0.95, 0.88); this.shovel.rotation.z = 1.25;
         this.cone1.visible = true; this.cone1.position.set(x + 0.15, 0.55, 1.42); this.cone1.scale.setScalar(0.85);
         if (u > 0.75) { const t = seg(u, 0.75, 1); H.pose({ x: lerp(-1.03, -0.7, t), z: 1.15, y: lerp(0.52, 0.1, t), rotY: Math.PI / 2, expr: "serius", sit: 1 - t * 0.8, legL: [-1.15 + t, 1.55 - t * 1.3], legR: [-1.15 + t, 1.55 - t * 1.3], armR: [-0.5, 0.3, 0.4], armL: [-0.5, 0.3, 0.4] }); this.helmetOn(H); }
-        side = -1.55; dist = 4.55; lookX = -0.25; break;
+        side = -1.55; dist = 4.55; lookX = x * 0.82; break;
       }
       case 19: { // izin kepala desa: salaman + angguk
         this.show(H, this.elder);
@@ -538,7 +538,7 @@ export class Scene3d {
         this.sign.position.set(-0.85, 0, 0.15); this.sign.rotation.y = 0.35;
         const cx = lerp(-3.4, 3.4, seg(u, 0.45, 1));
         this.carA.group.visible = true; this.carA.group.position.set(cx, 0, -0.55); this.carA.group.rotation.y = 0;
-        side = -1.7; dist = 4.7; camY = 2.1; break;
+        side = -1.7; dist = 4.85; camY = 2.1; lookX = lerp(-0.7, 0.65, seg(u, 0.05, 0.9)); break;
       }
       case 21: { // bersihkan -> perekat -> tuang aspal (tiga fase jelas)
         const clean = seg(u, 0.05, 0.38), glue = seg(u, 0.42, 0.62), pour = seg(u, 0.66, 0.97);
@@ -585,7 +585,7 @@ export class Scene3d {
         this.cone2.visible = true; this.cone2.position.set(1.25, 0, 1.05);
         this.show(H);
         H.pose({ x: -0.30, z: 0.82, rotY: 1.05, lean: 0.38 + tamp * 0.14, expr: "serius", headPitch: 0.4,
-          legL: [-0.22, 0.3], legR: [0.28, 0.35], armR: [-1.05 - tamp * 0.3, 0.18, 0.3], armL: [-0.95 - tamp * 0.3, 0.25, 0.4] });
+          legL: [-0.22, 0.3], legR: [0.28, 0.35], handRTarget: [-0.16, 0.92 + tamp * 0.22, 0.48], handLTarget: [0.16, 0.92 + tamp * 0.22, 0.48] });
         this.helmetOn(H);
         this.tamper.visible = true;
         this.tamper.position.set(holeX - 0.12, tamp * 0.30, holeZ + 0.08);
@@ -604,12 +604,12 @@ export class Scene3d {
         const mx = lerp(-3.0, 3.0, seg(u, 0.45, 1));
         this.ride(this.woman, this.motorB.group, mx, 0.62, 0, "senyum", 0.08);
         this.helmetOn(this.woman, this.helmet2);
-        side = 1.65; dist = 4.5; break;
+        side = 1.65; dist = 4.6; lookX = -0.28; break;
       }
       case 24: { // bukan petugas, tak digaji: geleng, tunjuk diri, angkat bahu
         hole(1);
         this.show(H, this.man2);
-        this.man2.pose({ x: 0.85, z: 0.75, rotY: -1.0, expr: "kaget", mouth: 0.7, armR: [-1.2, 0.2, 0.15], armL: [-0.35, 0.3, 0.4] });
+        this.man2.pose({ x: 0.68, z: 0.75, rotY: -1.0, expr: "kaget", mouth: 0.7, armR: [-1.2, 0.2, 0.15], armL: [-0.35, 0.3, 0.4] });
         const shrug = pulse(u, 0.45, 0.85);
         H.pose({ x: -0.45, z: 0.7, rotY: 0.95, expr: "senyum", headYaw: Math.sin(u * Math.PI * 4) * 0.18 * pulse(u, 0.1, 0.45),
           armL: [-0.5 - shrug * 0.7, 0.35 + shrug * 0.55, 0.7], armR: [-0.9, 0.25, 0.9 - shrug * 0.3] });
@@ -649,7 +649,7 @@ export class Scene3d {
         this.helmetOn(H);
         this.tamper.visible = true; this.tamper.position.set(hx + 0.62, tamp * 0.26, 0.62); this.tamper.rotation.z = 0.12;
         this.cone1.visible = true; this.cone1.position.set(hx - 0.5, 0, 1.3);
-        side = 1.8; dist = 5.0; camY = 2.25; lookY = 0.8; break;
+        side = 1.8; dist = 5.0; camY = 2.25; lookY = 0.8; lookX = hx * 0.72; break;
       }
       case 27: { // orang lewat berhenti heran: dua warga menunjuk, hero tetap kerja
         hole(0.8);
@@ -706,7 +706,7 @@ export class Scene3d {
       }
       case 31: { // kilas balik: handphone retak di tangan, order berhenti (cahaya sore)
         this.sun.position.set(2, 6.5, 5);
-        this.motorA.group.visible = true; this.motorA.group.position.set(0.85, 0.02, 0.4); this.motorA.group.rotation.set(1.2, 0.15, 0.12);
+        this.motorA.group.visible = true; this.motorA.group.position.set(0.55, 0.02, 0.35); this.motorA.group.rotation.set(1.2, 0.15, 0.12); this.motorA.group.scale.setScalar(0.85);
         this.show(H);
         H.pose({ x: -0.3, z: 0.7, y: -0.3, rotY: 0.5, lean: 0.4, expr: "sedih", headPitch: 0.45,
           legL: [-1.4, 2.1], legR: [-0.5, 1.8], handLTarget: [0.12, 0.95, 0.36], handRTarget: [-0.12, 0.98, 0.38] });
@@ -754,9 +754,9 @@ export class Scene3d {
         const mx = lerp(-3.2, 3.2, seg(u, 0.15, 0.95));
         this.ride(this.man2, this.motorB.group, mx, 0.55, 0, "senyum", 0.08);
         this.helmetOn(this.man2, this.helmet2);
-        this.woman.pose({ x: 1.05, z: 1.35, rotY: -0.55, expr: "senyum", armR: [-2.4, 0.35 - wave, 0.3], armL: [-0.35, 0.3, 0.45] });
-        this.elder.pose({ x: 1.55, z: 1.05, rotY: -0.7, expr: "senyum", armR: [-0.9, 0.3, 0.6], armL: [-0.35, 0.3, 0.45] });
-        side = -1.75; dist = 4.85; camY = 2.15; lookY = 0.85; break;
+        this.woman.pose({ x: 0.82, z: 1.35, rotY: -0.55, expr: "senyum", armR: [-2.4, 0.35 - wave, 0.3], armL: [-0.35, 0.3, 0.45] });
+        this.elder.pose({ x: 1.28, z: 1.02, rotY: -0.7, expr: "senyum", armR: [-0.9, 0.3, 0.6], armL: [-0.35, 0.3, 0.45] });
+        side = -1.75; dist = 5.05; camY = 2.15; lookY = 0.85; lookX = 0.18; break;
       }
     }
     if (beat !== 16 && beat !== 31) this.sun.position.set(7, 11, 6);
