@@ -45,7 +45,7 @@ const BEAT_META: { set: SetName; light: Light; dist: number; side: number; lookY
   { set: "rumah", light: "day", dist: 4.53, side: 1, lookY: 0.86 },       // 8
   { set: "emperan", light: "night", dist: 4.33, side: -1, lookY: 0.86 },  // 9
   { set: "kali", light: "day", dist: 4.73, side: 1, lookY: 0.88 },       // 10
-  { set: "emperan", light: "night", dist: 5.38, side: -1, lookY: 0.95 },  // 11 wide
+  { set: "emperan", light: "golden", dist: 5.38, side: -1, lookY: 0.95 },  // 11 wide
   { set: "rumah", light: "day", dist: 4.13, side: 1, lookY: 0.82 },       // 12
   { set: "masjid", light: "day", dist: 4.28, side: -1, lookY: 0.84 },     // 13
   { set: "masjid", light: "day", dist: 4.58, side: 1, lookY: 0.86 },      // 14
@@ -230,7 +230,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       return lerp(-0.3, 0.2, seg(u, 0.05, 0.95));
     }
     case 3: { // mengubur orang tak dikenal diejek: usung keranda melintas makam, warga menunjuk
-      const cx = lerp(-0.32, 0.28, seg(u, 0.08, 0.92));
+      const cx = lerp(-0.22, 0.24, seg(u, 0.08, 0.92));
       const ph = seg(u, 0.08, 0.92) * 6.5;
       H.update({ ...walkPose(cx + 0.72, -0.35, Math.PI / 2, ph, 0.28, carryHands), expr: "netral" }, t);
       R.update({ ...walkPose(cx - 0.72, -0.35, Math.PI / 2, ph + 0.4, 0.28, carryHands), expr: "netral" }, t);
@@ -276,14 +276,14 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
         footL: [-0.16, 0.045, 0.5], footR: [0.16, 0.045, 0.45],
         handL: [-0.34, 0.4, 0.25], handR: [0.3, 0.42, 0.3] }, t);
       setProp(pr.karton, -0.25, 0.075, -0.85, 0.35 + Math.PI / 2);
-      setProp(pr.selimut, -0.18, 0.30, -0.55, 0.35 + Math.PI / 2, u > 0.25);
+      setProp(pr.selimut, -0.22, 0.24, -0.42, 0.35 + Math.PI / 2, u > 0.25); pr.selimut.scale.set(0.85, 0.8, 1.15);
       pr.selimut.rotation.x = -0.12;
       C.warga1.update({ ...walkX(1.0, -0.9, -1.75, u, 0.25, 0.98), expr: "netral", headYaw: -0.5 }, t);
       return -0.1;
     }
     case 7: { // mendirikan Hafara: papan diangkat lalu dipaku
       const lift = seg(u, 0.15, 0.45);
-      setProp(pr.board, 0.02, lerp(-0.55, 0.12, lift), -1.45, 0.06); pr.board.scale.setScalar(1.18);
+      setProp(pr.board, 0.24, lerp(-0.55, 0.12, lift), -1.45, 0.06); pr.board.scale.setScalar(1.08);
       pr.board.rotation.x = lerp(-0.5, 0, lift);
       const hammerK = u > 0.55 ? Math.abs(Math.sin((u - 0.55) * 28)) : 0;
       H.update({ x: -0.76, z: -0.55, ry: 0.7, ...STAND, lean: 0.12, expr: "senyum",
@@ -307,7 +307,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
         lean: 0.22, expr: "senyum", footL: [-0.18, 0.045, 0.45], footR: [0.18, 0.045, 0.45],
         handL: [-0.3, 0.55, 0.35], handR: keyV(u, [[0.55, [0.3, 0.55, 0.35]], [0.8, [0.18, 0.85, 0.3]], [1, [0.3, 0.55, 0.35]]]) }, t);
       setProp(pr.piring, 0.35, 0.30, -0.12, 0, u > 0.6);
-      C.lansia.update({ ...walkX(-0.95, -0.82, -1.85, u, 0.3, 0.9), expr: "netral", lean: 0.22 }, t);
+      C.lansia.update({ ...walkX(-0.85, 0.80, -2.35, u, 0.3, 0.95), expr: "netral", lean: 0.22 }, t);
       return 0;
     }
     case 9: { // telepon datang, jenazah di emperan toko: Habib tiba, angkat keranda
@@ -328,7 +328,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       return 0;
     }
     case 10: { // pinggir kali: usung keranda melintas
-      const cx = lerp(-0.30, 0.32, seg(u, 0.06, 0.94));
+      const cx = lerp(-0.22, 0.24, seg(u, 0.06, 0.94));
       const ph = seg(u, 0.06, 0.94) * 7;
       H.update({ ...walkPose(cx + 0.72, -0.5, Math.PI / 2, ph, 0.28, carryHands), expr: "sedih" }, t);
       R.update({ ...walkPose(cx - 0.72, -0.5, Math.PI / 2, ph + 0.4, 0.28, carryHands), expr: "sedih" }, t);
@@ -338,8 +338,8 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
     case 11: { // orang menjauh, Habib datang membawa ambulans, keranda dimuat
       const ambIn = seg(u, 0.12, 0.48), load = seg(u, 0.62, 0.92);
       const ambX = lerp(2.8, 0.42, ambIn);
-      setProp(pr.ambulance, ambX, 0, -1.95, 0.30);
-      pr.ambulance.scale.setScalar(0.82);
+      setProp(pr.ambulance, ambX, 0, -2.25, 0.26);
+      pr.ambulance.scale.setScalar(0.90);
       const rot = pr.ambulance.userData.rotator as THREE.Mesh;
       (rot.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.6 + Math.abs(Math.sin(t * 9)) * 1.8;
       C.warga1.update({ ...walkX(-0.35, -0.92, -1.05, u, 0.05, 0.4), expr: "kaget", headYaw: 0.6 }, t);
@@ -480,7 +480,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       return 0;
     }
     case 18: { // untuk apa repot: usung keranda, tetangga geleng + angkat bahu
-      const cx = lerp(-0.30, 0.32, seg(u, 0.06, 0.94));
+      const cx = lerp(-0.22, 0.24, seg(u, 0.06, 0.94));
       const ph = seg(u, 0.06, 0.94) * 7;
       H.update({ ...walkPose(cx + 0.72, -0.45, Math.PI / 2, ph, 0.28, carryHands), expr: "netral" }, t);
       R.update({ ...walkPose(cx - 0.72, -0.45, Math.PI / 2, ph + 0.4, 0.28, carryHands), expr: "netral" }, t);
@@ -538,7 +538,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       if (phase >= 1) {
         const sk = seg(u, 0.45, 0.68);
         setProp(pr.selimut, lerp(-0.1, 0.38, sk), lerp(1.0, 0.66, sk), lerp(-0.35, -0.62, sk), -0.35);
-        pr.selimut.rotation.x = -0.25;
+        pr.selimut.rotation.x = -0.5; pr.selimut.scale.set(0.78, 0.75, 1.1);
       }
       return 0;
     }
