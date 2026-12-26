@@ -826,6 +826,13 @@ export class Scene3d {
       }
     }
     if (beat !== 16 && beat !== 31) this.sun.position.set(7, 11, 6);
+    // napas/idle halus tokoh terlihat (pengganti drift ffmpeg v1): bob+sway
+    // kecil beda fase per tokoh, pose statis tidak pernah beku total
+    this.all.forEach((p, i) => {
+      if (!p.group.visible) return;
+      p.group.position.y += Math.sin(frame * 0.13 + i * 1.7) * 0.009;
+      p.group.rotation.z += Math.sin(frame * 0.09 + i * 2.3) * 0.007;
+    });
     // roda berputar mengikuti perpindahan kendaraan (tegak, jalan lurus)
     for (const m of [this.motorA, this.motorB]) for (const wh of m.wheels) wh.rotation.z = -m.group.position.x / 0.345;
     for (const wh of this.carA.wheels) wh.rotation.y = -this.carA.group.position.x / 0.32;
