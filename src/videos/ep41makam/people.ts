@@ -174,10 +174,10 @@ export class Person {
       const brim = mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.025, 20, 1, false, -Math.PI / 2.6, Math.PI / 1.3), mat(o.hairColor ?? "#2e5e8c", 0.8), 0, 0.075, 0.20);
       brim.rotation.x = 0.12; this.head.add(dome, brim);
     } else if (hairKind === "kerudung") {
-      const hm = matTex(clothTex("dots", o.hairColor ?? "#3f7d5a", "#ffffff"));
-      const hood = mesh(new THREE.SphereGeometry(0.325, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.78), hm, 0, 0.03, -0.045);
+      const hm = mat(o.hairColor ?? "#3f7d5a", 0.9);
+      const hood = mesh(new THREE.SphereGeometry(0.315, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.78), hm, 0, 0.03, -0.045);
       hood.rotation.x = -0.30;
-      const drape = mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.42, 20, 1, true), hm, 0, -0.34, -0.05);
+      const drape = mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.38, 20, 1, true), hm, 0, -0.34, -0.05);
       drape.scale.z = 0.9; this.head.add(hood, drape);
     }
     this.group.add(this.head);
