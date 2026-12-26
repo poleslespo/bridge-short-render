@@ -37,7 +37,7 @@ const C = (pos: V3, look: V3, fov = 47, roll = 0): Shot => ({ pos, look, fov, ro
 // pos/look ditulis LANGSUNG (transform lama camAt yg menjauhkan kamera dibuang).
 const CAMS: Record<number, CamDef> = {
   // 1 CU reaksi: cukur dekat -> dengar -> lari ke kanan-depan, kamera track ikut
-  1: [C([-0.95,1.42,6.75],[0.05,1.15,4.4],48), C([-0.3,1.42,7.4],[0.55,1.15,5.0],48)],
+  1: [C([-0.95,1.42,6.43],[0.05,1.22,4.4],48), C([-0.3,1.42,7.08],[0.55,1.22,5],48)],
   // 2 medium-close perkenalan, pelanggan foreground kanan (over-shoulder)
   2: [C([0.95,1.4,6.9],[-0.05,1.12,4.35],48), C([0.9,1.38,6.65],[-0.02,1.12,4.35],48)],
   // 3 WIDE establishing (1/3): pangkas -> rel, kereta jauh
@@ -45,19 +45,19 @@ const CAMS: Record<number, CamDef> = {
   // 4 medium warga menyeberang memenuhi frame, motor foreground melintas
   4: [C([1.15,1.4,7.9],[0,1.05,4.9],48), C([1.05,1.38,7.7],[0,1.05,4.9],48)],
   // 5 CU reaksi dengar kereta -> jalan ke pintu mendekati kamera
-  5: [C([-0.9,1.42,6.8],[0.1,1.15,4.4],48), C([-0.25,1.4,7.35],[0.6,1.12,4.95],48)],
+  5: [C([-0.9,1.42,6.48],[0.1,1.22,4.4],48), C([-0.25,1.4,7.03],[0.6,1.19,4.95],48)],
   // 6 medium tahan angkot, bendera foreground besar
   6: [C([-1.05,1.38,7.45],[0.05,1.05,4.55],48), C([-0.95,1.36,7.2],[0.05,1.05,4.55],48)],
   // 7 medium tabrakan: angkot+kereta terbaca, reaksi shock push-in
   7: [C([1.25,1.45,8.35],[0,1.05,4.8],49), C([1.15,1.42,7.95],[0.05,1.05,4.8],49)],
   // 8 CU lari keluar (sisi berlawanan beat 5)
-  8: [C([1.05,1.42,6.8],[0.1,1.15,4.4],48), C([1.4,1.4,7.4],[0.65,1.12,5.0],48)],
+  8: [C([1.05,1.42,6.48],[0.1,1.22,4.4],48), C([1.4,1.4,7.08],[0.65,1.19,5],48)],
   // 9 medium tahan motor, bendera ECU foreground
   9: [C([0.85,1.38,7.65],[-0.25,1.05,4.85],48), C([0.8,1.36,7.45],[-0.22,1.05,4.85],48)],
   // 10 medium motor+mobil+pejalan ditahan, Siswanto tengah besar
   10: [C([-1.15,1.42,7.95],[0,1.05,4.8],48), C([-1.05,1.4,7.75],[0,1.05,4.8],48)],
   // 11 CU reaksi + over-shoulder tetangga foreground kanan besar
-  11: [C([-0.95,1.4,7.15],[-0.02,1.12,4.6],48), C([-0.88,1.38,6.95],[0.02,1.12,4.65],48)],
+  11: [C([-0.95,1.4,6.83],[-0.02,1.19,4.6],48), C([-0.88,1.38,6.63],[0.02,1.19,4.65],48)],
   // 12 medium track patroli kiri->kanan, antre foreground
   12: [C([0.55,1.4,7.85],[-0.55,1.05,4.85],48), C([1.45,1.4,7.85],[0.35,1.05,4.85],48)],
   // 13 ECU uang+toples di meja, Siswanto upper-body besar
@@ -75,19 +75,19 @@ const CAMS: Record<number, CamDef> = {
   // 19 medium track jalan bawa tas, lansia menyambut foreground
   19: [C([0.7,1.4,7.75],[-0.35,1.08,4.75],48), C([1.55,1.4,7.85],[0.55,1.08,4.8],48)],
   // 20 ECU gunting cukur lansia -> bangkit senyum
-  20: [C([-0.85,1.45,6.7],[0.1,1.18,4.35],47), C([-0.8,1.42,6.55],[0.08,1.15,4.4],47)],
+  20: [C([-0.85,1.45,6.38],[0.1,1.25,4.35],47), C([-0.8,1.42,6.23],[0.08,1.22,4.4],47)],
   // 21 medium antre ganti pelanggan, kepala-kepala memenuhi frame
   21: [C([1.1,1.42,7.5],[0,1.08,4.25],48), C([1.02,1.4,7.3],[0,1.08,4.3],48)],
   // 22 medium track masuk panti, anak menyambut foreground
   22: [C([0.45,1.4,7.75],[-0.6,1.08,4.75],48), C([1.3,1.4,7.9],[0.25,1.08,4.85],48)],
   // 23 CU cukur difabel, gunting besar
-  23: [C([0.85,1.42,6.85],[-0.1,1.15,4.3],47), C([0.8,1.4,6.65],[-0.08,1.15,4.35],47)],
+  23: [C([0.85,1.42,6.53],[-0.1,1.22,4.3],47), C([0.8,1.4,6.33],[-0.08,1.22,4.35],47)],
   // 24 ECU uang di meja, lansia over-shoulder kanan
   24: [C([-0.75,1.36,7.15],[-0.08,1.05,4.45],47), C([-0.7,1.34,6.95],[-0.05,1.05,4.45],47)],
   // 25 CU reaksi senyum + salaman lansia
-  25: [C([0.95,1.42,6.9],[0.05,1.15,4.4],47), C([0.9,1.4,6.7],[0.05,1.13,4.45],47)],
+  25: [C([0.95,1.42,6.58],[0.05,1.22,4.4],47), C([0.9,1.4,6.38],[0.05,1.2,4.45],47)],
   // 26 CU anak selesai, lansia tepuk foreground kanan
-  26: [C([-0.95,1.4,7.0],[0.05,1.12,4.4],47), C([-0.88,1.38,6.8],[0.05,1.12,4.45],47)],
+  26: [C([-0.95,1.4,6.68],[0.05,1.19,4.4],47), C([-0.88,1.38,6.48],[0.05,1.19,4.45],47)],
   // 27 medium over-shoulder Siswanto foreground kanan, ODGJ lewat->duduk
   27: [C([-1.05,1.4,7.85],[0.02,1.08,4.8],48), C([-0.85,1.38,7.7],[0.12,1.08,4.75],48)],
   // 28 medium cukur + anak bawa tas foreground kiri
@@ -99,7 +99,7 @@ const CAMS: Record<number, CamDef> = {
   // 31 medium tahan motor, bendera foreground
   31: [C([1.05,1.42,7.95],[-0.05,1.08,4.85],48), C([0.98,1.4,7.75],[-0.02,1.08,4.85],48)],
   // 32 CU salaman ODGJ senyum
-  32: [C([-0.9,1.42,6.85],[0.05,1.15,4.4],47), C([-0.85,1.4,6.65],[0.05,1.13,4.45],47)],
+  32: [C([-0.9,1.42,6.53],[0.05,1.22,4.4],47), C([-0.85,1.4,6.33],[0.05,1.2,4.45],47)],
   // 33 WIDE penutup (3/3) warga menyeberang -> push-in Siswanto besar di akhir
   33: [C([-1.8,1.62,9.5],[0,1.05,4.8],50), C([-1.15,1.45,7.9],[-0.2,1.1,4.7],48)],
 };
