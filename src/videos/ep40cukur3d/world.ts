@@ -337,7 +337,7 @@ export function phone(): THREE.Group {
 }
 export function cape(color = "#31517d"): THREE.Mesh {
   const m = mesh(new THREE.CylinderGeometry(0.19, 0.43, 0.68, 20, 1, true),
-    matTex(clothTex("stripes", color, "#ffffff")), 0, 0, 0);
+    mat(color, 0.85), 0, 0, 0);
   (m.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
   return m;
 }
@@ -390,10 +390,10 @@ export function buildWorld(): WorldParts {
   }
   dummy.scale.set(1, 1, 1); outdoor.add(stones);
   // rumput tuft instanced
-  const tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.30, 6), mat("#4c8f36", 0.95, { flatShading: true }), 260);
+  const tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(0.075, 0.22, 6), mat("#4c8f36", 0.95, { flatShading: true }), 260);
   for (let i = 0; i < 260; i++) {
     let x = -11 + rnd() * 24, z = 4.5 - rnd() * 17;
-    if (Math.abs(x - ROAD_X) < 1.8 || Math.abs(z - RAIL_Z) < 1.5 || (x < -0.6 && x > -5.2 && z > -1.8 && z < 2.6)) { x -= 5.5; z -= 2; }
+    if (Math.abs(x - ROAD_X) < 1.8 || Math.abs(z - RAIL_Z) < 1.5 || (x < 0.25 && x > -5.4 && z > -1.9 && z < 2.9)) { x -= 5.5; z -= 2; }
     dummy.position.set(x, 0.14, z); dummy.rotation.set((rnd() - 0.5) * 0.3, rnd() * 3, (rnd() - 0.5) * 0.3);
     const sc = 0.7 + rnd() * 1.2; dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); tufts.setMatrixAt(i, dummy.matrix);
   }
@@ -448,7 +448,7 @@ export function buildWorld(): WorldParts {
   // jendela samping kios (sisi terlihat)
   kiosk.add(mesh(new THREE.BoxGeometry(0.06, 0.8, 0.9), mat("#2c4256", 0.25), 1.66, 1.6, -0.7, false));
   outdoor.add(kiosk);
-  const chairKiosk = barberChair(); chairKiosk.position.set(-2.55, 0.12, 0.55); chairKiosk.rotation.y = 0.35;
+  const chairKiosk = barberChair(); chairKiosk.position.set(-2.55, 0.12, 0.55); chairKiosk.rotation.y = 0.85;
   outdoor.add(chairKiosk);
   const bench = mesh(new THREE.BoxGeometry(1.5, 0.09, 0.42), mat("#8a6a42", 0.9), -4.15, 0.48, 0.75);
   outdoor.add(bench);
