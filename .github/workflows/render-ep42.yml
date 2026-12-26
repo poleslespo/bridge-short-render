@@ -1,0 +1,92 @@
+# Render FULL Ep40Cukur3d 33 beat, 3707 frame (123,6 dtk @30fps, timing v2 take G Puck), 20 chunk x 186
+# frame paralel 1080x1920. Wajib --gl=swangle (runner tanpa GPU).
+# Root.tsx lokal TIDAK ikut; entry src/ep40cukur3d-index.ts.
+# Kalau timing.ts berubah (total frame), sesuaikan chunk di sini.
+name: Render Ep42Tambal full (20 paralel)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    name: Render chunk ${{ matrix.chunk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Hitung range frame chunk ini
+        id: range
+        run: |
+          START=$(( ${{ matrix.chunk }} * 186 ))
+          END=$(( START + 185 ))
+          if [ "$END" -gt 3710 ]; then END=3710; fi
+          echo "start=$START" >> "$GITHUB_OUTPUT"
+          echo "end=$END" >> "$GITHUB_OUTPUT"
+          echo "Chunk ${{ matrix.chunk }}: frame $START-$END"
+      - name: Render part
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TEMP: ${{ runner.temp }}/remotion-tmp
+          TMP: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p out
+          npx remotion render src/ep42-index.ts Ep42Tambal "out/part-${{ matrix.chunk }}.mp4" \
+            --codec h264 --crf 16 \
+            --frames=${{ steps.range.outputs.start }}-${{ steps.range.outputs.end }} \
+            --concurrency=1 --gl=swangle --timeout=300000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep42-part-${{ matrix.chunk }}
+          path: out/part-${{ matrix.chunk }}.mp4
+          retention-days: 7
+
+  stitch:
+    name: Gabung 20 part jadi video final
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Gabung part 0..19
+        run: |
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null \
+            || { echo "ffmpeg/ffprobe tidak ditemukan"; exit 1; }
+          for i in $(seq 0 19); do
+            test -f "parts/ep42-part-$i/part-$i.mp4" || { echo "HILANG: part-$i"; exit 1; }
+          done
+          : > concat.txt
+          for i in $(seq 0 19); do
+            echo "file '$PWD/parts/ep42-part-$i/part-$i.mp4'" >> concat.txt
+          done
+          if ! ffmpeg -y -f concat -safe 0 -i concat.txt -c copy visual-ep42-tambal-raw.mp4; then
+            ffmpeg -y -f concat -safe 0 -i concat.txt \
+              -c:v libx264 -crf 16 -pix_fmt yuv420p visual-ep42-tambal-raw.mp4
+          fi
+      - name: Verifikasi video final
+        run: |
+          ffprobe -v error \
+            -show_entries format=duration \
+            -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt \
+            -of default=noprint_wrappers=1 visual-ep42-tambal-raw.mp4
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 visual-ep42-tambal-raw.mp4)
+          echo "Durasi final: $DUR detik (target 123,6 detik = 3707 frame / 30 fps)"
+          awk -v d="$DUR" 'BEGIN { if (d < 123.0 || d > 124.2) { print "DURASI SALAH: " d " detik"; exit 1 } }'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep42-final-video
+          path: visual-ep42-tambal-raw.mp4
+          retention-days: 7
