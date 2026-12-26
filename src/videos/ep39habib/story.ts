@@ -44,7 +44,7 @@ const SHOTS3: Record<number, Shot3> = {
   9: [2.65, 2.55, -0.28, 0.24, 1.00, 4.65, -12, -1],  // telepon->angkat keranda, OS relawan
   10: [2.95, 2.85, -0.40, 0.24, 0.95, 4.90, 13, 0],   // MS usung pinggir kali
   11: [2.95, 2.85, -0.10, 0.18, 0.98, 4.80, -12, 1],  // ambulans masuk, OS warga mundur
-  12: [2.45, 2.35, -0.12, 0.02, 0.95, 4.70, 10, 0],   // ECU gayung+air ke keranda
+  12: [2.45, 2.35, -0.12, 0.02, 1.02, 4.80, 10, 0],   // ECU gayung+air ke keranda
   13: [2.55, 2.55, 0.05, 0.05, 1.00, 4.85, -9, 0],    // CU salat sinkron
   14: [2.75, 2.65, 0.02, 0.08, 0.88, 4.70, 12, -1],   // gali->keranda turun tali
   15: [2.55, 2.70, 0.02, 0.02, 0.95, 4.80, -12, 0],   // tabur bunga->pergi berlawanan
@@ -76,7 +76,7 @@ export const camAt = (id: number, f: number): Cam => {
   const az = (d[6] * Math.PI) / 180;
   // kamera setinggi mata tokoh (sedikit di atas look), bukan dari atas:
   // tanah kosong terpotong, langit minim, set mengisi frame.
-  const pos: V3 = [look[0] + Math.sin(az) * dist, look[1] + 0.16, look[2] + Math.cos(az) * dist];
+  const pos: V3 = [look[0] + Math.sin(az) * dist, look[1] + 0.04, look[2] + Math.cos(az) * dist];
   return { pos, look, fov: 48, roll: (d[7] * Math.PI) / 180 };
 };
 const DOF_BEAT = [1,1,0,1,0,1,0,1,1,0,1,1,0,0,0,1,1,1,0,1,1,1,1,0,0,0,0,1,1,0,1,1,0];
