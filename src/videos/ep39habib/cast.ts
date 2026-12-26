@@ -636,7 +636,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     kerandaFx(out, 0.26, 0.7, 4.95, 1.5);
     emberFx(out, -0.66, 0.4, 5.35, u, 0.62);
     habib(out, cam, -0.48, 4.8, stand("stern", "siram", 510, 1, 7, 10), 1.15);
-    gayungAirFx(out, -0.4 + siram * 0.34, 1.02 + siram * 0.28, 5.2, t * 1.2, 0.8);
+    gayungAirFx(out, -0.44 + siram * 0.3, 0.95 + siram * 0.2, 5.2, t * 1.2, 0.78);
     relawan(out, cam, 0.82, 5.35, stand("stern", "dorong", 514, -1, -4, 9), 1.04, true);
   } else if (id === 13) {
     // salat sinkron: berdiri -> rukuk -> sujud -> berdiri
@@ -718,7 +718,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const suap = seg(0.05, 0.4), tutup = seg(0.45, 0.75), damping = seg(0.75, 0.95);
     penghuni(out, cam, 0, 0.38, 4.95, sit("grin", "pegang", 530, -1), 1.06, true, -0.08);
     habib(out, cam, -0.38 + damping * 0.3, 4.6, damping > 0.4 ? sit("grin", "jangkau", 510, 1) : stand("grin", "ulur", 510, 1, 5, 8), 1.12, false, damping > 0.4 ? -0.08 : 0);
-    piringFx(out, -0.08 + Math.sin(Math.min(1, suap) * Math.PI * 3) * 0.12 + suap * 0.16, 0.76, 5.25, 0.56);
+    piringFx(out, -0.04 + Math.sin(Math.min(1, suap) * Math.PI * 3) * 0.1 + suap * 0.14, 0.62, 5.2, 0.5);
     selimutFx(out, 0.45, 0.14 + tutup * 0.18, 5.45 - tutup * 0.15, 0.95 + tutup * 0.15);
   } else if (id === 22) {
     // pejabat masuk -> medali terpasang di dada -> jabat tangan
@@ -726,16 +726,16 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     pejabat(out, cam, -0.85 + masuk * 0.45, 4.45, masuk < 0.97 ? stroll("grin", "pegang", 516, 1) : stand("grin", jabat > 0.2 ? "jangkau" : "ulur", 516, 1, 4), 1.12);
     habib(out, cam, 0.4, 4.45, stand("laugh", jabat > 0.2 ? "jangkau" : "doa", 510, -1, -3, 6), 1.14, true);
     medaliFx(out, -0.16 + pasang * 0.5, 0.92, 4.9, 0.44);
-    relawan(out, cam, 0.74, 5.15, stand("laugh", "pegang", 514, -1, -2), 1.02, true);
+    relawan(out, cam, 0.86, 5.0, stand("laugh", "pegang", 514, -1, -2), 1.0, true);
   } else if (id === 23) {
     // antrean masuk akumulasi duduk berbaris
     const masuk = seg(0.02, 0.95);
-    habib(out, cam, 0.5, 5.65, stand("laugh", "ulur", 510, -1, -3), 1.13, true);
+    habib(out, cam, 0.28, 5.6, stand("laugh", "ulur", 510, -1, -3), 1.13, true);
     for (let i = 0; i < 8; i++) {
       const p = Math.max(0, Math.min(1, masuk * 1.7 - i * 0.11));
       if (p <= 0.01) continue;
       const duduk = p > 0.94;
-      penghuni(out, cam, i, -0.88 + p * (0.72 + (i % 4) * 0.3), 4.55 + Math.floor(i / 4) * 0.55,
+      penghuni(out, cam, i, -0.88 + p * (0.53 + (i % 4) * 0.27), 4.55 + Math.floor(i / 4) * 0.55,
         duduk ? sit(i % 2 ? "grin" : "laugh", "pegang", 540 + i, 1) : stroll(i % 2 ? "grin" : "laugh", "pegang", 540 + i, 1, i * 0.27),
         0.97 - Math.floor(i / 4) * 0.05, false, duduk ? -0.08 : 0);
     }
