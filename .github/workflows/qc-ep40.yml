@@ -1,7 +1,7 @@
 # QC still Ep40Cukur 33 beat x 2 momen (u~0.35 & u~0.75), klip 5 frame
 # skala 0.5 ambil frame terakhir (still tunggal kosong cold-start WebGL).
 # STARTS = placeholder 108f/baris, TOTAL 3564 (ganti saat timeline-ep37.json ada).
-name: QC still Ep40Cukur (33 beat)
+name: QC still Ep40Cukur v3 (33 beat)
 
 on:
   workflow_dispatch:
