@@ -83,6 +83,9 @@ export interface Pose {
   // [pitch pinggul, tekuk lutut]
   legL?: [number, number]; legR?: [number, number];
   expr?: Expr; mouth?: number; blink?: number; sit?: number; // sit 0..1 di kursi y kursi
+  // target pergelangan tangan di koordinat lokal tokoh (IK dua tulang);
+  // dipakai supaya sisir/gunting PERSIS di helai rambut, bukan kira-kira sudut.
+  handLTarget?: [number, number, number]; handRTarget?: [number, number, number];
 }
 
 export class Person {
@@ -96,6 +99,15 @@ export class Person {
   private eyeL: THREE.Mesh; private eyeR: THREE.Mesh; private browL: THREE.Mesh; private browR: THREE.Mesh;
   private mouthArc: THREE.Mesh; private mouthOpen: THREE.Mesh;
   private s: number;
+  private hairCap: THREE.Mesh | null = null;
+  get personScale() { return this.s; }
+  /** Rambut makin rapi/pendek selama dicukur (t 0..1): cap menyusut halus. */
+  hairTrim(t: number) {
+    if (!this.hairCap) return;
+    const k = Math.max(0, Math.min(1, t));
+    this.hairCap.scale.set(0.98 - k * 0.055, 1.0 - k * 0.10, 1.0 - k * 0.055);
+    this.hairCap.position.y = 0.015 + k * 0.012;
+  }
   constructor(o: PersonOpts = {}) {
     const skin = mat(o.skin ?? "#f2c79b", 0.62);
     const shirtM = matTex(clothTex(o.cloth ?? "batik", o.shirt ?? "#8a5a2b", o.accent ?? "#e8c98a"));
@@ -149,7 +161,7 @@ export class Person {
     if (hairKind === "rambut" || hairKind === "uban" || hairKind === "kuncir") {
       const cap = mesh(new THREE.SphereGeometry(0.302, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
         mat(o.hairColor ?? (hairKind === "uban" ? "#d8d8d8" : "#2b211c"), 0.95), 0, 0.015, -0.018);
-      cap.rotation.x = -0.38; cap.scale.set(0.98, 1.0, 1.0); this.head.add(cap);
+      cap.rotation.x = -0.38; cap.scale.set(0.98, 1.0, 1.0); this.head.add(cap); this.hairCap = cap;
       if (hairKind === "kuncir") {
         const tail = mesh(new THREE.CapsuleGeometry(0.055, 0.22, 4, 10), hairM, 0, -0.12, -0.30);
         tail.rotation.x = 0.5; this.head.add(tail);
@@ -185,8 +197,27 @@ export class Person {
     this.group.scale.setScalar(this.s);
     this.pose({});
   }
-  private arm(side: 1 | -1, a: [number, number, number], upper: THREE.Mesh, fore: THREE.Mesh, hand: THREE.Mesh, lean: number): THREE.Vector3 {
-    const sh = V3(side * 0.235, 1.20, 0);
+  private arm(side: 1 | -1, a: [number, number, number], upper: THREE.Mesh, fore: THREE.Mesh, hand: THREE.Mesh, lean: number,
+    target?: [number, number, number], sit = 0): THREE.Vector3 {
+    const sh = V3(side * 0.235, 1.20 - sit * 0.10, 0);
+    if (target) {
+      // IK dua tulang: siku jatuh ke luar-bawah-belakang, pergelangan persis di target.
+      const wr = V3(target[0], target[1], target[2]);
+      const L1 = 0.30, L2 = 0.28;
+      const d = wr.clone().sub(sh); let dist = d.length();
+      const maxD = L1 + L2 - 0.015;
+      if (dist > maxD) { wr.copy(sh).addScaledVector(d.normalize(), maxD); dist = maxD; }
+      if (dist < 0.08) { wr.copy(sh).add(V3(side * 0.08, -0.05, 0.03)); dist = wr.clone().sub(sh).length(); }
+      const dir = wr.clone().sub(sh).normalize();
+      const a1 = (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist);
+      const h = Math.sqrt(Math.max(0.0001, L1 * L1 - a1 * a1));
+      const pole = V3(side * 0.85, -1.0, -0.35).normalize();
+      const perp = pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+      const el = sh.clone().addScaledVector(dir, a1).addScaledVector(perp, h);
+      sh.z += Math.sin(lean) * 0.25; el.z += Math.sin(lean) * 0.22; wr.z += Math.sin(lean) * 0.18;
+      limbBetween(upper, sh, el); limbBetween(fore, el, wr); hand.position.copy(wr);
+      return wr;
+    }
     const [pitch, roll, elb] = a;
     const dir = V3(side * Math.sin(roll), -Math.cos(roll) * Math.cos(pitch), -Math.sin(pitch) * Math.cos(roll)).normalize();
     const el = sh.clone().addScaledVector(dir, 0.30);
@@ -219,11 +250,11 @@ export class Person {
     this.torso.position.y = 0.96 - sit * 0.10; this.torso.position.z = Math.sin(lean) * 0.10;
     this.head.position.set(0, 1.50 - sit * 0.10 + Math.sin(lean) * 0.02, Math.sin(lean) * 0.24);
     this.head.rotation.set(p.headPitch ?? 0, p.headYaw ?? 0, p.headRoll ?? 0);
-    this.wristL = this.arm(-1, p.armL ?? [0.12, 0.18, 0.25], this.upperL, this.foreL, this.handLObj, lean);
-    this.wristR = this.arm(1, p.armR ?? [0.12, 0.18, 0.25], this.upperR, this.foreR, this.handRObj, lean);
+    this.wristL = this.arm(-1, p.armL ?? [0.12, 0.18, 0.25], this.upperL, this.foreL, this.handLObj, lean, p.handLTarget, sit);
+    this.wristR = this.arm(1, p.armR ?? [0.12, 0.18, 0.25], this.upperR, this.foreR, this.handRObj, lean, p.handRTarget, sit);
     const sitLeg: [number, number] = [-1.45, 1.45];
-    this.leg(-1, sit > 0.5 ? sitLeg : (p.legL ?? [0, 0.04]), this.thighL, this.shinL, this.shoeL, sit);
-    this.leg(1, sit > 0.5 ? sitLeg : (p.legR ?? [0, 0.04]), this.thighR, this.shinR, this.shoeR, sit);
+    this.leg(-1, p.legL ?? (sit > 0.5 ? sitLeg : [0, 0.04]), this.thighL, this.shinL, this.shoeL, sit);
+    this.leg(1, p.legR ?? (sit > 0.5 ? sitLeg : [0, 0.04]), this.thighR, this.shinR, this.shoeR, sit);
     // ekspresi
     const e = p.expr ?? "netral"; const mo = p.mouth ?? 0;
     const blink = p.blink ?? 0;
