@@ -35,7 +35,7 @@ jobs:
           TEMP: ${{ runner.temp }}/remotion-tmp
           TMP: ${{ runner.temp }}/remotion-tmp
         run: |
-          mkdir -p out
+          mkdir -p out "${{ runner.temp }}/remotion-tmp"
           npx remotion render src/ep39habib-index.ts Ep39Habib "out/part-${{ matrix.chunk }}.mp4" \
             --codec h264 --crf 16 \
             --frames=${{ steps.range.outputs.start }}-${{ steps.range.outputs.end }} \
