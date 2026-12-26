@@ -788,7 +788,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     else siswanto(out, cam, 0.5, 4.8, stand("stern", seberang > 0.4 ? "pegang" : "tahanstop", 510, -1, 0, -3), 1.14, true);
     benderaFx(out, sx + 0.24, 0.95, 5.05, ramp(u, 0.55, 0.25) * (1 - seberang));
     tetangga(out, cam, 1, -0.42 + seberang * 0.95, 5.15, seberang > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.95);
-    anak(out, cam, 0, -0.60 + seberang * 1.15, 5.45, seberang > 0.03 ? stroll("grin", "pegang", 530, 1, 0.4) : stand("grin", "pegang", 530, 1, 2, 4), 0.92);
+    anak(out, cam, 0, -0.5 + seberang * 1.05, 5.4, seberang > 0.03 ? stroll("grin", "pegang", 530, 1, 0.4) : stand("grin", "pegang", 530, 1, 2, 4), 0.92);
     keretaLewat(out, u, t, 0.5, 0.84);
   } else if (id === 13) {
     const isi = ramp(u, 0.1, 0.85);
