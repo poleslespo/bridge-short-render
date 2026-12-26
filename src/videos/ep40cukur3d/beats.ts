@@ -292,7 +292,7 @@ export class Scene3d {
         this.walk(this.ped, u, 0.1, 0.9, P(3.35, 0.9), P(0.35, -1.15), -Math.PI / 2 - 0.35, { expr: "netral" });
         this.show(this.hero);
         this.hero.pose({ x: -0.55, z: 0.55, rotY: 1.25, expr: "serius", armL: [-0.8, 0.45, 1.15], armR: [-0.8, 0.45, 1.15], headYaw: Math.sin(u * 6) * 0.4 });
-        cam(3.95, 2.0, 5.3, 0.4, 0.9, -0.8);
+        cam(-1.95, 2.0, 5.05, 0.9, 0.9, -0.8);
         break;
       }
       case 5: { // mencukur sejak 2006, hafal bunyi kereta
@@ -317,7 +317,7 @@ export class Scene3d {
           x: -1.15, z: 0.65, rotY: 1.05, expr: "sedih", lean: 0.14, headYaw: 0.35,
           armL: [-1.15 + wring, 0.12, 0.85], armR: [-1.15 - wring, 0.12, 0.85],
         });
-        cam(-1.35, 1.85, 4.65, -0.1, 0.95, -0.2);
+        cam(-1.5, 1.88, 5.15, -0.35, 0.95, -0.2);
         break;
       }
       case 7: { // kilas balik: angkot berhenti miring dekat rel, kereta lewat, warga menolong (tanpa tabrakan tampil)
@@ -346,7 +346,7 @@ export class Scene3d {
           });
         }
         this.attach(this.flagP.group, this.hero, "R", 0, 0, -0.15); this.flagWave(lf);
-        cam(lerp(-0.1, 0.75, u), 1.75, 4.25, lerp(-1.75, -0.95, u), 0.95, 0.45);
+        cam(lerp(-0.25, 0.65, u), 1.78, 4.75, lerp(-2.0, -1.15, u), 0.95, 0.45);
         break;
       }
       case 9: { // kereta mendekat, keluar mengatur pengguna jalan
@@ -484,10 +484,10 @@ export class Scene3d {
         this.show(this.official, this.kai, this.hero);
         this.official.pose({ x: 2.68, z: 0.05, rotY: -0.5, expr: "serius", armR: [-1.5, 0.3, 0.3], armL: [0.1, 0.3, 0.4] });
         this.kai.pose({ x: 3.08, z: 0.72, rotY: -0.9, expr: "serius", armL: [-1.3, 0.4, 0.5], armR: [-0.6, 0.4, 0.6] });
-        this.hero.pose({ x: 0.15, z: 0.35, rotY: 0.95, expr: "lega", armL: [-0.75, 0.45, 1.1], armR: [-0.75, 0.45, 1.1] });
+        this.hero.pose({ x: 0.55, z: 0.8, rotY: 0.95, expr: "lega", armL: [-0.75, 0.45, 1.1], armR: [-0.75, 0.45, 1.1] });
         this.motorAt(ROAD_X - 0.72, 1.15, Math.PI / 2, 0, "netral");
         this.trainPass(u, 0.55, 1.15, 16, -14);
-        cam(4.65, 1.95, 4.95, 1.12, 0.95, -0.65);
+        cam(4.7, 1.98, 5.25, 0.95, 0.95, -0.65);
         break;
       }
       case 19: { // sudah dikelola, kebaikan tak berhenti: kembali ke kios ambil gunting
@@ -510,8 +510,8 @@ export class Scene3d {
           this.attach(this.bagP, this.hero, "R", 0, 0, 0.08);
         } else this.cutting(u, lf, RCHAIR, 0.3, 0.38, 0.97);
         this.show(this.kid1, this.kid2);
-        this.kid1.pose({ x: 41.55, z: 0.75, rotY: -0.85, expr: "senyum", armL: [-0.6, 0.35, 0.8], armR: [-0.6, 0.35, 0.8] });
-        this.kid2.pose({ x: 41.9, z: 1.55, rotY: -0.95, expr: "netral", armR: [-2.2, 0.5, 0.5 + Math.sin(lf * 0.4) * 0.25], armL: [0.1, 0.3, 0.3] });
+        this.kid1.pose({ x: 41.35, z: 0.35, rotY: -0.85, expr: "senyum", armL: [-0.6, 0.35, 0.8], armR: [-0.6, 0.35, 0.8] });
+        this.kid2.pose({ x: 41.75, z: 0.95, rotY: -0.95, expr: "netral", armR: [-2.2, 0.5, 0.5 + Math.sin(lf * 0.4) * 0.25], armL: [0.1, 0.3, 0.3] });
         cam(42.65, 1.85, 3.85, 40.1, 1.0, -0.55);
         break;
       }
@@ -527,14 +527,14 @@ export class Scene3d {
           this.cutting(u, lf, { ...WCH, y: 0 }, 0.25, 0.38, 0.68, "senyum", true);
           cam(40.15, 1.68, 3.15, 38.4, 0.95, -0.55);
         } else {
-          this.seated(this.kid1, { ...RCHAIR, y: 0.10 }, 0.3, "senyum"); this.capeOn(this.capeR, RCHAIR, 0.3, 0.78);
+          this.seated(this.kid1, { ...RCHAIR, y: 0.10 }, 0.3, "senyum"); this.capeOn(this.capeR, RCHAIR, 0.3, 0.68);
           this.cutting(u, lf, RCHAIR, 0.3, 0.72, 0.97);
-          cam(42.0, 1.66, 3.05, 40.1, 0.95, -0.6);
+          cam(38.15, 1.72, 3.25, 40.1, 0.95, -0.6);
         }
         break;
       }
       case 22: { // tiap Jumat ke panti asuhan & graha lansia, antre maju
-        this.seated(this.kid2, { ...RCHAIR, y: 0.12 }, 0.3, "senyum"); this.capeOn(this.capeR, RCHAIR, 0.3, 0.78);
+        this.seated(this.kid2, { ...RCHAIR, y: 0.12 }, 0.3, "senyum"); this.capeOn(this.capeR, RCHAIR, 0.3, 0.68);
         this.cutting(u, lf, RCHAIR, 0.3, 0.25, 0.97);
         const adv = seg(u, 0.45, 0.8);
         this.show(this.kid1, this.elderW);
@@ -550,7 +550,7 @@ export class Scene3d {
         this.cutting(u, lf, { ...WCH, y: 0 }, 0.25, 0.06, 0.95, "senyum", true);
         this.show(this.elder);
         this.elder.pose({ x: 40.2, z: 0.3, rotY: -0.95, expr: "senyum", armL: [-0.7, 0.4, 0.9], armR: [-0.7, 0.4, 0.9] });
-        cam(40.75, 1.76, 3.7, 38.75, 0.95, -0.5);
+        cam(41.05, 1.82, 4.05, 38.9, 0.95, -0.5);
         break;
       }
       case 24: { // penghasilan 3 juta, merasa tak rugi
@@ -611,13 +611,13 @@ export class Scene3d {
         break;
       }
       case 28: { // kedua anak diajak ikut belajar berbagi
-        this.seated(this.kid1, { ...RCHAIR, y: 0.10 }, 0.3, "senyum"); this.capeOn(this.capeR, RCHAIR, 0.3, 0.78);
+        this.seated(this.kid1, { ...RCHAIR, y: 0.10 }, 0.3, "senyum"); this.capeOn(this.capeR, RCHAIR, 0.3, 0.68);
         this.cutting(u, lf, RCHAIR, 0.3, 0.08, 0.95);
         this.show(this.kid3, this.kid4);
         const sweep = Math.sin(lf * 0.42) * 0.35;
         this.kid3.pose({ x: 39.05, z: 0.85, rotY: 0.75, expr: "senyum", lean: 0.28, armL: [-1.15 + sweep, 0.3, 0.35], armR: [-1.35 - sweep, 0.3, 0.35] });
         this.attach(this.broom, this.kid3, "R", 0.85, 0, 0.25);
-        this.kid4.pose({ x: 40.98, z: 0.8, rotY: -1.05, expr: "senyum", armL: [-1.25, 0.35, 0.55], armR: [-1.25, 0.35, 0.55] });
+        this.kid4.pose({ x: 40.72, z: 1.08, rotY: -1.05, expr: "senyum", armL: [-1.25, 0.35, 0.55], armR: [-1.25, 0.35, 0.55] });
         this.attach(this.towel, this.kid4, "R", 0.2, 0, 0.1);
         cam(38.1, 1.82, 3.55, 40.1, 0.95, -0.4);
         break;
@@ -636,9 +636,9 @@ export class Scene3d {
         if (u < 0.58) this.attach(this.cert, this.socialW, "R", -0.35, 0.5, 0, 0.12);
         else this.attach(this.cert, this.hero, "L", -0.35, -0.4, 0, 0.12);
         const clap = Math.abs(Math.sin(lf * 0.55)) * 0.3;
-        this.kid3.pose({ x: 40.95, z: 0.75, rotY: -0.8, expr: "senyum", armL: [-1.55, 0.12 + clap, 0.4], armR: [-1.55, 0.12 + clap, 0.4] });
-        this.kid4.pose({ x: 41.45, z: 0.05, rotY: -1.1, expr: "senyum", armL: [-1.55, 0.12 + (0.3 - clap), 0.4], armR: [-1.55, 0.12 + (0.3 - clap), 0.4] });
-        cam(39.5, 1.88, 5.05, 39.95, 1.0, -0.1);
+        this.kid3.pose({ x: 40.72, z: 0.95, rotY: -0.8, expr: "senyum", armL: [-1.55, 0.12 + clap, 0.4], armR: [-1.55, 0.12 + clap, 0.4] });
+        this.kid4.pose({ x: 41.12, z: 0.3, rotY: -1.1, expr: "senyum", armL: [-1.55, 0.12 + (0.3 - clap), 0.4], armR: [-1.55, 0.12 + (0.3 - clap), 0.4] });
+        cam(39.45, 1.9, 5.35, 39.9, 1.0, -0.1);
         break;
       }
       case 30: { // penghargaan bukan target: sertifikat ditaruh, lanjut mencukur
