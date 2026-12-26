@@ -201,9 +201,9 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       const sit = sitPose(-0.55, -1.05, 0.25, 0.52);
       const phoneHand: V3 = [0.30, 1.28, 0.22];
       const p: Pose = u < 0.52
-        ? { ...sit, lean: 0.22, headPitch: 0.35, expr: "sedih",
+        ? { ...sit, lean: 0.22 + Math.sin(t * 1.7) * 0.03, headPitch: 0.35 + Math.sin(t * 2.3) * 0.07, expr: "sedih",
             handR: keyV(u, [[0, [0.34, 0.70, 0.30]], [0.14, phoneHand], [0.5, phoneHand]]),
-            handL: [-0.30, 0.68, 0.34] }
+            handL: [-0.30, 0.68 + Math.abs(Math.sin(t * 3.1)) * 0.07, 0.34] }
         : { x: lerp(-0.55, 0.55, go), z: lerp(-1.05, -0.35, go), ry: lerp(0.25, 1.15, go),
             hipY: lerp(0.58, 0.72, rise), lean: lerp(0.30, 0.08, rise), expr: "netral",
             footL: [-0.16, 0.045, lerp(0.42, 0.02, rise)], footR: [0.16, 0.045, lerp(0.42, 0.02, rise)],
@@ -384,10 +384,10 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       const pray = (x: number): Pose => ({
         x, z: -0.35, ry: 0.12, expr: "doa",
         hipY: 0.72 - sujud * 0.24,
-        lean: rukuk * 1.12 + sujud * 1.52,
-        headPitch: -rukuk * 0.5 - sujud * 0.4,
-        handL: keyV(Math.max(rukuk, sujud), [[0, [-0.14, 1.05, 0.30]], [0.5, [-0.24, 0.62, 0.34]], [1, [-0.30, 0.14, 0.62]]]),
-        handR: keyV(Math.max(rukuk, sujud), [[0, [0.14, 1.05, 0.30]], [0.5, [0.24, 0.62, 0.34]], [1, [0.30, 0.14, 0.62]]]),
+        lean: rukuk * 1.12 + sujud * 1.52 + seg(u, 0.02, 0.30) * 0.07 * (1 - rukuk) * (1 - sujud),
+        headPitch: -rukuk * 0.5 - sujud * 0.4 + seg(u, 0.02, 0.30) * 0.16 * (1 - rukuk) * (1 - sujud),
+        handL: keyV(Math.max(rukuk, sujud), [[0, [-0.14, 0.88 + seg(u, 0.02, 0.30) * 0.20, 0.30]], [0.5, [-0.24, 0.62, 0.34]], [1, [-0.30, 0.14, 0.62]]]),
+        handR: keyV(Math.max(rukuk, sujud), [[0, [0.14, 0.88 + seg(u, 0.02, 0.30) * 0.20, 0.30]], [0.5, [0.24, 0.62, 0.34]], [1, [0.30, 0.14, 0.62]]]),
         footL: [-0.16, 0.045, -sujud * 0.38], footR: [0.16, 0.045, -sujud * 0.38],
       });
       H.update(pray(-0.42), t); R.update(pray(0.42), t);
@@ -441,9 +441,9 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       scatter(-0.3, 1);
       if (u < 0.68) {
         H.update({ x: -0.45, z: -0.45, ry: 0.4, ...STAND, lean: 0.28, expr: "doa", headPitch: 0.35,
-          handR: [0.3 + Math.sin(t * 3.4) * 0.16, 1.0, 0.42], handL: [-0.25, 0.78, 0.3] }, t);
+          handR: [0.3 + Math.sin(t * 3.4) * 0.27, 1.02 + Math.cos(t * 3.4) * 0.08, 0.44], handL: [-0.25, 0.78, 0.3] }, t);
         R.update({ x: 0.48, z: -0.5, ry: -0.4, ...STAND, lean: 0.28, expr: "doa", headPitch: 0.35,
-          handL: [-0.3 - Math.sin(t * 3.4 + 1) * 0.16, 1.0, 0.42], handR: [0.25, 0.78, 0.3] }, t);
+          handL: [-0.3 - Math.sin(t * 3.4 + 1) * 0.27, 1.02 + Math.cos(t * 3.4 + 1) * 0.08, 0.44], handR: [0.25, 0.78, 0.3] }, t);
       } else {
         H.update({ ...walkX(-0.45, -1.05, -0.3, u, 0.68, 1), expr: "sedih", headPitch: 0.25 }, t);
         R.update({ ...walkX(0.48, 1.05, -0.35, u, 0.68, 1), expr: "sedih", headPitch: 0.25 }, t);
