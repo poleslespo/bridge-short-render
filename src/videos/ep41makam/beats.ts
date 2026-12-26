@@ -77,6 +77,7 @@ export class Scene3d {
     for (const p of this.petals) p.visible = false;
     this.leafPile.visible = false;
     this.pack.scale.setScalar(0.8);
+    this.basket.scale.setScalar(1);
     for (const g of [this.w.graveA, this.w.graveB, this.w.graveC, this.w.graveD])
       g.group.visible = false;
     this.w.motherGrave.group.visible = true;
@@ -246,7 +247,7 @@ export class Scene3d {
       case 3: { // datang tiap dua hari: jalan masuk jalur bawa sapu + tas
         this.light("pagi");
         this.clean(B, 0.25, 0.2, 0, 0.1, 0);
-        const t = this.walk(this.hero, u, 0.05, 0.88, { x: 1.95, z: -0.55 }, { x: 0.80, z: 0.95 }, -0.72,
+        const t = this.walk(this.hero, u, 0.05, 0.88, { x: 1.50, z: -0.80 }, { x: 0.80, z: 0.95 }, -0.72,
           { expr: "serius", armR: [-0.55, 0.35, 0.55] });
         this.hero.group.rotation.y = lerp(-0.72, -0.85, seg(u, 0.8, 1));
         this.attach(this.broomP, this.hero, "R", 0.5, 0, 0.15, -0.15);
@@ -276,7 +277,7 @@ export class Scene3d {
         });
         const bt = seg(u, 0.72, 0.95);
         this.basket.visible = bt > 0;
-        this.basket.position.set(0.85, Math.sin(bt * Math.PI) * 0.3, 1.15);
+        this.basket.scale.setScalar(0.85); this.basket.position.set(0.68, Math.sin(bt * Math.PI) * 0.3, 1.08);
         cam(1.45, 1.70, 3.9, -0.1, 0.82, 0.1);
         break;
       }
@@ -394,11 +395,11 @@ export class Scene3d {
         this.clean(A, clamp01(ph), clamp01(ph), clamp01(ph), 0.8, clamp01(ph - 0.6));
         this.clean(B, clamp01(ph - 1), clamp01(ph - 1), 0.4, 0.6, clamp01(ph - 1.6));
         this.clean(C, clamp01(ph - 2), clamp01(ph - 2), 0.6, 0.7, clamp01(ph - 2.6));
-        const spots: [number, number][] = [[-1.05, 0.18], [0.35, 0.48], [1.52, 0.12]];
+        const spots: [number, number][] = [[-0.95, 0.18], [0.30, 0.48], [1.32, 0.12]];
         const idx = Math.min(2, Math.floor(ph));
         const [hx, hz] = spots[idx];
         this.sweepWork(lf, hx, hz, -0.85, [-1.85, -0.55, 0.85][idx], -0.75);
-        cam(1.35, 2.05, 5.75, -0.45, 0.88, -0.6);
+        cam(1.55, 2.05, 6.15, 0.05, 0.88, -0.6);
         break;
       }
       case 12: { // orang bertanya-tanya: dua warga gestur tanya, hero jawab senyum
@@ -415,10 +416,10 @@ export class Scene3d {
           armR: [-1.5, 0.7, 0.9], armL: [-1.5, 0.7, 0.9],
         });
         this.crowd2.pose({
-          x: 1.36, z: 0.55, rotY: -1.05, expr: "netral",
+          x: 1.14, z: 0.55, rotY: -1.05, expr: "netral",
           armR: [-0.8, 0.5, 1.15], armL: [0.2, 0.3, 0.5],
         });
-        cam(1.85, 1.82, 4.45, 0.25, 0.95, 0.15);
+        cam(1.85, 1.82, 4.65, 0.32, 0.95, 0.15);
         break;
       }
       case 13: { // makam ibu Giriloyo: doa jongkok, bunga, kucing
@@ -526,7 +527,7 @@ export class Scene3d {
         this.light("siang");
         this.clean(A, 0, 0, 0, 0.1, 0);
         if (u < 0.36) { // keluarga jauh berjalan pergi membawa tas
-          this.walk(this.visitor2, u, 0.02, 0.36, { x: 0.9, z: 0.9 }, { x: 2.15, z: 2.0 }, 2.35, { expr: "sedih" });
+          this.walk(this.visitor2, u, 0.02, 0.36, { x: 0.9, z: 0.9 }, { x: 1.80, z: 1.65 }, 2.35, { expr: "sedih" });
           this.pack.visible = true;
           this.visitor2.group.updateMatrixWorld(true);
           const vp = V3(); this.visitor2.group.getWorldPosition(vp);
@@ -584,16 +585,16 @@ export class Scene3d {
       case 23: { // viral: warga menonton ponsel, menunjuk, tersenyum
         this.light("siang");
         this.clean(B, 1, 1, 1, 1, 1);
-        this.sweepWork(lf, 0.35, 0.55, -0.95, -0.55, -0.55);
+        this.sweepWork(lf, 0.05, 0.45, -0.95, -0.55, -0.55);
         this.show(this.crowd1, this.crowd2, this.visitor);
         const bob1 = Math.abs(Math.sin(lf * 0.35)) * 0.05;
         this.crowd1.pose({
-          x: 1.35, z: 1.05, y: bob1, rotY: -0.42, expr: "kaget",
+          x: 1.28, z: 1.15, y: bob1, rotY: -0.42, expr: "kaget",
           handLTarget: [-0.14, 1.15, 0.34], handRTarget: [0.14, 1.15, 0.34], headPitch: 0.3,
         });
         this.attach(this.phone1, this.crowd1, "R", 0.4, 0, 0, 0.05);
         this.crowd2.pose({
-          x: 1.95, z: 0.45, rotY: -0.62, expr: "senyum",
+          x: 1.78, z: 0.55, rotY: -0.62, expr: "senyum",
           armR: [-1.9, 0.4, 0.3], armL: [-0.85, 0.3, 0.5],
         });
         this.attach(this.phone2, this.crowd2, "L", 0.4, 0, 0, 0.05);
@@ -601,7 +602,7 @@ export class Scene3d {
           x: 0.92, z: 1.85, rotY: -0.35, expr: "senyum",
           armR: [-1.35, 0.2, 0.1], armL: [0.2, 0.3, 0.5],
         });
-        cam(2.35, 1.92, 4.85, 0.25, 0.92, -0.1);
+        cam(2.35, 1.92, 5.15, 0.35, 0.92, -0.1);
         break;
       }
       case 24: { // keluarga datang berterima kasih: salaman + bunga ditaruh
@@ -662,7 +663,7 @@ export class Scene3d {
         });
         this.money.visible = u > 0.55;
         this.money.position.set(40.78, 0.83, -1.05);
-        cam(41.75, 1.82, 2.55, 40.1, 0.92, -0.7);
+        cam(41.85, 1.82, 2.75, 40.35, 0.92, -0.7);
         break;
       }
       case 28: { // penonton meminta bantuan: pesan ponsel, hero tersenyum packing
@@ -780,8 +781,8 @@ export class Scene3d {
           this.basket.visible = true; this.basket.position.set(-0.5, 0, 0.65);
         }
         this.show(this.visitor, this.child);
-        this.visitor.pose({ x: 1.28, z: 0.62, rotY: -1.0, expr: "lega", armL: [-0.65, 0.3, 0.7], armR: [-0.65, 0.3, 0.7], headPitch: 0.25 });
-        this.child.pose({ x: 0.88, z: 1.0, rotY: -0.85, expr: "senyum", armR: [-1.1, 0.25, 0.3], armL: [0.2, 0.3, 0.5] });
+        this.visitor.pose({ x: 0.98, z: 0.72, rotY: -1.0, expr: "lega", armL: [-0.65, 0.3, 0.7], armR: [-0.65, 0.3, 0.7], headPitch: 0.25 });
+        this.child.pose({ x: 0.60, z: 1.05, rotY: -0.85, expr: "senyum", armR: [-1.1, 0.25, 0.3], armL: [0.2, 0.3, 0.5] });
         this.w.catG.group.position.set(-2.55, 0, 0.45);
         const pull = seg(u, 0.55, 1);
         cam(lerp(1.15, 1.45, pull), lerp(1.85, 2.1, pull), lerp(4.7, 5.5, pull), -0.55, 0.9, -0.45);
