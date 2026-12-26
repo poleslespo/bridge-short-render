@@ -13,7 +13,8 @@ export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 4;
 export const ramp = (u: number, u0: number, du: number) => smooth((u - u0) / du);
 export type Light = "day" | "golden" | "night";
 export type SetName = "cukurIn" | "rel" | "relSirene" | "relPalang" | "toko" | "panti" | "graha" | "rumah" | "dinas";
-const LIGHTS_BEAT: Light[] = ["day","day","day","day","golden","golden","golden","day","day","day","day","day","day","day","day","day","day","day","golden","day","day","day","day","day","golden","day","golden","day","day","day","golden","day","day"];
+// Skill animasi-kampung-3d-cerita: siang cerah merata semua beat (golden gelap ungu/pink dibuang).
+const LIGHTS_BEAT: Light[] = Array(33).fill("day");
 const SETS_BEAT: SetName[] = ["cukurIn","cukurIn","rel","rel","cukurIn","rel","rel","cukurIn","rel","rel","rel","relSirene","cukurIn","toko","relSirene","relSirene","relSirene","relPalang","relPalang","cukurIn","panti","panti","graha","cukurIn","rumah","panti","rumah","panti","dinas","dinas","relSirene","panti","rel"];
 export type ShotDef = { id: number; a: number; b: number; light: Light; set: SetName; tau: (t: number) => number };
 export const SHOTS: ShotDef[] = SETS_BEAT.map((set, i) => ({ id: i + 1, a: 0, b: TOTAL, light: LIGHTS_BEAT[i], set, tau: (t: number) => t }));
