@@ -36,23 +36,23 @@ const SHOTS3: Record<number, Shot3> = {
   1: [2.05, 2.35, -0.32, 0.38, 0.98, 4.65, -10, 1],   // ECU telepon+wajah -> keluar
   2: [2.65, 2.65, -0.38, 0.18, 1.05, 4.95, 12, -1],   // OS tetangga tertawa, Habib melintas dekat
   3: [2.95, 2.85, -0.42, 0.22, 0.95, 4.85, -13, 0],   // MS usung keranda
-  4: [2.55, 2.45, -0.30, 0.28, 0.95, 4.75, 11, 1],    // muda jalan->duduk, anak OS
+  4: [2.38, 2.30, -0.30, 0.28, 0.95, 4.75, 11, 1],    // muda jalan->duduk, anak OS
   5: [2.75, 2.60, -0.32, 0.32, 1.02, 4.80, -12, -1],  // kejar razia, reaksi tertangkap
   6: [2.05, 2.15, -0.34, -0.22, 0.72, 4.80, 9, 0],    // CU wajah tidur emperan, OS lewat
   7: [2.72, 2.62, 0.03, 0.03, 1.12, 4.45, -11, 1],    // ECU papan Hafara diangkat
   8: [2.95, 2.85, -0.05, 0.05, 0.95, 4.80, 12, 0],    // OS Habib sambut anak masuk
   9: [2.65, 2.55, -0.28, 0.24, 1.00, 4.65, -12, -1],  // telepon->angkat keranda, OS relawan
   10: [2.95, 2.85, -0.40, 0.24, 0.95, 4.90, 13, 0],   // MS usung pinggir kali
-  11: [2.95, 2.85, -0.10, 0.18, 0.98, 4.80, -12, 1],  // ambulans masuk, OS warga mundur
-  12: [2.45, 2.35, -0.12, 0.02, 1.02, 4.80, 10, 0],   // ECU gayung+air ke keranda
-  13: [2.55, 2.55, 0.05, 0.05, 1.00, 4.85, -9, 0],    // CU salat sinkron
+  11: [2.95, 2.85, -0.18, 0.12, 0.98, 4.80, -12, 1],  // ambulans masuk, OS warga mundur
+  12: [2.32, 2.24, -0.12, 0.02, 1.02, 4.80, 10, 0],   // ECU gayung+air ke keranda
+  13: [2.42, 2.42, 0.05, 0.05, 1.00, 4.85, -9, 0],    // CU salat sinkron
   14: [2.75, 2.65, 0.02, 0.08, 0.88, 4.70, 12, -1],   // gali->keranda turun tali
   15: [2.55, 2.70, 0.02, 0.02, 0.95, 4.80, -12, 0],   // tabur bunga->pergi berlawanan
   16: [2.35, 2.25, -0.05, 0.18, 0.92, 4.65, 11, 1],   // ECU nisan polos+sapu
-  17: [2.55, 2.45, -0.08, 0.10, 1.05, 4.75, -12, -1], // OS reaksi kabar berantai
+  17: [2.38, 2.30, -0.08, 0.10, 1.05, 4.75, -12, -1], // OS reaksi kabar berantai
   18: [2.75, 2.60, -0.34, 0.20, 1.00, 4.90, 12, 0],   // usung keranda, OS tetangga geleng
   19: [2.65, 2.55, 0.00, 0.10, 0.95, 4.80, -11, 1],  // sajikan+makan
-  20: [2.55, 2.55, -0.10, 0.12, 0.90, 4.90, 11, 0],   // relawan OS melayani 3 penghuni
+  20: [2.42, 2.42, -0.10, 0.12, 0.90, 4.90, 11, 0],   // relawan OS melayani 3 penghuni
   21: [2.15, 2.05, -0.05, 0.05, 0.88, 4.80, -10, 0],   // CU suapi->selimut->dampingi
   22: [2.25, 2.15, 0.02, 0.05, 1.05, 4.55, 10, 1],    // ECU medali terpasang
   23: [3.15, 3.05, -0.18, -0.05, 0.98, 4.85, -6, 0],   // antrean 70, OS Habib foreground
@@ -63,7 +63,7 @@ const SHOTS3: Record<number, Shot3> = {
   28: [2.15, 2.05, -0.18, 0.12, 1.00, 4.80, 10, 0],   // CU datang->tabur->doa
   29: [1.98, 2.10, -0.38, -0.28, 0.62, 4.85, -10, -1],// CU anak ulur tangan, OS lewat
   30: [2.75, 2.65, -0.05, 0.08, 0.98, 4.80, 12, 1],   // aktivitas panti+bola OS
-  31: [2.55, 2.45, -0.08, 0.16, 0.95, 4.85, -11, 0],  // suapi+bantu lansia jalan, OS relawan
+  31: [2.38, 2.30, -0.08, 0.16, 0.95, 4.85, -11, 0],  // suapi+bantu lansia jalan, OS relawan
   32: [2.05, 2.35, -0.32, 0.40, 0.98, 4.65, 10, -1],  // ECU telepon lagi->berangkat
   33: [2.75, 2.55, 0.05, 0.22, 0.95, 4.95, -12, 0],   // nisan+doa->pulang mendekat kamera
 };
