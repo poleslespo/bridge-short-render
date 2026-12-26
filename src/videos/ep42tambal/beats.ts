@@ -196,9 +196,9 @@ export class Scene3d {
     for (const [x, z, ry, wall, roof, s] of houses) {
       const h = house(2.5, 1.9, 2.4, wall, roof); h.position.set(x, 0, z); h.rotation.y = ry; h.scale.setScalar(s); g.add(h);
     }
-    const trees: [number, number, number][] = [[-3.2, -3.6, 1.05], [3.9, -3.9, 0.9], [-6.2, -5.6, 1.25], [6.8, -5.8, 1.15], [0.6, -8.6, 1.35], [-3.6, 2.6, 0.55], [4.1, 2.8, 0.5]];
+    const trees: [number, number, number][] = [[-3.4, -4.8, 0.92], [4.1, -5.0, 0.85], [-6.4, -6.2, 1.1], [7.0, -6.4, 1.0], [0.6, -9.2, 1.2], [-4.2, 2.4, 0.45], [4.6, 2.6, 0.42]];
     for (const [x, z, s] of trees) { const t = tree(s, 30); t.position.set(x, 0, z); g.add(t); }
-    for (const [x, z, s] of [[-2.3, -2.5, 1], [2.6, -2.6, 1.15], [-1.9, 2.45, 0.8], [2.2, 2.5, 0.85], [-4.9, -2.2, 1.2], [5.1, -2.4, 1]] as [number, number, number][]) {
+    for (const [x, z, s] of [[-2.3, -2.5, 1], [2.6, -2.6, 1.15], [-2.7, 2.3, 0.55], [3.0, 2.35, 0.6], [-4.9, -2.2, 1.2], [5.1, -2.4, 1]] as [number, number, number][]) {
       const b = bush(s); b.position.set(x, 0, z); g.add(b);
     }
     for (const [x, z, s, c] of [[-9, -17, 9, "#7fa8c8"], [2, -20, 12, "#8fb4d2"], [12, -16, 8, "#759fc4"]] as [number, number, number, string][]) {
@@ -311,18 +311,18 @@ export class Scene3d {
           this.walk(H, u, 0.62, 0.92, -0.45, 0.95, -0.28, 0.72, 1.05, { expr: "serius", armR: [-0.75, 0.25, 0.25] });
           this.helmetOn(H); this.attach(this.bucket, H, "R", 0, 0, 0, -0.38);
         }
-        side = 1.7; dist = 4.5; lookX = rx * 0.55; break;
+        side = 1.7; dist = 4.5; lookX = rx * 0.78; break;
       }
       case 2: { // perkenalkan: berdiri samping motor, lepas helm, senyum ke kamera
         this.motorA.group.visible = true; this.motorA.group.position.set(-0.85, 0, 0.55); this.motorA.group.rotation.y = 0.25;
         this.show(H);
         const lift = seg(u, 0.25, 0.6);
         H.pose({ x: 0.28, z: 0.35, rotY: 0.28, expr: u > 0.6 ? "senyum" : "serius", blink, mouth,
-          armL: [-0.3 - lift * 1.9, 0.35, 0.3 + lift * 0.9], armR: [-0.3 - lift * 1.9, 0.35, 0.3 + lift * 0.9], headPitch: -lift * 0.15 });
+          armL: [-0.3 - lift * 0.55, 0.35, 0.3 + lift * 0.35], armR: [-0.3 - lift * 1.55, 0.35, 0.3 + lift * 0.75], headPitch: -lift * 0.15 });
         this.helmet.visible = true;
         H.group.updateMatrixWorld(true);
         const hp = V3(); H.head.getWorldPosition(hp);
-        this.helmet.position.set(hp.x + lift * 0.55, hp.y + 0.06 - lift * 0.75, hp.z + lift * 0.25);
+        this.helmet.position.set(hp.x + lift * 0.42, hp.y + 0.16 - lift * 0.88, hp.z + lift * 0.22); this.helmet.scale.setScalar(0.94);
         this.helmet.rotation.set(lift * 0.4, 0.28, lift * 0.3);
         side = -1.5; dist = 4.0; break;
       }
@@ -332,7 +332,7 @@ export class Scene3d {
         this.show(this.pass);
         this.pass.pose({ x: x - 0.62, z: 0.85, y: 0.52, rotY: Math.PI / 2, expr: "senyum", sit: 1, legL: [-1.15, 1.55], legR: [-1.15, 1.55], handLTarget: [0.24, 0.72, 0.30], handRTarget: [-0.24, 0.72, 0.30] });
         this.helmetOn(this.pass, this.helmet2);
-        side = 1.3; dist = 4.6; lookX = x * 0.45; break;
+        side = 1.3; dist = 4.6; lookX = x * 0.78; break;
       }
       case 4: { // menghantam lubang -> terjatuh (fase: jalan, hantam, jatuh)
         hole();
@@ -345,11 +345,11 @@ export class Scene3d {
         this.show(H);
         if (fall < 0.05) { this.ride(H, this.motorA.group, x, 0.72, 0, u > 0.4 ? "kaget" : "serius"); this.motorA.group.rotation.set(0, 0, 0); }
         else {
-          H.pose({ x: x + fall * 0.75, z: 0.95, y: lerp(0.52, -0.62, fall), rotY: Math.PI / 2, roll: fall * 1.15, lean: fall * 0.4,
+          H.pose({ x: x + fall * 0.42, z: 0.95, y: lerp(0.52, -0.38, fall), rotY: Math.PI / 2, roll: fall * 1.15, lean: fall * 0.4,
             expr: "kaget", mouth: 0.9, legL: [-0.9, 0.9], legR: [-0.3, 1.3], armL: [-2.2, 0.7, 0.3], armR: [-1.4, 0.9, 0.5] });
         }
         this.helmetOn(H);
-        side = -1.6; dist = 4.5; lookX = -0.2; break;
+        side = -1.6; dist = 4.5; lookX = x * 0.62; break;
       }
       case 5: { // handphone retak: bangun, pungut, lihat layar retak (CU)
         hole(); this.motorA.group.visible = true;
