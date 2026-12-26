@@ -535,7 +535,7 @@ export function buildWorld(): WorldParts {
   const laptopScreen = mesh(new THREE.BoxGeometry(0.52, 0.36, 0.025), mat("#bfe0f2", 0.25, { emissive: 0x9fcbe8, emissiveIntensity: 0.6 }), 0.2, 1.02, -1.27, false);
   laptopScreen.rotation.x = -0.18; room.add(laptopBase, laptopScreen);
   // keyboard musik di samping
-  const kb = new THREE.Group(); kb.position.set(2.55, 0, -1.5); kb.rotation.y = -0.35;
+  const kb = new THREE.Group(); kb.position.set(1.85, 0, -1.5); kb.rotation.y = -0.35;
   kb.add(mesh(new THREE.BoxGeometry(1.55, 0.14, 0.48), mat("#22252a", 0.55), 0, 0.78, 0));
   for (let i = 0; i < 18; i++)
     kb.add(mesh(new THREE.BoxGeometry(0.07, 0.03, 0.30), mat("#fdf6e3", 0.6), -0.68 + i * 0.08, 0.865, 0.05, false));
