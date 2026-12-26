@@ -233,7 +233,9 @@ export class Scene3d {
       this.w.clouds[i].position.x += Math.sin(frame * 0.001 + i) * 0.002;
     const blink = (frame % 97) < 4 ? 1 : 0;
     const cam = (px: number, py: number, pz: number, lx: number, ly: number, lz: number) => {
-      camera.position.set(px, py, pz); camera.lookAt(lx, ly, lz);
+      // drift mikro kamera tangan (±1,5 cm) supaya hold tidak beku; bukan pan/zoom filler
+      camera.position.set(px + Math.sin(frame * 0.045) * 0.016, py + Math.sin(frame * 0.037 + 1.3) * 0.011, pz);
+      camera.lookAt(lx, ly, lz);
     };
     const KCHAIR = { x: -2.55, z: 0.55, y: 0.12 };
     const RCHAIR = { x: 40.1, z: -0.7, y: 0 };
