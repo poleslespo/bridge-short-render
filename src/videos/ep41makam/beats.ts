@@ -236,10 +236,12 @@ export class Scene3d {
         this.show(this.hero);
         const wave = u > 0.45 ? Math.sin(lf * 0.5) * 0.35 : 0;
         this.hero.pose({
-          x: 0.45, z: 0.35, rotY: -0.25, expr: "senyum", blink,
-          armL: [0.15, 0.25, 0.4], armR: u > 0.45 ? [-2.55, 0.55 + wave, 0.25] : [0.15, 0.25, 0.4],
+          x: 0.45, z: 0.35, y: Math.abs(Math.sin(lf * 0.22)) * 0.02, rotY: -0.25 + Math.sin(lf * 0.11) * 0.06,
+          expr: "senyum", blink, headPitch: Math.sin(lf * 0.22) * 0.07,
+          armL: [0.15 + Math.sin(lf * 0.22) * 0.18, 0.25, 0.4],
+          armR: u > 0.45 ? [-2.55, 0.55 + wave, 0.25] : [0.15 + Math.sin(lf * 0.22) * 0.18, 0.25, 0.4],
         });
-        this.broomP.visible = true; this.broomP.position.set(0.08, 0.72, 0.30); this.broomP.rotation.set(0.12, 0, 0.10);
+        this.broomP.visible = true; this.broomP.position.set(0.08, 0.72 + Math.abs(Math.sin(lf * 0.22)) * 0.03, 0.30); this.broomP.rotation.set(0.12, 0, 0.10 + Math.sin(lf * 0.22) * 0.05);
         this.pack.visible = true; this.pack.position.set(1.22, 0, 0.50); this.pack.rotation.y = -0.4;
         cam(1.75, 1.80, 4.25, -0.25, 0.95, -0.2);
         break;
@@ -290,8 +292,10 @@ export class Scene3d {
         const t = this.walk(this.hero, u, 0.05, 0.62, { x: -1.95, z: 1.05 }, { x: 0.42, z: 0.58 }, 1.25, { expr: "serius" });
         if (u > 0.62) {
           this.hero.pose({
-            x: 0.42, z: 0.42, rotY: -0.75, expr: "serius", headPitch: 0.22,
-            armR: [-1.35, 0.15, 0.08], armL: [0.2, 0.3, 0.5], lean: 0.12,
+            x: 0.42, z: 0.58, rotY: -0.75, expr: "serius", headPitch: 0.22,
+            headYaw: Math.sin(lf * 0.16) * 0.28,
+            armR: [-1.35 + Math.sin(lf * 0.34) * 0.16, 0.15, 0.08],
+            armL: [0.2 + Math.sin(lf * 0.2) * 0.12, 0.3, 0.5], lean: 0.12,
           });
         }
         void t;
@@ -412,12 +416,16 @@ export class Scene3d {
         });
         this.broomP.visible = true; this.broomP.position.set(-0.62, 0.72, 0.5); this.broomP.rotation.set(0.12, 0, -0.08);
         this.crowd1.pose({
-          x: 0.82, z: 0.95, rotY: -0.85, expr: "kaget", headRoll: 0.15,
-          armR: [-1.5, 0.7, 0.9], armL: [-1.5, 0.7, 0.9],
+          x: 0.82, z: 0.95, y: Math.abs(Math.sin(lf * 0.3)) * 0.025, rotY: -0.85, expr: "kaget",
+          headRoll: 0.15 + Math.sin(lf * 0.24) * 0.08,
+          armR: [-1.5 + Math.sin(lf * 0.36) * 0.3, 0.7, 0.9],
+          armL: [-1.5 + Math.cos(lf * 0.36) * 0.3, 0.7, 0.9],
         });
         this.crowd2.pose({
-          x: 1.14, z: 0.55, rotY: -1.05, expr: "netral",
-          armR: [-0.8, 0.5, 1.15], armL: [0.2, 0.3, 0.5],
+          x: 1.14, z: 0.55, y: Math.abs(Math.cos(lf * 0.27)) * 0.02, rotY: -1.05, expr: "netral",
+          headYaw: Math.sin(lf * 0.2) * 0.2,
+          armR: [-0.8 + Math.sin(lf * 0.3) * 0.28, 0.5, 1.15],
+          armL: [0.2 + Math.cos(lf * 0.3) * 0.14, 0.3, 0.5],
         });
         cam(1.85, 1.82, 4.65, 0.32, 0.95, 0.15);
         break;
@@ -466,8 +474,9 @@ export class Scene3d {
         this.show(this.kid);
         const bow = seg(u, 0.15, 0.6);
         this.kid.pose({
-          x: -0.90, z: 0.60, y: -0.26, rotY: -0.55, lean: 0.30 + bow * 0.22, expr: "sedih",
-          headPitch: 0.35 + bow * 0.3, legL: [-2.05, 2.25], legR: [-1.55, 1.95],
+          x: -0.90, z: 0.60, y: -0.26 + Math.sin(lf * 0.8) * 0.014, rotY: -0.55,
+          lean: 0.30 + bow * 0.22 + Math.sin(lf * 0.8) * 0.02, expr: "sedih",
+          headPitch: 0.35 + bow * 0.3 + Math.sin(lf * 0.8) * 0.03, legL: [-2.05, 2.25], legR: [-1.55, 1.95],
           handLTarget: [-0.07, 0.95, 0.28], handRTarget: [0.07, 0.95, 0.28],
         });
         this.pack.visible = true; this.pack.position.set(-0.22, 0, 1.0); this.pack.scale.setScalar(0.65);
@@ -545,8 +554,10 @@ export class Scene3d {
         } else { // sudah lupa: makam kotor, tak ada yang datang, hero menunduk
           this.show(this.hero);
           this.hero.pose({
-            x: 0.45, z: 0.92, rotY: -0.55, expr: "sedih", headPitch: 0.38, lean: 0.14,
-            armL: [0.25, 0.35, 0.4], armR: [0.25, 0.35, 0.4],
+            x: 0.45, z: 0.92, y: Math.abs(Math.sin(lf * 0.26)) * 0.018, rotY: -0.55, expr: "sedih",
+            headPitch: 0.38, headYaw: Math.sin(lf * 0.26) * 0.3, lean: 0.14,
+            armL: [0.25 - Math.abs(Math.sin(lf * 0.26)) * 0.35, 0.35, 0.4],
+            armR: [0.25 - Math.abs(Math.sin(lf * 0.26)) * 0.35, 0.35, 0.4],
           });
         }
         cam(1.75, 1.82, 4.4, -0.15, 0.92, -0.15);
