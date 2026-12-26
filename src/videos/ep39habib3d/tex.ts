@@ -39,7 +39,7 @@ export const stripeTex = (base: string, stripe: string) => cnv(128, 128, (g, w, 
 });
 
 export const groundTex = (kind: "grass" | "dirt" | "asphalt" | "tile" | "sand") => cnv(512, 512, (g, w, h) => {
-  const base = { grass: "#6fae4e", dirt: "#b08a58", asphalt: "#565b60", tile: "#cfc4ae", sand: "#c9b183" }[kind];
+  const base = { grass: "#6fae4e", dirt: "#c29c6a", asphalt: "#565b60", tile: "#cfc4ae", sand: "#c9b183" }[kind];
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   if (kind === "grass") {
     for (let i = 0; i < 2600; i++) { g.fillStyle = ["#5d9c40", "#7fbc58", "#8fbf62", "#679e45"][i % 4]; g.fillRect(rnd() * w, rnd() * h, 3, 7); }
