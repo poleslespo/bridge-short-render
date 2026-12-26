@@ -675,7 +675,7 @@ export class Scene3d {
         this.show(this.official, this.kai, this.hero);
         this.official.pose({ x: 2.68, z: 0.05, rotY: -0.5, expr: "serius", armR: [-1.5, 0.3, 0.3], armL: [0.1, 0.3, 0.4] });
         this.kai.pose({ x: 3.08, z: 0.72, rotY: -0.9, expr: "serius", armL: [-1.3, 0.4, 0.5], armR: [-0.6, 0.4, 0.6] });
-        this.hero.pose({ x: -0.1, z: 2.0, rotY: 0.95, expr: "lega", armL: [-0.75, 0.45, 1.1], armR: [-0.75, 0.45, 1.1] });
+        this.hero.pose({ x: 2.35, z: 1.95, rotY: -0.6, expr: "lega", armL: [-0.75, 0.45, 1.1], armR: [-0.75, 0.45, 1.1] });
         this.motorAt(ROAD_X - 0.72, 1.55, Math.PI / 2, 0, "netral");
         this.trainPass(u, 0.55, 1.15, 16, -14);
         cam(5.0, 2.1, 6.3, 0.75, 0.9, -0.7);
