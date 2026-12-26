@@ -1,0 +1,47 @@
+# Render FULL Ep39Habib3d 3D sungguhan, 3738 frame, 20 chunk x 190 paralel.
+name: Render Ep39Habib3d v4 full (20 paralel)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    name: Render chunk ${{ matrix.chunk }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Hitung range frame chunk ini
+        id: range
+        run: |
+          START=$(( ${{ matrix.chunk }} * 190 ))
+          END=$(( START + 189 ))
+          if [ "$END" -gt 3737 ]; then END=3737; fi
+          echo "start=$START" >> "$GITHUB_OUTPUT"
+          echo "end=$END" >> "$GITHUB_OUTPUT"
+      - name: Render part
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TEMP: ${{ runner.temp }}/remotion-tmp
+          TMP: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p out "${{ runner.temp }}/remotion-tmp"
+          npx remotion render src/ep39habib3d-index.ts Ep39Habib3d "out/part-${{ matrix.chunk }}.mp4" \
+            --codec h264 --crf 16 \
+            --frames=${{ steps.range.outputs.start }}-${{ steps.range.outputs.end }} \
+            --concurrency=1 --gl=swangle --timeout=300000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part39habib3d-${{ matrix.chunk }}
+          path: out/part-${{ matrix.chunk }}.mp4
+          retention-days: 7
