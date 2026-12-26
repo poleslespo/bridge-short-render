@@ -19,64 +19,70 @@ export const FLASH_AT = 99999;
 export const shotAt = (f: number) => SHOTS[visualAt(f) - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: visualAt(f), alpha: 1 }];
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
-// v3 (26 Des, penolakan "beda jauh sama channel animasi di YouTube"):
-// bahasa shot referensi konon/Jadi Gini Ya — tokoh BESAR memenuhi frame.
-// Kamera dekat 2-3 m setinggi mata, cut tiap beat skala/sudut beda drastis:
-// ECU wajah/prop, CU reaksi, over-shoulder foreground, medium-close,
-// wide establishing hanya beat 24. Aktor dewasa ~1,58 m; fov 48 ->
-// tinggi frame di aktor = 0,89*jarak, jadi jarak 2,0 = aktor 89% frame,
-// 2,5 = 71%, 2,9 = 61%, 3,1 = 57%, 4,2 (wide) = 42%.
-// Tabel per beat: [jarakAwal, jarakAkhir, lookXawal, lookXakhir, lookY,
-// lookZ, sudutSampingDerajat, rollDerajat]. lookX bergerak PARSIAL
-// mengikuti aksi (tracking penuh membatalkan gerak tokoh, pelajaran v2);
-// tokoh tetap melintasi frame dan boleh masuk/keluar tepi dekat kamera.
-// Sudut samping bergantian tanda supaya set terbaca 3/4, bukan frontal.
-type Shot3 = [number, number, number, number, number, number, number, number];
-const SHOTS3: Record<number, Shot3> = {
-  1: [2.05, 2.35, -0.32, 0.38, 0.98, 4.65, -10, 1],   // ECU telepon+wajah -> keluar
-  2: [2.65, 2.65, -0.38, 0.18, 1.05, 4.95, 12, -1],   // OS tetangga tertawa, Habib melintas dekat
-  3: [2.95, 2.85, -0.42, 0.22, 0.95, 4.85, -13, 0],   // MS usung keranda
-  4: [2.38, 2.30, -0.30, 0.28, 0.95, 4.75, 11, 1],    // muda jalan->duduk, anak OS
-  5: [2.75, 2.60, -0.32, 0.32, 1.02, 4.80, -12, -1],  // kejar razia, reaksi tertangkap
-  6: [2.05, 2.15, -0.34, -0.22, 0.72, 4.80, 9, 0],    // CU wajah tidur emperan, OS lewat
-  7: [2.72, 2.62, 0.03, 0.03, 1.12, 4.45, -11, 1],    // ECU papan Hafara diangkat
-  8: [2.95, 2.85, -0.05, 0.05, 0.95, 4.80, 12, 0],    // OS Habib sambut anak masuk
-  9: [2.65, 2.55, -0.28, 0.24, 1.00, 4.65, -12, -1],  // telepon->angkat keranda, OS relawan
-  10: [2.95, 2.85, -0.40, 0.24, 0.95, 4.90, 13, 0],   // MS usung pinggir kali
-  11: [2.95, 2.85, -0.18, 0.12, 0.98, 4.80, -12, 1],  // ambulans masuk, OS warga mundur
-  12: [2.32, 2.24, -0.12, 0.02, 1.02, 4.80, 10, 0],   // ECU gayung+air ke keranda
-  13: [2.42, 2.42, 0.05, 0.05, 1.00, 4.85, -9, 0],    // CU salat sinkron
-  14: [2.75, 2.65, 0.02, 0.08, 0.88, 4.70, 12, -1],   // gali->keranda turun tali
-  15: [2.55, 2.70, 0.02, 0.02, 0.95, 4.80, -12, 0],   // tabur bunga->pergi berlawanan
-  16: [2.35, 2.25, -0.05, 0.18, 0.92, 4.65, 11, 1],   // ECU nisan polos+sapu
-  17: [2.38, 2.30, -0.08, 0.10, 1.05, 4.75, -12, -1], // OS reaksi kabar berantai
-  18: [2.75, 2.60, -0.34, 0.20, 1.00, 4.90, 12, 0],   // usung keranda, OS tetangga geleng
-  19: [2.65, 2.55, 0.00, 0.10, 0.95, 4.80, -11, 1],  // sajikan+makan
-  20: [2.42, 2.42, -0.10, 0.12, 0.90, 4.90, 11, 0],   // relawan OS melayani 3 penghuni
-  21: [2.15, 2.05, -0.05, 0.05, 0.88, 4.80, -10, 0],   // CU suapi->selimut->dampingi
-  22: [2.25, 2.15, 0.02, 0.05, 1.05, 4.55, 10, 1],    // ECU medali terpasang
-  23: [3.15, 3.05, -0.18, -0.05, 0.98, 4.85, -6, 0],   // antrean 70, OS Habib foreground
-  24: [4.25, 4.10, 0.00, 0.00, 1.08, 4.85, 11, 0],    // WIDE satu-satunya: 94 penghuni
-  25: [2.65, 2.55, -0.28, 0.30, 1.00, 4.70, -12, -1], // antar bantuan 2 rumah
-  26: [2.65, 2.50, -0.30, 0.30, 1.02, 4.90, 12, 1],   // flashback diburu razia
-  27: [3.05, 2.90, -0.18, 0.22, 0.95, 4.95, -11, 0],  // motor melintas, OS relawan
-  28: [2.15, 2.05, -0.18, 0.12, 1.00, 4.80, 10, 0],   // CU datang->tabur->doa
-  29: [1.98, 2.10, -0.38, -0.28, 0.62, 4.85, -10, -1],// CU anak ulur tangan, OS lewat
-  30: [2.75, 2.65, -0.05, 0.08, 0.98, 4.80, 12, 1],   // aktivitas panti+bola OS
-  31: [2.38, 2.30, -0.08, 0.16, 0.95, 4.85, -11, 0],  // suapi+bantu lansia jalan, OS relawan
-  32: [2.05, 2.35, -0.32, 0.40, 0.98, 4.65, 10, -1],  // ECU telepon lagi->berangkat
-  33: [2.75, 2.55, 0.05, 0.22, 0.95, 4.95, -12, 0],   // nisan+doa->pulang mendekat kamera
+// v4 (26 Des, penolakan v3 "Apa sih mlh km buat zoom bgt"):
+// framing SEDANG di tengah v2 (aktor 30-40%, terlalu jauh) dan v3
+// (57-87%, CU/ECU >=75% di 20/33, OS foreground kepotong 13 beat).
+// Target v4: aktor utama 45-60% tinggi frame mayoritas beat (medium/
+// medium-wide, kepala-kaki utuh, ruang napas atas+bawah, caption bawah
+// tidak menutup kaki), CU hanya 4 beat (1,21,22,28) maks ~64% tanpa
+// kepala kepotong, wide maks 3 beat (11,23,24) aktor min ~38%,
+// over-shoulder foreground kepotong DIHAPUS (pendukung utuh di bidang
+// aksi, lihat cast.ts). Aktor dewasa gambar ~1,58 m x skala ~1,12
+// (audit v3 lupa mengalikan skala, persennya kekecilan ~12%);
+// fov 48 -> tinggi frame di aktor = 0,89*jarak, jadi jarak 3,1 =
+// aktor ~64% (CU), 3,8 = ~52%, 4,15 = ~48%, 5,0 = ~40% (wide).
+// lookY ~0,85 (CU 0,72) menaruh kaki di ~75% tinggi frame (di atas
+// caption MarginV 300/1920) dan kepala di ~13-25% (ruang napas).
+// Kamera sedikit di atas look (+0,42) + sudut samping +-9-13 derajat:
+// set terbaca 3/4 berlapis, bukan frontal, bukan zoom filler; jarak
+// hampir tetap per beat, lookX bergerak parsial mengikuti aksi.
+// Tabel: [jarakAwal, jarakAkhir, lookXawal, lookXakhir, lookY, lookZ,
+// sudutSampingDerajat, rollDerajat].
+type Shot4 = [number, number, number, number, number, number, number, number];
+const SHOTS4: Record<number, Shot4> = {
+  1: [3.10, 3.25, -0.25, 0.25, 0.72, 4.65, -10, 1],   // CU telepon+wajah -> bangkit keluar
+  2: [3.90, 3.90, -0.20, 0.15, 0.85, 4.90, 12, -1],   // MS Habib melintas, tetangga utuh mengejek
+  3: [4.15, 4.15, -0.30, 0.30, 0.88, 4.85, -13, 0],   // MS usung keranda melintas makam
+  4: [3.75, 3.75, -0.20, 0.15, 0.80, 4.75, 11, 1],    // MS muda jalan->duduk karton
+  5: [4.00, 4.00, -0.20, 0.20, 0.85, 4.80, -12, -1],  // MS kejar razia, tertangkap
+  6: [3.45, 3.45, -0.25, -0.10, 0.68, 4.80, 9, 0],    // MS duduk rebah selimut, orang lewat utuh
+  7: [3.90, 3.90, 0.00, 0.00, 0.92, 4.50, -11, 1],    // MS papan Hafara diangkat-dipaku
+  8: [4.05, 4.05, 0.00, 0.00, 0.80, 4.80, 12, 0],     // MS sambut anak masuk duduk makan
+  9: [3.85, 3.85, -0.15, 0.10, 0.85, 4.65, -12, -1],  // MS telepon->jalan->angkat keranda
+  10: [4.15, 4.15, -0.30, 0.30, 0.88, 4.90, 13, 0],   // MS usung keranda pinggir kali
+  11: [4.65, 4.65, -0.10, 0.05, 0.95, 4.80, -12, 1],  // WIDE ambulans masuk, keranda dimuat
+  12: [3.55, 3.55, -0.05, 0.05, 0.78, 4.80, 10, 0],   // MS gayung menyiram keranda tertutup
+  13: [3.70, 3.70, 0.00, 0.00, 0.80, 4.95, -9, 0],    // MS salat sinkron rukuk-sujud
+  14: [4.00, 4.00, 0.02, 0.02, 0.80, 4.75, 12, -1],   // MS gali->keranda turun tali->timbun
+  15: [4.10, 4.10, 0.00, 0.00, 0.82, 4.85, -12, 0],   // MS tabur bunga->pergi berlawanan
+  16: [3.65, 3.65, -0.05, 0.15, 0.82, 4.70, 11, 1],   // MS nisan polos+sapu daun
+  17: [3.90, 3.90, -0.05, 0.05, 0.85, 4.80, -12, -1], // MS kabar berantai A->B->C utuh
+  18: [4.15, 4.15, -0.30, 0.30, 0.88, 4.90, 12, 0],   // MS usung keranda, tetangga geleng utuh
+  19: [3.90, 3.90, 0.00, 0.05, 0.80, 4.80, -11, 1],   // MS sajikan piring->penghuni makan
+  20: [3.95, 3.95, -0.05, 0.05, 0.78, 4.90, 11, 0],   // MS relawan melayani 3 penghuni duduk
+  21: [3.15, 3.15, 0.00, 0.00, 0.72, 4.80, -10, 0],   // CU suapi->selimut->dampingi
+  22: [3.25, 3.25, 0.00, 0.00, 0.78, 4.45, 10, 1],    // CU medali terpasang di dada
+  23: [4.65, 4.65, -0.05, -0.05, 0.95, 4.85, -8, 0],  // WIDE antrean penghuni duduk
+  24: [5.00, 5.00, 0.00, 0.00, 1.00, 4.85, 11, 0],    // WIDE halaman 94 penghuni, menghitung
+  25: [4.00, 4.00, -0.20, 0.20, 0.85, 4.75, -12, -1], // MS antar bantuan 2 rumah
+  26: [4.00, 4.00, -0.20, 0.20, 0.85, 4.90, 12, 1],   // MS flashback diburu razia
+  27: [4.20, 4.20, -0.15, 0.15, 0.88, 4.95, -11, 0],  // MS motor tegak melintas berhenti
+  28: [3.20, 3.20, -0.10, 0.10, 0.75, 4.80, 10, 0],   // CU datang->tabur bunga->doa nisan
+  29: [3.50, 3.50, -0.20, -0.10, 0.68, 4.85, -10, -1],// MS anak ulur tangan diabaikan
+  30: [4.15, 4.15, 0.00, 0.00, 0.88, 4.85, 12, 1],    // MS aktivitas panti sapu/bola/jemur
+  31: [4.00, 4.00, -0.05, 0.10, 0.80, 4.85, -11, 0],  // MS suapi+bantu lansia berdiri jalan
+  32: [3.60, 3.75, -0.25, 0.25, 0.78, 4.65, 10, -1],  // MS telepon lagi->bangkit berangkat
+  33: [3.90, 3.90, 0.05, 0.15, 0.85, 4.90, -12, 0],   // MS pasang nisan+tabur+doa->pulang
 };
 export const camAt = (id: number, f: number): Cam => {
   const { u } = beatLocal(f);
-  const d = SHOTS3[id] ?? SHOTS3[1];
+  const d = SHOTS4[id] ?? SHOTS4[1];
   const k = glide(u);
   const dist = d[0] + (d[1] - d[0]) * k;
   const look: V3 = [d[2] + (d[3] - d[2]) * k, d[4], d[5]];
   const az = (d[6] * Math.PI) / 180;
-  // kamera setinggi mata tokoh (sedikit di atas look), bukan dari atas:
-  // tanah kosong terpotong, langit minim, set mengisi frame.
-  const pos: V3 = [look[0] + Math.sin(az) * dist, look[1] + 0.04, look[2] + Math.cos(az) * dist];
+  // kamera sedikit di atas look: tanah berlapis terbaca, kaki di atas caption.
+  const pos: V3 = [look[0] + Math.sin(az) * dist, look[1] + 0.42, look[2] + Math.cos(az) * dist];
   return { pos, look, fov: 48, roll: (d[7] * Math.PI) / 180 };
 };
 const DOF_BEAT = [1,1,0,1,0,1,0,1,1,0,1,1,0,0,0,1,1,1,0,1,1,1,1,0,0,0,0,1,1,0,1,1,0];
