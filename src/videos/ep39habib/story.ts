@@ -19,65 +19,67 @@ export const FLASH_AT = 99999;
 export const shotAt = (f: number) => SHOTS[visualAt(f) - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: visualAt(f), alpha: 1 }];
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
-type Shot = Partial<Cam> & { pos: V3; look: V3 };
-const mix = (a: Cam, b: Cam, k: number): Cam => ({ pos: a.pos.map((v, i) => v + (b.pos[i] - v) * k) as V3, look: a.look.map((v, i) => v + (b.look[i] - v) * k) as V3, fov: a.fov + (b.fov - a.fov) * k, roll: a.roll + (b.roll - a.roll) * k });
-const full = (c: Shot): Cam => ({ fov: 47, roll: 0, ...c });
-type CamDef = [Shot, Shot];
-const C = (pos: V3, look: V3, fov = 47, roll = 0): Shot => ({ pos, look, fov, roll });
-// v2: kamera mayoritas DIAM (aksi yang bergerak), skala bervariasi;
-// push-in kecil hanya reveal beat 1/12/22/28. CU 9, hero wide 3.
-const CAMS: Record<number, CamDef> = {
-  1: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.26,8.0],[0,1.03,4.0],50)],
-  2: [C([0,1.42,10.10],[0,1.05,3.9],50), C([0,1.42,10.10],[0,1.05,3.9],50)],
-  3: [C([0,1.7,11.4],[0,1.15,3.8],52), C([0,1.7,11.4],[0,1.15,3.8],52)],
-  4: [C([0,1.28,9.75],[0,1.05,3.9],50), C([0,1.28,9.75],[0,1.05,3.9],50)],
-  5: [C([0,1.35,10.10],[0,1.05,3.9],50), C([0,1.35,10.10],[0,1.05,3.9],50)],
-  6: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.3,8.6],[0,1.05,4.0],50)],
-  7: [C([0,1.49,9.75],[0,1.05,3.9],50), C([0,1.49,9.75],[0,1.05,3.9],50)],
-  8: [C([0,1.28,10.10],[0,1.05,3.9],50), C([0,1.28,10.10],[0,1.05,3.9],50)],
-  9: [C([0,1.35,9.40],[0,1.05,3.9],50), C([0,1.35,9.40],[0,1.05,3.9],50)],
-  10: [C([0,1.42,9.75],[0,1.05,3.9],50), C([0,1.42,9.75],[0,1.05,3.9],50)],
-  11: [C([0,1.49,10.10],[0,1.05,3.9],50), C([0,1.49,10.10],[0,1.05,3.9],50)],
-  12: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.26,8.0],[0,1.03,4.0],50)],
-  13: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.3,8.6],[0,1.05,4.0],50)],
-  14: [C([0,1.42,10.10],[0,1.05,3.9],50), C([0,1.42,10.10],[0,1.05,3.9],50)],
-  15: [C([0,1.49,9.40],[0,1.05,3.9],50), C([0,1.49,9.40],[0,1.05,3.9],50)],
-  16: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.3,8.6],[0,1.05,4.0],50)],
-  17: [C([0,1.35,10.10],[0,1.05,3.9],50), C([0,1.35,10.10],[0,1.05,3.9],50)],
-  18: [C([0,1.42,9.40],[0,1.05,3.9],50), C([0,1.42,9.40],[0,1.05,3.9],50)],
-  19: [C([0,1.49,9.75],[0,1.05,3.9],50), C([0,1.49,9.75],[0,1.05,3.9],50)],
-  20: [C([0,1.28,10.10],[0,1.05,3.9],50), C([0,1.28,10.10],[0,1.05,3.9],50)],
-  21: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.3,8.6],[0,1.05,4.0],50)],
-  22: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.26,8.0],[0,1.03,4.0],50)],
-  23: [C([0,1.49,10.10],[0,1.05,3.9],50), C([0,1.49,10.10],[0,1.05,3.9],50)],
-  24: [C([0,1.7,11.4],[0,1.15,3.8],52), C([0,1.7,11.4],[0,1.15,3.8],52)],
-  25: [C([0,1.35,9.75],[0,1.05,3.9],50), C([0,1.35,9.75],[0,1.05,3.9],50)],
-  26: [C([0,1.42,10.10],[0,1.05,3.9],50), C([0,1.42,10.10],[0,1.05,3.9],50)],
-  27: [C([0,1.49,9.40],[0,1.05,3.9],50), C([0,1.49,9.40],[0,1.05,3.9],50)],
-  28: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.26,8.0],[0,1.03,4.0],50)],
-  29: [C([0,1.3,8.6],[0,1.05,4.0],50), C([0,1.3,8.6],[0,1.05,4.0],50)],
-  30: [C([0,1.42,9.40],[0,1.05,3.9],50), C([0,1.42,9.40],[0,1.05,3.9],50)],
-  31: [C([0,1.49,9.75],[0,1.05,3.9],50), C([0,1.49,9.75],[0,1.05,3.9],50)],
-  32: [C([0,1.28,10.10],[0,1.05,3.9],50), C([0,1.28,10.10],[0,1.05,3.9],50)],
-  33: [C([0,1.45,10.0],[0,1.1,3.9],51), C([0,1.45,10.0],[0,1.1,3.9],51)],
+// v3 (26 Des, penolakan "beda jauh sama channel animasi di YouTube"):
+// bahasa shot referensi konon/Jadi Gini Ya — tokoh BESAR memenuhi frame.
+// Kamera dekat 2-3 m setinggi mata, cut tiap beat skala/sudut beda drastis:
+// ECU wajah/prop, CU reaksi, over-shoulder foreground, medium-close,
+// wide establishing hanya beat 24. Aktor dewasa ~1,58 m; fov 48 ->
+// tinggi frame di aktor = 0,89*jarak, jadi jarak 2,0 = aktor 89% frame,
+// 2,5 = 71%, 2,9 = 61%, 3,1 = 57%, 4,2 (wide) = 42%.
+// Tabel per beat: [jarakAwal, jarakAkhir, lookXawal, lookXakhir, lookY,
+// lookZ, sudutSampingDerajat, rollDerajat]. lookX bergerak PARSIAL
+// mengikuti aksi (tracking penuh membatalkan gerak tokoh, pelajaran v2);
+// tokoh tetap melintasi frame dan boleh masuk/keluar tepi dekat kamera.
+// Sudut samping bergantian tanda supaya set terbaca 3/4, bukan frontal.
+type Shot3 = [number, number, number, number, number, number, number, number];
+const SHOTS3: Record<number, Shot3> = {
+  1: [2.05, 2.35, -0.32, 0.38, 0.98, 4.65, -10, 1],   // ECU telepon+wajah -> keluar
+  2: [2.65, 2.65, -0.38, 0.18, 1.05, 4.95, 12, -1],   // OS tetangga tertawa, Habib melintas dekat
+  3: [2.95, 2.85, -0.42, 0.22, 0.95, 4.85, -13, 0],   // MS usung keranda
+  4: [2.55, 2.45, -0.30, 0.28, 0.95, 4.75, 11, 1],    // muda jalan->duduk, anak OS
+  5: [2.75, 2.60, -0.32, 0.32, 1.02, 4.80, -12, -1],  // kejar razia, reaksi tertangkap
+  6: [2.05, 2.15, -0.34, -0.22, 0.72, 4.80, 9, 0],    // CU wajah tidur emperan, OS lewat
+  7: [2.55, 2.45, 0.00, 0.00, 1.12, 4.45, -11, 1],    // ECU papan Hafara diangkat
+  8: [2.95, 2.85, -0.05, 0.05, 0.95, 4.80, 12, 0],    // OS Habib sambut anak masuk
+  9: [2.65, 2.55, -0.28, 0.24, 1.00, 4.65, -12, -1],  // telepon->angkat keranda, OS relawan
+  10: [2.95, 2.85, -0.40, 0.24, 0.95, 4.90, 13, 0],   // MS usung pinggir kali
+  11: [2.95, 2.85, -0.10, 0.18, 0.98, 4.80, -12, 1],  // ambulans masuk, OS warga mundur
+  12: [2.45, 2.35, -0.12, 0.02, 0.95, 4.70, 10, 0],   // ECU gayung+air ke keranda
+  13: [2.55, 2.55, 0.05, 0.05, 1.00, 4.85, -9, 0],    // CU salat sinkron
+  14: [2.75, 2.65, 0.02, 0.08, 0.88, 4.70, 12, -1],   // gali->keranda turun tali
+  15: [2.55, 2.70, 0.02, 0.02, 0.95, 4.80, -12, 0],   // tabur bunga->pergi berlawanan
+  16: [2.35, 2.25, -0.05, 0.18, 0.92, 4.65, 11, 1],   // ECU nisan polos+sapu
+  17: [2.55, 2.45, -0.08, 0.10, 1.05, 4.75, -12, -1], // OS reaksi kabar berantai
+  18: [2.75, 2.60, -0.34, 0.20, 1.00, 4.90, 12, 0],   // usung keranda, OS tetangga geleng
+  19: [2.65, 2.55, -0.08, 0.08, 0.95, 4.80, -11, 1],  // sajikan+makan
+  20: [2.55, 2.55, -0.10, 0.12, 0.90, 4.90, 11, 0],   // relawan OS melayani 3 penghuni
+  21: [2.15, 2.05, -0.05, 0.05, 0.88, 4.80, -10, 0],   // CU suapi->selimut->dampingi
+  22: [2.25, 2.15, 0.02, 0.05, 1.05, 4.55, 10, 1],    // ECU medali terpasang
+  23: [3.15, 3.05, -0.05, 0.05, 0.98, 4.85, -12, 0],   // antrean 70, OS Habib foreground
+  24: [4.25, 4.10, 0.00, 0.00, 1.08, 4.85, 11, 0],    // WIDE satu-satunya: 94 penghuni
+  25: [2.65, 2.55, -0.28, 0.30, 1.00, 4.70, -12, -1], // antar bantuan 2 rumah
+  26: [2.65, 2.50, -0.30, 0.30, 1.02, 4.90, 12, 1],   // flashback diburu razia
+  27: [3.05, 2.90, -0.18, 0.22, 0.95, 4.95, -11, 0],  // motor melintas, OS relawan
+  28: [2.15, 2.05, -0.18, 0.12, 1.00, 4.80, 10, 0],   // CU datang->tabur->doa
+  29: [2.25, 2.35, -0.30, -0.18, 0.80, 4.85, -10, -1],// CU anak ulur tangan, OS lewat
+  30: [2.75, 2.65, -0.05, 0.08, 0.98, 4.80, 12, 1],   // aktivitas panti+bola OS
+  31: [2.55, 2.45, -0.08, 0.16, 0.95, 4.85, -11, 0],  // suapi+bantu lansia jalan, OS relawan
+  32: [2.05, 2.35, -0.32, 0.40, 0.98, 4.65, 10, -1],  // ECU telepon lagi->berangkat
+  33: [2.75, 2.55, 0.05, 0.22, 0.95, 4.95, -12, 0],   // nisan+doa->pulang mendekat kamera
 };
 export const camAt = (id: number, f: number): Cam => {
   const { u } = beatLocal(f);
-  const [a, b] = CAMS[id] ?? CAMS[1];
-  const c = mix(full(a), full(b), glide(u));
-  const cl = (v: number, m: number) => Math.max(-m, Math.min(m, v));
-  const side = id % 2 === 1 ? -1 : 1;
-  const distZ = Math.max(3.5, c.pos[2] - c.look[2]);
-  let off = cl(distZ * 0.36, 2.45);
-  if (off < 1.6) off = 1.6;
-  if (id === 27 || id === 33 || id === 26) off = Math.min(off, 2.3);
-  const posX = c.look[0] * 0.85 + side * off + (c.pos[0] - c.look[0]) * 0.45;
-  const closer = (id === 26 || id === 27 || id === 33) ? 0.94 : 0.84;
-  c.pos = [cl(posX, 3.6), c.pos[1] + 0.1, c.look[2] + (c.pos[2] - c.look[2]) * closer];
-  c.look = [cl(c.look[0], 0.45), c.look[1] - 0.04, c.look[2]];
-  return c;
+  const d = SHOTS3[id] ?? SHOTS3[1];
+  const k = glide(u);
+  const dist = d[0] + (d[1] - d[0]) * k;
+  const look: V3 = [d[2] + (d[3] - d[2]) * k, d[4], d[5]];
+  const az = (d[6] * Math.PI) / 180;
+  // kamera setinggi mata tokoh (sedikit di atas look), bukan dari atas:
+  // tanah kosong terpotong, langit minim, set mengisi frame.
+  const pos: V3 = [look[0] + Math.sin(az) * dist, look[1] + 0.16, look[2] + Math.cos(az) * dist];
+  return { pos, look, fov: 48, roll: (d[7] * Math.PI) / 180 };
 };
-const DOF_BEAT = [2,2,1,2,1,2,1,2,1,1,2,2,2,1,2,2,1,2,1,2,1,2,1,2,1,0,0,2,0,1,1,2,0];
+const DOF_BEAT = [1,1,0,1,0,1,0,1,1,0,1,1,0,0,0,1,1,1,0,1,1,1,1,0,0,0,0,1,1,0,1,1,0];
 export const dofAt = (f: number): { cInf: number; focus?: (f: number) => V3 } => ({ cInf: DOF_BEAT[visualAt(f) - 1] ?? 2 });
 export const CAPTIONS = LINES.map((line, i) => ({ a: BEAT_START[i], b: BEAT_START[i] + BEAT_FRAMES[i], words: line.split(" ") }));
 export const captionAt = (f: number) => {
