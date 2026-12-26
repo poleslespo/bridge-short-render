@@ -402,15 +402,18 @@ export class Scene3d {
   update(frame: number, camera: THREE.PerspectiveCamera) {
     const { beat, lf } = beatLocal(frame);
     const locCut = beat === 27 || beat === 29; // ganti lokasi: cut di batas kalimat
-    if (beat > 1 && lf < 24 && !locCut) {
+    if (beat > 1 && lf < 32 && !locCut) {
       this.renderAt(BEAT_START[beat - 1] - 1, camera);
       const s0 = this.snapshot(camera);
       this.renderAt(frame, camera);
       const s1 = this.snapshot(camera);
-      // pose 14f, perpindahan/masuk-keluar 20f, kamera+cahaya 24f:
-      // perubahan besar tidak jadi whip-pan (gate lokal b5/b14)
+      // pose 14f, perpindahan/masuk-keluar 20f, kamera+cahaya adaptif
+      // 24-32f menurut jarak kamera: perpindahan besar (wide->makam ibu,
+      // ganti mood senja) tidak jadi whip-pan (peak diff b31 v2 28,7)
+      const camDist = s0.camPos.distanceTo(s1.camPos);
+      const camDur = Math.max(24, Math.min(32, 16 + camDist * 7));
       this.blend(s0, s1, ease(clamp01((lf + 1) / TRANS)), camera, beat,
-        ease(clamp01((lf + 1) / 20)), ease(clamp01((lf + 1) / 24)));
+        ease(clamp01((lf + 1) / 20)), ease(clamp01((lf + 1) / camDur)));
       return;
     }
     for (const [b, uSw] of INTRA_SWITCHES) {
