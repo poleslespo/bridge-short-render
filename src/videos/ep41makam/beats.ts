@@ -439,8 +439,8 @@ export class Scene3d {
     const CAM_A = () => cam(1.15, 1.78, 4.20, -0.55, 0.88, -0.35);
     const CAM_B = () => cam(1.70, 1.88, 4.90, -0.30, 0.90, -0.30);
     const CAM_C = () => cam(0.15, 1.72, 4.00, -1.65, 0.85, -0.50);
-    const CAM_WIDE = () => cam(1.30, 2.08, 6.30, -0.25, 0.88, -0.60);
-    const CAM_ROOM = () => cam(41.35, 1.82, 2.90, 40.35, 0.92, -0.60);
+    const CAM_WIDE = () => cam(1.45, 2.08, 6.30, -0.10, 0.88, -0.60);
+    const CAM_ROOM = () => cam(41.15, 1.82, 2.90, 40.05, 0.92, -0.60);
     // kucing hidup halus + awan bergeser deterministik (v1 akumulatif per
     // panggilan -> lompat di batas chunk render)
     this.w.catG.tail.rotation.z = -0.9 + Math.sin(frame * 0.045) * 0.22;
@@ -609,12 +609,12 @@ export class Scene3d {
           });
           this.broomP.visible = true; this.broomP.position.set(-0.28, 0.72, 0.35); this.broomP.rotation.set(0.12, 0, 0.1);
         } else {
-          this.crouchWork(u, lf, 1.28, 0.18, -0.95, [0.45, 0.42, -0.65], "potong");
+          this.crouchWork(u, lf, 1.08, 0.22, -0.95, [0.45, 0.42, -0.65], "potong");
           this.shearsP.bladeA.rotation.z = Math.sin(lf * 0.38) * 0.30;
           this.shearsP.bladeB.rotation.z = -Math.sin(lf * 0.38) * 0.30;
           this.attach(this.shearsP.group, this.hero, "R", 1.15, 0, 0.2);
         }
-        CAM_B();
+        cam(1.85, 1.88, 4.90, -0.10, 0.90, -0.30);
         break;
       }
       case 10: { // bukan keluarga: pengunjung masuk berjalan, heran menunjuk
@@ -641,7 +641,7 @@ export class Scene3d {
         this.clean(A, clamp01(ph), clamp01(ph), clamp01(ph), 0.8, clamp01(ph - 0.6));
         this.clean(B, clamp01(ph - 1), clamp01(ph - 1), 0.4, 0.6, clamp01(ph - 1.6));
         this.clean(C, clamp01(ph - 2), clamp01(ph - 2), 0.6, 0.7, clamp01(ph - 2.6));
-        const spots: [number, number][] = [[-0.05, 0.35], [1.25, 0.40], [2.45, 0.35]];
+        const spots: [number, number][] = [[-0.05, 0.35], [1.25, 0.40], [2.28, 0.35]];
         const idx = Math.min(2, Math.floor(ph));
         const [hx, hz] = spots[idx];
         this.sweepWork(lf, hx, hz, -0.85, [-0.85, 0.45, 1.65][idx], -0.75);
@@ -729,7 +729,7 @@ export class Scene3d {
           headPitch: 0.35 + bow * 0.3 + Math.sin(lf * 0.55) * 0.025, legL: [-2.05, 2.25], legR: [-1.55, 1.95],
           handLTarget: [-0.07, 0.95, 0.28], handRTarget: [0.07, 0.95, 0.28],
         });
-        this.pack.visible = true; this.pack.position.set(-0.62, 0, 1.00); this.pack.scale.setScalar(0.65);
+        this.pack.visible = true; this.pack.position.set(-0.85, 0, 0.85); this.pack.scale.setScalar(0.55);
         CAM_C();
         break;
       }
@@ -753,7 +753,9 @@ export class Scene3d {
         if (u > 0.78) this.crouchWork(u, lf, -1.35, 0.30, -0.55, [-2.15, 0.5, -0.85], "doa", "netral");
         this.attach(this.basket, this.hero, "L", 0, 0, 0, -0.34);
         if (u > 0.78) { this.basket.position.set(-0.90, 0, 0.60); this.basket.rotation.set(0, 0.4, 0); }
-        CAM_B();
+        const ck = seg(u, 0.55, 0.95);
+        cam(lerp(1.70, 0.15, ck), lerp(1.88, 1.72, ck), lerp(4.90, 4.00, ck),
+          lerp(-0.30, -1.65, ck), lerp(0.90, 0.85, ck), lerp(-0.30, -0.50, ck));
         break;
       }
       case 18: { // makam sekeliling ibu tak terawat: hero memandang barisan kotor
@@ -764,10 +766,10 @@ export class Scene3d {
         this.show(this.hero);
         const look = Math.sin(seg(u, 0.15, 0.9) * Math.PI * 1.6) * 0.5;
         this.hero.pose({
-          x: -1.35, z: 1.05, rotY: -0.35, expr: "sedih", headYaw: look, headPitch: 0.18,
+          x: -1.10, z: 1.05, rotY: -0.35, expr: "sedih", headYaw: look, headPitch: 0.18,
           armL: [0.2, 0.3, 0.6], armR: [0.2, 0.3, 0.6],
         });
-        cam(1.05, 1.92, 5.00, -0.70, 0.88, -0.55);
+        cam(0.90, 1.92, 5.00, -0.85, 0.88, -0.55);
         break;
       }
       case 19: { // keluarga mereka ke mana: hero garuk kepala, jalur kosong
@@ -847,22 +849,22 @@ export class Scene3d {
         this.clean(A, 1, 1, 1, 1, 1);
         this.sweepWork(lf, -0.20, 0.45, -0.95, -0.85, -0.65);
         if (u < 0.32) {
-          this.walk(this.crowd1, u, 0.02, 0.32, { x: 2.60, z: 1.90 }, { x: 1.05, z: 1.15 }, -1.75, { expr: "kaget" });
-          this.walk(this.crowd2, u, 0.02, 0.32, { x: 2.95, z: 1.20 }, { x: 1.55, z: 0.55 }, -1.85, { expr: "senyum" });
-          this.walk(this.visitor, u, 0.02, 0.32, { x: 2.30, z: 2.45 }, { x: 0.70, z: 1.85 }, -1.85, { expr: "senyum" });
+          this.walk(this.crowd1, u, 0.02, 0.32, { x: 2.60, z: 1.90 }, { x: 0.95, z: 1.25 }, -1.75, { expr: "kaget" });
+          this.walk(this.crowd2, u, 0.02, 0.32, { x: 2.95, z: 1.20 }, { x: 1.35, z: 0.60 }, -1.85, { expr: "senyum" });
+          this.walk(this.visitor, u, 0.02, 0.32, { x: 2.85, z: 2.45 }, { x: 1.45, z: 1.55 }, -1.85, { expr: "senyum" });
         } else {
           this.show(this.crowd1, this.crowd2, this.visitor);
           const bob1 = Math.abs(Math.sin(lf * 0.27)) * 0.04;
           this.crowd1.pose({
-            x: 1.05, z: 1.15, y: bob1, rotY: -0.42, expr: "kaget",
+            x: 0.95, z: 1.25, y: bob1, rotY: -0.42, expr: "kaget",
             handLTarget: [-0.14, 1.15, 0.34], handRTarget: [0.14, 1.15, 0.34], headPitch: 0.3,
           });
           this.crowd2.pose({
-            x: 1.55, z: 0.55, rotY: -0.62, expr: "senyum",
+            x: 1.35, z: 0.60, rotY: -0.62, expr: "senyum",
             armR: [-1.9, 0.4, 0.3], armL: [-0.85, 0.3, 0.5],
           });
           this.visitor.pose({
-            x: 0.70, z: 1.85, rotY: -0.35, expr: "senyum",
+            x: 1.45, z: 1.55, rotY: -0.55, expr: "senyum",
             armR: [-1.35, 0.2, 0.1], armL: [0.2, 0.3, 0.5],
           });
         }
@@ -911,10 +913,10 @@ export class Scene3d {
         this.clean(A, 0.6, 0.55, 0.4, 0.6, 0.3);
         this.w.motorG.visible = true;
         const t = seg(u, 0.05, 0.9);
-        const mx = lerp(1.60, 0.15, t), mz = lerp(1.60, 1.05, t);
+        const mx = lerp(1.35, 0.10, t), mz = lerp(0.70, 0.50, t);
         this.w.motorG.position.set(mx, 0, mz); this.w.motorG.rotation.y = -2.25;
         for (const wh of this.w.motorWheels) wh.rotation.z = t * 9;
-        this.walk(this.hero, u, 0.05, 0.9, { x: 2.10, z: 2.00 }, { x: 0.70, z: 1.45 }, -2.3,
+        this.walk(this.hero, u, 0.05, 0.9, { x: 1.70, z: 0.85 }, { x: 0.55, z: 0.72 }, -2.3,
           { expr: "sedih", lean: 0.34, armL: [-1.15, 0.35, 0.25], armR: [-1.15, 0.35, 0.25] });
         this.jerry.visible = true; this.jerry.position.set(mx - 0.15, 0.48, mz - 0.1); this.jerry.rotation.y = 0.6;
         CAM_B();
@@ -949,12 +951,12 @@ export class Scene3d {
         } else {
           const t = seg(u, 0.55, 0.95);
           this.hero.pose({
-            x: lerp(40.2, 39.35, t), z: lerp(-0.38, 0.55, t), rotY: lerp(Math.PI - 0.35, -2.6, t),
+            x: lerp(40.2, 39.65, t), z: lerp(-0.38, 0.45, t), rotY: lerp(Math.PI - 0.35, -2.6, t),
             expr: "senyum", lean: 0.25, armR: [-1.0, 0.3, 0.6], armL: [-0.8, 0.35, 0.7],
             legL: [-0.5, 0.8], legR: [0.25, 0.2],
           });
-          this.pack.visible = true; this.pack.position.set(39.15, 0, 0.85); this.pack.rotation.y = 0.6;
-          this.broomP.visible = true; this.broomP.position.set(38.85, 0.72, 0.75); this.broomP.rotation.set(0.15, 0, -0.12);
+          this.pack.visible = true; this.pack.position.set(39.50, 0, 0.80); this.pack.rotation.y = 0.6;
+          this.broomP.visible = true; this.broomP.position.set(39.25, 0.72, 0.70); this.broomP.rotation.set(0.15, 0, -0.12);
         }
         CAM_ROOM();
         break;
@@ -966,10 +968,10 @@ export class Scene3d {
         if (u < 0.72) {
           this.sweepWork(lf, 0.32, 0.72, -0.85, -0.85, -0.65);
           if (u < 0.30) {
-            this.walk(this.visitor2, u, 0.02, 0.30, { x: 2.65, z: 1.80 }, { x: 1.15, z: 1.00 }, -1.70, { expr: "senyum" });
+            this.walk(this.visitor2, u, 0.02, 0.30, { x: 2.65, z: 1.80 }, { x: 0.95, z: 0.95 }, -1.70, { expr: "senyum" });
           } else {
             this.show(this.visitor2);
-            this.visitor2.pose({ x: 1.15, z: 1.00, rotY: -0.95, expr: "senyum", armL: [0.2, 0.3, 0.5], armR: [0.2, 0.3, 0.5] });
+            this.visitor2.pose({ x: 0.95, z: 0.95, rotY: -0.95, expr: "senyum", armL: [0.2, 0.3, 0.5], armR: [0.2, 0.3, 0.5] });
           }
         } else {
           const h = seg(u, 0.72, 0.95);
@@ -979,7 +981,7 @@ export class Scene3d {
             armR: [-1.0, 0.25, 0.3], armL: [-0.85, 0.3, 0.55],
           });
           this.visitor2.pose({
-            x: lerp(1.15, 0.78, h), z: lerp(1.00, 0.85, h), rotY: -2.2, expr: "senyum",
+            x: lerp(0.95, 0.72, h), z: lerp(0.95, 0.85, h), rotY: -2.2, expr: "senyum",
             armR: [-1.05, 0.25, 0.25], armL: [0.2, 0.3, 0.5], headPitch: 0.15,
           });
           this.envelope.visible = true;
