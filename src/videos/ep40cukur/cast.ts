@@ -620,11 +620,11 @@ const tasFx = (out: Stage, x: number, y: number, z: number, s = 0.62) => {
 const pileRambutFx = (out: Stage, x: number, y: number, z: number, k: number) => {
   const kk = Math.round(Math.max(0, Math.min(1, k)) * 8);
   out.fx.push({ key: `pileRambut40_${kk}`, cw: 360, ch: 200, draw: (p) => {
-    const w = 40 + kk * 34, h = 16 + kk * 15;
+    const w = 30 + kk * 22, h = 12 + kk * 10;
     p.ell(180, 168, w, h, "#3a2a20", 6);
     p.ell(150, 158 - kk * 4, w * 0.62, h * 0.72, "#4a3628", 0);
     for (let i = 0; i < kk * 3; i++) p.stroke([[180 - w + (i * 47) % Math.max(30, w * 2), 150 - (i % 4) * 9], [196 - w + (i * 47) % Math.max(30, w * 2), 138 - (i % 4) * 9]], 6, "#241a14");
-  }, x, y, z, w: 0.72, h: 0.4 });
+  }, x, y, z, w: 0.55, h: 0.3 });
 };
 /** bendera merah penahan di tangan (tiang nempel genggaman kanan tokoh di x) */
 const benderaFx = (out: Stage, x: number, y: number, z: number, angkat: number) => {
@@ -704,7 +704,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     ({ mode: "sit", expr, prop, facing, look: facing, tilt: facing * 2, headTilt: 8, blink: lidAt(t, i) });
   // cukur NYATA: tukang mengorbit kursi pelanggan (x+z berubah), gunting buka-tutup cepat
   const cukurAt = (cx: number, cz: number, k: number, sc = 1.12) => {
-    const ox = -0.72 + k * 0.78, oz = cz + 0.52 - Math.sin(k * Math.PI) * 0.22;
+    const ox = -0.88 + k * 0.62, oz = cz + 0.38 - Math.sin(k * Math.PI) * 0.18;
     siswanto(out, cam, cx + ox, oz, stand("grin", ["gunting", t * 2.6], 510, 1, 6, 8), sc);
     rambutFx(out, cx + 0.05, 1.42, cz + 0.42, t * 1.3);
     pileRambutFx(out, cx + 0.12, 0.22, cz + 0.62, 0.15 + k * 0.8);
@@ -712,9 +712,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
 
   if (id === 1) {
     const dengar = ramp(u, 0.5, 0.1), lari = ramp(u, 0.58, 0.3);
-    pelanggan(out, cam, 0.42, 4.15, sit(lari > 0.15 ? "shock" : "grin", "pegang", 511, -1), 1.06, true, 0.45);
+    pelanggan(out, cam, 0.58, 4.15, sit(lari > 0.15 ? "shock" : "grin", "pegang", 511, -1), 1.06, true, 0.45);
     mejaFx(out, -0.62, 0.4, 4.75, 0.72);
-    if (lari < 0.04) cukurAt(0.42, 4.15, ramp(u, 0, 0.55) * (1 - dengar * 0.2));
+    if (lari < 0.04) cukurAt(0.58, 4.15, ramp(u, 0, 0.55) * (1 - dengar * 0.2));
     else siswanto(out, cam, -0.05 + lari * 0.85, 4.5 + lari * 0.75, stroll("shock", "pegang", 510, 1), 1.14);
     if (dengar > 0.3 && lari < 0.9) bunyiFx(out, 0.55, 1.75, 4.3, t * 1.4);
   } else if (id === 2) {
@@ -751,7 +751,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     keretaFx(out, -6.4 + Math.max(0, Math.min(1, (u - 0.18) / 0.7)) * 7.4, 0.9, 2.3, t * 2.8, 4.9);
     if (lari < 0.04) siswanto(out, cam, -0.85, 4.8, stand("nervous", "pegang", 510, 1, 3, -5), 1.1);
     else siswanto(out, cam, -0.85 + lari * 0.45, 4.8 + lari * 0.25, stroll("shock", "pegang", 510, 1), 1.12);
-    tetangga(out, cam, 0, 0.55 + tabrak * 0.3, 5.0, tabrak > 0.3 ? stand("shock", "kepala", 520, -1, -4) : stand("neutral", "pegang", 520, -1, -2), 0.98, true);
+    tetangga(out, cam, 0, 0.42 + tabrak * 0.22, 5.0, tabrak > 0.3 ? stand("shock", "kepala", 520, -1, -4) : stand("neutral", "pegang", 520, -1, -2), 0.98, true);
   } else if (id === 8) {
     const stop = ramp(u, 0.4, 0.12), lari = ramp(u, 0.52, 0.36);
     pelanggan(out, cam, 0.45, 4.1, sit(lari > 0.15 ? "shock" : "grin", "pegang", 511, -1), 1.06, true, 0.45);
@@ -777,7 +777,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 11) {
     const mundur = ramp(u, 0.3, 0.35), ambil = ramp(u, 0.68, 0.3);
     tetangga(out, cam, 0, 0.62 - ambil * 0.15, 4.25, stand("shock", "tunjuk", 520, -1, -3, -4), 1.05, true);
-    tetangga(out, cam, 2, 0.7, 4.85, stroll("neutral", "pegang", 522, -1), 0.92, true);
+    tetangga(out, cam, 2, 0.52, 4.85, stroll("neutral", "pegang", 522, -1), 0.92, true);
     if (ambil < 0.04) siswanto(out, cam, -0.15 - mundur * 0.35, 4.4, stand("grin", "pegang", 510, 1, 2, -mundur * 9), 1.13);
     else siswanto(out, cam, -0.5 + ambil * 0.42, 4.55 + ambil * 0.3, stroll("stern", "pegang", 510, 1), 1.13);
     if (ambil > 0.8) benderaFx(out, 0.16, 0.95, 5.1, ramp(u, 0.9, 0.1));
@@ -787,8 +787,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (patroli < 0.97) siswanto(out, cam, sx, 4.8, stroll("stern", "pegang", 510, 1), 1.13);
     else siswanto(out, cam, 0.5, 4.8, stand("stern", seberang > 0.4 ? "pegang" : "tahanstop", 510, -1, 0, -3), 1.14, true);
     benderaFx(out, sx + 0.24, 0.95, 5.05, ramp(u, 0.55, 0.25) * (1 - seberang));
-    tetangga(out, cam, 1, -0.7 + seberang * 1.25, 5.15, seberang > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.95);
-    anak(out, cam, 0, -0.85 + seberang * 1.3, 5.45, seberang > 0.03 ? stroll("grin", "pegang", 530, 1, 0.4) : stand("grin", "pegang", 530, 1, 2, 4), 0.92);
+    tetangga(out, cam, 1, -0.58 + seberang * 1.15, 5.15, seberang > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.95);
+    anak(out, cam, 0, -0.72 + seberang * 1.2, 5.45, seberang > 0.03 ? stroll("grin", "pegang", 530, 1, 0.4) : stand("grin", "pegang", 530, 1, 2, 4), 0.92);
     keretaLewat(out, u, t, 0.5, 0.84);
   } else if (id === 13) {
     const isi = ramp(u, 0.1, 0.85);
@@ -804,20 +804,20 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     tetangga(out, cam, 0, 0.55, 4.2, stand("grin", turun > 0.05 && turun < 0.95 ? "ulur" : "pegang", 520, -1, -3), 1.06, true);
     mejaFx(out, 0.05, 0.4, 4.65, 1.0);
     if (serah < 0.92) uangFx(out, -0.32 + serah * 0.62, 1.05, 4.6, 0.46);
-    speakerFx(out, 0.42, 1.95 - turun * 0.95, 4.35, t, false, 0.78);
+    speakerFx(out, 0.28, 1.38 - turun * 0.55, 4.55, t, false, 0.68);
   } else if (id === 15) {
     const angkat = ramp(u, 0.15, 0.65), nyala = ramp(u, 0.82, 0.18);
-    tiangSpeakerFx(out, 0.18, 0.15, 4.55, angkat, t * 1.6);
-    siswanto(out, cam, -0.45 + angkat * 0.18, 4.5, stand("grin", angkat < 0.95 ? "ulur" : "tunjuk", 510, 1, 4, -8), 1.12);
-    tetangga(out, cam, 0, 0.68, 4.6, stand("grin", angkat < 0.95 ? "ulur" : "doa", 520, -1, -4, -6), 1.04, true);
+    tiangSpeakerFx(out, -0.58, 0.15, 4.5, angkat, t * 1.6);
+    siswanto(out, cam, -0.12 + angkat * 0.15, 4.6, stand("grin", angkat < 0.95 ? "ulur" : "tunjuk", 510, 1, 4, -8), 1.12);
+    tetangga(out, cam, 0, 0.66, 4.65, stand("grin", angkat < 0.95 ? "ulur" : "doa", 520, -1, -4, -6), 1.04, true);
     tasFx(out, -0.72, 0.32, 4.95, 0.54);
     if (nyala > 0.2) bunyiFx(out, 0.45, 2.15, 4.6, t * 1.6);
   } else if (id === 16) {
     const keTiang = ramp(u, 0.08, 0.4), seberang = ramp(u, 0.78, 0.22);
-    if (keTiang < 0.96) siswanto(out, cam, -0.85 + keTiang * 0.55, 4.7, stroll("grin", "pegang", 510, 1), 1.12);
+    if (keTiang < 0.96) siswanto(out, cam, -0.68 + keTiang * 0.42, 4.7, stroll("grin", "pegang", 510, 1), 1.12);
     else siswanto(out, cam, -0.3, 4.7, stand("stern", seberang > 0.4 ? "pegang" : "tahanstop", 510, 1, 0, -6), 1.13);
     bunyiFx(out, -0.55, 2.2, 4.35, t * 1.6);
-    tetangga(out, cam, 1, -0.8 + seberang * 1.45, 5.2, seberang > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.96);
+    tetangga(out, cam, 1, -0.62 + seberang * 1.3, 5.2, seberang > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.96);
     keretaLewat(out, u, t, 0.45, 0.8);
   } else if (id === 17) {
     const kumpul = ramp(u, 0.08, 0.7);
@@ -841,7 +841,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     tasFx(out, -0.45 + jalan * 1.15 + 0.2, 0.52, 5.1, 0.54);
     lansia(out, cam, 0.85 - jalan * 0.18, 4.6, stand("laugh", "doa", 512, -1, -2, 4), 0.98, true);
   } else if (id === 20) {
-    const selesai = ramp(u, 0.78, 0.2);
+    const selesai = ramp(u, 0.6, 0.22);
     if (selesai < 0.5) { lansia(out, cam, 0.45, 4.1, sit("grin", "pegang", 512, -1), 1.05, true, 0.45); cukurAt(0.45, 4.1, ramp(u, 0, 0.78), 1.18); }
     else { lansia(out, cam, 0.45, 4.35, stand("laugh", "doa", 512, -1, -2, 4), 1.06, true); siswanto(out, cam, -0.35, 4.4, stand("laugh", "pegang", 510, 1, 2, 4), 1.15); pileRambutFx(out, 0.57, 0.22, 4.72, 0.95); }
   } else if (id === 21) {
@@ -857,15 +857,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const masuk = ramp(u, 0.06, 0.72), letak = ramp(u, 0.8, 0.2);
     siswanto(out, cam, -0.9 + masuk * 1.05, 4.7, letak > 0.5 ? stand("laugh", "doa", 510, 1, 2, 5) : stroll("laugh", "pegang", 510, 1), 1.11);
     tasFx(out, -0.9 + masuk * 1.05 + 0.2, 0.52 - letak * 0.22, 4.95, 0.54);
-    anak(out, cam, 1, 0.9 - masuk * 0.3, 4.75, masuk < 0.95 ? stroll("laugh", "pegang", 531, -1, 0.3) : stand("laugh", "doa", 531, -1, -2, 4), 0.9, true);
-    anak(out, cam, 3, 0.95 - masuk * 0.35, 5.2, stroll("laugh", "pegang", 533, -1, 0.6), 0.88, true);
+    anak(out, cam, 1, 0.82 - masuk * 0.18, 5.05, masuk < 0.95 ? stroll("laugh", "pegang", 531, -1, 0.3) : stand("laugh", "doa", 531, -1, -2, 4), 0.9, true);
+    anak(out, cam, 3, 0.88 - masuk * 0.2, 5.35, stroll("laugh", "pegang", 533, -1, 0.6), 0.88, true);
     lansia(out, cam, -0.7, 4.3, stand("grin", "pegang", 512, 1, 2, 5), 0.96);
   } else if (id === 23) {
     const datang = ramp(u, 0.04, 0.38), kerja = ramp(u, 0.46, 0.52);
     difabel(out, cam, -0.45, 4.1, sit("laugh", "pegang", 513, 1), 1.04, false, 0.3);
     tasFx(out, 0.62, 0.3, 4.9, 0.54);
     if (kerja < 0.04) siswanto(out, cam, 0.9 - datang * 0.75, 4.65, stroll("grin", "pegang", 510, -1), 1.11, true);
-    else { const ox = 0.62 - kerja * 0.72; siswanto(out, cam, -0.45 + ox, 4.3 + Math.sin(kerja * Math.PI) * 0.3, stand("grin", ["gunting", t * 2.6], 510, -1, -6, 8), 1.12, true);
+    else { const ox = 0.78 - kerja * 0.42; siswanto(out, cam, -0.45 + ox, 4.3 + Math.sin(kerja * Math.PI) * 0.3, stand("grin", ["gunting", t * 2.6], 510, -1, -6, 8), 1.12, true);
       rambutFx(out, -0.5, 1.4, 4.55, t * 1.3); pileRambutFx(out, -0.35, 0.22, 4.72, 0.15 + kerja * 0.8); }
   } else if (id === 24) {
     const hitung = ramp(u, 0.08, 0.5), beri = ramp(u, 0.62, 0.36);
@@ -873,10 +873,10 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     siswanto(out, cam, -0.62 + beri * 0.3, 4.25, stand("grin", "ulur", 510, 1, 4, 8), 1.14);
     lansia(out, cam, 0.72, 4.35, stand("laugh", beri > 0.6 ? "doa" : "pegang", 512, -1, -2, 4), 1.0, true);
     const n = Math.floor(hitung * 4);
-    for (let i = 0; i <= n; i++) uangFx(out, -0.25 + i * 0.16 + beri * 0.45, 0.82 + i * 0.05, 4.8, 0.42);
-    toplesFx(out, -0.55, 0.95, 4.6, 0.85, 0.52);
+    for (let i = 0; i <= n; i++) uangFx(out, -0.12 + i * 0.15 + beri * 0.4, 0.82 + i * 0.05, 4.8, 0.42);
+    toplesFx(out, -0.42, 0.95, 4.6, 0.85, 0.5);
   } else if (id === 25) {
-    const selesai = ramp(u, 0.75, 0.23);
+    const selesai = ramp(u, 0.58, 0.24);
     if (selesai < 0.5) { lansia(out, cam, 0.45, 4.15, sit("laugh", "pegang", 512, -1), 1.05, true, 0.45); cukurAt(0.45, 4.15, ramp(u, 0, 0.75), 1.18); }
     else { lansia(out, cam, 0.42, 4.45, stand("laugh", "ulur", 512, -1, -3, 4), 1.07, true);
       siswanto(out, cam, -0.28, 4.45, stand("laugh", "ulur", 510, 1, 3, 4), 1.15); pileRambutFx(out, 0.57, 0.22, 4.77, 0.95); }
@@ -891,7 +891,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const ox = -0.9 + lewat * 1.05 - balik * 0.55;
     if (balik > 0.92) odgj(out, cam, 0.42, 4.15, sit("grin", "pegang", 514, -1), 1.05, true, 0.45);
     else odgj(out, cam, ox, 4.85 - balik * 0.4, stroll(balik > 0.2 ? "grin" : "neutral", "pegang", 514, balik > 0.2 ? -1 : 1), 1.06, balik > 0.2);
-    siswanto(out, cam, 0.68 - balik * 0.35, 4.55, stand("grin", balik > 0.15 ? "ulur" : "pegang", 510, -1, -3, 3), 1.11, true);
+    siswanto(out, cam, 0.82 - balik * 0.28, 4.7, stand("grin", balik > 0.15 ? "ulur" : "pegang", 510, -1, -3, 3), 1.11, true);
     if (balik > 0.92) rambutFx(out, 0.47, 1.45, 4.55, t * 1.3);
   } else if (id === 28) {
     const bawa = ramp(u, 0.06, 0.6);
@@ -899,12 +899,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     cukurAt(0.45, 4.15, ramp(u, 0, 0.95), 1.1);
     anak(out, cam, 2, -0.95 + bawa * 0.55, 5.0, stroll("laugh", "pegang", 532, 1), 0.93);
     tasFx(out, -0.95 + bawa * 0.55 + 0.18, 0.48, 5.22, 0.5);
-    anak(out, cam, 3, 0.85 - bawa * 0.3, 4.9, bawa < 0.95 ? stroll("laugh", "pegang", 533, -1, 0.4) : stand("laugh", "ulur", 533, -1, -2, 4), 0.93, true);
+    anak(out, cam, 3, 0.88 - bawa * 0.14, 5.15, bawa < 0.95 ? stroll("laugh", "pegang", 533, -1, 0.4) : stand("laugh", "ulur", 533, -1, -2, 4), 0.93, true);
   } else if (id === 29) {
     const serah = ramp(u, 0.3, 0.45), salaman = ramp(u, 0.78, 0.2);
-    pejabat(out, cam, -0.62 + salaman * 0.18, 4.25, stand("grin", serah > 0.85 ? "ulur" : "ulur", 516, 1, 3), 1.1);
-    siswanto(out, cam, 0.62 - salaman * 0.2, 4.25, stand("laugh", "ulur", 510, -1, -3, 4), 1.13, true);
-    sertifikatFx(out, -0.3 + serah * 0.58, 1.02, 4.6, 0.72);
+    pejabat(out, cam, -0.52 + salaman * 0.15, 4.25, stand("grin", serah > 0.85 ? "ulur" : "ulur", 516, 1, 3), 1.1);
+    siswanto(out, cam, 0.52 - salaman * 0.16, 4.25, stand("laugh", "ulur", 510, -1, -3, 4), 1.13, true);
+    sertifikatFx(out, -0.24 + serah * 0.48, 1.02, 4.6, 0.68);
   } else if (id === 30) {
     const letak = ramp(u, 0.1, 0.35), kerja = ramp(u, 0.5, 0.48);
     mejaFx(out, -0.6, 0.42, 4.7, 0.85);
@@ -912,17 +912,17 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     lansia(out, cam, 0.48, 4.15, sit("laugh", "pegang", 512, -1), 1.03, true, 0.45);
     if (kerja < 0.04) siswanto(out, cam, -0.15 + letak * 0.1, 4.45, stand("laugh", letak < 0.9 ? "ulur" : "pegang", 510, 1, 2, 5), 1.13);
     else cukurAt(0.48, 4.15, kerja, 1.13);
-    anak(out, cam, 0, 0.85 - kerja * 0.25, 4.9, stroll("laugh", "pegang", 530, -1, 0.3), 0.9, true);
+    anak(out, cam, 0, 0.88 - kerja * 0.12, 5.15, stroll("laugh", "pegang", 530, -1, 0.3), 0.9, true);
   } else if (id === 31) {
     const datang = ramp(u, 0.05, 0.4), jalanLagi = ramp(u, 0.82, 0.18);
     const ease = datang * datang * (3 - 2 * datang);
-    motorRiderFx(out, -1.3 + ease * 0.9 + jalanLagi * 1.95, 0.56, 5.2, u < 0.45 || jalanLagi > 0.02 ? t * 2.0 : 0, 1.35);
+    motorRiderFx(out, -1.15 + ease * 0.68 + jalanLagi * 1.85, 0.56, 5.25, u < 0.45 || jalanLagi > 0.02 ? t * 2.0 : 0, 1.35);
     siswanto(out, cam, 0.15, 4.85, stand("stern", jalanLagi > 0.4 ? "pegang" : "tahanstop", 510, 1, 0, -3), 1.15);
     benderaFx(out, 0.4, 0.98, 5.1, 1 - jalanLagi);
-    tetangga(out, cam, 1, -0.8 + jalanLagi * 1.2, 4.65, jalanLagi > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.94);
+    tetangga(out, cam, 1, -0.72 + jalanLagi * 1.15, 4.45, jalanLagi > 0.03 ? stroll("grin", "pegang", 521, 1) : stand("grin", "pegang", 521, 1, 2, 4), 0.94);
     keretaLewat(out, u, t, 0.42, 0.84);
   } else if (id === 32) {
-    const selesai = ramp(u, 0.72, 0.26);
+    const selesai = ramp(u, 0.56, 0.26);
     if (selesai < 0.5) { odgj(out, cam, 0.45, 4.15, sit("laugh", "pegang", 514, -1), 1.06, true, 0.45); cukurAt(0.45, 4.15, ramp(u, 0, 0.72), 1.18); }
     else { odgj(out, cam, 0.42, 4.45, stand("laugh", "ulur", 514, -1, -3, 4), 1.07, true);
       siswanto(out, cam, -0.28, 4.45, stand("laugh", "ulur", 510, 1, 3, 4), 1.15); pileRambutFx(out, 0.57, 0.22, 4.77, 0.95); }
@@ -930,7 +930,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const seberang = ramp(u, 0.08, 0.7), pulang = ramp(u, 0.55, 0.42);
     tetangga(out, cam, 1, -0.95 + seberang * 1.7, 4.7, stroll("laugh", "pegang", 521, 1), 1.0);
     anak(out, cam, 0, -0.95 + Math.max(0, seberang - 0.15) * 1.75, 5.15, stroll("laugh", "pegang", 530, 1, 0.4), 0.94);
-    lansia(out, cam, 0.9 - seberang * 0.25, 4.35, seberang < 0.9 ? stroll("laugh", "pegang", 512, -1, 0.2) : stand("laugh", "doa", 512, -1, -2, 4), 0.98, true);
+    lansia(out, cam, 0.82 - seberang * 0.3, 4.2, seberang < 0.9 ? stroll("laugh", "pegang", 512, -1, 0.2) : stand("laugh", "doa", 512, -1, -2, 4), 0.98, true);
     if (pulang < 0.96) { siswanto(out, cam, 0.55 - pulang * 0.85, 4.95 - pulang * 0.35, stroll("laugh", "pegang", 510, -1), 1.12, true);
       tasFx(out, 0.55 - pulang * 0.85 - 0.2, 0.52, 5.18 - pulang * 0.35, 0.52); }
     else siswanto(out, cam, -0.3, 4.6, stand("laugh", "doa", 510, 1, 2, -3), 1.14);
