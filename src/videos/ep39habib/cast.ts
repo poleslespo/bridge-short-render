@@ -584,7 +584,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     kasurFx(out, -0.35, 5.15);
     muda(out, cam, -0.5, 4.75, sit("nervous", "pegang", 511, 1), 1.08, false, -0.06 - rebah * 0.08);
     selimutFx(out, -0.25, 0.14 + rebah * 0.2, 5.15 - rebah * 0.1, 1.15 + rebah * 0.2);
-    tetangga(out, cam, 0, 0.65 - lewat * 1.35, 5.05, stroll("neutral", "pegang", 520, -1), 1.02, true);
+    tetangga(out, cam, 0, 0.42 - lewat * 1.15, 5.05, stroll("neutral", "pegang", 520, -1), 1.02, true);
   } else if (id === 7) {
     // papan diangkat berdua -> dipaku -> terpasang; anak mengintip pintu
     const angkat = seg(0.05, 0.42), paku = seg(0.5, 0.95);
@@ -595,7 +595,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       p.poly([[62, 82], [578, 82], [578, 218], [62, 218]], "#f2ead8", 8);
       p.ell(320, 150, 70, 48, "#2e6a4a", 0);
       p.ell(320, 150, 44, 29, "#e8c45a", 0);
-    }, x: 0.01, y: 0.78 + angkat * 0.82, z: 4.5, w: 1.08, h: 0.5 });
+    }, x: 0.08, y: 0.9 + angkat * 0.9, z: 4.5, w: 1.08, h: 0.5 });
     anakJalan(out, cam, -0.5, 5.0, stand("grin", "pegang", 512, 1, 2, -4), 0.92);
   } else if (id === 8) {
     // 3 anak masuk satu-satu, duduk di meja, piring muncul bertahap
@@ -605,7 +605,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     for (let i = 0; i < 3; i++) {
       const p = Math.max(0, Math.min(1, masuk * 1.6 - i * 0.32));
       const duduk = p > 0.92;
-      penghuni(out, cam, 3 - i, -0.78 + p * (0.64 + i * 0.26), 4.55 + i * 0.26,
+      penghuni(out, cam, 3 - i, -0.62 + p * (0.48 + i * 0.26), 4.55 + i * 0.26,
         duduk ? sit("grin", ["makan", (t * 0.9 + i * 0.33) % 1], 533 - i, 1) : stroll("grin", "pegang", 533 - i, 1, i * 0.3),
         0.96, false, duduk ? -0.08 : 0);
       if (duduk) piringFx(out, -0.42 + i * 0.28, 0.76, 5.2, 0.46);
@@ -794,8 +794,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     kasurFx(out, -0.5, 5.15);
     anakJalan(out, cam, -0.45, 4.85, sit("nervous", ulur > 0.4 ? "jangkau" : "pegang", 512, 1), 1.06, false, -0.1);
     selimutFx(out, -0.42, 0.26, 5.1, 1.05);
-    tetangga(out, cam, 0, 0.66 - lewat * 1.35, 5.05, stroll("neutral", "pegang", 520, -1), 1.02, true);
-    tetangga(out, cam, 2, 0.7 - Math.max(0, lewat - 0.3) * 1.3, 4.95, stroll("neutral", "pegang", 522, -1, 0.4), 0.98, true);
+    tetangga(out, cam, 0, 0.4 - lewat * 1.15, 5.05, stroll("neutral", "pegang", 520, -1), 1.02, true);
+    tetangga(out, cam, 2, 0.55 - Math.max(0, lewat - 0.3) * 1.2, 4.95, stroll("neutral", "pegang", 522, -1, 0.4), 0.98, true);
   } else if (id === 30) {
     // aktivitas panti: sapu daun, bola gelinding, jemur selimut
     const jemur = seg(0.35, 0.8), bola = seg(0.05, 0.95);
