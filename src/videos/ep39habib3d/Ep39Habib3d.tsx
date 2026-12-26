@@ -76,7 +76,7 @@ function makeProps() {
   const ambulance = makeAmbulance();
   const motor = makeMotor();
   const board = makeBoard();
-  const phone = makePhone();
+  const phone = makePhone(); phone.scale.setScalar(1.35);
   const nisanProp = makeNisanProp();
   const ember = new THREE.Group();
   ember.add(cyl(0.21, 0.16, 0.34, mat("#2f5d8a", 0.6), 0, 0.17, 0, 18));
@@ -125,13 +125,13 @@ function makeProps() {
   const mound = sph(0.55, matTex(groundTex("dirt"), 2, 2), 0, 0, 0, 1, 0.55, 1);
   const leafPile = new THREE.Group();
   for (let i = 0; i < 16; i++) {
-    const lf = sph(0.07, mat(["#c9862e", "#a86b24", "#7d9c3f"][i % 3], 1), Math.sin(i * 2.7) * 0.22, 0.03 + (i % 4) * 0.025, Math.cos(i * 2.7) * 0.16, 1.3, 0.4, 1);
+    const lf = sph(0.055, mat(["#8a9c3f", "#a86b24", "#5d7d35"][i % 3], 1), Math.sin(i * 2.7) * 0.30, 0.02 + (i % 4) * 0.018, Math.cos(i * 2.7) * 0.22, 1.5, 0.28, 1);
     leafPile.add(lf);
   }
   const petals = new THREE.Group();
   const petalMeshes: THREE.Mesh[] = [];
   for (let i = 0; i < 26; i++) {
-    const p = sph(0.032, mat(["#f2d06b", "#e88bb0", "#f6f0dc", "#d1603d"][i % 4], 0.9), 0, 0, 0, 1.25, 0.45, 1);
+    const p = sph(0.048, mat(["#f2d06b", "#e88bb0", "#f6f0dc", "#d1603d"][i % 4], 0.9), 0, 0, 0, 1.25, 0.45, 1);
     p.castShadow = false; petals.add(p); petalMeshes.push(p);
   }
   const clods = new THREE.Group(); const clodMeshes: THREE.Mesh[] = [];
@@ -177,7 +177,7 @@ const sitPose = (x: number, z: number, ry: number, seatY = 0.46): Pose => ({
   footL: [-0.17, 0.045, 0.42], footR: [0.17, 0.045, 0.42],
   handL: [-0.34, seatY + 0.18, 0.30], handR: [0.34, seatY + 0.18, 0.30],
 });
-const doaHands = { handL: [-0.13, 1.02, 0.34] as V3, handR: [0.13, 1.02, 0.34] as V3 };
+const doaHands = { handL: [-0.14, 1.14, 0.36] as V3, handR: [0.14, 1.14, 0.36] as V3 };
 const carryHands = { handL: [-0.20, 0.80, 0.30] as V3, handR: [0.20, 0.80, 0.30] as V3 };
 
 function setProp(g: THREE.Object3D, x: number, y: number, z: number, ry = 0, visible = true) {
@@ -213,15 +213,15 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
         { handL: p.handL!, handR: p.handR! }));
       H.update(p, t);
       const hw = H.handWorld("R");
-      setProp(pr.phone, hw.x, hw.y + 0.05, hw.z, p.ry ?? 0);
+      setProp(pr.phone, hw.x, hw.y + 0.05, hw.z, p.ry ?? 0); pr.phone.scale.setScalar(1.35);
       pr.phone.rotation.z = u < 0.14 ? Math.sin(t * 40) * 0.12 : 0; // berdering
       return lerp(-0.25, 0.25, go);
     }
     case 2: { // disebut aneh/gila: Habib melintas, tetangga menunjuk+tawa, ibu geleng
-      const p = walkX(-0.95, 0.55, -0.25, u, 0.05, 0.95);
+      const p = walkX(-0.85, 0.45, -0.10, u, 0.05, 0.95);
       p.expr = "sedih"; p.headPitch = 0.18; H.update(p, t);
       const point = seg(u, 0.18, 0.32);
-      C.warga1.update({ x: -0.62, z: -1.15, ry: 0.35, ...STAND, expr: "tawa", headRoll: Math.sin(t * 5) * 0.08 * point,
+      C.warga1.update({ x: -0.80, z: -1.55, ry: 0.35, ...STAND, expr: "tawa", headRoll: Math.sin(t * 5) * 0.08 * point,
         handR: keyV(u, [[0, [0.4, 0.74, 0.06]], [0.3, [0.52, 1.18, 0.34]], [0.8, [0.52, 1.14, 0.34]], [1, [0.4, 0.74, 0.06]]]),
         handL: [-0.42, 0.80, 0.02] }, t);
       C.ibu.update({ x: 0.68, z: -1.25, ry: -0.3, ...STAND, expr: "marah",
@@ -230,7 +230,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       return lerp(-0.3, 0.2, seg(u, 0.05, 0.95));
     }
     case 3: { // mengubur orang tak dikenal diejek: usung keranda melintas makam, warga menunjuk
-      const cx = lerp(-0.55, 0.30, seg(u, 0.08, 0.92));
+      const cx = lerp(-0.32, 0.28, seg(u, 0.08, 0.92));
       const ph = seg(u, 0.08, 0.92) * 6.5;
       H.update({ ...walkPose(cx + 0.72, -0.35, Math.PI / 2, ph, 0.28, carryHands), expr: "netral" }, t);
       R.update({ ...walkPose(cx - 0.72, -0.35, Math.PI / 2, ph + 0.4, 0.28, carryHands), expr: "netral" }, t);
@@ -263,7 +263,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       p.expr = u < 0.62 ? "kaget" : "sedih"; HM.update(p, t);
       const px = lerp(-1.25, 0.02, seg(u, 0.14, 0.68));
       const pp = u < 0.68
-        ? walkPose(px, -0.75, Math.PI / 2, seg(u, 0.14, 0.68) * 11, 0.46,
+        ? walkPose(px, -1.05, Math.PI / 2, seg(u, 0.14, 0.68) * 11, 0.46,
             { handL: [-0.36, 0.95, -Math.sin(seg(u, 0.14, 0.68) * 11) * 0.3], handR: [0.36, 0.98, 0.42] })
         : { x: 0.02, z: -0.75, ry: 1.1, ...STAND, lean: 0.12,
             handR: [0.30, 1.12, 0.48], handL: [-0.4, 0.74, 0.06] } as Pose; // tangan menangkap bahu
@@ -275,24 +275,24 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       HM.update({ x: -0.25, z: -0.75, ry: 0.35, lie, hipY: 0.30, expr: u > 0.3 ? "tidur" : "sedih",
         footL: [-0.16, 0.045, 0.5], footR: [0.16, 0.045, 0.45],
         handL: [-0.34, 0.4, 0.25], handR: [0.3, 0.42, 0.3] }, t);
-      setProp(pr.karton, -0.25, 0.075, -0.95, 0.35);
-      setProp(pr.selimut, -0.25 + Math.sin(0.35) * -0.1, 0.30, -0.72, 0.35, u > 0.25);
+      setProp(pr.karton, -0.25, 0.075, -0.85, 0.35 + Math.PI / 2);
+      setProp(pr.selimut, -0.18, 0.30, -0.55, 0.35 + Math.PI / 2, u > 0.25);
       pr.selimut.rotation.x = -0.12;
       C.warga1.update({ ...walkX(1.0, -0.9, -1.75, u, 0.25, 0.98), expr: "netral", headYaw: -0.5 }, t);
       return -0.1;
     }
     case 7: { // mendirikan Hafara: papan diangkat lalu dipaku
       const lift = seg(u, 0.15, 0.45);
-      setProp(pr.board, 0.05, lerp(-0.55, 0, lift), -1.05, 0.06);
+      setProp(pr.board, 0.02, lerp(-0.55, 0.12, lift), -1.45, 0.06); pr.board.scale.setScalar(1.18);
       pr.board.rotation.x = lerp(-0.5, 0, lift);
       const hammerK = u > 0.55 ? Math.abs(Math.sin((u - 0.55) * 28)) : 0;
-      H.update({ x: -0.62, z: -0.55, ry: 0.7, ...STAND, lean: 0.12, expr: "senyum",
+      H.update({ x: -0.76, z: -0.55, ry: 0.7, ...STAND, lean: 0.12, expr: "senyum",
         handL: keyV(u, [[0, [-0.4, 0.74, 0.06]], [0.3, [-0.3, 1.25, 0.35]], [1, [-0.3, 1.2, 0.35]]]),
         handR: u < 0.5 ? [0.3, 1.25, 0.35] : [0.42, 1.30 - hammerK * 0.22, 0.38] }, t);
       const hw = H.handWorld("R");
       setProp(pr.hammer, hw.x, hw.y + 0.08, hw.z, 0.7, u > 0.45);
       pr.hammer.rotation.z = -0.6 - hammerK * 0.7;
-      R.update({ x: 0.68, z: -0.6, ry: -0.7, ...STAND, expr: "senyum",
+      R.update({ x: 0.78, z: -0.6, ry: -0.7, ...STAND, expr: "senyum",
         handL: keyV(u, [[0, [-0.4, 0.74, 0.06]], [0.3, [-0.32, 1.2, 0.35]], [0.6, [-0.32, 1.15, 0.35]], [1, [-0.4, 0.9, 0.2]]]),
         handR: [0.4, 0.85, 0.15] }, t);
       return 0;
@@ -307,19 +307,19 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
         lean: 0.22, expr: "senyum", footL: [-0.18, 0.045, 0.45], footR: [0.18, 0.045, 0.45],
         handL: [-0.3, 0.55, 0.35], handR: keyV(u, [[0.55, [0.3, 0.55, 0.35]], [0.8, [0.18, 0.85, 0.3]], [1, [0.3, 0.55, 0.35]]]) }, t);
       setProp(pr.piring, 0.35, 0.30, -0.12, 0, u > 0.6);
-      C.lansia.update({ ...walkX(-1.0, -0.15, -1.7, u, 0.3, 0.9), expr: "netral", lean: 0.22 }, t);
+      C.lansia.update({ ...walkX(-0.95, -0.82, -1.85, u, 0.3, 0.9), expr: "netral", lean: 0.22 }, t);
       return 0;
     }
     case 9: { // telepon datang, jenazah di emperan toko: Habib tiba, angkat keranda
       const arrive = seg(u, 0.15, 0.5), lift = seg(u, 0.62, 0.85);
-      const p = u < 0.5 ? walkX(-1.0, -0.62, -0.4, u, 0.15, 0.5) :
-        { x: -0.62, z: -0.4, ry: lerp(Math.PI / 2, 0.9, seg(u, 0.5, 0.62)), hipY: lerp(0.72, 0.52, seg(u, 0.5, 0.65)) + lift * 0.2,
+      const p = u < 0.5 ? walkX(-0.9, -0.52, -0.4, u, 0.15, 0.5) :
+        { x: -0.52, z: -0.4, ry: lerp(Math.PI / 2, 0.9, seg(u, 0.5, 0.62)), hipY: lerp(0.72, 0.52, seg(u, 0.5, 0.65)) + lift * 0.2,
           lean: lerp(0.05, 0.55, seg(u, 0.5, 0.65)) * (1 - lift * 0.7), expr: "sedih",
           footL: [-0.18, 0.045, 0.15], footR: [0.18, 0.045, -0.1],
           handL: [-0.22, lerp(0.74, 0.42, seg(u, 0.5, 0.65)) + lift * 0.38, 0.38],
           handR: [0.22, lerp(0.74, 0.42, seg(u, 0.5, 0.65)) + lift * 0.38, 0.38] } as Pose;
       p.expr = "sedih"; H.update(p, t);
-      R.update({ x: 0.68, z: -0.45, ry: -0.9, hipY: lerp(0.72, 0.52, seg(u, 0.5, 0.65)) + lift * 0.2,
+      R.update({ x: 0.58, z: -0.45, ry: -0.9, hipY: lerp(0.72, 0.52, seg(u, 0.5, 0.65)) + lift * 0.2,
         lean: lerp(0.05, 0.55, seg(u, 0.5, 0.65)) * (1 - lift * 0.7), expr: "sedih",
         handL: [-0.22, lerp(0.74, 0.42, seg(u, 0.5, 0.65)) + lift * 0.38, 0.38],
         handR: [0.22, lerp(0.74, 0.42, seg(u, 0.5, 0.65)) + lift * 0.38, 0.38] }, t);
@@ -328,7 +328,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       return 0;
     }
     case 10: { // pinggir kali: usung keranda melintas
-      const cx = lerp(-0.5, 0.35, seg(u, 0.06, 0.94));
+      const cx = lerp(-0.30, 0.32, seg(u, 0.06, 0.94));
       const ph = seg(u, 0.06, 0.94) * 7;
       H.update({ ...walkPose(cx + 0.72, -0.5, Math.PI / 2, ph, 0.28, carryHands), expr: "sedih" }, t);
       R.update({ ...walkPose(cx - 0.72, -0.5, Math.PI / 2, ph + 0.4, 0.28, carryHands), expr: "sedih" }, t);
@@ -337,19 +337,19 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
     }
     case 11: { // orang menjauh, Habib datang membawa ambulans, keranda dimuat
       const ambIn = seg(u, 0.12, 0.48), load = seg(u, 0.62, 0.92);
-      const ambX = lerp(2.6, 0.15, ambIn);
-      setProp(pr.ambulance, ambX, 0, -1.55, 0.38);
-      pr.ambulance.scale.setScalar(0.72);
+      const ambX = lerp(2.8, 0.42, ambIn);
+      setProp(pr.ambulance, ambX, 0, -1.95, 0.30);
+      pr.ambulance.scale.setScalar(0.82);
       const rot = pr.ambulance.userData.rotator as THREE.Mesh;
       (rot.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.6 + Math.abs(Math.sin(t * 9)) * 1.8;
-      C.warga1.update({ ...walkX(-0.35, -1.05, -0.85, u, 0.05, 0.4), expr: "kaget", headYaw: 0.6 }, t);
-      C.warga2.update({ ...walkX(0.15, 1.05, -0.7, u, 0.08, 0.45), expr: "kaget" }, t);
+      C.warga1.update({ ...walkX(-0.35, -0.92, -1.05, u, 0.05, 0.4), expr: "kaget", headYaw: 0.6 }, t);
+      C.warga2.update({ ...walkX(0.15, 0.95, -0.95, u, 0.08, 0.45), expr: "kaget" }, t);
       const hx = lerp(-0.62, -0.95, load);
       H.update({ x: hx, z: -0.55, ry: 0.9, hipY: 0.72, lean: 0.18 * load, expr: "netral",
         handL: [-0.2, lerp(0.74, 0.95, load), 0.38], handR: [0.2, lerp(0.74, 0.95, load), 0.38] }, t);
       R.update({ x: lerp(0.62, 0.35, load), z: -0.6, ry: -0.9, hipY: 0.72, lean: 0.18 * load, expr: "netral",
         handL: [-0.2, lerp(0.74, 0.95, load), 0.38], handR: [0.2, lerp(0.74, 0.95, load), 0.38] }, t);
-      setProp(pr.keranda, lerp(0, -0.55, load), lerp(0.62, 0.78, load), lerp(-0.58, -1.35, load), lerp(0, 0.38, load));
+      setProp(pr.keranda, lerp(0, -0.35, load), lerp(0.62, 0.82, load), lerp(-0.58, -1.55, load), lerp(0, 0.30, load));
       return 0;
     }
     case 12: { // dimandikan hati-hati: gayung celup ember -> siram kain hijau kena target
@@ -469,7 +469,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       C.warga1.update({ x: -0.68, z: -0.6, ry: 0.85, ...STAND, lean: 0.18 * ab, expr: "kaget",
         handR: keyV(u, [[0, [0.4, 0.74, 0.06]], [0.2, [0.22, 1.32, 0.3]], [0.45, [0.22, 1.32, 0.3]], [0.6, [0.4, 0.8, 0.15]]]),
         headYaw: 0.3 * ab }, t);
-      C.ibu.update({ x: -0.05, z: -0.75, ry: lerp(-0.8, 0.8, bc), ...STAND, expr: bc > 0.2 ? "kaget" : "netral",
+      C.ibu.update({ x: -0.05, z: -0.75, ry: lerp(-0.45, 0.45, bc), ...STAND, expr: bc > 0.2 ? "kaget" : "netral",
         lean: 0.15 * bc, headYaw: lerp(-0.35, 0.35, bc),
         handL: keyV(u, [[0, [-0.4, 0.74, 0.06]], [0.35, [-0.2, 1.3, 0.28]], [0.55, [-0.22, 1.32, 0.3]], [0.8, [-0.4, 0.8, 0.15]]]),
         handR: [0.4, 0.8, 0.12] }, t);
@@ -480,7 +480,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       return 0;
     }
     case 18: { // untuk apa repot: usung keranda, tetangga geleng + angkat bahu
-      const cx = lerp(-0.5, 0.35, seg(u, 0.06, 0.94));
+      const cx = lerp(-0.30, 0.32, seg(u, 0.06, 0.94));
       const ph = seg(u, 0.06, 0.94) * 7;
       H.update({ ...walkPose(cx + 0.72, -0.45, Math.PI / 2, ph, 0.28, carryHands), expr: "netral" }, t);
       R.update({ ...walkPose(cx - 0.72, -0.45, Math.PI / 2, ph + 0.4, 0.28, carryHands), expr: "netral" }, t);
@@ -504,7 +504,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       C.penghuniA.update({ ...sitPose(0.42, -0.75, -0.5, 0.46), expr: u > 0.68 ? "senyum" : "netral",
         handR: keyV(u, [[0.68, [0.3, 0.64, 0.3]], [0.85, [0.16, 0.92, 0.32]], [1, [0.3, 0.64, 0.3]]]) }, t);
       setProp(pr.kursi, 0.42, 0, -0.82, -0.5);
-      C.anak.update({ ...sitPose(0.85, -1.35, -0.3, 0.40), expr: "senyum" }, t);
+      C.anak.update({ ...sitPose(-0.88, -1.55, 0.3, 0.40), expr: "senyum" }, t);
       return 0;
     }
     case 20: { // anak, lansia, ODGJ dirawat: relawan melayani tiga penghuni
@@ -518,7 +518,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       C.lansia.update({ ...sitPose(-0.05, -1.3, 0.05, 0.52), expr: "senyum", lean: 0.24 }, t);
       C.penghuniB.update({ ...sitPose(0.68, -1.2, -0.25, 0.52), expr: "netral",
         handL: keyV(u, [[0.7, [-0.3, 0.7, 0.3]], [0.85, [-0.15, 0.95, 0.3]], [1, [-0.3, 0.7, 0.3]]]) }, t);
-      H.update({ x: 0.85, z: -0.35, ry: -0.6, ...STAND, expr: "senyum",
+      H.update({ x: 0.80, z: -0.30, ry: -0.6, ...STAND, expr: "senyum",
         handL: [-0.35, 0.85, 0.25], handR: [0.35, 0.85, 0.25] }, t);
       return 0;
     }
@@ -554,10 +554,10 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       const to = new THREE.Vector3(0.48 - Math.sin(0.7) * -0.30, 1.22, -0.6 + 0.30);
       const mp = from.lerp(to, give);
       setProp(pr.medali, mp.x, mp.y - 0.05, mp.z, -0.7);
-      C.ibu.update({ x: 0.88, z: -1.35, ry: -0.4, ...STAND, expr: "senyum",
+      C.ibu.update({ x: 0.80, z: -1.45, ry: -0.4, ...STAND, expr: "senyum",
         handL: [-0.3, 1.0 + Math.abs(Math.sin(t * 7)) * 0.08, 0.32],
         handR: [0.3, 1.0 + Math.abs(Math.cos(t * 7)) * 0.08, 0.32] }, t); // tepuk tangan
-      R.update({ x: -0.92, z: -1.4, ry: 0.4, ...STAND, expr: "senyum",
+      R.update({ x: -0.85, z: -1.5, ry: 0.4, ...STAND, expr: "senyum",
         handL: [-0.3, 1.0 + Math.abs(Math.cos(t * 7)) * 0.08, 0.32],
         handR: [0.3, 1.0 + Math.abs(Math.sin(t * 7)) * 0.08, 0.32] }, t);
       return 0;
@@ -579,7 +579,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
       const countX = lerp(-0.8, 0.85, fill);
       H.update({ x: lerp(-0.7, 0.6, fill), z: -0.3, ry: lerp(0.5, -0.2, fill), ...STAND, expr: "senyum",
         handR: [0.48, 1.18, 0.35], handL: [-0.35, 0.85, 0.2], headYaw: (countX - lerp(-0.7, 0.6, fill)) * 0.4 }, t);
-      if (beat === 24) setProp(pr.board, -1.05, 0, -2.6, 0.3);
+      
       return 0;
     }
     case 25: { // ratusan didampingi di luar: antar bantuan ke rumah warga, serah terima
@@ -626,7 +626,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
           footL: [-0.16, 0.045, 0.1], footR: [0.16, 0.045, -0.05],
           handL: [-0.35, 0.85, 0.3], handR: [0.4, 0.8, 0.2] }, t);
       }
-      C.warga2.update({ x: 0.85, z: -1.5, ry: -0.6, ...STAND, expr: "netral",
+      C.warga2.update({ x: 0.92, z: -1.15, ry: -0.6, ...STAND, expr: "netral",
         handR: keyV(u, [[0.7, [0.4, 0.74, 0.06]], [0.9, [0.5, 1.25, 0.3]]]) }, t); // melambai memberi kabar
       return lerp(-0.4, 0.25, ride);
     }
@@ -673,7 +673,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
         handL: [-0.42, 0.9, 0.1], handR: [0.42, 0.9, 0.1] }, t);
       const ballK = seg(u, 0.52, 0.85);
       setProp(pr.bola, lerp(0.42, -0.15, ballK), 0.17 + Math.sin(ballK * Math.PI) * 0.75, lerp(-0.35, 0.15, ballK));
-      C.ibu.update({ x: 0.85, z: -1.9, ry: -0.9, ...STAND, expr: "senyum",
+      C.ibu.update({ x: 0.95, z: -2.05, ry: -0.9, ...STAND, expr: "senyum",
         handL: [-0.3, key(u, [[0.1, 0.8], [0.4, 1.45], [0.7, 1.45], [0.95, 0.85]]), 0.35],
         handR: [0.3, key(u, [[0.1, 0.8], [0.4, 1.45], [0.7, 1.45], [0.95, 0.85]]), 0.35] }, t); // jemur kain
       H.update({ x: 0.05, z: -1.55, ry: 0.15, ...STAND, expr: "senyum",
@@ -721,7 +721,7 @@ function stageBeat(beat: number, { cast: C, pr, u, t }: Ctx): number {
         H.update(p, t);
       }
       const hw = H.handWorld("R");
-      setProp(pr.phone, hw.x, hw.y + 0.05, hw.z, -0.3);
+      setProp(pr.phone, hw.x, hw.y + 0.05, hw.z, -0.3); pr.phone.scale.setScalar(1.35);
       pr.phone.rotation.z = u < 0.16 ? Math.sin(t * 40) * 0.12 : 0;
       return lerp(0.2, -0.25, go);
     }
