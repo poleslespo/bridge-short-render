@@ -157,7 +157,7 @@ export function heroGrave(kind: "muslim" | "salib" | "keramik", tile = "#31517d"
     const foot = mesh(nisanShape(0.38, 0.55), stoneM, 0, 0.18, 0.88);
     g.add(head, foot);
     for (let i = 0; i < 3; i++) {
-      const ln = mesh(new THREE.BoxGeometry(0.28 - i * 0.06, 0.038, 0.014), mat("#3a3f46", 0.6), 0, 0.62 - i * 0.11, -0.815, false);
+      const ln = mesh(new THREE.BoxGeometry(0.28 - i * 0.06, 0.024, 0.014), mat("#55504a", 0.6), 0, 0.62 - i * 0.11, -0.815, false);
       lines.push(ln); g.add(ln);
     }
     // lumut hijau di nisan kepala
@@ -273,7 +273,7 @@ export function backpack(color = "#31517d"): THREE.Group {
   body.scale.z = 1; g.add(body);
   const top = mesh(new THREE.SphereGeometry(0.23, 14, 10), mat(color, 0.85), 0, 0.62, 0);
   top.scale.set(1, 0.55, 0.62); g.add(top);
-  g.add(mesh(new THREE.BoxGeometry(0.34, 0.30, 0.10), mat("#e87a1a", 0.8), 0, 0.28, 0.18, false));
+  g.add(mesh(new THREE.BoxGeometry(0.28, 0.24, 0.10), mat("#c97b3a", 0.8), 0, 0.28, 0.18, false));
   for (const sx of [-1, 1]) {
     const strap = mesh(new THREE.TorusGeometry(0.20, 0.028, 6, 18, Math.PI), mat("#22384c", 0.85), sx * 0.13, 0.38, -0.16, false);
     strap.rotation.z = Math.PI / 2; strap.rotation.y = Math.PI / 2; g.add(strap);
@@ -287,11 +287,11 @@ export function flowerBasket(): THREE.Group {
   (basket.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
   g.add(basket);
   g.add(mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 14), mat("#8a6534", 0.95), 0, 0.02, 0, false));
-  const cols = ["#e87ab0", "#fdf6e3", "#d63a6e", "#f0c94a", "#b07ac9"];
+  const cols = ["#e8a0bc", "#fdf6e3", "#d66a8e", "#f0d98a", "#c9a8d9"];
   for (let i = 0; i < 26; i++) {
     const a = rnd() * Math.PI * 2, r = rnd() * 0.22;
-    g.add(mesh(new THREE.SphereGeometry(0.045 + rnd() * 0.025, 7, 5), mat(cols[i % 5], 0.85),
-      Math.cos(a) * r, 0.36 + rnd() * 0.10, Math.sin(a) * r, false));
+    const fl = mesh(new THREE.SphereGeometry(0.028 + rnd() * 0.016, 7, 5), mat(cols[i % 5], 0.85),
+      Math.cos(a) * r, 0.35 + rnd() * 0.07, Math.sin(a) * r, false); fl.scale.y = 0.6; g.add(fl);
   }
   const handle = mesh(new THREE.TorusGeometry(0.27, 0.018, 6, 20, Math.PI), mat("#8a6534", 0.9), 0, 0.34, 0, false);
   g.add(handle);
