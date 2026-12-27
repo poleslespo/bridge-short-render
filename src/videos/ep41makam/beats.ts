@@ -141,9 +141,9 @@ export class Scene3d {
       const p = mesh(new THREE.SphereGeometry(0.04, 7, 5), mat(petalCols[i % 4], 0.85), 0, -5, 0, false);
       p.scale.y = 0.5; this.petals.push(p); this.root.add(p);
     }
-    this.leafPile = mesh(new THREE.SphereGeometry(0.25, 12, 8), mat("#8a5f30", 0.98, { flatShading: true }), 0, -5, 0);
+    this.leafPile = mesh(new THREE.IcosahedronGeometry(0.24, 1), mat("#8a5f30", 0.98, { flatShading: true }), 0, -5, 0);
     this.leafPile.scale.set(1, 0.48, 1); this.root.add(this.leafPile);
-    this.weedPile = mesh(new THREE.SphereGeometry(0.26, 12, 8), mat("#6f8f3e", 0.98, { flatShading: true }), 0, -5, 0);
+    this.weedPile = mesh(new THREE.IcosahedronGeometry(0.23, 1), mat("#5d7d34", 0.98, { flatShading: true }), 0, -5, 0);
     this.weedPile.scale.set(1, 0.5, 1); this.root.add(this.weedPile);
 
     // Tagging utk snapshot/blend kontinuitas: tokoh, prop, makam, motor/kucing.
@@ -249,8 +249,9 @@ export class Scene3d {
   private toLocal(hx: number, hz: number, rotY: number, gy: number, lean: number,
     w: [number, number, number]): [number, number, number] {
     const dx = w[0] - hx, dz = w[2] - hz;
-    const cos = Math.cos(-rotY), sin = Math.sin(-rotY);
-    // arm() menambah sin(lean)*0,18 ke z pergelangan: kompensasi di sini
+    const cos = Math.cos(rotY), sin = Math.sin(rotY);
+    // invers Ry(rotY): lx=dx*cos-dz*sin, lz=dx*sin+dz*cos.
+    // arm() menambah sin(lean)*0,18 ke z pergelangan: kompensasi di sini.
     return [dx * cos - dz * sin, w[1] - gy, dx * sin + dz * cos - Math.sin(lean) * 0.18];
   }
   /** Hero BERLUTUT di gang samping makam, alat besar persis di target,
@@ -335,7 +336,7 @@ export class Scene3d {
       handL = handR;
       this.hero.pose({
         x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.42,
-        handLTarget: [-0.065, 1.24, 0.30], handRTarget: [0.065, 1.24, 0.30],
+        handLTarget: [-0.065, 1.31, 0.32], handRTarget: [0.065, 1.31, 0.32],
       });
     }
     return V3(handR[0], handR[1], handR[2]);
@@ -547,7 +548,7 @@ export class Scene3d {
     const CAM_A = () => cam(1.05, 1.78, 4.35, -0.78, 0.85, -0.35);
     const CAM_B = () => cam(1.85, 1.90, 5.10, -0.18, 0.90, -0.30);
     const CAM_C = () => cam(-0.45, 1.72, 4.10, -2.08, 0.82, -0.45);
-    const CAM_WIDE = () => cam(1.95, 2.15, 6.90, 0.32, 0.88, -0.60);
+    const CAM_WIDE = () => cam(1.75, 2.02, 6.05, 0.22, 0.88, -0.60);
     const CAM_ROOM = () => cam(41.15, 1.82, 2.90, 40.05, 0.92, -0.60);
     // kucing hidup halus + awan bergeser deterministik (v1 akumulatif per
     // panggilan -> lompat di batas chunk render)
@@ -563,12 +564,12 @@ export class Scene3d {
         this.light("pagi");
         const t = seg(u, 0.12, 0.92);
         this.clean(A, t, t * 0.6, 0, 0.15, 0);
-        this.kneelWork(u, lf, -0.08, -0.10, -1.50, [-0.72, 0.58, -0.30], "potong");
+        this.kneelWork(u, lf, -0.08, -0.10, -1.28, [-0.72, 0.58, -0.30], "potong");
         this.weedPile.visible = true;
         const wp = 0.35 + t * 0.9;
-        this.weedPile.position.set(-0.28, 0.05, 0.42); this.weedPile.scale.set(wp, 0.5 * wp, wp);
+        this.weedPile.position.set(-0.28, 0.05, 0.42); this.weedPile.scale.set(wp, 0.72 * wp, wp);
         this.pack.visible = true; this.pack.position.set(0.30, 0, 0.62); this.pack.rotation.y = -0.4;
-        this.basket.visible = true; this.basket.position.set(-0.05, 0, 0.78);
+        this.basket.visible = true; this.basket.position.set(0.24, 0, 1.02); this.basket.scale.setScalar(0.9);
         CAM_A();
         break;
       }
@@ -611,8 +612,8 @@ export class Scene3d {
         this.clean(A, 0.3, 0.25, 0, 0.1, 0);
         this.pack.visible = true; this.pack.position.set(0.42, 0, 0.92); this.pack.rotation.y = 0.5;
         const items: [THREE.Object3D, number, number, number][] = [
-          [this.brushP, -0.62, 1.22, 1.9], [this.shearsP.group, -0.22, 1.30, 1.55],
-          [this.markerP, 0.14, 1.24, 1.7],
+          [this.brushP, -0.62, 1.22, 1.5], [this.shearsP.group, -0.22, 1.30, 1.45],
+          [this.markerP, 0.14, 1.24, 1.55],
         ];
         // tangan kanan mengikuti benda yang sedang dikeluarkan dari tas
         let handNow: [number, number, number] = [0.42, 0.55, 0.92];
@@ -621,9 +622,9 @@ export class Scene3d {
           o.visible = t > 0;
           o.scale.setScalar(lerp(0.7, sc, t));
           const px = lerp(0.42, x, t), pz = lerp(0.92, z, t);
-          const py = lerp(0.55, 0.10, t) + Math.sin(t * Math.PI) * 0.34;
+          const py = lerp(0.55, 0.24, t) + Math.sin(t * Math.PI) * 0.34;
           o.position.set(px, py, pz);
-          o.rotation.set(1.35, i * 0.6 - 0.4, 0);
+          o.rotation.set(-0.18, i * 0.5 - 0.3, 0.10);
           if (t > 0 && t < 1) handNow = [px, py + 0.06, pz];
           else if (t >= 1 && i === items.length - 1 && u < 0.78) handNow = [x, 0.30, z];
         });
@@ -650,7 +651,7 @@ export class Scene3d {
         this.clean(B, 0.45, 0.4, 0.2, 0.4, 0.4);
         this.clean(C, 0.75, 0.7, 0.5, 0.65, 0.55);
         if (u <= 0.58) {
-          this.walk(this.hero, u, 0.03, 0.58, { x: 0.55, z: 1.05 }, { x: -0.72, z: 0.98 }, -1.62,
+          this.walk(this.hero, u, 0.03, 0.58, { x: 0.55, z: 1.05 }, { x: -0.62, z: 0.98 }, -1.62,
             { expr: "serius", headYaw: Math.sin(lf * 0.13) * 0.3, headPitch: 0.15 });
         } else {
           // berputar menghadap makam A, tangan menyentuh rumpun ilalang tinggi
@@ -662,13 +663,13 @@ export class Scene3d {
           const handR: [number, number, number] = [
             lerp(rest[0], touch[0], k), lerp(rest[1], touch[1], k), lerp(rest[2], touch[2], k)];
           this.hero.pose({
-            x: -0.72, z: 0.98, rotY: lerp(-1.62, -0.55, k), expr: "serius", lean: lean5,
+            x: -0.62, z: 0.98, rotY: lerp(-1.62, -0.55, k), expr: "serius", lean: lean5,
             headPitch: 0.24 * k,
-            handRTarget: this.toLocal(-0.72, 0.98, lerp(-1.62, -0.55, k), 0, lean5, handR),
+            handRTarget: this.toLocal(-0.62, 0.98, lerp(-1.62, -0.55, k), 0, lean5, handR),
             armL: [0.2 + Math.sin(lf * 0.17) * 0.10, 0.3, 0.5],
           });
         }
-        CAM_B();
+        cam(1.55, 1.90, 5.30, -0.58, 0.90, -0.30);
         break;
       }
       case 6: { // potong ilalang (berlutut, rumpun berkurang + tumpukan tumbuh) lalu sapu pusara
@@ -676,19 +677,19 @@ export class Scene3d {
         if (u < 0.48) {
           const t = seg(u, 0.05, 0.48);
           this.clean(A, t, t * 0.3, 0, 0.1, 0);
-          this.kneelWork(u, lf, -0.08, -0.10, -1.50, [-0.72, 0.58, -0.30], "potong");
+          this.kneelWork(u, lf, -0.08, -0.10, -1.28, [-0.72, 0.58, -0.30], "potong");
           this.weedPile.visible = true;
           const wp = 0.35 + t * 0.95;
-          this.weedPile.position.set(-0.28, 0.05, 0.42); this.weedPile.scale.set(wp, 0.5 * wp, wp);
+          this.weedPile.position.set(-0.28, 0.05, 0.42); this.weedPile.scale.set(wp, 0.72 * wp, wp);
         } else {
           const t = seg(u, 0.52, 0.97);
           this.clean(A, 1, t, 0, 0.1, 0);
-          this.sweepWork(lf, -0.02, 0.30, -1.45, -1.00, -0.65);
+          this.sweepWork(lf, -0.02, 0.30, -1.28, -1.00, -0.65);
           this.leafPile.visible = true;
           const ps = 0.35 + t * 0.9;
-          this.leafPile.position.set(-0.30, 0.06, 0.62); this.leafPile.scale.set(ps, 0.48 * ps, ps);
+          this.leafPile.position.set(-0.30, 0.06, 0.62); this.leafPile.scale.set(ps, 0.66 * ps, ps);
           this.weedPile.visible = true;
-          this.weedPile.position.set(-0.28, 0.05, 0.42); this.weedPile.scale.set(1.3, 0.65, 1.3);
+          this.weedPile.position.set(-0.28, 0.07, 0.42); this.weedPile.scale.set(1.25, 0.9, 1.25);
         }
         CAM_A();
         break;
@@ -698,11 +699,11 @@ export class Scene3d {
         if (u < 0.52) {
           const t = seg(u, 0.05, 0.52);
           this.clean(A, 1, 1, t, 0.15, 0);
-          this.kneelWork(u, lf, -0.10, -1.18, -1.72, [-0.88, 0.60, -1.47], "sikat");
+          this.kneelWork(u, lf, -0.10, -1.18, -1.55, [-0.88, 0.60, -1.47], "sikat");
         } else {
           const t = seg(u, 0.55, 0.97);
           this.clean(A, 1, 1, 1, t, 0);
-          this.kneelWork(u, lf, -0.10, -1.18, -1.72, [-1.00, 0.62, -1.45], "spidol", "serius");
+          this.kneelWork(u, lf, -0.10, -1.18, -1.55, [-1.00, 0.62, -1.45], "spidol", "serius");
         }
         cam(0.80, 1.66, 2.95, -0.78, 0.80, -0.95);
         break;
@@ -711,9 +712,9 @@ export class Scene3d {
         this.light("pagi");
         const t = seg(u, 0.18, 0.95);
         this.clean(A, 1, 1, 1, 1, t);
-        const hand = this.kneelWork(u, lf, -0.06, 0.02, -1.45, [-0.95, 0.42, -0.45], "tabur", "senyum",
-          { basket: [-0.02, 0.62] });
-        this.basket.visible = true; this.basket.position.set(-0.02, 0, 0.62);
+        const hand = this.kneelWork(u, lf, -0.06, 0.02, -1.28, [-0.95, 0.42, -0.45], "tabur", "senyum",
+          { basket: [0.12, 0.42] });
+        this.basket.visible = true; this.basket.position.set(0.12, 0, 0.42); this.basket.scale.setScalar(0.88);
         this.petals.forEach((p, i) => {
           const pt = clamp01(t * 1.3 - (i % 6) * 0.08);
           p.visible = pt > 0 && pt < 1;
@@ -742,10 +743,10 @@ export class Scene3d {
         } else {
           const t2 = seg(u, 0.55, 0.98);
           this.clean(B, t2 * 0.85, t2 * 0.5, 0, 0.1, 0);
-          this.kneelWork(u, lf, -0.08, -0.30, 1.50, [0.52, 0.58, -0.50], "potong");
+          this.kneelWork(u, lf, -0.08, -0.30, 1.28, [0.52, 0.58, -0.50], "potong");
           this.weedPile.visible = true;
           const wp = 0.3 + t2 * 0.8;
-          this.weedPile.position.set(0.02, 0.05, 0.30); this.weedPile.scale.set(wp, 0.5 * wp, wp);
+          this.weedPile.position.set(0.02, 0.05, 0.30); this.weedPile.scale.set(wp, 0.72 * wp, wp);
         }
         cam(1.55, 1.90, 5.20, -0.35, 0.88, -0.35);
         break;
@@ -754,15 +755,15 @@ export class Scene3d {
         this.light("siang");
         const t = seg(u, 0.1, 0.9);
         this.clean(A, t, t * 0.7, 0.3, 0.3, 0.3);
-        this.kneelWork(u, lf, -0.08, -0.10, -1.50, [-0.72, 0.58, -0.30], "potong", "senyum");
+        this.kneelWork(u, lf, -0.08, -0.10, -1.28, [-0.72, 0.58, -0.30], "potong", "senyum");
         if (u < 0.34) {
-          this.walk(this.visitor, u, 0.02, 0.34, { x: 2.20, z: 1.95 }, { x: 0.85, z: 1.18 }, -1.85, { expr: "kaget" });
+          this.walk(this.visitor, u, 0.02, 0.34, { x: 2.30, z: 2.05 }, { x: 1.05, z: 1.38 }, -1.85, { expr: "kaget" });
         } else {
           this.show(this.visitor);
           const q = pulse(u, 0.4, 0.9);
           this.visitor.pose({
-            x: 0.85, z: 1.18, rotY: -1.05, expr: "kaget", headRoll: q * 0.16, lean: 0.10,
-            handRTarget: this.toLocal(0.85, 1.18, -1.05, 0, 0.10, [0.18, 1.05, 0.55]),
+            x: 1.05, z: 1.38, rotY: -1.05, expr: "kaget", headRoll: q * 0.16, lean: 0.10,
+            handRTarget: this.toLocal(1.05, 1.38, -1.05, 0, 0.10, [0.28, 1.02, 0.62]),
             armL: [0.2, 0.35, 0.6],
           });
         }
@@ -776,7 +777,7 @@ export class Scene3d {
         this.clean(B, clamp01(ph - 1), clamp01(ph - 1), 0.4, 0.6, clamp01(ph - 1.6));
         this.clean(C, clamp01(ph - 2), clamp01(ph - 2), 0.6, 0.7, clamp01(ph - 2.6));
         const spots: [number, number, number, number][] = [
-          [-0.02, 0.30, -1.45, -1.00], [0.02, 0.10, 1.45, 0.80], [1.52, 0.15, 1.45, 2.30]];
+          [-0.02, 0.30, -1.28, -1.00], [0.02, 0.10, 1.28, 0.80], [1.52, 0.15, 1.28, 2.30]];
         const idx = Math.min(2, Math.floor(ph));
         const [hx, hz, ry, gx] = spots[idx];
         this.sweepWork(lf, hx, hz, ry, gx, idx === 0 ? -0.65 : idx === 1 ? -0.85 : -0.70);
@@ -788,23 +789,23 @@ export class Scene3d {
         this.clean(A, 1, 1, 1, 1, 0.8);
         this.show(this.hero);
         this.hero.pose({
-          x: -0.72, z: 0.95, rotY: 0.30, expr: "senyum", blink,
+          x: -0.55, z: 0.95, rotY: 0.30, expr: "senyum", blink,
           armR: [-0.9 + Math.sin(lf * 0.18) * 0.22, 0.45, 0.7], armL: [0.25, 0.4, 0.8],
         });
-        this.broomRest(-1.18, 1.02, -0.08);
+        this.broomRest(-1.00, 1.02, -0.08);
         if (u < 0.30) {
-          this.walk(this.crowd1, u, 0.02, 0.30, { x: 2.45, z: 1.95 }, { x: 0.55, z: 1.15 }, -1.80, { expr: "kaget" });
-          this.walk(this.crowd2, u, 0.02, 0.30, { x: 2.80, z: 1.35 }, { x: 0.95, z: 0.80 }, -1.90, { expr: "netral" });
+          this.walk(this.crowd1, u, 0.02, 0.30, { x: 2.55, z: 2.05 }, { x: 0.72, z: 1.32 }, -1.80, { expr: "kaget" });
+          this.walk(this.crowd2, u, 0.02, 0.30, { x: 2.90, z: 1.45 }, { x: 1.12, z: 0.98 }, -1.90, { expr: "netral" });
         } else {
           this.show(this.crowd1, this.crowd2);
           this.crowd1.pose({
-            x: 0.55, z: 1.15, y: Math.abs(Math.sin(lf * 0.24)) * 0.022, rotY: -0.95, expr: "kaget",
+            x: 0.72, z: 1.32, y: Math.abs(Math.sin(lf * 0.24)) * 0.022, rotY: -0.95, expr: "kaget",
             headRoll: 0.15 + Math.sin(lf * 0.19) * 0.07,
             armR: [-1.5 + Math.sin(lf * 0.28) * 0.26, 0.7, 0.9],
             armL: [-1.5 + Math.cos(lf * 0.28) * 0.26, 0.7, 0.9],
           });
           this.crowd2.pose({
-            x: 0.95, z: 0.80, y: Math.abs(Math.cos(lf * 0.22)) * 0.018, rotY: -1.15, expr: "netral",
+            x: 1.12, z: 0.98, y: Math.abs(Math.cos(lf * 0.22)) * 0.018, rotY: -1.15, expr: "netral",
             headYaw: Math.sin(lf * 0.16) * 0.18,
             armR: [-0.8 + Math.sin(lf * 0.24) * 0.24, 0.5, 1.15],
             armL: [0.2 + Math.cos(lf * 0.24) * 0.12, 0.3, 0.5],
@@ -815,8 +816,8 @@ export class Scene3d {
       }
       case 13: { // makam ibu Giriloyo: bersila berdoa di samping makam ibu, keranjang bunga, kucing
         this.light("pagi");
-        this.kneelWork(u, lf, -1.92, 0.38, -0.92, [-2.60, 0.5, -0.85], "doa", "sedih");
-        this.basket.visible = true; this.basket.position.set(-1.48, 0, 0.72);
+        this.kneelWork(u, lf, -1.92, 0.38, -0.78, [-2.60, 0.5, -0.85], "doa", "sedih");
+        this.basket.visible = true; this.basket.position.set(-1.30, 0, 0.98); this.basket.scale.setScalar(0.88);
         this.w.catG.group.position.set(-3.35, 0, 0.45);
         CAM_C();
         break;
@@ -851,7 +852,7 @@ export class Scene3d {
         const kp = V3(); this.kid.group.getWorldPosition(kp);
         this.pack.position.set(kp.x + 0.22, 0.45, kp.z + 0.20); this.pack.scale.setScalar(0.78);
         this.pack.rotation.y = -0.8;
-        CAM_B();
+        cam(1.35, 1.90, 5.20, -0.88, 0.90, -0.20);
         break;
       }
       case 15: { // masih SMP: anak berseragam bersila berdoa di makam ibu
@@ -865,7 +866,7 @@ export class Scene3d {
           handLTarget: [-0.065, 1.24, 0.30], handRTarget: [0.065, 1.24, 0.30],
         });
         this.pack.visible = true; this.pack.position.set(-1.42, 0, 0.85); this.pack.scale.setScalar(0.55);
-        CAM_C();
+        cam(-0.70, 1.62, 3.75, -2.02, 0.72, -0.35);
         break;
       }
       case 16: { // menangis di pusara ibu: bersila, bahu bergetar, tangan menutup wajah
@@ -877,7 +878,7 @@ export class Scene3d {
           headPitch: 0.58,
           handLTarget: [-0.11, 1.38, 0.30], handRTarget: [0.11, 1.38, 0.30],
         });
-        cam(-0.55, 1.58, 3.55, -2.05, 0.72, -0.35);
+        cam(-0.80, 1.52, 3.20, -1.98, 0.68, -0.25);
         break;
       }
       case 17: { // bertahun kemudian tetap ziarah: jalan bawa keranjang, lalu bersila berdoa
@@ -888,12 +889,12 @@ export class Scene3d {
           this.hero.group.rotation.y = lerp(-2.15, -0.95, seg(u, 0.68, 0.78));
           this.attach(this.basket, this.hero, "L", 0, 0, 0, -0.34);
         } else {
-          this.kneelWork(u, lf, -1.92, 0.38, -0.92, [-2.60, 0.5, -0.85], "doa", "netral");
-          this.basket.visible = true; this.basket.position.set(-1.48, 0, 0.72); this.basket.rotation.set(0, 0.4, 0);
+          this.kneelWork(u, lf, -1.92, 0.38, -0.78, [-2.60, 0.5, -0.85], "doa", "netral");
+          this.basket.visible = true; this.basket.position.set(-1.30, 0, 0.98); this.basket.scale.setScalar(0.88); this.basket.rotation.set(0, 0.4, 0);
         }
-        const ck = seg(u, 0.55, 0.95);
+        const ck = seg(u, 0.32, 0.85);
         cam(lerp(1.85, -0.45, ck), lerp(1.90, 1.72, ck), lerp(5.10, 4.10, ck),
-          lerp(-0.18, -2.08, ck), lerp(0.90, 0.82, ck), lerp(-0.30, -0.45, ck));
+          lerp(-0.55, -2.08, ck), lerp(0.90, 0.82, ck), lerp(-0.30, -0.45, ck));
         break;
       }
       case 18: { // makam sekeliling ibu tak terawat: hero memandang barisan kotor vs ibu bersih
@@ -904,10 +905,10 @@ export class Scene3d {
         this.show(this.hero);
         const look = Math.sin(seg(u, 0.15, 0.9) * Math.PI * 1.6) * 0.5;
         this.hero.pose({
-          x: -1.55, z: 1.12, rotY: -0.30, expr: "sedih", headYaw: look, headPitch: 0.18,
+          x: -1.38, z: 1.12, rotY: -0.30, expr: "sedih", headYaw: look, headPitch: 0.18,
           armL: [0.2, 0.3, 0.6], armR: [-0.85, 0.35, 0.25],
         });
-        cam(0.85, 1.95, 5.40, -1.05, 0.88, -0.55);
+        cam(0.75, 1.95, 5.50, -1.22, 0.88, -0.55);
         break;
       }
       case 19: { // keluarga mereka ke mana: garuk kepala, memandang gang kosong
@@ -959,17 +960,17 @@ export class Scene3d {
         const t = seg(u, 0.10, 0.95);
         this.clean(A, t, t, t, t, seg(u, 0.78, 0.98));
         if (u < 0.5) {
-          this.kneelWork(u, lf, -0.08, -0.10, -1.50, [-0.72, 0.58, -0.30], "potong");
+          this.kneelWork(u, lf, -0.08, -0.10, -1.28, [-0.72, 0.58, -0.30], "potong");
           this.weedPile.visible = true;
           const wp = 0.35 + t * 1.1;
-          this.weedPile.position.set(-0.28, 0.05, 0.42); this.weedPile.scale.set(wp, 0.5 * wp, wp);
+          this.weedPile.position.set(-0.28, 0.05, 0.42); this.weedPile.scale.set(wp, 0.72 * wp, wp);
         } else {
-          this.sweepWork(lf, -0.02, 0.30, -1.45, -1.00, -0.65);
+          this.sweepWork(lf, -0.02, 0.30, -1.28, -1.00, -0.65);
           this.leafPile.visible = true;
           const ps = 0.4 + t * 0.85;
-          this.leafPile.position.set(-0.30, 0.06, 0.62); this.leafPile.scale.set(ps, 0.48 * ps, ps);
+          this.leafPile.position.set(-0.30, 0.06, 0.62); this.leafPile.scale.set(ps, 0.66 * ps, ps);
         }
-        this.basket.visible = true; this.basket.position.set(0.22, 0, 0.85);
+        this.basket.visible = true; this.basket.position.set(0.24, 0, 0.92); this.basket.scale.setScalar(0.9);
         CAM_A();
         break;
       }
@@ -978,33 +979,33 @@ export class Scene3d {
         const t = seg(u, 0.08, 0.95);
         this.clean(A, t, t, t * 0.8, t, seg(u, 0.8, 0.98));
         this.tripod.group.visible = true;
-        this.tripod.group.position.set(0.95, 0, 1.55); this.tripod.group.rotation.y = -2.45;
-        this.sweepWork(lf, -0.02, 0.30, -1.45, -1.00, -0.65);
-        this.hero.group.rotation.y = -1.45 + pulse(u, 0.55, 0.9) * 0.85;
+        this.tripod.group.position.set(1.32, 0, 1.82); this.tripod.group.rotation.y = -2.45; this.tripod.group.scale.setScalar(0.9);
+        this.sweepWork(lf, -0.02, 0.30, -1.28, -1.00, -0.65);
+        this.hero.group.rotation.y = -1.28 + pulse(u, 0.55, 0.9) * 0.85;
         CAM_B();
         break;
       }
       case 23: { // viral: warga menonton ponsel sambil hero menyapu di latar gang
         this.light("siang");
         this.clean(A, 1, 1, 1, 1, 1);
-        this.sweepWork(lf, -0.02, 0.30, -1.45, -1.00, -0.65);
+        this.sweepWork(lf, -0.02, 0.30, -1.28, -1.00, -0.65);
         if (u < 0.32) {
-          this.walk(this.crowd1, u, 0.02, 0.32, { x: 2.65, z: 2.10 }, { x: 1.05, z: 1.38 }, -1.85, { expr: "kaget" });
-          this.walk(this.crowd2, u, 0.02, 0.32, { x: 3.00, z: 1.45 }, { x: 1.55, z: 0.85 }, -1.95, { expr: "senyum" });
-          this.walk(this.visitor, u, 0.02, 0.32, { x: 2.90, z: 2.55 }, { x: 1.65, z: 1.72 }, -1.95, { expr: "senyum" });
+          this.walk(this.crowd1, u, 0.02, 0.32, { x: 2.65, z: 2.10 }, { x: 0.88, z: 1.28 }, -1.85, { expr: "kaget" });
+          this.walk(this.crowd2, u, 0.02, 0.32, { x: 3.00, z: 1.45 }, { x: 1.32, z: 0.80 }, -1.95, { expr: "senyum" });
+          this.walk(this.visitor, u, 0.02, 0.32, { x: 2.90, z: 2.55 }, { x: 1.48, z: 1.62 }, -1.95, { expr: "senyum" });
         } else {
           this.show(this.crowd1, this.crowd2, this.visitor);
           const bob1 = Math.abs(Math.sin(lf * 0.27)) * 0.04;
           this.crowd1.pose({
-            x: 1.05, z: 1.38, y: bob1, rotY: -0.55, expr: "kaget",
+            x: 0.88, z: 1.28, y: bob1, rotY: -0.55, expr: "kaget",
             handLTarget: [-0.14, 1.15, 0.34], handRTarget: [0.14, 1.15, 0.34], headPitch: 0.3,
           });
           this.crowd2.pose({
-            x: 1.55, z: 0.85, rotY: -0.75, expr: "senyum",
+            x: 1.32, z: 0.80, rotY: -0.75, expr: "senyum",
             armR: [-1.9, 0.4, 0.3], armL: [-0.85, 0.3, 0.5],
           });
           this.visitor.pose({
-            x: 1.65, z: 1.72, rotY: -0.65, expr: "senyum",
+            x: 1.48, z: 1.62, rotY: -0.65, expr: "senyum",
             armR: [-1.35, 0.2, 0.1], armL: [0.2, 0.3, 0.5],
           });
         }
@@ -1018,16 +1019,16 @@ export class Scene3d {
         this.clean(A, 1, 1, 1, 1, 1);
         this.show(this.hero, this.visitor);
         const arrive = seg(u, 0.05, 0.42);
-        const vx = lerp(1.85, 0.42, arrive), vz = lerp(2.05, 1.02, arrive);
+        const vx = lerp(1.95, 0.58, arrive), vz = lerp(2.10, 1.18, arrive);
         const shake = u > 0.5 ? Math.sin(lf * 0.36) * 0.04 : 0;
         this.hero.pose({
-          x: -0.35, z: 0.88, rotY: 0.85, expr: "senyum", blink, lean: 0.10,
-          handRTarget: this.toLocal(-0.35, 0.88, 0.85, 0, 0.10, [0.02, 1.02 + shake, 0.96]),
+          x: -0.45, z: 0.88, rotY: 0.85, expr: "senyum", blink, lean: 0.10,
+          handRTarget: this.toLocal(-0.45, 0.88, 0.85, 0, 0.10, [0.04, 1.02 + shake, 1.02]),
           armL: [0.2, 0.3, 0.5], headPitch: 0.12,
         });
         const vBase: Pose = {
           x: vx, z: vz, rotY: -1.95, expr: "lega",
-          handRTarget: this.toLocal(vx, vz, -1.95, 0, 0.08, [0.02, 1.02 + shake, 0.96]),
+          handRTarget: this.toLocal(vx, vz, -1.95, 0, 0.08, [0.04, 1.02 + shake, 1.02]),
           armL: [-0.75, 0.3, 0.45], headPitch: 0.18, lean: 0.08,
         };
         const vAmp = ease(clamp01(Math.min(arrive, 1 - arrive) * 5));
@@ -1055,10 +1056,10 @@ export class Scene3d {
         this.clean(A, 0.6, 0.55, 0.4, 0.6, 0.3);
         this.w.motorG.visible = true;
         const t = seg(u, 0.05, 0.9);
-        const mx = lerp(1.65, 0.25, t), mz = lerp(1.05, 0.92, t);
+        const mx = lerp(1.35, 0.10, t), mz = lerp(1.05, 0.92, t);
         this.w.motorG.position.set(mx, 0, mz); this.w.motorG.rotation.y = -2.25;
         for (const wh of this.w.motorWheels) wh.rotation.z = t * 9;
-        this.walk(this.hero, u, 0.05, 0.9, { x: 2.00, z: 1.22 }, { x: 0.68, z: 1.10 }, -2.3,
+        this.walk(this.hero, u, 0.05, 0.9, { x: 1.72, z: 1.22 }, { x: 0.52, z: 1.10 }, -2.3,
           { expr: "sedih", lean: 0.34, armL: [-1.15, 0.35, 0.25], armR: [-1.15, 0.35, 0.25] });
         this.jerry.visible = true; this.jerry.position.set(mx - 0.15, 0.48, mz - 0.1); this.jerry.rotation.y = 0.6;
         CAM_B();
@@ -1093,12 +1094,12 @@ export class Scene3d {
         } else {
           const t = seg(u, 0.55, 0.95);
           this.hero.pose({
-            x: lerp(40.2, 39.65, t), z: lerp(-0.38, 0.45, t), rotY: lerp(Math.PI - 0.35, -2.6, t),
+            x: lerp(40.2, 39.80, t), z: lerp(-0.38, 0.35, t), rotY: lerp(Math.PI - 0.35, -2.6, t),
             expr: "senyum", lean: 0.25, armR: [-1.0, 0.3, 0.6], armL: [-0.8, 0.35, 0.7],
             legL: [-0.5, 0.8], legR: [0.25, 0.2],
           });
-          this.pack.visible = true; this.pack.position.set(39.50, 0, 0.80); this.pack.rotation.y = 0.6;
-          this.broomP.visible = true; this.broomP.position.set(39.25, 0.72, 0.70); this.broomP.rotation.set(0.15, 0, -0.12);
+          this.pack.visible = true; this.pack.position.set(39.95, 0, 0.62); this.pack.rotation.y = 0.6;
+          this.broomRest(39.55, 0.55, -0.12);
         }
         CAM_ROOM();
         break;
@@ -1108,28 +1109,28 @@ export class Scene3d {
         const t = seg(u, 0.08, 0.75);
         this.clean(A, t, t, t * 0.8, t, seg(u, 0.65, 0.9));
         if (u < 0.72) {
-          this.sweepWork(lf, -0.02, 0.30, -1.45, -1.00, -0.65);
+          this.sweepWork(lf, -0.02, 0.30, -1.28, -1.00, -0.65);
           if (u < 0.30) {
-            this.walk(this.visitor2, u, 0.02, 0.30, { x: 2.65, z: 2.05 }, { x: 0.95, z: 1.15 }, -1.85, { expr: "senyum" });
+            this.walk(this.visitor2, u, 0.02, 0.30, { x: 2.65, z: 2.05 }, { x: 0.92, z: 1.28 }, -1.85, { expr: "senyum" });
           } else {
             this.show(this.visitor2);
-            this.visitor2.pose({ x: 0.95, z: 1.15, rotY: -1.05, expr: "senyum", armL: [0.2, 0.3, 0.5], armR: [0.2, 0.3, 0.5] });
+            this.visitor2.pose({ x: 0.92, z: 1.28, rotY: -1.05, expr: "senyum", armL: [0.2, 0.3, 0.5], armR: [0.2, 0.3, 0.5] });
           }
         } else {
           const h = seg(u, 0.72, 0.95);
           this.show(this.hero, this.visitor2);
           this.hero.pose({
             x: -0.25, z: 0.85, rotY: 0.80, expr: "senyum", lean: 0.14 * h, headPitch: 0.2 * h,
-            handRTarget: this.toLocal(-0.25, 0.85, 0.80, 0, 0.14 * h, [lerp(0.42, 0.14, h), 1.08, 0.95]),
+            handRTarget: this.toLocal(-0.25, 0.85, 0.80, 0, 0.14 * h, [lerp(0.40, 0.12, h), 1.08, 1.02]),
             armL: [-0.85, 0.3, 0.55],
           });
           this.visitor2.pose({
-            x: lerp(0.95, 0.68, h), z: lerp(1.15, 1.05, h), rotY: -2.05, expr: "senyum",
-            handRTarget: this.toLocal(lerp(0.95, 0.68, h), lerp(1.15, 1.05, h), -2.05, 0, 0.08, [lerp(0.42, 0.14, h), 1.08, 0.95]),
+            x: lerp(0.92, 0.72, h), z: lerp(1.28, 1.18, h), rotY: -2.05, expr: "senyum",
+            handRTarget: this.toLocal(lerp(0.92, 0.72, h), lerp(1.28, 1.18, h), -2.05, 0, 0.08, [lerp(0.40, 0.12, h), 1.08, 1.02]),
             armL: [0.2, 0.3, 0.5], headPitch: 0.15, lean: 0.08,
           });
           this.envelope.visible = true;
-          this.envelope.position.set(lerp(0.42, 0.14, h), 1.10, 0.95);
+          this.envelope.position.set(lerp(0.40, 0.12, h), 1.10, 1.02);
           this.envelope.rotation.set(0.3, 0.5, 0.1);
           this.envelope.scale.setScalar(1.35);
         }
@@ -1155,29 +1156,29 @@ export class Scene3d {
           handLTarget: [-0.11, 1.38, 0.30], handRTarget: [0.11, 1.38, 0.30],
         });
         this.w.catG.group.position.set(-3.35, 0, 0.50);
-        CAM_C();
+        cam(-0.80, 1.52, 3.20, -1.98, 0.68, -0.25);
         break;
       }
       case 32: { // sekarang merawat ingatan keluarga lain: tabur bunga, keluarga datang, anak menaruh bunga
         this.light("pagi");
         const t = seg(u, 0.1, 0.95);
         this.clean(A, 1, 1, 1, 1, t);
-        this.kneelWork(u, lf, -0.06, 0.02, -1.45, [-0.95, 0.42, -0.45], "tabur", "senyum",
-          { basket: [-0.02, 0.62] });
-        this.basket.visible = true; this.basket.position.set(-0.02, 0, 0.62);
+        this.kneelWork(u, lf, -0.06, 0.02, -1.28, [-0.95, 0.42, -0.45], "tabur", "senyum",
+          { basket: [0.12, 0.42] });
+        this.basket.visible = true; this.basket.position.set(0.12, 0, 0.42); this.basket.scale.setScalar(0.88);
         if (u < 0.35) {
-          this.walk(this.visitor, u, 0.02, 0.35, { x: 2.55, z: 2.05 }, { x: 0.95, z: 1.18 }, -1.85, { expr: "lega" });
+          this.walk(this.visitor, u, 0.02, 0.35, { x: 2.65, z: 2.15 }, { x: 1.18, z: 1.38 }, -1.85, { expr: "lega" });
           this.walk(this.child, u, 0.02, 0.35, { x: 2.15, z: 2.30 }, { x: 0.55, z: 1.30 }, -1.95, { expr: "senyum" });
         } else {
           this.show(this.visitor, this.child);
-          this.visitor.pose({ x: 0.95, z: 1.18, rotY: -1.05, expr: "lega", armL: [-0.65, 0.3, 0.7], armR: [-0.65, 0.3, 0.7], headPitch: 0.25 });
+          this.visitor.pose({ x: 1.18, z: 1.38, rotY: -1.05, expr: "lega", handLTarget: [-0.065, 1.18, 0.30], handRTarget: [0.065, 1.18, 0.30], headPitch: 0.25 });
           const ct = seg(u, 0.35, 0.9);
-          const cx = lerp(0.55, -0.28, ct), cz = lerp(1.30, 0.92, ct);
+          const cx = lerp(0.55, -0.55, ct), cz = lerp(1.30, 0.68, ct);
           this.child.pose({
             x: cx, z: cz, rotY: -0.85, expr: "senyum", ground: ct > 0.55 ? "kneel2" : undefined,
             lean: 0.30 * ct, headPitch: 0.30 * ct,
             handRTarget: this.toLocal(cx, cz, -0.85, ct > 0.55 ? -0.42 * 0.60 : 0, 0.30 * ct,
-              [lerp(0.25, -0.72, ct), lerp(0.75, 0.44, ct), lerp(1.05, 0.30, ct)]),
+              [lerp(0.25, -0.80, ct), lerp(0.75, 0.44, ct), lerp(1.05, 0.32, ct)]),
             armL: [0.2, 0.3, 0.5],
           });
         }
@@ -1189,8 +1190,8 @@ export class Scene3d {
         this.clean(A, 1, 1, 1, 1, 1); this.clean(B, 1, 1, 1, 1, 1);
         if (u < 0.5) {
           const hand = this.kneelWork(u, lf, -1.90, 0.30, -0.95, [-2.55, 0.42, -0.55], "tabur", "senyum",
-            { basket: [-1.52, 0.74] });
-          this.basket.visible = true; this.basket.position.set(-1.52, 0, 0.74);
+            { basket: [-1.58, 0.55] });
+          this.basket.visible = true; this.basket.position.set(-1.58, 0, 0.55); this.basket.scale.setScalar(0.88);
           const t = seg(u, 0.08, 0.5);
           this.petals.forEach((p, i) => {
             const pt = clamp01(t * 1.3 - (i % 6) * 0.08);
@@ -1210,11 +1211,11 @@ export class Scene3d {
           this.basket.visible = true; this.basket.position.set(-1.45, 0, 0.82);
         }
         this.show(this.visitor, this.child);
-        this.visitor.pose({ x: 0.35, z: 0.95, rotY: -1.05, expr: "lega", handLTarget: [-0.065, 1.18, 0.30], handRTarget: [0.065, 1.18, 0.30], headPitch: 0.25 });
-        this.child.pose({ x: -0.05, z: 1.28, rotY: -0.90, expr: "senyum", handLTarget: [-0.06, 1.18, 0.28], handRTarget: [0.06, 1.18, 0.28], headPitch: 0.22 });
+        this.visitor.pose({ x: 0.58, z: 1.18, rotY: -1.05, expr: "lega", handLTarget: [-0.065, 1.18, 0.30], handRTarget: [0.065, 1.18, 0.30], headPitch: 0.25 });
+        this.child.pose({ x: 0.08, z: 1.45, rotY: -0.90, expr: "senyum", handLTarget: [-0.06, 1.18, 0.28], handRTarget: [0.06, 1.18, 0.28], headPitch: 0.22 });
         this.w.catG.group.position.set(-3.35, 0, 0.45);
         const pull = seg(u, 0.55, 1);
-        cam(lerp(1.85, 2.05, pull), lerp(1.90, 2.10, pull), lerp(5.10, 5.80, pull), -0.85, 0.90, -0.50);
+        cam(lerp(1.30, 1.60, pull), lerp(1.90, 2.08, pull), lerp(5.45, 6.05, pull), -1.18, 0.90, -0.50);
         break;
       }
     }
