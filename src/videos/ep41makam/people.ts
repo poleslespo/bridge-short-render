@@ -199,8 +199,16 @@ export class Person {
     this.group.add(this.upperL, this.foreL, this.upperR, this.foreR, this.handLObj, this.handRObj,
       this.thighL, this.shinL, this.thighR, this.shinR, this.shoeL, this.shoeR);
     // bayangan kontak tanah: menambatkan kaki/lutut/pantat ke tanah
-    this.blob = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24),
-      new THREE.MeshBasicMaterial({ color: 0x1e2a16, transparent: true, opacity: 0.26, depthWrite: false }));
+    // (gradasi radial, tepi memudar — bukan cakram keras)
+    const blobTex = canvasTex("blob-kontak", 128, 128, (c, w, h) => {
+      const g = c.createRadialGradient(64, 64, 6, 64, 64, 62);
+      g.addColorStop(0, "rgba(24,34,18,0.85)");
+      g.addColorStop(0.62, "rgba(24,34,18,0.45)");
+      g.addColorStop(1, "rgba(24,34,18,0)");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+    });
+    this.blob = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92),
+      new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.34, depthWrite: false }));
     this.blob.rotation.x = -Math.PI / 2; this.blob.position.y = 0.02; this.blob.renderOrder = 1;
     this.group.add(this.blob);
     this.group.scale.setScalar(this.s);
