@@ -82,7 +82,9 @@ export interface Pose {
   armL?: [number, number, number]; armR?: [number, number, number];
   // [pitch pinggul, tekuk lutut]
   legL?: [number, number]; legR?: [number, number];
-  expr?: Expr; mouth?: number; blink?: number; sit?: number; // sit 0..1 di kursi y kursi
+  expr?: Expr; mouth?: number; mouthW?: number; blink?: number; sit?: number; // sit 0..1 di kursi y kursi
+  // mouth = openness lip-sync 0..0.55 (cap envelope audio); mouthW = lebar 0..1
+  // (1 lebar pipih, 0 bulat kecil) dari spectral centroid — lihat lipsync.ts.
   // target pergelangan tangan di koordinat lokal tokoh (IK dua tulang);
   // dipakai supaya sisir/gunting PERSIS di helai rambut, bukan kira-kira sudut.
   handLTarget?: [number, number, number]; handRTarget?: [number, number, number];
@@ -147,7 +149,7 @@ export class Person {
     const cheekM = mat("#f0a184", 0.7, { transparent: true, opacity: 0.55 });
     for (const sx of [-1, 1]) { const ch = mesh(new THREE.SphereGeometry(0.05, 10, 8), cheekM, sx * 0.17, -0.075, 0.225, false); ch.scale.set(1, 0.7, 0.35); this.head.add(ch); }
     this.mouthArc = mesh(new THREE.TorusGeometry(0.068, 0.013, 8, 20, Math.PI), mat("#7c3b2a", 0.6), 0, -0.105, 0.262, false);
-    this.mouthOpen = mesh(new THREE.SphereGeometry(0.045, 12, 10), mat("#6e2f24", 0.6), 0, -0.135, 0.255, false);
+    this.mouthOpen = mesh(new THREE.SphereGeometry(0.045, 12, 10), mat("#472016", 0.65), 0, -0.135, 0.248, false);
     this.mouthOpen.scale.set(0.9, 1.15, 0.45);
     this.head.add(this.eyeL, this.eyeR, this.browL, this.browR, nose, this.mouthArc, this.mouthOpen);
     if (o.glasses) {
@@ -264,13 +266,30 @@ export class Person {
     this.browL.rotation.z = e === "kaget" ? 0.35 : e === "sedih" ? -0.4 : e === "serius" ? -0.45 : 0.08;
     this.browR.rotation.z = -this.browL.rotation.z;
     this.browL.position.y = this.browR.position.y = e === "kaget" ? 0.165 : 0.135;
-    this.mouthArc.visible = mo < 0.45;
-    this.mouthOpen.visible = mo >= 0.45 || e === "kaget";
+    // Morph mulut KONTINU (tanpa swap threshold/pop): bukaan tumbuh dari ~0
+    // mengikuti mo, arc ekspresi memipih seiring mo naik, rahang turun sedikit,
+    // lebar mengikuti mouthW. Saat mo=0 ekspresi (sedih/serius/senyum/lega/
+    // kaget via mata+alis) tetap terbaca dari arc + alis + mata.
+    const mw = Math.max(0, Math.min(1, p.mouthW ?? 0.5));
+    const kv = Math.pow(Math.max(0, Math.min(1, mo / 0.55)), 0.8); // 0 tertutup .. 1 cap
+    this.mouthArc.visible = true;
+    this.mouthOpen.visible = true; // skala ~0 saat tertutup; interpolasi jembatan antar-beat ikut halus
     this.mouthArc.rotation.z = (e === "sedih" || e === "serius") ? 0 : Math.PI;
-    this.mouthArc.position.y = (e === "sedih" || e === "serius") ? -0.175 : -0.105;
-    const ms = e === "senyum" || e === "lega" ? 1.25 : 1;
-    this.mouthArc.scale.set(ms, ms, 1);
-    this.mouthOpen.scale.set(0.9, 1.15 * Math.max(0.4, mo), 0.45);
+    const arcBaseY = (e === "sedih" || e === "serius") ? -0.175 : -0.105;
+    this.mouthArc.position.y = arcBaseY - 0.018 * kv;
+    const ms = e === "senyum" || e === "lega" ? 1.25 : e === "kaget" ? 0.65 : 1;
+    this.mouthArc.scale.set(ms * (1 - 0.18 * kv), ms * Math.max(0.10, 1 - 0.85 * kv), 1);
+    if (kv <= 0.001) {
+      this.mouthOpen.scale.set(0.001, 0.001, 0.001);
+    } else {
+      // lebar pipih (mw->1): sx besar, sy kecil; bulat kecil (mw->0): sx kecil, sy besar.
+      // Ukuran maks natural: lebar ~0.11, tinggi ~0.06-0.08 (kepala diameter 0.58).
+      this.mouthOpen.scale.set(
+        (0.05 + 0.95 * kv) * (0.62 + 0.63 * mw),
+        kv * (1.0 - 0.42 * mw),
+        0.30);
+    }
+    this.mouthOpen.position.y = -0.128 - 0.030 * kv; // jaw drop kecil
   }
   walkPose(base: Pose, phase: number, amp = 1): Pose {
     const sw = Math.sin(phase) * 0.55 * amp;
