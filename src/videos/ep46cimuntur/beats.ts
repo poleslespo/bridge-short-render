@@ -313,9 +313,9 @@ export class Scene3d{
       case 5:{show(this.hero);
         const x=lerp(-0.9,-0.25,seg(u,0,0.55));
         if(u<0.55)walk(this.hero,2,{x,z:0.55,rotY:1.2,expr:"sedih"},ph);
-        else P(this.hero,2,{x,z:0.55,rotY:-0.25,expr:"sedih",armL:[-0.95,0.35,0.1],armR:[0.2,0.3,0.5],headYaw:-0.45,headPitch:0.18});
+        else P(this.hero,2,{x,z:0.55,rotY:-0.25,expr:"sedih",armL:[-0.95+Math.sin(u*7)*0.22,0.35,0.1],armR:[0.2,0.3,0.5],headYaw:-0.45+Math.sin(u*5)*0.25,headPitch:0.18});
         prop(this.seedlings[0],2,0.75,0,0.35);sackAt(0,2,-1.35,0,0.9);
-        camTo(2,4.05,0,1.66,1.05);break;}
+        camTo(2,lerp(4.15,3.8,u),0,1.66,1.05);break;}
       case 6:{show(this.hero,this.teman,this.teman2);
         const x=lerp(-0.5,1.15,seg(u,0.15,0.95));
         prop(this.bagP,1,x-0.34,0.95,0.65,0.2);
@@ -406,13 +406,13 @@ export class Scene3d{
         camTo(0,4.15,0.1);break;}
       case 15:{show(this.hero,this.teman,this.teman2,this.youth,this.youth2);layTrash(0,6);
         const raise=seg(u,0.35,0.75);
-        P(this.hero,0,{x:-0.15,z:0.45,rotY:0.1,expr:"senyum",armR:[-0.4-raise*1.9,0.4,0.2],armL:[-0.4-raise*1.9,0.4,0.2],headPitch:-0.08*raise});
+        P(this.hero,0,{x:-0.15,z:0.45,rotY:0.1,expr:"senyum",armR:[-0.4-raise*1.9+Math.sin(f*0.28)*0.20*raise,0.4,0.2],armL:[-0.4-raise*1.9+Math.cos(f*0.28)*0.20*raise,0.4,0.2],headPitch:-0.08*raise});
         P(this.teman,0,{x:-1.15,z:0.05,rotY:0.45,expr:"senyum",armR:[-0.3-raise*1.8,0.4,0.2],armL:[0.2,0.3,0.6]});
         P(this.teman2,0,{x:0.85,z:0.05,rotY:-0.45,expr:"senyum",armL:[-0.3-raise*1.8,0.4,0.2],armR:[0.2,0.3,0.6]});
         P(this.youth,0,{x:-0.75,z:-0.65,rotY:0.3,expr:"senyum",armR:[-0.3-raise*1.7,0.4,0.25]});
         P(this.youth2,0,{x:0.5,z:-0.7,rotY:-0.3,expr:"senyum",armL:[-0.3-raise*1.7,0.4,0.25]});
         sackAt(0,0,-0.75,0,0.95);sackAt(1,0,0.55,0,0.95);prop(this.seedlings[0],0,0.05,0,1.05);
-        camTo(0,4.35,0);break;}
+        camTo(0,lerp(4.45,4.1,u),0);break;}
       case 16:{show(this.hero,this.teman,this.youth,this.youth2);layTrash(0,5);
         const reach=pulse(u,0.05,0.7);
         P(this.hero,0,{x:-0.85,z:0.5,rotY:0.3,expr:"serius",y:-0.34*reach,lean:0.15+0.4*reach,
@@ -552,21 +552,21 @@ export class Scene3d{
       case 29:{show(this.hero,this.official,this.teman,this.teman2);
         const lift=seg(u,0.2,0.6);
         P(this.hero,4,{x:-0.4,y:0.34,z:-0.55,rotY:0.2,expr:"senyum",
-          handRTarget:[0.45,0.85+lift*0.55,0.38],handLTarget:[-0.42,0.85,0.40]});
-        prop(this.trophy,4,0.12,0.95+lift*0.55,-0.12,0.2);
+          handRTarget:[0.45,0.85+lift*0.55+Math.sin(f*0.22)*0.05*lift,0.38],handLTarget:[-0.42,0.85,0.40]});
+        prop(this.trophy,4,0.12,0.95+lift*0.55+Math.sin(f*0.22)*0.05*lift,-0.12,0.2);
         prop(this.cert,4,-0.85,1.05,-0.10,0.15);
         P(this.official,4,{x:0.85,y:0.34,z:-0.8,rotY:-0.55,expr:"senyum",armL:[-0.7,0.3,0.35]});
-        P(this.teman,4,{x:-1.25,z:0.8,rotY:0.3,expr:"senyum",armR:[-1.6,0.35,0.25]});
-        P(this.teman2,4,{x:1.3,z:0.8,rotY:-0.3,expr:"senyum",armL:[-1.6,0.35,0.25]});
+        P(this.teman,4,{x:-1.25,z:0.8,rotY:0.3,expr:"senyum",armR:[-1.6+Math.sin(f*0.30)*0.25,0.35,0.25]});
+        P(this.teman2,4,{x:1.3,z:0.8,rotY:-0.3,expr:"senyum",armL:[-1.6+Math.cos(f*0.30)*0.25,0.35,0.25]});
         camTo(4,4.1,0,1.75,1.15);break;}
       case 30:{show(this.hero,this.teman);layTrash(0,1);
         const lower=seg(u,0.1,0.5);
         P(this.hero,0,{x:-0.45,z:0.5,rotY:0.3,expr:"lega",
-          handLTarget:[-0.45,lerp(1.05,0.72,lower),0.35],armR:[-1.05,0.35,0.15],headYaw:0.35,headPitch:-0.05});
+          handLTarget:[-0.45,lerp(1.05,0.72,lower),0.35],armR:[-1.05+Math.sin(u*6)*0.25,0.35,0.15],headYaw:0.35+Math.sin(u*4)*0.2,headPitch:-0.05});
         prop(this.cert,0,-0.95,lerp(0.95,0.62,lower),0.85,0.2);
         for(let i=0;i<4;i++){const t=prop(this.youngTrees[i],0,-2.6+i*1.7,0.15,-3.55,i);t.scale.setScalar(0.75);}
         P(this.teman,0,{x:0.75,z:0.1,rotY:-0.45,expr:"senyum",armR:[-0.8,0.3,0.25]});
-        sackAt(0,0,-1.35,0,0.9);camTo(0,4.05,0);break;}
+        sackAt(0,0,-1.35,0,0.9);camTo(0,lerp(4.15,3.85,u),0);break;}
       case 31:{show(this.hero,this.teman,this.teman2,this.youth,this.ibu);layTrash(0,1);
         const gest=Math.sin(u*Math.PI*2.5)*0.20;
         P(this.hero,0,{x:-0.85,z:0.5,rotY:0.55,expr:"senyum",
