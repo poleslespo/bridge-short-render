@@ -1,0 +1,52 @@
+name: QC gate Ep45Mangrove v4 (33 beat x2 + transisi)
+on:
+  workflow_dispatch:
+jobs:
+  qc:
+    name: QC beat ${{ matrix.beat }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        beat: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render 2 momen + jendela transisi beat ini
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TEMP: ${{ runner.temp }}/remotion-tmp
+          TMP: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p out qc
+          STARTS=(0 150 309 422 549 670 796 923 1040 1159 1267 1391 1493 1584 1719 1839 1939 2027 2133 2268 2345 2440 2528 2644 2751 2859 2954 3048 3132 3220 3312 3390 3468 3559)
+          B=${{ matrix.beat }}
+          START=${STARTS[$((B-1))]}; END=${STARTS[$B]}
+          DUR=$((END-START))
+          A1=$((START + DUR*35/100)); B1=$((START + DUR*75/100))
+          BB=$(printf "%02d" $B)
+          npx remotion render src/ep45-index.ts Ep45Mangrove out/a.mp4 --codec h264 --crf 18 --scale=0.5 --frames=$((A1-4))-$A1 --concurrency=1 --gl=swangle --timeout=300000
+          npx remotion render src/ep45-index.ts Ep45Mangrove out/b.mp4 --codec h264 --crf 18 --scale=0.5 --frames=$((B1-4))-$B1 --concurrency=1 --gl=swangle --timeout=300000
+          ffmpeg -y -v error -i out/a.mp4 -vf "select='eq(n\,4)'" -vframes 1 qc/beat${BB}a.png
+          ffmpeg -y -v error -i out/b.mp4 -vf "select='eq(n\,4)'" -vframes 1 qc/beat${BB}b.png
+          if [ "$B" -lt 33 ]; then
+            npx remotion render src/ep45-index.ts Ep45Mangrove out/win.mp4 --codec h264 --crf 18 --scale=0.5 --frames=$((END-6))-$((END+6)) --concurrency=1 --gl=swangle --timeout=300000
+            for pair in "0 m6" "3 m3" "5 m1" "6 p0" "7 p1" "9 p3" "12 p6"; do
+              set -- $pair
+              ffmpeg -y -v error -i out/win.mp4 -vf "select='eq(n\,$1)'" -vframes 1 qc/trans${BB}_$2.png
+            done
+          fi
+          ls -la qc/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep45-qc-${{ matrix.beat }}
+          path: qc/*.png
+          retention-days: 7
