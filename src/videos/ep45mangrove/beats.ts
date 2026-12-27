@@ -417,10 +417,10 @@ export class Scene3d {
         show(this.hero, this.ibu);
         const x = lerp(-1.7, -0.35, seg(u, 0, 0.6));
         if (u < 0.6) walk(this.hero, 1, { x, z: 0.35, rotY: 1.25, expr: "senyum" }, ph);
-        else P(this.hero, 1, { x, z: 0.35, rotY: 0.15, expr: "senyum", armR: [-2.55, 0.4, 0.3], armL: [0.15, 0.22, 0.3] });
+        else P(this.hero, 1, { x, z: 0.35, rotY: 0.15, expr: "senyum", armR: [-2.55, 0.4, 0.3 + Math.sin(f * 0.35) * 0.28], armL: [0.15, 0.22, 0.3], headYaw: Math.sin(f * 0.05) * 0.08 });
         P(this.ibu, 1, { x: 0.95, z: -0.75, rotY: -0.4, expr: "senyum", handLTarget: [-0.2, 0.82, 0.34], handRTarget: [0.2, 0.82, 0.34] });
         prop(this.basket2, 1, 0.82, 0.48, -0.42);
-        camTo(1, 4.25, -0.1);
+        camTo(1, lerp(4.4, 4.08, u), -0.1);
         break; }
       case 3: {
         show(this.hero, this.bapak);
