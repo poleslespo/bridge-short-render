@@ -334,9 +334,11 @@ export class Scene3d {
     } else { // doa: bersila, tangan berdoa di dada, kepala menunduk
       handR = [hx + dir.x * 0.30, 0.82, hz + dir.z * 0.30];
       handL = handR;
+      const breath = Math.sin(lf * 0.28);
       this.hero.pose({
-        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.42,
-        handLTarget: [-0.065, 1.31, 0.32], handRTarget: [0.065, 1.31, 0.32],
+        x: hx, z: hz, rotY, lean: lean + breath * 0.05, roll: breath * 0.035, expr, ground,
+        headPitch: 0.42 + breath * 0.075,
+        handLTarget: [-0.065, 1.31 + breath * 0.04, 0.32], handRTarget: [0.065, 1.31 + breath * 0.04, 0.32],
       });
     }
     return V3(handR[0], handR[1], handR[2]);
