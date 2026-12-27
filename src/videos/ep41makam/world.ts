@@ -434,7 +434,7 @@ export function buildWorld(): WorldParts {
     const gv = bgGrave(kind++); gv.position.set(x, 0, z); gv.rotation.y = (rnd() - 0.5) * 0.2; outdoor.add(gv);
   }
   // kamboja + pohon rindang berlapis
-  for (const [x, z, sc] of [[-4.3, -3.4, 0.92], [4.1, -3.6, 0.88], [-6.4, -5.2, 1.12], [6.6, -5.6, 1.05],
+  for (const [x, z, sc] of  [[-5.3, -3.8, 0.9], [5.1, -4.0, 0.86], [-6.4, -5.2, 1.12], [6.6, -5.6, 1.05],
     [-2.2, -7.0, 1.0], [3.4, -7.8, 1.15], [-8.2, -2.4, 1.0], [8.4, -3.0, 0.98], [0.6, -9.2, 1.2]] as [number, number, number][]) {
     const t = frangipani(sc); t.position.set(x, 0, z); outdoor.add(t);
   }
@@ -476,9 +476,9 @@ export function buildWorld(): WorldParts {
     gate.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.9, 6), mat("#3a4a42", 0.5, { metalness: 0.5 }), -1.2 + i * 0.3, 0.95, 0, false));
   outdoor.add(gate);
   // rumah warga jauh + bukit + awan
-  for (const [x, z, ry, wall, roof, sc] of [[-11, -14, 0.35, "#f2e3c2", "#a85438", 1.15], [10.5, -14.5, -0.3, "#e3e8d8", "#6b7d8a", 1.25],
-    [-6, -16.5, 0.12, "#f6e8cc", "#8a5a3a", 1.3], [6.5, -17, -0.12, "#e8d8b8", "#a85438", 1.35],
-    [0.5, -19, 0.05, "#dfe8e2", "#7a6a58", 1.45], [-15, -11, 0.6, "#f2dcc2", "#96604a", 1.1]] as [number, number, number, string, string, number][]) {
+  for (const [x, z, ry, wall, roof, sc] of [[-13, -18, 0.35, "#f2e3c2", "#a85438", 1.0], [12.5, -18.5, -0.3, "#e3e8d8", "#6b7d8a", 1.05],
+    [-7, -21, 0.12, "#f6e8cc", "#8a5a3a", 1.1], [7.5, -21.5, -0.12, "#e8d8b8", "#a85438", 1.15],
+    [0.5, -24, 0.05, "#dfe8e2", "#7a6a58", 1.2], [-17, -14, 0.6, "#f2dcc2", "#96604a", 0.95]] as [number, number, number, string, string, number][]) {
     const h = new THREE.Group();
     h.add(mesh(new THREE.BoxGeometry(3.2, 2.4, 2.8), matTex(wallTex(wall)), 0, 1.2, 0));
     const rf = prismRoof(3.7, 1.3, 3.3, mat(roof, 0.9, { flatShading: true }));
@@ -493,16 +493,16 @@ export function buildWorld(): WorldParts {
   }
   // --- v4 set dressing variatif: pagar bambu belakang, semak bunga,
   // pisang, palem, bangku, lampu taman, batu pijakan jalur ---
-  const bambooM = mat("#a8a356", 0.9), bambooM2 = mat("#8a9a4e", 0.9);
+  const bambooM = mat("#8f9455", 0.95), bambooM2 = mat("#77854a", 0.95);
   for (let i = 0; i < 46; i++) {
     const x = -10.5 + i * 0.47;
     if (x > -8.6 && x < -5.2) continue; // celah gerbang kiri
-    const post = mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.15 + (i % 3) * 0.12, 7),
-      i % 2 ? bambooM : bambooM2, x, 0.58, -5.6 - Math.abs(x) * 0.06, false);
+    const post = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.88 + (i % 3) * 0.10, 7),
+      i % 2 ? bambooM : bambooM2, x, 0.44, -6.4 - Math.abs(x) * 0.06, false);
     post.rotation.z = (rnd() - 0.5) * 0.06; outdoor.add(post);
   }
-  for (const ry of [0.42, 0.92]) {
-    const rail = mesh(new THREE.CylinderGeometry(0.03, 0.03, 21, 7), bambooM2, 0, ry, -5.85, false);
+  for (const ry of [0.34, 0.72]) {
+    const rail = mesh(new THREE.CylinderGeometry(0.025, 0.025, 21, 7), bambooM2, 0, ry, -6.65, false);
     rail.rotation.z = Math.PI / 2; outdoor.add(rail);
   }
   // rumpun pisang barat + palem timur (siluet beda dari kamboja)
@@ -554,7 +554,7 @@ export function buildWorld(): WorldParts {
   }
   // batu pijakan di jalur tanah selatan
   for (let i = 0; i < 7; i++) {
-    const st = mesh(new THREE.CylinderGeometry(0.30 + (i % 3) * 0.05, 0.34, 0.05, 9), mat("#b8b0a0", 0.95),
+    const st = mesh(new THREE.CylinderGeometry(0.20 + (i % 3) * 0.035, 0.23, 0.04, 9), mat("#b0a894", 0.95),
       -2.6 + i * 0.85, 0.03, 2.62 + (i % 2 ? 0.16 : -0.14), false, true);
     outdoor.add(st);
   }
@@ -595,7 +595,7 @@ export function buildWorld(): WorldParts {
     room.add(mesh(new THREE.BoxGeometry(1.08, 0.05, 0.10), mat("#7a5636", 0.8), wx, 2.05, -3.26, false));
   }
   // karpet + jam dinding + rak buku (ruang tidak kosong)
-  const rug = mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.025, 28), matTex(clothTex("plaid", "#a84a3a", "#e8c98a"), 0.95), 0.3, 0.025, 0.55, false, true);
+  const rug = mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.025, 28), mat("#b87a5a", 0.98), 0.3, 0.025, 0.35, false, true);
   rug.scale.z = 0.72; room.add(rug);
   const clock = mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.05, 24), mat("#fdf6e3", 0.7), 1.75, 2.85, -3.28, false);
   clock.rotation.x = Math.PI / 2; room.add(clock);
@@ -620,8 +620,8 @@ export function buildWorld(): WorldParts {
       c.fillRect(x + 12, y - 52, 5, 52);
     }
     c.fillStyle = "#fdf6e3"; c.fillRect(22, h - 42, w - 44, 12);
-  })), -3.78, 2.0, -1.1, false);
-  poster.rotation.y = Math.PI / 2; room.add(poster);
+  }), -1.85, 2.05, -3.27, false);
+  room.add(poster);
   // meja admin + laptop
   const desk = mesh(new THREE.BoxGeometry(1.9, 0.08, 0.85), mat("#8a6a42", 0.85), 0.2, 0.78, -1.15, true, true);
   room.add(desk);
@@ -631,7 +631,7 @@ export function buildWorld(): WorldParts {
   const laptopScreen = mesh(new THREE.BoxGeometry(0.52, 0.36, 0.025), matTex(canvasTex("layar-laptop", 256, 176, (c, w, h) => { c.fillStyle = "#eaf4fa"; c.fillRect(0, 0, w, h); c.fillStyle = "#31517d"; c.fillRect(0, 0, w, 26); c.fillStyle = "#ffffff"; c.beginPath(); c.arc(18, 13, 7, 0, 7); c.fill(); for (let i = 0; i < 5; i++) { c.fillStyle = i % 2 ? "#cfe4f2" : "#ffffff"; c.beginPath(); c.roundRect(i % 2 ? 90 : 18, 40 + i * 26, 130, 18, 8); c.fill(); } c.fillStyle = "#7fae7a"; c.beginPath(); c.arc(w - 22, h - 18, 10, 0, 7); c.fill(); }), 0.35), 0.2, 1.02, -1.27, false);
   laptopScreen.rotation.x = -0.18; room.add(laptopBase, laptopScreen);
   // keyboard musik di samping
-  const kb = new THREE.Group(); kb.position.set(1.85, 0, -1.5); kb.rotation.y = -0.35;
+  const kb = new THREE.Group(); kb.position.set(-2.55, 0, -1.35); kb.rotation.y = 0.45;
   kb.add(mesh(new THREE.BoxGeometry(1.55, 0.14, 0.48), mat("#22252a", 0.55), 0, 0.78, 0));
   for (let i = 0; i < 18; i++)
     kb.add(mesh(new THREE.BoxGeometry(0.07, 0.03, 0.30), mat("#fdf6e3", 0.6), -0.68 + i * 0.08, 0.865, 0.05, false));
