@@ -83,6 +83,9 @@ export interface Pose {
   // [pitch pinggul, tekuk lutut]
   legL?: [number, number]; legR?: [number, number];
   expr?: Expr; mouth?: number; blink?: number; sit?: number; // sit 0..1 di kursi y kursi
+  // Pose tanah v3 (ganti jongkok melayang): berlutut satu lutut (lutut kanan
+  // menapak, kaki kiri menjejak), berlutut dua lutut duduk di tumit, bersila.
+  ground?: "kneel" | "kneel2" | "cross";
   // target pergelangan tangan di koordinat lokal tokoh (IK dua tulang);
   // dipakai supaya sisir/gunting PERSIS di helai rambut, bukan kira-kira sudut.
   handLTarget?: [number, number, number]; handRTarget?: [number, number, number];
@@ -96,6 +99,7 @@ export class Person {
   private upperR: THREE.Mesh; private foreR: THREE.Mesh;
   private thighL: THREE.Mesh; private shinL: THREE.Mesh; private thighR: THREE.Mesh; private shinR: THREE.Mesh;
   private shoeL: THREE.Mesh; private shoeR: THREE.Mesh;
+  private blob: THREE.Mesh;
   private eyeL: THREE.Mesh; private eyeR: THREE.Mesh; private browL: THREE.Mesh; private browR: THREE.Mesh;
   private mouthArc: THREE.Mesh; private mouthOpen: THREE.Mesh;
   private s: number;
@@ -194,6 +198,11 @@ export class Person {
     this.shoeL = mesh(shoeGeo, shoeM); this.shoeR = mesh(shoeGeo, shoeM);
     this.group.add(this.upperL, this.foreL, this.upperR, this.foreR, this.handLObj, this.handRObj,
       this.thighL, this.shinL, this.thighR, this.shinR, this.shoeL, this.shoeR);
+    // bayangan kontak tanah: menambatkan kaki/lutut/pantat ke tanah
+    this.blob = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24),
+      new THREE.MeshBasicMaterial({ color: 0x1e2a16, transparent: true, opacity: 0.26, depthWrite: false }));
+    this.blob.rotation.x = -Math.PI / 2; this.blob.position.y = 0.02; this.blob.renderOrder = 1;
+    this.group.add(this.blob);
     this.group.scale.setScalar(this.s);
     this.pose({});
   }
@@ -241,9 +250,42 @@ export class Person {
     shoe.position.set(an.x, Math.max(0.035, an.y - 0.01), an.z + 0.05);
     shoe.rotation.x = sit > 0.5 ? 0 : -pitch2 * 0.4;
   }
+  /** Kaki pose tanah: sendi eksplisit, lutut/kaki/pantat kontak tanah.
+   *  Koordinat lokal; group diturunkan pose() (kneel -0,30, kneel2 -0,42,
+   *  cross -0,44) jadi y lokal = y dunia - offset grup. */
+  private legGround(side: 1 | -1, kind: "kneel" | "kneel2" | "cross",
+    thigh: THREE.Mesh, shin: THREE.Mesh, shoe: THREE.Mesh) {
+    const hip = V3(side * 0.115, 0.72, 0);
+    let knee: THREE.Vector3, ankle: THREE.Vector3, shoeYaw = 0, shoePitch = 0;
+    if (kind === "kneel" && side === 1) {
+      // lutut kanan menapak tanah (y dunia 0,07), betis rebah ke belakang
+      knee = V3(0.17, 0.37, 0.14); ankle = V3(0.18, 0.34, -0.34); shoePitch = 1.25;
+    } else if (kind === "kneel") {
+      // kaki kiri menjejak di depan, lutut menekuk di atas mata kaki
+      knee = V3(-0.19, 0.60, 0.30); ankle = V3(-0.20, 0.34, 0.34);
+    } else if (kind === "kneel2") {
+      // dua lutut menapak, pantat duduk di tumit
+      knee = V3(side * 0.18, 0.49, 0.24); ankle = V3(side * 0.17, 0.46, -0.30); shoePitch = 1.35;
+    } else {
+      // bersila: lutut membuka ke samping menapak, kaki terselip di depan tengah
+      knee = V3(side * 0.38, 0.50, 0.16); ankle = V3(side * 0.07, 0.48, 0.36);
+      shoeYaw = side * 1.15;
+    }
+    limbBetween(thigh, hip, knee); limbBetween(shin, knee, ankle);
+    shoe.position.set(ankle.x, ankle.y - 0.015, ankle.z + (shoePitch ? -0.07 : 0.055));
+    shoe.rotation.set(shoePitch, shoeYaw, 0);
+  }
   pose(p: Pose) {
     const sit = p.sit ?? 0;
-    this.group.position.set(p.x ?? 0, (p.y ?? 0) - sit * 0.24, p.z ?? 0);
+    const groundDrop = p.ground === "kneel" ? 0.30 : p.ground === "kneel2" ? 0.42 : p.ground === "cross" ? 0.44 : 0;
+    const gy = (p.y ?? 0) - sit * 0.24 - groundDrop;
+    this.group.position.set(p.x ?? 0, gy, p.z ?? 0);
+    // bayangan kontak tetap di tanah dunia y=0,02, membesar saat pose tanah
+    this.blob.position.y = 0.02 - gy;
+    const bs: [number, number] = p.ground === "cross" ? [1.3, 1.05]
+      : p.ground ? [1.05, 1.3] : sit > 0.3 ? [1.0, 1.1] : [0.78, 0.95];
+    this.blob.scale.set(bs[0], bs[1], 1);
+    this.blob.position.z = p.ground === "kneel" ? -0.02 : 0.04;
     this.group.rotation.set(0, p.rotY ?? 0, p.roll ?? 0);
     const lean = p.lean ?? 0;
     this.torso.rotation.x = lean;
@@ -252,9 +294,14 @@ export class Person {
     this.head.rotation.set(p.headPitch ?? 0, p.headYaw ?? 0, p.headRoll ?? 0);
     this.wristL = this.arm(-1, p.armL ?? [0.12, 0.18, 0.25], this.upperL, this.foreL, this.handLObj, lean, p.handLTarget, sit);
     this.wristR = this.arm(1, p.armR ?? [0.12, 0.18, 0.25], this.upperR, this.foreR, this.handRObj, lean, p.handRTarget, sit);
-    const sitLeg: [number, number] = [-1.45, 1.45];
-    this.leg(-1, p.legL ?? (sit > 0.5 ? sitLeg : [0, 0.04]), this.thighL, this.shinL, this.shoeL, sit);
-    this.leg(1, p.legR ?? (sit > 0.5 ? sitLeg : [0, 0.04]), this.thighR, this.shinR, this.shoeR, sit);
+    if (p.ground) {
+      this.legGround(-1, p.ground, this.thighL, this.shinL, this.shoeL);
+      this.legGround(1, p.ground, this.thighR, this.shinR, this.shoeR);
+    } else {
+      const sitLeg: [number, number] = [-1.45, 1.45];
+      this.leg(-1, p.legL ?? (sit > 0.5 ? sitLeg : [0, 0.04]), this.thighL, this.shinL, this.shoeL, sit);
+      this.leg(1, p.legR ?? (sit > 0.5 ? sitLeg : [0, 0.04]), this.thighR, this.shinR, this.shoeR, sit);
+    }
     // ekspresi
     const e = p.expr ?? "netral"; const mo = p.mouth ?? 0;
     const blink = p.blink ?? 0;
