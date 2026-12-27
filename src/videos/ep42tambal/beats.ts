@@ -2,7 +2,7 @@
 // Framing sedang 45-60%, CU sesekali maks ~65%, wide maks 3, nol kepotong.
 import * as THREE from "three";
 import { Person, Pose, ease, lerp, seg, pulse, mat, mesh, V3, canvasTex, matTex, limbBetween, tube } from "./people";
-import { car, phone, moneyStack, jar, bag, prismRoof } from "./world";
+import { phone, moneyStack, jar, bag, prismRoof } from "./world";
 import { beatLocal, BEAT_START, BEAT_FRAMES } from "./timing";
 
 function coneProp() {
@@ -370,11 +370,32 @@ function motor2(color = "#2e9e4f") {
   return { group: g, wheels };
 }
 
+
+function car2(color = "#e8b13c") {
+  const g = new THREE.Group(); const wheels: THREE.Mesh[] = [];
+  const bodyM = mat(color, 0.4, { metalness: 0.2 }), winM = mat("#22384c", 0.2, { metalness: 0.3 });
+  const lower = mesh(new THREE.CapsuleGeometry(0.52, 1.9, 6, 16), bodyM, 0, 0.62, 0);
+  lower.rotation.z = Math.PI / 2; lower.scale.set(0.78, 1, 1.28); g.add(lower);
+  const cabin = mesh(new THREE.CapsuleGeometry(0.48, 1.35, 6, 16), bodyM, -0.18, 1.18, 0);
+  cabin.rotation.z = Math.PI / 2; cabin.scale.set(0.72, 1, 1.22); g.add(cabin);
+  const winBand = mesh(new THREE.CapsuleGeometry(0.47, 1.30, 6, 16), winM, -0.18, 1.24, 0, false);
+  winBand.rotation.z = Math.PI / 2; winBand.scale.set(0.55, 1, 1.24); g.add(winBand);
+  g.add(mesh(new THREE.BoxGeometry(2.95, 0.20, 0.04), mat("#2e6da4", 0.5), 0, 0.52, 0.68, false));
+  g.add(mesh(new THREE.BoxGeometry(2.95, 0.20, 0.04), mat("#2e6da4", 0.5), 0, 0.52, -0.68, false));
+  for (const wx of [1.0, -1.0]) for (const wz of [0.62, -0.62]) {
+    const w = mesh(new THREE.TorusGeometry(0.24, 0.10, 10, 22), mat("#22252a", 0.85), wx, 0.32, wz);
+    const hub = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.10, 14), mat("#c8ccd2", 0.35, { metalness: 0.7 }), wx, 0.32, wz, false);
+    hub.rotation.x = Math.PI / 2; g.add(w, hub); wheels.push(w);
+  }
+  for (const sz of [-1, 1]) g.add(mesh(new THREE.SphereGeometry(0.09, 12, 10), mat("#fff2c4", 0.3, { emissive: 0xffe9a8, emissiveIntensity: 0.5 }), 1.48, 0.72, sz * 0.42, false));
+  return { group: g, wheels };
+}
+
 export class Scene3d {
   root = new THREE.Group();
   hero: Person; pass: Person; elder: Person; woman: Person; man2: Person; kid: Person;
   all: Person[];
-  motorA = motor2("#2e9e4f"); motorB = motor2("#c0392b"); carA = car("#e8b13c");
+  motorA = motor2("#2e9e4f"); motorB = motor2("#c0392b"); carA = car2("#e8b13c");
   cone1 = coneProp(); cone2 = coneProp(); sign = signProp();
   bucket = bucketProp(); bucket2 = bucketProp("#31517d");
   shovel = shovelProp(); tamper = tamperProp(); drum = drumStove();
@@ -682,7 +703,7 @@ export class Scene3d {
       const a = A[i], b = Bs[i], o = a.o;
       if (!a.v && !b.v) { o.visible = false; continue; }
       const slide = this.slideSet.has(o);
-      if (!slide && o !== this.helmet && o !== this.helmet2 && o !== this.setGroup && a.v !== b.v) {
+      if (!slide && o !== this.setGroup && a.v !== b.v) {
         o.visible = b.v ? w >= 0.5 : w < 0.5;
         const src = (w < 0.5 ? a : b);
         o.position.copy(src.p); o.quaternion.copy(src.q); o.scale.copy(src.s);
@@ -693,13 +714,11 @@ export class Scene3d {
       const helm = o === this.helmet || o === this.helmet2;
       if (!a.v) { // muncul: tokoh/kendaraan masuk dari samping, prop membesar, helm turun ke kepala
         if (slide) { pa = b.p.clone(); pa.x += (b.p.x >= 0 ? 2.1 : -2.1); }
-        else if (o === this.helmet) { pa = b.p.clone(); pa.y += 0.55; sa = b.s.clone().multiplyScalar(0.55); }
-        else { pa = b.p; sa = b.s.clone().multiplyScalar(0.01); }
+        else { pa = b.p; sa = b.s; }
       }
       if (!b.v) {
         if (slide) { pb = a.p.clone(); pb.x += (a.p.x >= 0 ? 2.1 : -2.1); }
-        else if (helm) { pb = a.p; sb = a.s.clone().multiplyScalar(0.01); }
-        else { pb = a.p; sb = a.s.clone().multiplyScalar(0.01); }
+        else { pb = a.p; sb = a.s; }
       }
       if (o === this.setGroup) o.position.copy(w < 0.5 ? pa : pb);
       else o.position.lerpVectors(pa, pb, w);
@@ -742,16 +761,16 @@ export class Scene3d {
           this.helmetOn(H);
         }
         this.bucket.visible = true;
-        if (u <= 0.62) { this.bucket.position.set(rx - 0.80, 0.94, 0.95); this.bucket.rotation.set(0, 0, 0); }
+        if (u <= 0.62) { this.bucket.position.set(rx - 0.76, 0.94, 0.95); this.bucket.rotation.set(0, 0, 0); }
         if (u > 0.62) {
           this.walk(H, u, 0.62, 0.92, -0.45, 0.95, -0.28, 0.72, 1.05, { expr: "serius", armR: [-0.75, 0.25, 0.25] });
           this.helmetOn(H);
           const pick = seg(u, 0.62, 0.78);
           H.group.updateMatrixWorld(true);
           const hp = V3(); H.handRObj.getWorldPosition(hp); hp.y -= 0.38;
-          this.bucket.position.lerpVectors(V3(-1.75, 0.94, 0.95), hp, pick);
+          this.bucket.position.lerpVectors(V3(-1.71, 0.94, 0.95), hp, pick);
         }
-        side = 1.7; dist = 4.5; lookX = rx * 0.80 - 0.1; break;
+        side = 1.7; dist = 4.6; lookX = rx * 0.72 - 0.18; break;
       }
       case 2: { // perkenalkan: berdiri samping motor, lepas helm, senyum ke kamera
         this.motorA.group.visible = true; this.motorA.group.position.set(-0.85, 0, 0.55); this.motorA.group.rotation.y = 0.25;
@@ -840,7 +859,7 @@ export class Scene3d {
       }
       case 9: { // belajar dari video: duduk teras, scroll handphone, angguk
         this.show(H);
-        H.pose({ x: -0.15, z: 0.2, y: 0.20, rotY: 0.35, sit: 1, legL: [-1.35, 1.35], legR: [-1.35, 1.35], expr: u > 0.6 ? "lega" : "serius", headPitch: 0.4 - seg(u, 0.6, 0.85) * 0.25,
+        H.pose({ x: -0.15, z: 0.2, y: 0.10, rotY: 0.35, sit: 1, legL: [-1.35, 1.35], legR: [-1.35, 1.35], expr: u > 0.6 ? "lega" : "serius", headPitch: 0.4 - seg(u, 0.6, 0.85) * 0.25,
           handLTarget: [-0.13, 0.92, 0.36], handRTarget: [0.12, 0.94, 0.37] });
         this.attach(this.phone1, H, "L", -0.55, 0, 0, 0.04);
         this.bench.visible = true; this.bench.position.set(-0.15, 0, 0.02); this.bench.rotation.y = 0.35;
@@ -854,7 +873,7 @@ export class Scene3d {
         this.show(H);
         const stir = Math.sin(u * Math.PI * 5) * pulse(u, 0.1, 0.75);
         H.pose({ x: -0.42, z: 0.5, rotY: 1.1, lean: 0.3, expr: "serius", headPitch: 0.35,
-          handLTarget: [-0.10, 1.16, 0.26 + stir * 0.03], handRTarget: [0.16 + stir * 0.05, 0.98, 0.34 + stir * 0.04], legL: [-0.2, 0.24], legR: [0.16, 0.02] });
+          handLTarget: [-0.20, 1.00, 0.30 + stir * 0.03], handRTarget: [0.16 + stir * 0.05, 0.98, 0.34 + stir * 0.04], legL: [-0.2, 0.24], legR: [0.16, 0.02] });
         this.shovel.visible = true;
         this.shovel.position.set(0.10 + stir * 0.05, 0.78, 0.28 + stir * 0.04);
         this.shovel.rotation.set(0.15, 0, 0.68);
@@ -896,16 +915,16 @@ export class Scene3d {
           armR: [-0.4 - seg(u, 0.65, 0.85) * 0.8, 0.25, 0.3], armL: [-0.4, 0.3, 0.4] });
         this.helmetOn(this.pass, this.helmet2);
         if (u > 0.65) { this.money.visible = true; this.attach(this.money, this.pass, "R", 0, 0, 0, 0.02); this.money.scale.setScalar(0.8 * (0.15 + 0.85 * seg(u, 0.65, 0.8))); }
-        side = 1.6; dist = 4.55; lookX = x * 0.85; break;
+        side = 1.6; dist = 4.85; lookX = -0.72; break;
       }
       case 14: { // sisihkan uang: masukkan ke toples, toples makin penuh
         this.show(H);
         const drop = Math.sin(u * Math.PI * 4) * 0.06 * pulse(u, 0.1, 0.85);
         H.pose({ x: -0.42, z: 0.4, rotY: 0.55, lean: 0.22, expr: "serius", headPitch: 0.38,
-          handLTarget: [-0.18, 0.84, 0.40], handRTarget: [0.20 + drop, 1.22 + Math.abs(drop), 0.42] });
-        this.jarP.group.visible = true; this.jarP.group.position.set(0.32, 0.75, 0.62);
+          handLTarget: [-0.18, 0.84, 0.40], handRTarget: [0.34 + drop, 1.28 + Math.abs(drop), 0.46] });
+        this.jarP.group.visible = true; this.jarP.group.position.set(0.14, 0.75, 0.62);
         this.jarP.fill.scale.y = 0.35 + seg(u, 0.15, 0.9) * 0.65; this.jarP.fill.position.y = 0.20 * this.jarP.fill.scale.y + 0.02;
-        this.table.visible = true; this.table.position.set(0.32, 0, 0.62); this.table.rotation.y = 0.1;
+        this.table.visible = true; this.table.position.set(0.14, 0, 0.62); this.table.rotation.y = 0.1;
         this.money.visible = u < 0.85; this.money.scale.setScalar(0.9);
         if (this.money.visible) this.attach(this.money, H, "R", 0, 0, 0, 0.02);
         this.drum.visible = true; this.drum.position.set(1.05, 0, -0.15); this.drum.scale.setScalar(0.85);
@@ -940,7 +959,7 @@ export class Scene3d {
         this.show(H);
         const stir = Math.sin(u * Math.PI * 7);
         H.pose({ x: -0.48, z: 0.55, rotY: 1.1, lean: 0.32, expr: "serius", headPitch: 0.35,
-          handLTarget: [-0.10, 1.18, 0.28 + stir * 0.03], handRTarget: [0.16 + stir * 0.05, 1.00, 0.36 + stir * 0.04], legL: [-0.2, 0.24], legR: [0.16, 0.02] });
+          handLTarget: [-0.20, 1.02, 0.32 + stir * 0.03], handRTarget: [0.16 + stir * 0.05, 1.00, 0.36 + stir * 0.04], legL: [-0.2, 0.24], legR: [0.16, 0.02] });
         this.shovel.visible = true;
         this.shovel.position.set(0.08 + stir * 0.05, 0.84, 0.32 + stir * 0.04);
         this.shovel.rotation.set(0.15, 0, 0.68);
@@ -965,9 +984,9 @@ export class Scene3d {
         hole();
         const x = lerp(-2.25, -0.85, seg(u, 0.05, 0.75));
         this.ride(H, this.motorA.group, x, 1.15, 0, "serius"); this.helmetOn(H);
-        this.bucket.visible = true; this.bucket.position.set(x - 0.80, 0.94, 1.15);
-        this.shovel.visible = true; this.shovel.position.set(x - 0.45, 0.78, 0.90); this.shovel.rotation.set(0, 0, 1.15);
-        this.cone1.visible = true; this.cone1.position.set(x + 0.10, 0.44, 1.15); this.cone1.scale.setScalar(0.8);
+        this.bucket.visible = true; this.bucket.position.set(x + 0.02, 0.44, 1.34);
+        this.shovel.visible = true; this.shovel.position.set(x - 0.58, 1.02, 1.32); this.shovel.rotation.set(0, 0, 1.18);
+        this.cone1.visible = true; this.cone1.position.set(x - 0.80, 0.94, 1.15); this.cone1.scale.setScalar(0.85);
         if (u > 0.75) { const t = seg(u, 0.75, 1); H.pose({ x: lerp(-1.03, -0.7, t), z: 1.15, y: lerp(0.52, 0.1, t), rotY: Math.PI / 2, expr: "serius", sit: 1 - t * 0.8, legL: [-1.15 + t, 1.55 - t * 1.3], legR: [-1.15 + t, 1.55 - t * 1.3], armR: [-0.5, 0.3, 0.4], armL: [-0.5, 0.3, 0.4] }); this.helmetOn(H); }
         side = -1.55; dist = 4.55; lookX = x * 0.82; break;
       }
@@ -1121,7 +1140,7 @@ export class Scene3d {
         const zoneC = walkT >= 0 ? lerp([16, 24, 32][from], [16, 24, 32][to], walkT) : [16, 24, 32][cur];
         this.setGroup.position.x = -zoneC;
         this.zoneGroups.forEach((zg2, i) => { zg2.visible = Math.abs(i * 8 - zoneC) <= 9; });
-        side = 1.8; dist = 5.0; camY = 2.25; lookY = 0.8; lookX = hx * 0.72; break;
+        side = 1.8; dist = 4.6; camY = 2.05; lookY = 0.8; lookX = hx * 0.72; break;
       }
       case 27: { // orang lewat berhenti heran: dua warga menunjuk, hero tetap kerja
         hole(0.8);
@@ -1227,7 +1246,7 @@ export class Scene3d {
         hole(1);
         this.show(H, this.woman, this.elder);
         const wave = Math.sin(u * Math.PI * 6) * 0.35 * pulse(u, 0.35, 0.95);
-        H.pose({ x: -0.55, z: 0.95, rotY: 0.45, expr: "senyum", blink, mouth,
+        H.pose({ x: -0.42, z: 0.95, rotY: 0.45, expr: "senyum", blink, mouth,
           armR: [-2.55, 0.35 + wave, 0.25], armL: [-0.35, 0.3, 0.45], legL: [-0.1, 0.1], legR: [0.14, 0.12] });
         this.helmet.visible = true; this.helmet.position.set(-0.92, 0.02, 1.25); this.helmet.scale.setScalar(0.90); this.helmet.rotation.set(0.2, 0.5, 0);
         this.bucket.visible = true; this.bucket.position.set(-0.15, 0, 1.3);
@@ -1237,7 +1256,7 @@ export class Scene3d {
         this.helmetOn(this.man2, this.helmet2);
         this.woman.pose({ x: 0.72, z: 1.35, rotY: -0.55, expr: "senyum", armR: [-2.4, 0.35 - wave, 0.3], armL: [-0.35, 0.3, 0.45] });
         this.elder.pose({ x: 1.18, z: 1.02, rotY: -0.7, expr: "senyum", armR: [-0.9, 0.3, 0.6], armL: [-0.35, 0.3, 0.45] });
-        side = -1.75; dist = 5.05; camY = 2.15; lookY = 0.85; lookX = 0.18; break;
+        side = -1.75; dist = 5.05; camY = 2.15; lookY = 0.85; lookX = -0.02; break;
       }
     }
     if (beat !== 16 && beat !== 31) this.sun.position.set(7, 11, 6);
