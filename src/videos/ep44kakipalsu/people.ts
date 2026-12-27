@@ -83,7 +83,8 @@ export interface Pose {
   armL?: [number, number, number]; armR?: [number, number, number];
   // [pitch pinggul, tekuk lutut]
   legL?: [number, number]; legR?: [number, number];
-  expr?: Expr; mouth?: number; blink?: number; sit?: number; // sit 0..1 di kursi y kursi
+  expr?: Expr; mouth?: number; mouthW?: number; blink?: number; sit?: number; // sit 0..1 di kursi y kursi
+  // mouth 0..~0.55 bukaan lip-sync envelope; mouthW faktor lebar (0,7 sempit-bulat .. 1,35 lebar-pipih)
   // target pergelangan tangan di koordinat lokal tokoh (IK dua tulang);
   // dipakai supaya sisir/gunting PERSIS di helai rambut, bukan kira-kira sudut.
   handLTarget?: [number, number, number]; handRTarget?: [number, number, number];
@@ -278,13 +279,22 @@ export class Person {
     this.browL.rotation.z = e === "kaget" ? 0.35 : e === "sedih" ? -0.4 : e === "serius" ? -0.45 : 0.08;
     this.browR.rotation.z = -this.browL.rotation.z;
     this.browL.position.y = this.browR.position.y = e === "kaget" ? 0.165 : 0.135;
-    this.mouthArc.visible = mo < 0.45;
-    this.mouthOpen.visible = mo >= 0.45 || e === "kaget";
-    this.mouthArc.rotation.z = (e === "sedih" || e === "serius") ? 0 : Math.PI;
-    this.mouthArc.position.y = (e === "sedih" || e === "serius") ? -0.175 : -0.105;
-    const ms = e === "senyum" || e === "lega" ? 1.25 : 1;
-    this.mouthArc.scale.set(ms, ms, 1);
-    this.mouthOpen.scale.set(0.9, 1.15 * Math.max(0.4, mo), 0.45);
+    // Morph mulut kontinu (anti pop/mentul): mulut terbuka tumbuh dari skala
+    // nyaris 0 mengikuti mo, garis mulut memipih jadi bibir atas, rahang turun
+    // sedikit. Tidak ada swap threshold; ekspresi terbaca saat mo=0.
+    const a = clamp01(mo / 0.55); // 0 tertutup .. 1 bukaan maks lip-sync
+    const mw = Math.max(0.6, Math.min(1.45, p.mouthW ?? 1));
+    const frown = e === "sedih" || e === "serius";
+    this.mouthArc.rotation.z = frown ? 0 : Math.PI;
+    const ms = e === "senyum" || e === "lega" ? 1.25 : e === "kaget" ? 0.55 : 1;
+    this.mouthArc.visible = a < 0.85;
+    this.mouthArc.scale.set(ms * (1 - 0.65 * a), ms * (e === "kaget" ? 0.5 : 1) * (1 - 0.90 * a), 1);
+    // garis mulut bermigrasi ke pusat oval terbuka (jadi garis bibir), bukan dobel di atasnya
+    this.mouthArc.position.y = frown ? -0.175 + 0.045 * a : e === "kaget" ? -0.13 : -0.105 - 0.030 * a;
+    this.mouthOpen.visible = mo > 0.015;
+    this.mouthOpen.scale.set((0.66 + 0.42 * a) * mw, 0.12 + 0.95 * Math.pow(a, 0.9), 0.45);
+    this.mouthOpen.position.y = -0.125 - 0.035 * a; // jaw drop kecil
+    this.mouthOpen.position.z = 0.258 - 0.008 * a;
   }
   walkPose(base: Pose, phase: number, amp = 1): Pose {
     const sw = Math.sin(phase) * 0.55 * amp;
