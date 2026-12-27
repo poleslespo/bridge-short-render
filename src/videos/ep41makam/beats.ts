@@ -841,8 +841,9 @@ export class Scene3d {
           const h = seg(u, 0.68, 0.92);
           const hugArm = (a: [number, number, number]): [number, number, number] =>
             [lerp(a[0], -1.15, h), lerp(a[1], 0.25, h), lerp(a[2], 0.75, h)];
-          this.mother.pose({ ...mBase, rotY: lerp(0.18, -0.55, h), lean: 0.22 * h, armR: hugArm(mBase.armR!), armL: hugArm(mBase.armL!), expr: "senyum" });
-          this.kid.pose({ ...kBase, x: mx - 0.52 + h * 0.18, rotY: lerp(0.18, 0.65, h), armL: hugArm(kBase.armL!), armR: hugArm(kBase.armR!), expr: "sedih" });
+          const sway = Math.sin(lf * 0.30) * 0.035 * h;
+          this.mother.pose({ ...mBase, y: Math.abs(Math.sin(lf * 0.30)) * 0.018 * h, rotY: lerp(0.18, -0.55, h), roll: sway, lean: 0.22 * h, headPitch: 0.18 * h + Math.sin(lf * 0.30) * 0.04 * h, armR: hugArm(mBase.armR!), armL: hugArm(mBase.armL!), expr: "senyum" });
+          this.kid.pose({ ...kBase, x: mx - 0.52 + h * 0.18, y: Math.abs(Math.sin(lf * 0.30 + 0.4)) * 0.014 * h, rotY: lerp(0.18, 0.65, h), roll: sway * 1.2, headPitch: 0.22 * h, armL: hugArm(kBase.armL!), armR: hugArm(kBase.armR!), expr: "sedih" });
         } else {
           this.mother.pose(this.mother.walkPose(mBase, phase, amp));
           this.kid.pose(this.kid.walkPose(kBase, phase * 1.25, amp));
