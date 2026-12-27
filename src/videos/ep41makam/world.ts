@@ -620,7 +620,7 @@ export function buildWorld(): WorldParts {
       c.fillRect(x + 12, y - 52, 5, 52);
     }
     c.fillStyle = "#fdf6e3"; c.fillRect(22, h - 42, w - 44, 12);
-  }), -1.85, 2.05, -3.27, false);
+  })), -1.85, 2.05, -3.27, false);
   room.add(poster);
   // meja admin + laptop
   const desk = mesh(new THREE.BoxGeometry(1.9, 0.08, 0.85), mat("#8a6a42", 0.85), 0.2, 0.78, -1.15, true, true);
