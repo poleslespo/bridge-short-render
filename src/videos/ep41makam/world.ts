@@ -162,7 +162,7 @@ export function heroGrave(kind: "muslim" | "salib" | "keramik", tile = "#31517d"
     }
     // lumut hijau di nisan kepala
     for (let i = 0; i < 6; i++) {
-      const m = mesh(new THREE.SphereGeometry(0.05 + rnd() * 0.05, 8, 6),
+      const m = mesh(new THREE.SphereGeometry(0.07 + rnd() * 0.055, 8, 6),
         mat("#4c7a34", 0.98, { flatShading: true }), (rnd() - 0.5) * 0.34, 0.30 + rnd() * 0.45, -0.80, false);
       m.scale.z = 0.35; moss.push(m); g.add(m);
     }
@@ -170,16 +170,16 @@ export function heroGrave(kind: "muslim" | "salib" | "keramik", tile = "#31517d"
   // ilalang tinggi menutupi makam
   const weedM = mat("#7a9a44", 0.95, { flatShading: true });
   const weedM2 = mat("#a8a356", 0.95, { flatShading: true });
-  for (let i = 0; i < 26; i++) {
-    const hgt = 0.45 + rnd() * 0.55;
-    const w = mesh(new THREE.ConeGeometry(0.027, hgt, 5), i % 2 ? weedM : weedM2,
+  for (let i = 0; i < 30; i++) {
+    const hgt = 0.55 + rnd() * 0.5;
+    const w = mesh(new THREE.ConeGeometry(0.042, hgt, 5), i % 2 ? weedM : weedM2,
       (rnd() - 0.5) * 0.95, 0.18 + hgt / 2, (rnd() - 0.5) * 1.9, false);
     w.rotation.set((rnd() - 0.5) * 0.45, 0, (rnd() - 0.5) * 0.45);
     weeds.push(w); g.add(w);
   }
   // daun kering berserakan
   for (let i = 0; i < 18; i++) {
-    const lf = mesh(new THREE.CircleGeometry(0.07 + rnd() * 0.05, 7),
+    const lf = mesh(new THREE.CircleGeometry(0.095 + rnd() * 0.055, 7),
       mat(["#b8863c", "#9a6a34", "#c49a4e"][i % 3], 0.95, { side: THREE.DoubleSide }),
       (rnd() - 0.5) * 1.0, 0.36 + rnd() * 0.03, (rnd() - 0.5) * 1.9, false);
     lf.rotation.x = -Math.PI / 2 + (rnd() - 0.5) * 0.5; lf.rotation.z = rnd() * 3;
@@ -188,7 +188,7 @@ export function heroGrave(kind: "muslim" | "salib" | "keramik", tile = "#31517d"
   // bunga tabur (muncul saat ditabur)
   const petalCols = ["#e87ab0", "#fdf6e3", "#d63a6e", "#f0c94a", "#b07ac9"];
   for (let i = 0; i < 30; i++) {
-    const f = mesh(new THREE.SphereGeometry(0.035 + rnd() * 0.02, 7, 5), mat(petalCols[i % 5], 0.85),
+    const f = mesh(new THREE.SphereGeometry(0.048 + rnd() * 0.022, 7, 5), mat(petalCols[i % 5], 0.85),
       (rnd() - 0.5) * 0.8, 0.38, (rnd() - 0.5) * 1.8, false);
     f.scale.y = 0.5; f.visible = false; flowers.push(f); g.add(f);
   }
@@ -228,9 +228,9 @@ export function broom(): THREE.Group {
   g.add(stick);
   // sapu lidi: kipas lidi cokelat pipih
   for (let i = 0; i < 13; i++) {
-    const a = (i - 6) * 0.09;
+    const a = (i - 6) * 0.115;
     const lidi = mesh(new THREE.CylinderGeometry(0.006, 0.009, 0.62, 5), mat(i % 2 ? "#a87c44" : "#8a6534", 0.95),
-      Math.sin(a) * 0.30, -0.55, 0, false);
+      Math.sin(a) * 0.38, -0.57, 0, false);
     lidi.rotation.z = a; g.add(lidi);
   }
   const bind = mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.12, 10), mat("#5d4630", 0.9), 0, -0.28, 0, false);
@@ -242,9 +242,9 @@ export function shears(): { group: THREE.Group; bladeA: THREE.Group; bladeB: THR
   const steel = mat("#d5d9de", 0.25, { metalness: 0.85 });
   const mk = (s: number) => {
     const b = new THREE.Group();
-    const blade = mesh(new THREE.ConeGeometry(0.035, 0.34, 6), steel, 0, 0.20, 0, false);
+    const blade = mesh(new THREE.ConeGeometry(0.045, 0.42, 6), steel, 0, 0.24, 0, false);
     blade.scale.z = 0.35;
-    const ring = mesh(new THREE.TorusGeometry(0.05, 0.015, 6, 16), mat("#c0392b", 0.6), s * 0.04, -0.10, 0, false);
+    const ring = mesh(new THREE.TorusGeometry(0.068, 0.021, 6, 16), mat("#c0392b", 0.6), s * 0.05, -0.12, 0, false);
     b.add(blade, ring); return b;
   };
   const bladeA = mk(-1), bladeB = mk(1);
@@ -253,18 +253,21 @@ export function shears(): { group: THREE.Group; bladeA: THREE.Group; bladeB: THR
 }
 export function brush(): THREE.Group {
   const g = new THREE.Group();
-  g.add(mesh(new THREE.BoxGeometry(0.09, 0.26, 0.05), mat("#2e6da4", 0.6), 0, 0, 0, false));
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++)
-    g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 5), mat("#f4ead6", 0.9),
-      -0.03 + j * 0.03, -0.09 + i * 0.045, 0.05, false));
+  g.add(mesh(new THREE.BoxGeometry(0.13, 0.34, 0.07), mat("#2e6da4", 0.6), 0, 0, 0, false));
+  g.add(mesh(new THREE.BoxGeometry(0.15, 0.07, 0.09), mat("#f0c94a", 0.6), 0, 0.20, 0, false));
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
+    const br = mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.10, 5), mat("#f4ead6", 0.9),
+      -0.045 + j * 0.03, -0.125 + i * 0.05, 0.075, false);
+    br.rotation.x = Math.PI / 2; g.add(br);
+  }
   return g;
 }
 export function marker(): THREE.Group {
   const g = new THREE.Group();
-  g.add(mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.24, 10), mat("#22252a", 0.5), 0, 0, 0, false));
-  const tip = mesh(new THREE.ConeGeometry(0.026, 0.07, 10), mat("#3a3f46", 0.5), 0, -0.15, 0, false);
+  g.add(mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.30, 10), mat("#22252a", 0.5), 0, 0, 0, false));
+  const tip = mesh(new THREE.ConeGeometry(0.040, 0.09, 10), mat("#111318", 0.5), 0, -0.19, 0, false);
   tip.rotation.x = Math.PI; g.add(tip);
-  g.add(mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.05, 10), mat("#e8e2d4", 0.6), 0, 0.10, 0, false));
+  g.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.07, 10), mat("#e8b13c", 0.6), 0, 0.13, 0, false));
   return g;
 }
 export function backpack(color = "#31517d"): THREE.Group {
@@ -427,7 +430,7 @@ export function buildWorld(): WorldParts {
       outdoor.add(gv);
     }
   }
-  for (const [x, z] of [[-3.6, -0.7], [3.4, -0.9], [-5.4, -1.2], [5.6, -1.6], [-2.9, 1.15], [4.4, 1.0]] as [number, number][]) {
+  for (const [x, z] of [[-4.1, -0.7], [4.9, -0.9], [-5.4, -1.2], [5.6, -1.6], [-2.9, 1.15], [4.4, 1.0]] as [number, number][]) {
     const gv = bgGrave(kind++); gv.position.set(x, 0, z); gv.rotation.y = (rnd() - 0.5) * 0.2; outdoor.add(gv);
   }
   // kamboja + pohon rindang berlapis
