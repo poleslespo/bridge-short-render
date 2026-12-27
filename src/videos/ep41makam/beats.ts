@@ -1,3 +1,7 @@
+// Koreografi 33 beat Ep.41 v4 — tangan anti-silang (IK clamp sisi di
+// people.ts + target kiri/kanan dipisah per mode kerja), kepala menoleh
+// ke kamera saat bekerja profil, background variatif (world.ts), kamera
+// divariasikan per beat (sudut/jarak/tinggi beda, framing tetap sedang).
 // Koreografi 33 beat Ep.41 v3 — PERBAIKAN AKSI (keluhan Rangga 27 Des 07.58:
 // "Apa sih jongkok2 g jelas maksutny apa??" pada preview v2).
 // Diagnosis v3: pose jongkok lama (y=-0,38, leg pitch -2,05/-1,55) membuat
@@ -268,16 +272,21 @@ export class Scene3d {
     const lean = mode === "doa" ? 0.16 : mode === "tabur" ? 0.24 : 0.34;
     // arah hero -> target (dunia)
     const dir = V3(target[0] - hx, 0, target[2] - hz).normalize();
+    // v4: sisi kanan/kiri hero di dunia — tangan kanan selalu di sisi
+    // kanan sumbu badan, kiri di sisi kiri (tidak membentuk X).
+    const rightD = V3(Math.cos(rotY), 0, -Math.sin(rotY));
+    const leftD = rightD.clone().multiplyScalar(-1);
     let handR: [number, number, number], handL: [number, number, number];
     if (mode === "potong") {
       // gunting mencacah rumpun ilalang: ayunan kecil maju-mundur di rumpun
       const chop = Math.sin(lf * 0.42) * 0.055;
       const tip: [number, number, number] = [target[0] + dir.x * chop, target[1] + Math.abs(Math.sin(lf * 0.42)) * 0.04, target[2] + dir.z * chop];
-      handR = [tip[0] - dir.x * 0.34, tip[1] + 0.05, tip[2] - dir.z * 0.34];
-      // tangan kiri memegang rumpun yang dipotong
-      handL = [target[0] - dir.z * 0.16 - dir.x * 0.10, target[1] + 0.14, target[2] + dir.x * 0.16 - dir.z * 0.10];
+      handR = [tip[0] - dir.x * 0.34 + rightD.x * 0.07, tip[1] + 0.05, tip[2] - dir.z * 0.34 + rightD.z * 0.07];
+      // tangan kiri memegang rumpun dari sisi KIRI badan (utara), terpisah
+      // jelas dari lengan kanan (selatan) — tidak menyilang di profil.
+      handL = [target[0] + leftD.x * 0.20 - dir.x * 0.06, target[1] + 0.16, target[2] + leftD.z * 0.20 - dir.z * 0.06];
       this.hero.pose({
-        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.40, headYaw: -0.10,
+        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.30, headYaw: 0.32,
         handRTarget: this.toLocal(hx, hz, rotY, gy, lean, handR),
         handLTarget: this.toLocal(hx, hz, rotY, gy, lean, handL),
       });
@@ -292,9 +301,9 @@ export class Scene3d {
       const stroke = Math.sin(lf * 0.40) * 0.13;
       const brushPos: [number, number, number] = [target[0], target[1] + stroke, target[2] + 0.10];
       handR = [brushPos[0] + 0.13, brushPos[1] - 0.03, brushPos[2] + 0.15];
-      handL = [hx - dir.z * 0.30, 0.52, hz + dir.x * 0.30]; // tangan kiri di lutut
+      handL = [hx + leftD.x * 0.30 + dir.x * 0.18, 0.50, hz + leftD.z * 0.30 + dir.z * 0.18]; // tangan kiri di lutut kiri
       this.hero.pose({
-        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.34, headYaw: -0.12,
+        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.28, headYaw: 0.30,
         handRTarget: this.toLocal(hx, hz, rotY, gy, lean, handR),
         handLTarget: this.toLocal(hx, hz, rotY, gy, lean, handL),
       });
@@ -308,9 +317,10 @@ export class Scene3d {
       const tip: [number, number, number] = [target[0] + stroke, target[1] - Math.abs(Math.sin(lf * 0.17)) * 0.05, target[2]];
       const bodyDir = V3(0.42, 0.72, 0.55).normalize();
       handR = [tip[0] + bodyDir.x * 0.30, tip[1] + bodyDir.y * 0.30, tip[2] + bodyDir.z * 0.30];
-      handL = [target[0] - 0.30, target[1] - 0.18, target[2] + 0.16]; // menahan tepi nisan
+      // tangan kiri di lutut kiri (dulu menahan tepi jauh nisan -> menyilang)
+      handL = [hx + leftD.x * 0.30 + dir.x * 0.18, 0.50, hz + leftD.z * 0.30 + dir.z * 0.18];
       this.hero.pose({
-        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.36, headYaw: -0.12,
+        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.28, headYaw: 0.30,
         handRTarget: this.toLocal(hx, hz, rotY, gy, lean, handR),
         handLTarget: this.toLocal(hx, hz, rotY, gy, lean, handL),
       });
@@ -325,9 +335,10 @@ export class Scene3d {
       const over: [number, number, number] = [target[0] + Math.sin(lf * 0.22) * 0.16, target[1] + 0.34, target[2] + Math.cos(lf * 0.19) * 0.14];
       const k = cyc < 0.30 ? seg(cyc, 0.05, 0.30) : cyc < 0.78 ? 1 : 1 - seg(cyc, 0.78, 0.98);
       handR = [lerp(dip[0], over[0], k), lerp(dip[1], over[1], k) + Math.sin(k * Math.PI) * 0.16, lerp(dip[2], over[2], k)];
-      handL = [bk[0] - 0.26, 0.40, bk[1] - 0.05]; // tangan kiri memegang keranjang
+      // tangan kiri di lutut kiri; keranjang di sisi kanan dekat tangan kanan
+      handL = [hx + leftD.x * 0.30 + dir.x * 0.16, 0.50, hz + leftD.z * 0.30 + dir.z * 0.16];
       this.hero.pose({
-        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.34, headYaw: -0.10,
+        x: hx, z: hz, rotY, lean, expr, ground, headPitch: 0.28, headYaw: 0.32,
         handRTarget: this.toLocal(hx, hz, rotY, gy, lean, handR),
         handLTarget: this.toLocal(hx, hz, rotY, gy, lean, handL),
       });
@@ -337,8 +348,8 @@ export class Scene3d {
       const breath = Math.sin(lf * 0.28);
       this.hero.pose({
         x: hx, z: hz, rotY, lean: lean + breath * 0.05, roll: breath * 0.035, expr, ground,
-        headPitch: 0.42 + breath * 0.075,
-        handLTarget: [-0.065, 1.31 + breath * 0.04, 0.32], handRTarget: [0.065, 1.31 + breath * 0.04, 0.32],
+        headPitch: 0.34 + breath * 0.06, headYaw: 0.28,
+        handLTarget: [-0.075, 1.04 + breath * 0.03, 0.30], handRTarget: [0.075, 1.04 + breath * 0.03, 0.30],
       });
     }
     return V3(handR[0], handR[1], handR[2]);
@@ -357,10 +368,13 @@ export class Scene3d {
     this.broomP.position.copy(tip).addScaledVector(shaft, 0.88);
     this.broomP.quaternion.setFromUnitVectors(V3(0, 1, 0), shaft);
     const lean = 0.36 + stroke * 0.04;
-    const handR = tip.clone().addScaledVector(shaft, 0.98);
-    const handL = tip.clone().addScaledVector(shaft, 1.26);
+    // grip terpisah sisi: kanan bawah-sisi kanan, kiri atas-sisi kiri,
+    // lengan sejajar mengikuti gagang (dulu dua tangan segaris -> X).
+    const rightD = V3(Math.cos(rotY), 0, -Math.sin(rotY));
+    const handR = tip.clone().addScaledVector(shaft, 0.95).addScaledVector(rightD, 0.09);
+    const handL = tip.clone().addScaledVector(shaft, 1.28).addScaledVector(rightD, -0.09);
     this.hero.pose({
-      x: hx, z: hz, rotY, lean, expr: "serius", headPitch: 0.38,
+      x: hx, z: hz, rotY, lean, expr: "serius", headPitch: 0.30, headYaw: 0.30,
       legL: [0.16, 0.22], legR: [-0.20, 0.14],
       handRTarget: this.toLocal(hx, hz, rotY, 0, lean, [handR.x, handR.y, handR.z]),
       handLTarget: this.toLocal(hx, hz, rotY, 0, lean, [handL.x, handL.y, handL.z]),
@@ -547,11 +561,17 @@ export class Scene3d {
     };
     // preset kamera satu sumbu (v2): A sedang, B grup, C makam ibu,
     // CU nisan, WIDE barisan, ROOM ruang kerja. Antar preset diluncurkan.
-    const CAM_A = () => cam(1.05, 1.78, 4.35, -0.78, 0.85, -0.35);
-    const CAM_B = () => cam(1.85, 1.90, 5.10, -0.18, 0.90, -0.30);
-    const CAM_C = () => cam(-0.45, 1.72, 4.10, -2.08, 0.82, -0.45);
-    const CAM_WIDE = () => cam(1.75, 2.02, 6.05, 0.22, 0.88, -0.60);
-    const CAM_ROOM = () => cam(41.15, 1.82, 2.90, 40.05, 0.92, -0.60);
+    // v4 kamera variatif: sudut/jarak/tinggi berganti per beat (morph
+    // meluncurkan antar framing), framing tetap sedang 45-60%.
+    const CAM_A = () => cam(1.05, 1.62, 4.35, -0.78, 0.82, -0.35);   // tenggara sedang
+    const CAM_A2 = () => cam(0.55, 1.45, 3.85, -0.85, 0.78, -0.40);  // selatan lebih dekat/rendah
+    const CAM_A3 = () => cam(1.65, 1.85, 4.90, -0.70, 0.88, -0.35);  // tenggara jauh/tinggi
+    const CAM_B = () => cam(1.85, 1.75, 5.10, -0.18, 0.88, -0.30);   // grup
+    const CAM_B2 = () => cam(2.35, 1.55, 4.65, -0.30, 0.85, -0.25);  // grup dari timur rendah
+    const CAM_C = () => cam(-0.45, 1.58, 4.10, -2.08, 0.80, -0.45);  // makam ibu
+    const CAM_C2 = () => cam(-1.15, 1.42, 3.70, -2.20, 0.76, -0.50); // makam ibu dekat rendah
+    const CAM_WIDE = () => cam(1.75, 1.90, 6.05, 0.22, 0.86, -0.60);
+    const CAM_ROOM = () => cam(42.95, 1.72, 1.15, 40.05, 0.92, -0.85); // ruang dari timur: wajah profil + keyboard + poster
     // kucing hidup halus + awan bergeser deterministik (v1 akumulatif per
     // panggilan -> lompat di batas chunk render)
     this.w.catG.tail.rotation.z = -0.9 + Math.sin(frame * 0.045) * 0.22;
@@ -572,7 +592,7 @@ export class Scene3d {
         this.weedPile.position.set(-0.28, 0.05, 0.42); this.weedPile.scale.set(wp, 0.72 * wp, wp);
         this.pack.visible = true; this.pack.position.set(0.30, 0, 0.62); this.pack.rotation.y = -0.4;
         this.basket.visible = true; this.basket.position.set(0.24, 0, 1.02); this.basket.scale.setScalar(0.9);
-        CAM_A();
+        CAM_A2();
         break;
       }
       case 2: { // perkenalan Ponggo: berdiri samping makam bersih, sapu di tangan kiri, melambai
@@ -587,11 +607,11 @@ export class Scene3d {
           x: -0.05, z: 0.72, y: Math.abs(Math.sin(lf * 0.18)) * 0.018, rotY: -0.30 + Math.sin(lf * 0.09) * 0.05,
           expr: "senyum", blink, headPitch: Math.sin(lf * 0.18) * 0.06,
           handLTarget: [-0.42, 1.02, 0.10],
-          armR: [lerp(armDown[0], -2.55, waveT), lerp(armDown[1], 0.55 + wave, waveT), lerp(armDown[2], 0.25, waveT)],
+          armR: [lerp(armDown[0], -2.55, waveT), lerp(armDown[1], 0.78 + wave, waveT), lerp(armDown[2], 0.25, waveT)],
         });
         this.broomRest(-0.52, 0.80, 0.10);
         this.pack.visible = true; this.pack.position.set(0.55, 0, 0.95); this.pack.rotation.y = -0.4;
-        cam(1.15, 1.80, 4.55, -0.62, 0.92, -0.20);
+        cam(0.85, 1.55, 4.35, -0.55, 0.90, -0.10);
         break;
       }
       case 3: { // datang tiap dua hari: jalan masuk gang bawa sapu lidi (kipas di bahu) + tas punggung
@@ -642,9 +662,9 @@ export class Scene3d {
           x: -0.02, z: 0.48, rotY: 0.28, lean: lean4, expr: "netral", ground: "kneel",
           headPitch: 0.42, headYaw: 0.15,
           handRTarget: this.toLocal(-0.02, 0.48, 0.28, -0.30, lean4, handNow),
-          handLTarget: this.toLocal(-0.02, 0.48, 0.28, -0.30, lean4, [0.30, 0.52, 0.88]),
+          handLTarget: this.toLocal(-0.02, 0.48, 0.28, -0.30, lean4, [-0.38, 0.46, 0.78]),
         });
-        cam(1.00, 1.72, 4.30, -0.45, 0.72, 0.15);
+        cam(0.75, 1.50, 4.05, -0.40, 0.70, 0.20);
         break;
       }
       case 5: { // memilih makam ilalang: menyusuri gang selatan, berhenti, sentuh ilalang terparah
@@ -661,17 +681,18 @@ export class Scene3d {
           this.show(this.hero);
           const lean5 = 0.20 * k;
           const touch: [number, number, number] = [-0.88, 0.72 + Math.sin(lf * 0.30) * 0.05, 0.18];
-          const rest: [number, number, number] = [-0.42, 0.78, 0.92];
-          const handR: [number, number, number] = [
+          const rest: [number, number, number] = [-0.85, 0.78, 0.95];
+          const handL: [number, number, number] = [
             lerp(rest[0], touch[0], k), lerp(rest[1], touch[1], k), lerp(rest[2], touch[2], k)];
           this.hero.pose({
-            x: -0.62, z: 0.98, rotY: lerp(-1.62, -0.55, k), expr: "serius", lean: lean5,
-            headPitch: 0.24 * k,
-            handRTarget: this.toLocal(-0.62, 0.98, lerp(-1.62, -0.55, k), 0, lean5, handR),
-            armL: [0.2 + Math.sin(lf * 0.17) * 0.10, 0.3, 0.5],
+            x: -0.62, z: 0.98, rotY: lerp(-1.62, -0.85, k), expr: "serius", lean: lean5,
+            headPitch: 0.24 * k, headYaw: 0.25 * k,
+            // sentuh ilalang pakai tangan KIRI (sisi makam); kanan di sisi badan
+            handLTarget: this.toLocal(-0.62, 0.98, lerp(-1.62, -0.85, k), 0, lean5, handL),
+            armR: [0.2 + Math.sin(lf * 0.17) * 0.10, 0.35, 0.5],
           });
         }
-        cam(1.55, 1.90, 5.30, -0.58, 0.90, -0.30);
+        cam(1.35, 1.70, 5.05, -0.62, 0.86, -0.25);
         break;
       }
       case 6: { // potong ilalang (berlutut, rumpun berkurang + tumpukan tumbuh) lalu sapu pusara
@@ -693,7 +714,7 @@ export class Scene3d {
           this.weedPile.visible = true;
           this.weedPile.position.set(-0.28, 0.07, 0.42); this.weedPile.scale.set(1.25, 0.9, 1.25);
         }
-        CAM_A();
+        CAM_A3();
         break;
       }
       case 7: { // sikat lumut nisan (lumut hilang) lalu tebalkan tulisan spidol
@@ -707,7 +728,7 @@ export class Scene3d {
           this.clean(A, 1, 1, 1, t, 0);
           this.kneelWork(u, lf, -0.10, -1.18, -1.55, [-1.00, 0.62, -1.45], "spidol", "serius");
         }
-        cam(0.80, 1.66, 2.95, -0.78, 0.80, -0.95);
+        cam(0.95, 1.48, 3.25, -0.82, 0.76, -1.00);
         break;
       }
       case 8: { // tabur bunga: ambil dari keranjang -> tabur, bunga bertambah di makam
@@ -715,8 +736,8 @@ export class Scene3d {
         const t = seg(u, 0.18, 0.95);
         this.clean(A, 1, 1, 1, 1, t);
         const hand = this.kneelWork(u, lf, -0.06, 0.02, -1.28, [-0.95, 0.42, -0.45], "tabur", "senyum",
-          { basket: [0.12, 0.42] });
-        this.basket.visible = true; this.basket.position.set(0.12, 0, 0.42); this.basket.scale.setScalar(0.88);
+          { basket: [0.20, 0.58] });
+        this.basket.visible = true; this.basket.position.set(0.20, 0, 0.58); this.basket.scale.setScalar(0.88);
         this.petals.forEach((p, i) => {
           const pt = clamp01(t * 1.3 - (i % 6) * 0.08);
           p.visible = pt > 0 && pt < 1;
@@ -725,7 +746,7 @@ export class Scene3d {
           p.rotation.set(pt * 5 + i, i, pt * 3);
           p.scale.setScalar(1.5);
         });
-        CAM_A();
+        CAM_A2();
         break;
       }
       case 9: { // sepuluh menit selesai: makam A bersih vs B kotor, lap keringat, lalu garap B
@@ -737,8 +758,8 @@ export class Scene3d {
           const wipe = seg(u, 0.12, 0.38);
           this.hero.pose({
             x: -0.08, z: 0.78, rotY: -0.45, expr: "lega", blink, headPitch: -0.08,
-            handRTarget: [lerp(0.34, 0.16, wipe), lerp(0.85, 1.62, wipe), 0.30],
-            armL: [-0.55, 0.45, 0.35], lean: 0.08,
+            handRTarget: [lerp(0.38, 0.24, wipe), lerp(0.85, 1.64, wipe), 0.28],
+            armL: [0.15, 0.40, 0.40], lean: 0.08,
           });
           this.broomRest(-0.55, 0.88, 0.10);
           this.basket.visible = true; this.basket.position.set(0.28, 0, 1.05);
@@ -750,7 +771,7 @@ export class Scene3d {
           const wp = 0.3 + t2 * 0.8;
           this.weedPile.position.set(0.02, 0.05, 0.30); this.weedPile.scale.set(wp, 0.72 * wp, wp);
         }
-        cam(1.55, 1.90, 5.20, -0.35, 0.88, -0.35);
+        cam(1.85, 1.70, 5.15, -0.30, 0.86, -0.35);
         break;
       }
       case 10: { // bukan keluarga: pengunjung masuk, heran menunjuk hero yang memotong ilalang
@@ -765,7 +786,7 @@ export class Scene3d {
           const q = pulse(u, 0.4, 0.9);
           this.visitor.pose({
             x: 1.05, z: 1.38, rotY: -1.05, expr: "kaget", headRoll: q * 0.16, lean: 0.10,
-            armR: [-1.38 + Math.sin(lf * 0.30) * 0.10, 0.12, 0.05],
+            armR: [-1.38 + Math.sin(lf * 0.30) * 0.10, 0.38, 0.05],
             armL: [0.2, 0.35, 0.6],
           });
         }
@@ -803,13 +824,13 @@ export class Scene3d {
           this.crowd1.pose({
             x: 0.72, z: 1.32, y: Math.abs(Math.sin(lf * 0.24)) * 0.022, rotY: -0.95, expr: "kaget",
             headRoll: 0.15 + Math.sin(lf * 0.19) * 0.07,
-            armR: [-1.5 + Math.sin(lf * 0.28) * 0.26, 0.7, 0.9],
-            armL: [-1.5 + Math.cos(lf * 0.28) * 0.26, 0.7, 0.9],
+            armR: [-0.75 + Math.sin(lf * 0.28) * 0.18, 1.0, 0.55],
+            armL: [-0.75 + Math.cos(lf * 0.28) * 0.18, 1.0, 0.55],
           });
           this.crowd2.pose({
             x: 1.12, z: 0.98, y: Math.abs(Math.cos(lf * 0.22)) * 0.018, rotY: -1.15, expr: "netral",
             headYaw: Math.sin(lf * 0.16) * 0.18,
-            armR: [-0.8 + Math.sin(lf * 0.24) * 0.24, 0.5, 1.15],
+            armR: [-0.85 + Math.sin(lf * 0.24) * 0.24, 0.65, 0.75],
             armL: [0.2 + Math.cos(lf * 0.24) * 0.12, 0.3, 0.5],
           });
         }
@@ -821,13 +842,13 @@ export class Scene3d {
         this.kneelWork(u, lf, -1.92, 0.38, -0.78, [-2.60, 0.5, -0.85], "doa", "sedih");
         this.basket.visible = true; this.basket.position.set(-1.30, 0, 0.98); this.basket.scale.setScalar(0.88);
         this.w.catG.group.position.set(-3.35, 0, 0.45);
-        CAM_C();
+        CAM_C2();
         break;
       }
       case 14: { // kilas balik senja: ibu menggandeng anak masuk, peluk
         this.light("senja");
         const t = seg(u, 0.02, 0.55);
-        const mx = lerp(-1.55, -0.55, t), mz = lerp(-0.55, 0.95, t);
+        const mx = lerp(-1.85, -0.35, t), mz = lerp(0.55, 1.30, t);
         this.show(this.mother, this.kid);
         const phase = t * 6.5;
         const amp = ease(clamp01(Math.min(t, 1 - t) * 5));
@@ -856,7 +877,7 @@ export class Scene3d {
         const kp = V3(); this.kid.group.getWorldPosition(kp);
         this.pack.position.set(kp.x + 0.22, 0.45, kp.z + 0.20); this.pack.scale.setScalar(0.78);
         this.pack.rotation.y = -0.8;
-        cam(1.35, 1.90, 5.20, -0.88, 0.90, -0.20);
+        cam(1.15, 1.68, 5.00, -0.95, 0.86, -0.10);
         break;
       }
       case 15: { // masih SMP: anak berseragam bersila berdoa di makam ibu
@@ -867,10 +888,10 @@ export class Scene3d {
           x: -1.92, z: 0.42, y: Math.sin(lf * 0.40) * 0.008, rotY: -0.92,
           lean: 0.18 + bow * 0.16, expr: "sedih", ground: "cross",
           headPitch: 0.38 + bow * 0.22,
-          handLTarget: [-0.065, 1.24, 0.30], handRTarget: [0.065, 1.24, 0.30],
+          handLTarget: [-0.075, 1.02, 0.30], handRTarget: [0.075, 1.02, 0.30],
         });
         this.pack.visible = true; this.pack.position.set(-1.42, 0, 0.85); this.pack.scale.setScalar(0.55);
-        cam(-0.70, 1.62, 3.75, -2.02, 0.72, -0.35);
+        cam(-0.85, 1.45, 3.80, -2.05, 0.72, -0.35);
         break;
       }
       case 16: { // menangis di pusara ibu: bersila, bahu bergetar, tangan menutup wajah
@@ -880,9 +901,9 @@ export class Scene3d {
         this.kid.pose({
           x: -1.92, z: 0.42, y: shake, rotY: -0.82, lean: 0.34, expr: "sedih", ground: "cross",
           headPitch: 0.58,
-          handLTarget: [-0.11, 1.38, 0.30], handRTarget: [0.11, 1.38, 0.30],
+          handLTarget: [-0.10, 1.30, 0.30], handRTarget: [0.10, 1.30, 0.30],
         });
-        cam(-0.80, 1.52, 3.20, -1.98, 0.68, -0.25);
+        cam(-0.95, 1.38, 3.35, -2.00, 0.68, -0.30);
         break;
       }
       case 17: { // bertahun kemudian tetap ziarah: jalan bawa keranjang, lalu bersila berdoa
@@ -897,8 +918,8 @@ export class Scene3d {
           this.basket.visible = true; this.basket.position.set(-1.30, 0, 0.98); this.basket.scale.setScalar(0.88); this.basket.rotation.set(0, 0.4, 0);
         }
         const ck = seg(u, 0.32, 0.85);
-        cam(lerp(1.85, -0.45, ck), lerp(1.90, 1.72, ck), lerp(5.10, 4.10, ck),
-          lerp(-0.55, -2.08, ck), lerp(0.90, 0.82, ck), lerp(-0.30, -0.45, ck));
+        cam(lerp(1.85, -0.45, ck), lerp(1.72, 1.56, ck), lerp(5.10, 4.10, ck),
+          lerp(-0.55, -2.08, ck), lerp(0.88, 0.80, ck), lerp(-0.30, -0.45, ck));
         break;
       }
       case 18: { // makam sekeliling ibu tak terawat: hero memandang barisan kotor vs ibu bersih
@@ -910,9 +931,9 @@ export class Scene3d {
         const look = Math.sin(seg(u, 0.15, 0.9) * Math.PI * 1.6) * 0.5;
         this.hero.pose({
           x: -1.38, z: 1.12, rotY: -0.30, expr: "sedih", headYaw: look, headPitch: 0.18,
-          armL: [0.2, 0.3, 0.6], armR: [-0.85, 0.35, 0.25],
+          armL: [0.2, 0.4, 0.6], armR: [-0.85, 0.55, 0.25],
         });
-        cam(0.75, 1.95, 5.50, -1.22, 0.88, -0.55);
+        cam(0.95, 1.80, 5.60, -1.25, 0.86, -0.55);
         break;
       }
       case 19: { // keluarga mereka ke mana: garuk kepala, memandang gang kosong
@@ -923,9 +944,9 @@ export class Scene3d {
           x: -0.15, z: 1.02, rotY: -0.45, expr: "netral", headRoll: 0.14,
           headYaw: Math.sin(lf * 0.10) * 0.26,
           handRTarget: [0.30, 1.68 + Math.sin(lf * 0.45) * 0.03, 0.12],
-          armL: [-0.7, 0.75, 0.25],
+          armL: [-0.7, 0.85, 0.25],
         });
-        CAM_A();
+        CAM_A3();
         break;
       }
       case 20: { // mungkin jauh / ongkos mahal / lupa: tiga fase (dimorph)
@@ -943,7 +964,7 @@ export class Scene3d {
           this.show(this.hero);
           this.hero.pose({
             x: -0.15, z: 1.02, rotY: -0.3, expr: "sedih", headPitch: 0.4,
-            handLTarget: [-0.16, 1.02, 0.34], handRTarget: [0.16, 1.02, 0.34],
+            handLTarget: [-0.14, 0.94, 0.38], handRTarget: [0.14, 0.94, 0.38],
           });
           this.attach(this.wallet, this.hero, "L", 0.5, 0, 0.2, 0.02);
           this.money.visible = true; this.money.position.set(-0.15, 0.02, 1.28); this.money.scale.setScalar(0.7);
@@ -983,7 +1004,7 @@ export class Scene3d {
         const t = seg(u, 0.08, 0.95);
         this.clean(A, t, t, t * 0.8, t, seg(u, 0.8, 0.98));
         this.tripod.group.visible = true;
-        this.tripod.group.position.set(1.32, 0, 1.82); this.tripod.group.rotation.y = -2.45; this.tripod.group.scale.setScalar(0.9);
+        this.tripod.group.position.set(1.72, 0, 2.05); this.tripod.group.rotation.y = 1.15; this.tripod.group.scale.setScalar(0.82);
         this.sweepWork(lf, -0.02, 0.30, -1.28, -1.00, -0.65);
         this.hero.group.rotation.y = -1.28 + pulse(u, 0.55, 0.9) * 0.85;
         CAM_B();
@@ -1002,15 +1023,15 @@ export class Scene3d {
           const bob1 = Math.abs(Math.sin(lf * 0.27)) * 0.04;
           this.crowd1.pose({
             x: 0.88, z: 1.28, y: bob1, rotY: -0.55, expr: "kaget",
-            handLTarget: [-0.14, 1.15, 0.34], handRTarget: [0.14, 1.15, 0.34], headPitch: 0.3,
+            handLTarget: [-0.11, 1.12, 0.36], handRTarget: [0.11, 1.12, 0.36], headPitch: 0.3,
           });
           this.crowd2.pose({
             x: 1.32, z: 0.80, rotY: -0.75, expr: "senyum",
-            armR: [-1.9, 0.4, 0.3], armL: [-0.85, 0.3, 0.5],
+            armR: [-2.1, 0.65, 0.3], armL: [-0.85, 0.45, 0.5],
           });
           this.visitor.pose({
             x: 1.48, z: 1.62, rotY: -0.65, expr: "senyum",
-            armR: [-1.35, 0.2, 0.1], armL: [0.2, 0.3, 0.5],
+            armR: [-1.35, 0.45, 0.1], armL: [0.2, 0.4, 0.5],
           });
         }
         this.attach(this.phone1, this.crowd1, "R", 0.4, 0, 0, 0.05);
@@ -1048,11 +1069,11 @@ export class Scene3d {
         this.hero.pose({
           x: -0.15, z: 1.02, y: Math.abs(Math.sin(lf * 0.30)) * 0.014, rotY: -0.25, expr: "sedih",
           headPitch: 0.45 + Math.sin(lf * 0.30) * 0.04, lean: 0.12,
-          handLTarget: [-0.17, 1.04, 0.36], handRTarget: [0.17, 1.04, 0.36],
+          handLTarget: [-0.14, 0.94, 0.40], handRTarget: [0.14, 0.94, 0.40],
         });
         this.attach(this.wallet, this.hero, "L", 0.6, 0, 0.25, 0.02);
         this.pack.visible = true; this.pack.position.set(0.55, 0, 0.95);
-        CAM_A();
+        CAM_A2();
         break;
       }
       case 26: { // berhenti sebulan, tak sanggup bensin: dorong motor
@@ -1064,7 +1085,7 @@ export class Scene3d {
         this.w.motorG.position.set(mx, 0, mz); this.w.motorG.rotation.y = -2.25;
         for (const wh of this.w.motorWheels) wh.rotation.z = t * 9;
         this.walk(this.hero, u, 0.05, 0.9, { x: 1.42, z: 1.22 }, { x: 0.44, z: 1.10 }, -2.3,
-          { expr: "sedih", lean: 0.34, armL: [-1.15, 0.35, 0.25], armR: [-1.15, 0.35, 0.25] });
+          { expr: "sedih", lean: 0.34, armL: [-1.05, 0.62, 0.18], armR: [-1.05, 0.62, 0.18] });
         this.jerry.visible = true; this.jerry.position.set(mx - 0.15, 0.48, mz - 0.1); this.jerry.rotation.y = 0.6;
         CAM_B();
         break;
@@ -1076,7 +1097,7 @@ export class Scene3d {
         const type = Math.sin(lf * 0.6) * 0.025;
         this.hero.pose({
           x: 40.2, z: -0.38, rotY: Math.PI - 0.85, expr: "serius", sit: 1, headPitch: 0.28,
-          handLTarget: [-0.17, 1.06 + type, 0.38], handRTarget: [0.17, 1.06 - type, 0.38],
+          handLTarget: [-0.15, 1.04 + type, 0.38], handRTarget: [0.15, 1.04 - type, 0.38],
         });
         const mt = seg(u, 0.55, 0.72);
         this.money.visible = mt > 0;
@@ -1092,14 +1113,14 @@ export class Scene3d {
         if (u < 0.55) {
           this.hero.pose({
             x: 40.2, z: -0.38, rotY: Math.PI - 0.35, expr: u > 0.3 ? "senyum" : "netral", sit: 1, headPitch: 0.32,
-            handLTarget: [-0.14, 1.12, 0.36], handRTarget: [0.14, 1.12, 0.36],
+            handLTarget: [-0.11, 1.10, 0.38], handRTarget: [0.11, 1.10, 0.38],
           });
           this.attach(this.phone1, this.hero, "R", 0.45, 0, 0, 0.06);
         } else {
           const t = seg(u, 0.55, 0.95);
           this.hero.pose({
             x: lerp(40.2, 39.80, t), z: lerp(-0.38, 0.35, t), rotY: lerp(Math.PI - 0.35, -2.6, t),
-            expr: "senyum", lean: 0.25, armR: [-1.0, 0.3, 0.6], armL: [-0.8, 0.35, 0.7],
+            expr: "senyum", lean: 0.25, armR: [-1.0, 0.5, 0.6], armL: [-0.8, 0.55, 0.7],
             legL: [-0.5, 0.8], legR: [0.25, 0.2],
           });
           this.pack.visible = true; this.pack.position.set(39.95, 0, 0.62); this.pack.rotation.y = 0.6;
@@ -1145,8 +1166,8 @@ export class Scene3d {
         this.light("pagi");
         this.clean(A, 1, 1, 1, 1, 1); this.clean(B, 1, 1, 1, 1, 1);
         this.clean(C, 1, 1, 1, 1, 1); this.clean(D, 1, 1, 1, 1, 1);
-        this.walk(this.hero, u, 0.04, 0.96, { x: 2.05, z: 0.98 }, { x: -1.75, z: 0.98 }, -Math.PI / 2,
-          { expr: "senyum", handLTarget: [-0.55, 1.00, 0.18] });
+        this.walk(this.hero, u, 0.04, 0.96, { x: 1.80, z: 1.05 }, { x: -1.45, z: 1.05 }, -Math.PI / 2,
+          { expr: "senyum", handLTarget: [-0.52, 0.92, 0.10], armR: [0.15, 0.4, 0.45] });
         CAM_WIDE();
         break;
       }
@@ -1157,10 +1178,10 @@ export class Scene3d {
         this.kid.pose({
           x: -1.92, z: 0.42, y: shake, rotY: -0.82, lean: 0.34, expr: "sedih", ground: "cross",
           headPitch: 0.58,
-          handLTarget: [-0.11, 1.38, 0.30], handRTarget: [0.11, 1.38, 0.30],
+          handLTarget: [-0.10, 1.30, 0.30], handRTarget: [0.10, 1.30, 0.30],
         });
         this.w.catG.group.position.set(-3.35, 0, 0.50);
-        cam(-0.80, 1.52, 3.20, -1.98, 0.68, -0.25);
+        cam(-0.95, 1.38, 3.35, -2.00, 0.68, -0.30);
         break;
       }
       case 32: { // sekarang merawat ingatan keluarga lain: tabur bunga, keluarga datang, anak menaruh bunga
@@ -1168,22 +1189,23 @@ export class Scene3d {
         const t = seg(u, 0.1, 0.95);
         this.clean(A, 1, 1, 1, 1, t);
         this.kneelWork(u, lf, -0.06, 0.02, -1.28, [-0.95, 0.42, -0.45], "tabur", "senyum",
-          { basket: [0.12, 0.42] });
-        this.basket.visible = true; this.basket.position.set(0.12, 0, 0.42); this.basket.scale.setScalar(0.88);
+          { basket: [0.20, 0.58] });
+        this.basket.visible = true; this.basket.position.set(0.20, 0, 0.58); this.basket.scale.setScalar(0.88);
         if (u < 0.35) {
           this.walk(this.visitor, u, 0.02, 0.35, { x: 2.65, z: 2.15 }, { x: 1.18, z: 1.38 }, -1.85, { expr: "lega" });
           this.walk(this.child, u, 0.02, 0.35, { x: 2.15, z: 2.30 }, { x: 0.55, z: 1.30 }, -1.95, { expr: "senyum" });
         } else {
           this.show(this.visitor, this.child);
-          this.visitor.pose({ x: 1.18, z: 1.38, rotY: -1.05, expr: "lega", handLTarget: [-0.065, 1.18, 0.30], handRTarget: [0.065, 1.18, 0.30], headPitch: 0.25 });
+          this.visitor.pose({ x: 1.18, z: 1.38, rotY: -1.05, expr: "lega", handLTarget: [-0.085, 1.12, 0.30], handRTarget: [0.085, 1.12, 0.30], headPitch: 0.25 });
           const ct = seg(u, 0.35, 0.9);
           const cx = lerp(0.55, -0.55, ct), cz = lerp(1.30, 0.68, ct);
           this.child.pose({
             x: cx, z: cz, rotY: -0.85, expr: "senyum", ground: ct > 0.55 ? "kneel2" : undefined,
             lean: 0.30 * ct, headPitch: 0.30 * ct,
-            handRTarget: this.toLocal(cx, cz, -0.85, ct > 0.55 ? -0.42 * 0.60 : 0, 0.30 * ct,
+            // taruh bunga pakai tangan KIRI (sisi makam), kanan di sisi badan
+            handLTarget: this.toLocal(cx, cz, -0.85, ct > 0.55 ? -0.42 * 0.60 : 0, 0.30 * ct,
               [lerp(0.25, -0.80, ct), lerp(0.75, 0.44, ct), lerp(1.05, 0.32, ct)]),
-            armL: [0.2, 0.3, 0.5],
+            armR: [0.2, 0.45, 0.5],
           });
         }
         CAM_B();
@@ -1210,16 +1232,16 @@ export class Scene3d {
           this.show(this.hero);
           this.hero.pose({
             x: -1.85, z: 0.72, rotY: -0.55, expr: "senyum", blink, headPitch: 0.22,
-            handLTarget: [-0.065, 1.18, 0.30], handRTarget: [0.065, 1.18, 0.30],
+            handLTarget: [-0.085, 1.12, 0.30], handRTarget: [0.085, 1.12, 0.30],
           });
           this.basket.visible = true; this.basket.position.set(-1.45, 0, 0.82);
         }
         this.show(this.visitor, this.child);
-        this.visitor.pose({ x: 0.58, z: 1.18, rotY: -1.05, expr: "lega", handLTarget: [-0.065, 1.18, 0.30], handRTarget: [0.065, 1.18, 0.30], headPitch: 0.25 });
-        this.child.pose({ x: 0.08, z: 1.45, rotY: -0.90, expr: "senyum", handLTarget: [-0.06, 1.18, 0.28], handRTarget: [0.06, 1.18, 0.28], headPitch: 0.22 });
+        this.visitor.pose({ x: 0.58, z: 1.18, rotY: -1.05, expr: "lega", handLTarget: [-0.085, 1.12, 0.30], handRTarget: [0.085, 1.12, 0.30], headPitch: 0.25 });
+        this.child.pose({ x: 0.08, z: 1.45, rotY: -0.90, expr: "senyum", handLTarget: [-0.08, 1.12, 0.28], handRTarget: [0.08, 1.12, 0.28], headPitch: 0.22 });
         this.w.catG.group.position.set(-3.35, 0, 0.45);
         const pull = seg(u, 0.55, 1);
-        cam(lerp(1.30, 1.60, pull), lerp(1.90, 2.08, pull), lerp(5.45, 6.05, pull), -1.18, 0.90, -0.50);
+        cam(lerp(1.30, 1.60, pull), lerp(1.72, 1.92, pull), lerp(5.45, 6.05, pull), -1.18, 0.88, -0.50);
         break;
       }
     }
