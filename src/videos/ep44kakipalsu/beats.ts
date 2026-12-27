@@ -592,7 +592,7 @@ export class Scene3d {
           handLTarget: [-0.35, 0.82, 0.42], armR: [0.2, 0.25, 0.7] });
         P(this.bapak, 2, { x: 1.28, z: 0.55, rotY: -0.85, expr: "sedih", headYaw: -0.18, headPitch: 0.28,
           armL: [0.2, 0.3, 0.8], armR: [0.2, 0.3, 0.8] });
-        camTo(2, 4.05, 0.15);
+        camTo(2, lerp(4.05, 3.88, u), 0.15); // push-in pelan: semua tokoh diam, frame tetap hidup
         break; }
       case 9: { // harga mahal: tumpukan uang besar vs kaki palsu di meja
         show(this.heroN, this.bapak);
