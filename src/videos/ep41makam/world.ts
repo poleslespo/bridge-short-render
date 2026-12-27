@@ -5,9 +5,9 @@ import { canvasTex, clothTex, mat, matTex, mesh, rnd, resetSeed, tube, limbBetwe
 
 function grassTex() {
   return canvasTex("rumput-makam", 512, 512, (c, w, h) => {
-    c.fillStyle = "#639544"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#5d8f42"; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 3200; i++) {
-      c.fillStyle = ["#54843a", "#72a44e", "#82b45c", "#9aa356"][i % 4];
+      c.fillStyle = ["#54843a", "#679a49", "#74a653", "#8a9a55"][i % 4];
       c.fillRect(rnd() * w, rnd() * h, 3 + rnd() * 7, 2 + rnd() * 4);
     }
     for (let i = 0; i < 30; i++) { c.fillStyle = "rgba(140,110,70,0.30)"; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 16 + rnd() * 42, 8 + rnd() * 16, rnd() * 3, 0, 7); c.fill(); }
@@ -22,7 +22,7 @@ function dirtTex() {
 function tileTex(base: string) {
   return canvasTex(`keramik-${base}`, 256, 256, (c, w, h) => {
     c.fillStyle = base; c.fillRect(0, 0, w, h);
-    c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = 3;
+    c.strokeStyle = "rgba(255,255,255,0.34)"; c.lineWidth = 2;
     for (let i = 0; i <= 4; i++) {
       c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, h); c.stroke();
       c.beginPath(); c.moveTo(0, i * 64); c.lineTo(w, i * 64); c.stroke();
@@ -68,15 +68,15 @@ export function tree(scale = 1, blobs = 24): THREE.Group {
 export function frangipani(scale = 1): THREE.Group {
   const g = new THREE.Group();
   const bark = mat("#7a6a58", 0.95);
-  const trunk = mesh(new THREE.CylinderGeometry(0.16, 0.30, 1.7, 10), bark, 0, 0.85, 0);
+  const trunk = mesh(new THREE.CylinderGeometry(0.11, 0.21, 1.7, 10), bark, 0, 0.85, 0);
   trunk.rotation.z = (rnd() - 0.5) * 0.14; g.add(trunk);
   const tips: THREE.Vector3[] = [];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + rnd() * 0.5;
     const tip = V3(Math.cos(a) * (0.9 + rnd() * 0.6), 2.5 + rnd() * 0.8, Math.sin(a) * (0.9 + rnd() * 0.6));
-    const br = tube(0.085, bark);
+    const br = tube(0.058, bark);
     limbBetween(br, V3(0, 1.55, 0), tip); g.add(br); tips.push(tip);
-    const br2 = tube(0.05, bark);
+    const br2 = tube(0.036, bark);
     const tip2 = tip.clone().add(V3((rnd() - 0.5) * 0.9, 0.45 + rnd() * 0.3, (rnd() - 0.5) * 0.9));
     limbBetween(br2, tip, tip2); g.add(br2); tips.push(tip2);
   }
@@ -196,7 +196,7 @@ export function heroGrave(kind: "muslim" | "salib" | "keramik", tile = "#31517d"
 }
 function bgGrave(kind: number): THREE.Group {
   const g = new THREE.Group();
-  const tiles = ["#31517d", "#7d3151", "#2e6b5e", "#8a8f96", "#5e4a7d"];
+  const tiles = ["#4a6b8a", "#8a6a58", "#4e7d6b", "#9aa0a4", "#6b7d8a", "#a89a82"];
   if (kind % 3 === 0) {
     const mound = mesh(new THREE.SphereGeometry(0.62, 14, 10), mat("#6e5136", 0.98), 0, -0.18, 0, true, true);
     mound.scale.set(0.82, 0.62, 1.75); g.add(mound);
@@ -204,11 +204,11 @@ function bgGrave(kind: number): THREE.Group {
     g.add(mesh(nisanShape(0.44, 0.68), mat("#cfd4d8", 0.7), 0, 0.16, -0.88));
     g.add(mesh(nisanShape(0.36, 0.52), mat("#c2c8cc", 0.7), 0, 0.16, 0.88));
   } else if (kind % 3 === 1) {
-    g.add(mesh(new THREE.BoxGeometry(0.95, 0.34, 1.95), matTex(tileTex(tiles[kind % 5]), 0.6), 0, 0.17, 0, true, true));
+    g.add(mesh(new THREE.BoxGeometry(0.95, 0.34, 1.95), matTex(tileTex(tiles[kind % 6]), 0.6), 0, 0.17, 0, true, true));
     g.add(mesh(new THREE.BoxGeometry(0.13, 0.9, 0.10), mat("#e8e2d4", 0.65), 0, 0.78, -0.82));
     g.add(mesh(new THREE.BoxGeometry(0.52, 0.13, 0.10), mat("#e8e2d4", 0.65), 0, 0.98, -0.82));
   } else {
-    g.add(mesh(new THREE.BoxGeometry(0.95, 0.30, 1.95), matTex(tileTex(tiles[(kind + 2) % 5]), 0.6), 0, 0.15, 0, true, true));
+    g.add(mesh(new THREE.BoxGeometry(0.95, 0.30, 1.95), matTex(tileTex(tiles[(kind + 2) % 6]), 0.6), 0, 0.15, 0, true, true));
     g.add(mesh(nisanShape(0.46, 0.70), mat("#d8dde0", 0.65), 0, 0.28, -0.85));
   }
   // rumput kecil + bunga sesekali
@@ -354,9 +354,9 @@ export function motor(color = "#31517d"): { group: THREE.Group; wheels: THREE.Me
     hub.rotation.x = Math.PI / 2; g.add(w, hub); wheels.push(w);
   }
   g.add(mesh(new THREE.BoxGeometry(0.85, 0.10, 0.34), bodyM, -0.02, 0.42, 0));
-  const front = mesh(new THREE.BoxGeometry(0.30, 0.62, 0.36), bodyM, 0.48, 0.72, 0); front.rotation.z = -0.18; g.add(front);
+  const front = mesh(new THREE.SphereGeometry(0.34, 16, 12), bodyM, 0.48, 0.72, 0); front.scale.set(0.55, 1.05, 0.62); front.rotation.z = -0.18; g.add(front);
   g.add(mesh(new THREE.BoxGeometry(0.72, 0.13, 0.36), dark, -0.28, 0.82, 0));
-  g.add(mesh(new THREE.BoxGeometry(0.42, 0.30, 0.38), bodyM, -0.55, 0.62, 0));
+  const tail = mesh(new THREE.SphereGeometry(0.30, 16, 12), bodyM, -0.55, 0.62, 0); tail.scale.set(1.05, 0.72, 0.68); g.add(tail);
   const bar = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.58, 8), mat("#3a3f46", 0.4, { metalness: 0.6 }), 0.42, 1.06, 0);
   bar.rotation.x = Math.PI / 2; g.add(bar);
   g.add(mesh(new THREE.SphereGeometry(0.085, 12, 10), mat("#fff2c4", 0.3, { emissive: 0xffe9a8, emissiveIntensity: 0.5 }), 0.66, 0.92, 0, false));
@@ -410,9 +410,9 @@ export function buildWorld(): WorldParts {
 
   // makam hero (dinamis) di zona aksi + makam ibu rapi
   const graveA = heroGrave("muslim"); graveA.group.position.set(-0.55, 0, -0.55); graveA.group.rotation.y = 0.10;
-  const graveB = heroGrave("keramik", "#31517d"); graveB.group.position.set(-0.55, 0, -0.55); graveB.group.rotation.y = 0.10;
-  const graveC = heroGrave("salib", "#7d3151"); graveC.group.position.set(-0.55, 0, -0.55); graveC.group.rotation.y = 0.10;
-  const graveD = heroGrave("keramik", "#2e6b5e"); graveD.group.position.set(-0.55, 0, -0.55); graveD.group.rotation.y = 0.10;
+  const graveB = heroGrave("keramik", "#4a6b8a"); graveB.group.position.set(-0.55, 0, -0.55); graveB.group.rotation.y = 0.10;
+  const graveC = heroGrave("salib", "#8a6a58"); graveC.group.position.set(-0.55, 0, -0.55); graveC.group.rotation.y = 0.10;
+  const graveD = heroGrave("keramik", "#4e7d6b"); graveD.group.position.set(-0.55, 0, -0.55); graveD.group.rotation.y = 0.10;
   const motherGrave = heroGrave("keramik", "#e8e2d4");
   motherGrave.group.position.set(-1.75, 0, -0.75); motherGrave.group.rotation.y = 0.10;
   outdoor.add(graveA.group, graveB.group, graveC.group, graveD.group, motherGrave.group);
@@ -434,11 +434,11 @@ export function buildWorld(): WorldParts {
     const gv = bgGrave(kind++); gv.position.set(x, 0, z); gv.rotation.y = (rnd() - 0.5) * 0.2; outdoor.add(gv);
   }
   // kamboja + pohon rindang berlapis
-  for (const [x, z, sc] of [[-3.1, -2.2, 1.1], [3.0, -2.6, 1.0], [-5.8, -4.5, 1.3], [6.0, -5.0, 1.25],
-    [-1.6, -6.4, 1.15], [4.2, -7.2, 1.35], [-7.6, -1.8, 1.2], [7.8, -2.4, 1.15]] as [number, number, number][]) {
+  for (const [x, z, sc] of [[-4.3, -3.4, 0.92], [4.1, -3.6, 0.88], [-6.4, -5.2, 1.12], [6.6, -5.6, 1.05],
+    [-2.2, -7.0, 1.0], [3.4, -7.8, 1.15], [-8.2, -2.4, 1.0], [8.4, -3.0, 0.98], [0.6, -9.2, 1.2]] as [number, number, number][]) {
     const t = frangipani(sc); t.position.set(x, 0, z); outdoor.add(t);
   }
-  for (const [x, z, sc] of [[-8.5, -8, 1.4], [8.6, -8.5, 1.35], [-4.5, -10.5, 1.5], [3.5, -11, 1.45], [0.5, -13, 1.6]] as [number, number, number][]) {
+  for (const [x, z, sc] of [[-9.5, -9, 1.35], [9.6, -9.5, 1.3], [-5.5, -11.5, 1.45], [4.5, -12, 1.4], [-0.5, -14, 1.55], [12, -6, 1.2], [-12.5, -6.5, 1.25]] as [number, number, number][]) {
     const t = tree(sc, 24); t.position.set(x, 0, z); outdoor.add(t);
   }
   for (const [x, z, sc] of [[-2.6, 2.2, 0.9], [3.2, 2.4, 0.8], [-4.8, 0.6, 1], [5.2, 0.2, 0.9], [0.4, -2.0, 0.7]] as [number, number, number][]) {
@@ -476,13 +476,87 @@ export function buildWorld(): WorldParts {
     gate.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.9, 6), mat("#3a4a42", 0.5, { metalness: 0.5 }), -1.2 + i * 0.3, 0.95, 0, false));
   outdoor.add(gate);
   // rumah warga jauh + bukit + awan
-  for (const [x, z, ry, wall, roof, sc] of [[-10, -13, 0.3, "#f2e3c2", "#b84a32", 1.2], [9.5, -13.5, -0.25, "#e8d8b8", "#9c4a2e", 1.3],
-    [-5.5, -15, 0.1, "#dfe8d8", "#b84a32", 1.35], [5.8, -15.5, -0.1, "#f6e8cc", "#8a5a3a", 1.4]] as [number, number, number, string, string, number][]) {
+  for (const [x, z, ry, wall, roof, sc] of [[-11, -14, 0.35, "#f2e3c2", "#a85438", 1.15], [10.5, -14.5, -0.3, "#e3e8d8", "#6b7d8a", 1.25],
+    [-6, -16.5, 0.12, "#f6e8cc", "#8a5a3a", 1.3], [6.5, -17, -0.12, "#e8d8b8", "#a85438", 1.35],
+    [0.5, -19, 0.05, "#dfe8e2", "#7a6a58", 1.45], [-15, -11, 0.6, "#f2dcc2", "#96604a", 1.1]] as [number, number, number, string, string, number][]) {
     const h = new THREE.Group();
     h.add(mesh(new THREE.BoxGeometry(3.2, 2.4, 2.8), matTex(wallTex(wall)), 0, 1.2, 0));
-    const rf = prismRoof(3.7, 1.3, 3.3, matTex(tileTex(roof), 0.85));
+    const rf = prismRoof(3.7, 1.3, 3.3, mat(roof, 0.9, { flatShading: true }));
     rf.position.y = 2.4; rf.rotation.y = Math.PI / 2; h.add(rf);
+    // jendela + pintu terbaca (bukan kotak polos)
+    for (const wx of [-0.95, 0.95]) {
+      h.add(mesh(new THREE.BoxGeometry(0.62, 0.82, 0.06), mat("#5d4630", 0.8), wx, 1.45, 1.42, false));
+      h.add(mesh(new THREE.BoxGeometry(0.48, 0.68, 0.07), mat("#bcd9e8", 0.35), wx, 1.45, 1.43, false));
+    }
+    h.add(mesh(new THREE.BoxGeometry(0.72, 1.5, 0.07), mat("#6b4a2e", 0.85), 0, 0.75, 1.42, false));
     h.position.set(x, 0, z); h.rotation.y = ry; h.scale.setScalar(sc); outdoor.add(h);
+  }
+  // --- v4 set dressing variatif: pagar bambu belakang, semak bunga,
+  // pisang, palem, bangku, lampu taman, batu pijakan jalur ---
+  const bambooM = mat("#a8a356", 0.9), bambooM2 = mat("#8a9a4e", 0.9);
+  for (let i = 0; i < 46; i++) {
+    const x = -10.5 + i * 0.47;
+    if (x > -8.6 && x < -5.2) continue; // celah gerbang kiri
+    const post = mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.15 + (i % 3) * 0.12, 7),
+      i % 2 ? bambooM : bambooM2, x, 0.58, -5.6 - Math.abs(x) * 0.06, false);
+    post.rotation.z = (rnd() - 0.5) * 0.06; outdoor.add(post);
+  }
+  for (const ry of [0.42, 0.92]) {
+    const rail = mesh(new THREE.CylinderGeometry(0.03, 0.03, 21, 7), bambooM2, 0, ry, -5.85, false);
+    rail.rotation.z = Math.PI / 2; outdoor.add(rail);
+  }
+  // rumpun pisang barat + palem timur (siluet beda dari kamboja)
+  for (const [x, z] of [[-6.2, -3.2], [7.0, -4.2]] as [number, number][]) {
+    const g = new THREE.Group(); g.position.set(x, 0, z);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      const leaf = mesh(new THREE.ConeGeometry(0.16, 1.9, 6), mat(i % 2 ? "#4c8f36" : "#5da243", 0.95, { flatShading: true }),
+        Math.cos(a) * 0.55, 1.55, Math.sin(a) * 0.55, false);
+      leaf.rotation.set(Math.sin(a) * 0.85, 0, -Math.cos(a) * 0.85); leaf.scale.z = 0.35; g.add(leaf);
+    }
+    g.add(mesh(new THREE.CylinderGeometry(0.09, 0.14, 1.5, 8), mat("#7a9a55", 0.95), 0, 0.75, 0));
+    outdoor.add(g);
+  }
+  { // palem tinggi timur jauh
+    const g = new THREE.Group(); g.position.set(9.2, 0, -7.5);
+    const trunk = mesh(new THREE.CylinderGeometry(0.09, 0.16, 4.6, 8), mat("#8a7358", 0.95), 0.35, 2.3, 0);
+    trunk.rotation.z = -0.14; g.add(trunk);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const fr = mesh(new THREE.ConeGeometry(0.13, 2.3, 6), mat(i % 2 ? "#3e7d2e" : "#4c8f36", 0.95, { flatShading: true }),
+        0.68 + Math.cos(a) * 0.85, 4.75, Math.sin(a) * 0.85, false);
+      fr.rotation.set(Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15); fr.scale.z = 0.3; g.add(fr);
+    }
+    outdoor.add(g);
+  }
+  // semak bunga warna-warni di tepi jalur & sudut (foreground hidup)
+  for (const [x, z, sc] of [[-3.4, 1.9, 0.85], [3.9, 2.1, 0.8], [-5.2, -0.4, 1.0], [5.8, -0.8, 0.95], [2.9, -2.3, 0.7], [-3.0, -2.5, 0.75]] as [number, number, number][]) {
+    const b = bush(sc); b.position.set(x, 0, z); outdoor.add(b);
+    for (let i = 0; i < 10; i++) {
+      const f = mesh(new THREE.SphereGeometry(0.05, 7, 5),
+        mat(["#e87ab0", "#f0c94a", "#fdf6e3", "#d66a8e"][i % 4], 0.85),
+        x + (rnd() - 0.5) * 0.85 * sc, 0.35 + rnd() * 0.4 * sc, z + (rnd() - 0.5) * 0.6 * sc, false);
+      outdoor.add(f);
+    }
+  }
+  // bangku kayu + lampu taman sisi jalur
+  {
+    const bench = new THREE.Group(); bench.position.set(3.35, 0, 0.65); bench.rotation.y = -0.5;
+    for (const sx of [-0.55, 0.55]) bench.add(mesh(new THREE.BoxGeometry(0.09, 0.45, 0.42), mat("#6b4a2e", 0.9), sx, 0.22, 0));
+    bench.add(mesh(new THREE.BoxGeometry(1.45, 0.07, 0.45), mat("#8a6a42", 0.9), 0, 0.47, 0));
+    bench.add(mesh(new THREE.BoxGeometry(1.45, 0.34, 0.06), mat("#8a6a42", 0.9), 0, 0.78, -0.22));
+    outdoor.add(bench);
+    const lamp = new THREE.Group(); lamp.position.set(-3.75, 0, 1.15);
+    lamp.add(mesh(new THREE.CylinderGeometry(0.035, 0.05, 2.3, 8), mat("#3a4a42", 0.6, { metalness: 0.4 }), 0, 1.15, 0));
+    lamp.add(mesh(new THREE.SphereGeometry(0.14, 12, 10), mat("#fff2c4", 0.4, { emissive: 0xffe9a8, emissiveIntensity: 0.35 }), 0, 2.42, 0, false));
+    lamp.add(mesh(new THREE.ConeGeometry(0.24, 0.18, 10), mat("#3a4a42", 0.7), 0, 2.60, 0, false));
+    outdoor.add(lamp);
+  }
+  // batu pijakan di jalur tanah selatan
+  for (let i = 0; i < 7; i++) {
+    const st = mesh(new THREE.CylinderGeometry(0.30 + (i % 3) * 0.05, 0.34, 0.05, 9), mat("#b8b0a0", 0.95),
+      -2.6 + i * 0.85, 0.03, 2.62 + (i % 2 ? 0.16 : -0.14), false, true);
+    outdoor.add(st);
   }
   const hillM = mat("#7fa8c9", 1, { flatShading: true });
   for (const [x, z, r, hh] of [[-17, -27, 13, 5.5], [4, -31, 17, 7], [20, -26, 12, 5]] as [number, number, number, number][]) {
@@ -513,11 +587,30 @@ export function buildWorld(): WorldParts {
   floor.rotation.x = -Math.PI / 2; room.add(floor);
   room.add(mesh(new THREE.BoxGeometry(11, 3.6, 0.18), matTex(wallTex("#f6ecd4")), 0, 1.8, -3.4, false, true));
   room.add(mesh(new THREE.BoxGeometry(0.18, 3.6, 9), matTex(wallTex("#eef0dc")), -3.9, 1.8, 0, false, true));
-  const winGlow = mat("#cfe8f5", 0.3, { emissive: 0xbfe0f2, emissiveIntensity: 0.5 });
+  const winGlow = matTex(canvasTex("jendela-ruang", 160, 200, (c, w, h) => { c.fillStyle = "#a8d4ee"; c.fillRect(0, 0, w, h * 0.55); c.fillStyle = "#6fa653"; c.fillRect(0, h * 0.55, w, h * 0.45); c.fillStyle = "#4c8f36"; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(15 + i * 17, h * 0.52 - (i % 3) * 12, 17, 0, 7); c.fill(); } c.fillStyle = "#fdf6e3"; c.beginPath(); c.arc(w * 0.78, h * 0.18, 15, 0, 7); c.fill(); }), 0.4);
   for (const wx of [-2.2, 0.4, 2.9]) {
     room.add(mesh(new THREE.BoxGeometry(1.25, 1.5, 0.08), mat("#7a5636", 0.8), wx, 2.05, -3.28, false));
     room.add(mesh(new THREE.BoxGeometry(1.08, 1.34, 0.09), winGlow, wx, 2.05, -3.27, false));
+    room.add(mesh(new THREE.BoxGeometry(0.05, 1.34, 0.10), mat("#7a5636", 0.8), wx, 2.05, -3.26, false));
+    room.add(mesh(new THREE.BoxGeometry(1.08, 0.05, 0.10), mat("#7a5636", 0.8), wx, 2.05, -3.26, false));
   }
+  // karpet + jam dinding + rak buku (ruang tidak kosong)
+  const rug = mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.025, 28), matTex(clothTex("plaid", "#a84a3a", "#e8c98a"), 0.95), 0.3, 0.025, 0.55, false, true);
+  rug.scale.z = 0.72; room.add(rug);
+  const clock = mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.05, 24), mat("#fdf6e3", 0.7), 1.75, 2.85, -3.28, false);
+  clock.rotation.x = Math.PI / 2; room.add(clock);
+  room.add(mesh(new THREE.BoxGeometry(0.035, 0.20, 0.02), mat("#333333", 0.6), 1.75, 2.92, -3.24, false));
+  const clockHand = mesh(new THREE.BoxGeometry(0.16, 0.03, 0.02), mat("#333333", 0.6), 1.82, 2.85, -3.24, false);
+  room.add(clockHand);
+  for (let i = 0; i < 8; i++)
+    room.add(mesh(new THREE.BoxGeometry(0.09, 0.34 + (i % 3) * 0.05, 0.24),
+      mat(["#c0392b", "#2e6da4", "#e8b13c", "#4e7d6b"][i % 4], 0.85), -3.25 + (i - 3.5) * 0.11, 1.72, -2.9, false));
+  // gitar bersandar dinding timur (sekolah musik terbaca)
+  const guitar = new THREE.Group(); guitar.position.set(3.35, 0.55, -2.55); guitar.rotation.set(-0.18, -0.5, 0.22);
+  const gBody = mesh(new THREE.SphereGeometry(0.34, 16, 12), mat("#c98a4a", 0.7)); gBody.scale.set(1, 1.18, 0.34); guitar.add(gBody);
+  guitar.add(mesh(new THREE.SphereGeometry(0.11, 12, 10), mat("#4a3423", 0.8), 0, 0.05, 0.10, false));
+  guitar.add(mesh(new THREE.BoxGeometry(0.09, 0.85, 0.05), mat("#7a5636", 0.8), 0, 0.72, 0.02, false));
+  room.add(guitar);
   // poster not balok warna (tanpa kata)
   const poster = mesh(new THREE.BoxGeometry(1.15, 1.45, 0.04), matTex(canvasTex("poster-musik", 200, 256, (c, w, h) => {
     c.fillStyle = "#31517d"; c.fillRect(0, 0, w, h);
@@ -535,7 +628,7 @@ export function buildWorld(): WorldParts {
   for (const sx of [-0.85, 0.85]) for (const sz of [-0.35, 0.35])
     room.add(mesh(new THREE.BoxGeometry(0.08, 0.76, 0.08), mat("#6b4a2e", 0.9), 0.2 + sx, 0.38, -1.15 + sz));
   const laptopBase = mesh(new THREE.BoxGeometry(0.52, 0.03, 0.36), mat("#3a3f46", 0.45, { metalness: 0.4 }), 0.2, 0.84, -1.10, false);
-  const laptopScreen = mesh(new THREE.BoxGeometry(0.52, 0.36, 0.025), mat("#bfe0f2", 0.25, { emissive: 0x9fcbe8, emissiveIntensity: 0.6 }), 0.2, 1.02, -1.27, false);
+  const laptopScreen = mesh(new THREE.BoxGeometry(0.52, 0.36, 0.025), matTex(canvasTex("layar-laptop", 256, 176, (c, w, h) => { c.fillStyle = "#eaf4fa"; c.fillRect(0, 0, w, h); c.fillStyle = "#31517d"; c.fillRect(0, 0, w, 26); c.fillStyle = "#ffffff"; c.beginPath(); c.arc(18, 13, 7, 0, 7); c.fill(); for (let i = 0; i < 5; i++) { c.fillStyle = i % 2 ? "#cfe4f2" : "#ffffff"; c.beginPath(); c.roundRect(i % 2 ? 90 : 18, 40 + i * 26, 130, 18, 8); c.fill(); } c.fillStyle = "#7fae7a"; c.beginPath(); c.arc(w - 22, h - 18, 10, 0, 7); c.fill(); }), 0.35), 0.2, 1.02, -1.27, false);
   laptopScreen.rotation.x = -0.18; room.add(laptopBase, laptopScreen);
   // keyboard musik di samping
   const kb = new THREE.Group(); kb.position.set(1.85, 0, -1.5); kb.rotation.y = -0.35;
