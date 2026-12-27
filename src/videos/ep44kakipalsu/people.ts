@@ -299,7 +299,7 @@ export class Person {
   walkPose(base: Pose, phase: number, amp = 1): Pose {
     const sw = Math.sin(phase) * 0.55 * amp;
     return {
-      ...base, y: (base.y ?? 0) + Math.abs(Math.cos(phase)) * 0.045 * amp,
+      ...base, y: (base.y ?? 0) + Math.abs(Math.cos(phase)) * 0.026 * amp, // bob jalan kecil, anti mentul
       lean: (base.lean ?? 0.10),
       legL: [sw, Math.max(0.05, -Math.sin(phase - 0.6)) * 0.7 * amp],
       legR: [-sw, Math.max(0.05, Math.sin(phase - 0.6)) * 0.7 * amp],
