@@ -873,12 +873,14 @@ export class Scene3d {
           show(this.hero, this.teman2);
           const t = (u - 0.68) / 0.32;
           prop(this.ladder, 7, 0.55, 0, -1.15, 0.05);
-          P(this.hero, 7, { x: 0.55, y: 0.95, z: -0.82, rotY: 0.25, expr: "serius", lean: 0.14, headPitch: -0.18,
-            handRTarget: [0.30, 1.62, 0.30], handLTarget: [-0.32, 1.15, 0.32],
+          const screw = Math.sin(f * 0.55) * 0.07;
+          P(this.hero, 7, { x: 0.55, y: 0.95 + Math.sin(f * 0.28) * 0.012, z: -0.82, rotY: 0.25, expr: "serius", lean: 0.14 + screw * 0.4, headPitch: -0.18,
+            handRTarget: [0.42 + screw, 1.66 + Math.cos(f * 0.55) * 0.05, 0.30], handLTarget: [-0.32, 1.15, 0.32],
             legL: [-0.55, 0.75], legR: [-0.15, 0.35] });
-          this.bulb.scale.setScalar(1.7); prop(this.bulb, 7, 0.80, 2.34, -1.20);
-          P(this.teman2, 7, { x: -0.75, z: -0.35, rotY: 0.75, expr: t > 0.7 ? "senyum" : "netral", headPitch: -0.25,
-            handLTarget: [0.30, 0.95, 0.30], armR: [-0.5, 0.3, 0.6] });
+          this.bulb.scale.setScalar(1.7 + (t > 0.55 ? Math.sin(f * 0.9) * 0.35 + 0.35 : 0));
+          prop(this.bulb, 7, 1.08, 2.52, -1.20);
+          P(this.teman2, 7, { x: -0.75, y: Math.abs(Math.sin(f * 0.22)) * 0.03, z: -0.35, rotY: 0.75, expr: t > 0.7 ? "senyum" : "netral", headPitch: -0.25,
+            handLTarget: [0.30, 0.95 + Math.sin(f * 0.4) * 0.06, 0.30], armR: [-0.5, 0.3, 0.6] });
           camTo(7, 4.2, 0.1, 1.9, 1.38);
         }
         break; }
