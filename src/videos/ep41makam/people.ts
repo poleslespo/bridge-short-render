@@ -219,7 +219,12 @@ export class Person {
     const sh = V3(side * 0.235, 1.20 - sit * 0.10, 0);
     if (target) {
       // IK dua tulang: siku jatuh ke luar-bawah-belakang, pergelangan persis di target.
-      const wr = V3(target[0], target[1], target[2]);
+      // ANTI-SILANG v4 (keluhan Rangga "tangan sering nyilang"): pergelangan
+      // TIDAK PERNAH menyeberang garis tengah badan ke sisi lawan. Tangan
+      // kanan tetap x>=+0,035, kiri x<=-0,035 (doa/ponsel/dompet dua tangan
+      // tetap bisa rapat di tengah tanpa lengan membentuk X di dada).
+      const tx = side === 1 ? Math.max(0.035, target[0]) : Math.min(-0.035, target[0]);
+      const wr = V3(tx, target[1], target[2]);
       const L1 = 0.30, L2 = 0.28;
       const d = wr.clone().sub(sh); let dist = d.length();
       const maxD = L1 + L2 - 0.015;
