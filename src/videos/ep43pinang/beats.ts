@@ -6,11 +6,10 @@ import { Person, Pose, ease, lerp, seg, pulse, mat, mesh, V3, canvasTex, matTex,
 import { lipAt } from "./lipsync";
 import { beatLocal, BEAT_START, BEAT_FRAMES } from "./timing";
 
-// Value-noise deterministik (knot hash terinterpolasi halus): variasi tawa
-// tidak metronom, bukan osilasi sinus periodik.
-const hash1 = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-const vnoise = (t: number, seed: number) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f);
-  return hash1(i + seed * 17.13) * (1 - u) + hash1(i + 1 + seed * 17.13) * u; };
+// Pendukung DIAM natural (Rangga 27 Des 22.53: cewek hijau detik pertama
+// mentul-mentul nggak jelas): mulut tertutup, tanpa bob/sway/geleng/tepuk
+// osilasi. Satu-satunya gerak idle = kedip berkala, fase beda per tokoh.
+const blinkAt = (frame: number, offset: number) => (((frame + offset) % 90) + 90) % 90 < 4 ? 1 : 0;
 const LEAF = ["#3f8434", "#4c9440", "#5aa64a", "#35702c", "#67b356"];
 function blob(r: number, color: string, x: number, y: number, z: number, sy = 0.85) {
   const b = mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, 0.95), x, y, z);
@@ -472,27 +471,28 @@ export class Scene3d {
   }
   private kneel(person: Person, x: number, z: number, rotY: number, expr: Pose["expr"],
     handL: [number, number, number], handR: [number, number, number], lean = 0.42, y = -0.30,
-    mouth = 0, mouthW = 0.5) {
+    mouth = 0, mouthW = 0.5, blink = 0) {
     // BERLUTUT BETULAN: lutut kiri menapak, kaki kanan telapak rata di depan.
     this.show(person);
-    person.pose({ x, z, y, rotY, lean, expr, mouth, mouthW, headPitch: 0.42, legL: [0, 1.52], legR: [-1.45, 1.45],
+    person.pose({ x, z, y, rotY, lean, expr, mouth, mouthW, blink, headPitch: 0.42, legL: [0, 1.52], legR: [-1.45, 1.45],
       handLTarget: handL, handRTarget: handR });
   }
+  // Warga mengejek: pose menunjuk STATIS, senyum mulut tertutup, hanya kedip.
+  // (Dulu bob |sin| + headRoll sinus + mulut terbuka noise = mentul-mentul.)
   private laugh(person: Person, x: number, z: number, rotY: number, frame: number, pointSide: "L" | "R" = "R") {
     this.show(person);
-    const bob = Math.abs(Math.sin(frame * 0.32)) * 0.05;
     const pt: [number, number, number] = pointSide === "R" ? [0.52, 1.18, 0.30] : [-0.52, 1.18, 0.30];
-    const lm = 0.34 + 0.18 * vnoise(frame / 7, x * 3.1 + z);
-    person.pose({ x, z, y: bob, rotY, lean: -0.06, expr: "senyum", headRoll: Math.sin(frame * 0.32) * 0.14,
-      mouth: lm, mouthW: 0.85, legL: [-0.12, 0.1], legR: [0.14, 0.06],
+    person.pose({ x, z, rotY, lean: -0.06, expr: "senyum", headRoll: 0.07,
+      mouth: 0, blink: blinkAt(frame, Math.round((x + 2) * 37)), legL: [-0.12, 0.1], legR: [0.14, 0.06],
       ...(pointSide === "R" ? { handRTarget: pt, handLTarget: [-0.30, 0.78, 0.22] as [number, number, number] }
         : { handLTarget: pt, handRTarget: [0.30, 0.78, 0.22] as [number, number, number] }) });
   }
+  // Tepuk tangan dibekukan jadi pose tangan bertemu di dada (osilasi tangan
+  // sinus terbaca mentul); senyum mulut tertutup, hanya kedip.
   private clap(person: Person, x: number, z: number, rotY: number, frame: number) {
     this.show(person);
-    const c = Math.abs(Math.sin(frame * 0.45)) * 0.13;
-    person.pose({ x, z, rotY, expr: "senyum", mouth: 0,
-      handLTarget: [-0.06 - c, 1.12, 0.38], handRTarget: [0.06 + c, 1.12, 0.38] });
+    person.pose({ x, z, rotY, expr: "senyum", mouth: 0, blink: blinkAt(frame, Math.round((x + 2) * 41)),
+      handLTarget: [-0.07, 1.12, 0.38], handRTarget: [0.07, 1.12, 0.38] });
   }
   private snapList: THREE.Object3D[] | null = null;
   private snapshot() {
@@ -598,7 +598,7 @@ export class Scene3d {
           handRTarget: [0.44, lerp(0.78, 1.18, lift), 0.42], handLTarget: [-0.34, 0.82, 0.18] });
         this.seedA.scale.setScalar(0.72); this.attach(this.seedA, H, "R", 0, 0, 0, 0.02);
         this.show(this.woman);
-        this.woman.pose({ x: 0.95, z: -0.35, rotY: -0.55, expr: "senyum", blink, armR: [-0.5, 0.5, 0.4], armL: [0.1, 0.2, 0.3] });
+        this.woman.pose({ x: 0.95, z: -0.35, rotY: -0.55, expr: "senyum", mouth: 0, blink: blinkAt(frame, 31), armR: [-0.5, 0.5, 0.4], armL: [0.1, 0.2, 0.3] });
         dist = 3.25; lookX = -0.1; break;
       }
       case 3: { // tunjuk lereng gundul di belakang
@@ -616,7 +616,7 @@ export class Scene3d {
         this.water.scale.set(0.85, 1 + rise * 1.2, 0.85);
         this.stones[0].visible = true; this.stones[0].position.set(0.82, 0.18, 0.35); this.stones[0].scale.set(1.5, 0.95, 1.25);
         this.walk(this.kid, u, 0.15, 0.8, -0.85, 0.55, 0.72, 0.35, 1.35, { expr: "kaget",
-          mouth: 0.40 * pulse(u, 0.2, 0.75), mouthW: 0.3, y: seg(u, 0.65, 0.85) * 0.52,
+          mouth: 0, blink: blinkAt(frame, 23), y: seg(u, 0.65, 0.85) * 0.52,
           armL: [-1.6, 0.7, 0.3], armR: [-1.6, 0.7, 0.3] });
         lookX = 0.1; break;
       }
@@ -718,7 +718,7 @@ export class Scene3d {
       }
       case 13: { // tetangga jati/sengon bangga, hero pinang kecil
         this.show(this.man2);
-        this.man2.pose({ x: 0.82, z: 0.35, rotY: -0.45, expr: "senyum", mouth: 0,
+        this.man2.pose({ x: 0.82, z: 0.35, rotY: -0.45, expr: "senyum", mouth: 0, blink: blinkAt(frame, 17),
           handRTarget: [0.45, 1.35, 0.1], handLTarget: [-0.28, 0.95, 0.25] });
         this.coinMany.visible = true; this.coinMany.position.set(1.35, 0.02, 1.05);
         carryBucket(-0.55, 0.65, 0.55, "serius");
@@ -732,7 +732,7 @@ export class Scene3d {
           handRTarget: [0.35, 0.95, 0.35], handLTarget: [-0.32, 0.8, 0.15] });
         this.attach(this.cluster, H, "R", 0, 0, 0, -0.05);
         this.show(this.woman);
-        this.woman.pose({ x: 0.98, z: 0.15, rotY: -0.7, expr: "serius", headYaw: Math.sin(frame * 0.22) * 0.35,
+        this.woman.pose({ x: 0.98, z: 0.15, rotY: -0.7, expr: "serius", headYaw: 0.32, mouth: 0, blink: blinkAt(frame, 31),
           armR: [0.1, 0.55, 0.9], armL: [0.1, 0.55, 0.9] });
         break;
       }
@@ -848,7 +848,7 @@ export class Scene3d {
           handRTarget: [0.38, 1.05, 0.35], handLTarget: [-0.32, 0.82, 0.15] });
         this.attach(this.cluster, H, "R", 0, 0, 0, -0.05);
         this.show(this.man2);
-        this.man2.pose({ x: 0.92, z: 0.3, rotY: -0.65, expr: "kaget", mouth: 0.44 * pulse(u, 0.15, 0.72), mouthW: 0.28,
+        this.man2.pose({ x: 0.92, z: 0.3, rotY: -0.65, expr: "kaget", mouth: 0, blink: blinkAt(frame, 17),
           handLTarget: [-0.42, 1.5, 0.25], handRTarget: [0.42, 1.5, 0.25] });
         break;
       }
@@ -856,8 +856,8 @@ export class Scene3d {
         this.kneel(H, -0.82, 0.75, 0.9, "senyum", [-0.16, 0.42, 0.48],
           [0.24, 0.55 + Math.sin(u * 12) * 0.07, 0.52],
           0.42, -0.30, mouth, mouthW);
-        this.kneel(this.man2, 0.05, 0.55, 0.75, "serius", [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.cos(u * 12) * 0.07, 0.52]);
-        this.kneel(this.woman, 0.88, 0.95, 0.55, "senyum", [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.sin(u * 12 + 2) * 0.07, 0.52]);
+        this.kneel(this.man2, 0.05, 0.55, 0.75, "serius", [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.cos(u * 12) * 0.07, 0.52], 0.42, -0.30, 0, 0.5, blinkAt(frame, 17));
+        this.kneel(this.woman, 0.88, 0.95, 0.55, "senyum", [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.sin(u * 12 + 2) * 0.07, 0.52], 0.42, -0.30, 0, 0.5, blinkAt(frame, 31));
         this.seedA.visible = true; this.seedA.position.set(-0.2, 0.02, 1.05); this.seedA.scale.setScalar(1.05); this.seedA.rotation.z = 0;
         this.seedB.visible = true; this.seedB.position.set(0.62, 0.02, 0.9);
         this.bucket.visible = true; this.bucket.position.set(-1.5, 0, 1.25);
@@ -875,14 +875,14 @@ export class Scene3d {
           handRTarget: [0.42, 1.05, 0.32], handLTarget: [-0.32, 0.82, 0.15] });
         this.attach(this.cluster, H, "R", 0, 0, 0, -0.05);
         this.show(this.woman);
-        this.woman.pose({ x: 1.08, z: -0.65, rotY: -0.5, expr: "senyum", blink,
+        this.woman.pose({ x: 1.08, z: -0.65, rotY: -0.5, expr: "senyum", mouth: 0, blink: blinkAt(frame, 31),
           handLTarget: [-0.3, 0.95, 0.35], handRTarget: [0.3, 0.95, 0.35] });
         break;
       }
       case 27: { // dipertanyakan petugas: tangan stop, hero pegang cangkul
         this.show(this.official);
         const stop = seg(u, 0.2, 0.5);
-        this.official.pose({ x: 0.72, z: 0.35, rotY: -0.75, expr: "serius", mouth: 0,
+        this.official.pose({ x: 0.72, z: 0.35, rotY: -0.75, expr: "serius", mouth: 0, blink: blinkAt(frame, 43),
           handRTarget: [lerp(0.34, 0.30, stop), lerp(0.82, 1.32, stop), lerp(0.18, 0.48, stop)],
           handLTarget: [-0.32, 0.82, 0.15] });
         this.show(H);
@@ -898,7 +898,8 @@ export class Scene3d {
           handRTarget: [lerp(0.10, 0.52, pt), lerp(1.08, 1.38, pt), lerp(0.34, 0.05, pt)],
           handLTarget: [-0.10, 1.05, 0.32] });
         this.show(this.official);
-        this.official.pose({ x: 0.72, z: 0.35, rotY: -0.75, expr: "lega", headPitch: Math.abs(Math.sin(u * 9)) * 0.16 * seg(u, 0.5, 0.8),
+        this.official.pose({ x: 0.72, z: 0.35, rotY: -0.75, expr: "lega", mouth: 0, blink: blinkAt(frame, 43),
+          headPitch: 0.16 * pulse(u, 0.5, 0.95),
           armR: [0.1, 0.2, 0.35], armL: [0.1, 0.2, 0.35] });
         dist = 3.35; break;
       }
@@ -910,7 +911,7 @@ export class Scene3d {
       case 30: { // Kalpataru: piagam diserahkan, warga tepuk tangan
         const give = seg(u, 0.25, 0.6);
         this.show(this.official);
-        this.official.pose({ x: 0.85, z: 0.4, rotY: -0.8, expr: "senyum", mouth: 0,
+        this.official.pose({ x: 0.85, z: 0.4, rotY: -0.8, expr: "senyum", mouth: 0, blink: blinkAt(frame, 43),
           handLTarget: [-0.28, 1.05, 0.42], handRTarget: [0.28, 1.05, 0.42] });
         this.show(H);
         H.pose({ x: -0.6, z: 0.7, rotY: 0.8, expr: "lega", mouth, mouthW, blink, headPitch: 0.18 * (1 - give),
@@ -937,10 +938,10 @@ export class Scene3d {
         H.pose({ x: -0.42, z: 0.8, rotY: 0.5, expr: "lega", headPitch: -0.22, mouth, mouthW, blink,
           handRTarget: [0.45, 1.30, 0.05], handLTarget: [-0.32, 0.82, 0.15] });
         this.show(this.woman);
-        this.woman.pose({ x: 0.42, z: 0.55, rotY: 0.35, expr: "senyum", headPitch: -0.2, blink,
+        this.woman.pose({ x: 0.42, z: 0.55, rotY: 0.35, expr: "senyum", headPitch: -0.2, mouth: 0, blink: blinkAt(frame, 31),
           handLTarget: [-0.3, 0.95, 0.3], handRTarget: [0.3, 0.95, 0.3] });
         this.show(this.kid);
-        this.kid.pose({ x: 1.02, z: 0.95, rotY: 0.2, expr: "senyum", headPitch: -0.3,
+        this.kid.pose({ x: 1.02, z: 0.95, rotY: 0.2, expr: "senyum", headPitch: -0.3, mouth: 0, blink: blinkAt(frame, 23),
           armR: [-1.7, 0.5, 0.2], armL: [0.1, 0.25, 0.4] });
         this.stream.visible = true;
         this.stream.position.set(-1.85, 0.28, -1.35); this.stream.rotation.x = 0.42; this.stream.scale.set(0.4, 1, 0.75);
@@ -951,7 +952,7 @@ export class Scene3d {
           [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.sin(u * 11) * 0.06, 0.52],
           0.42, -0.30, mouth, mouthW);
         this.kneel(this.kid, 0.65, 0.95, -0.7, "senyum",
-          [-0.16, 0.42, 0.48], [0.24, 0.52, 0.52], 0.42, -0.30);
+          [-0.16, 0.42, 0.48], [0.24, 0.52, 0.52], 0.42, -0.30, 0, 0.5, blinkAt(frame, 23));
         this.seedA.visible = true; this.seedA.position.set(0.12, 0.02, 1.12); this.seedA.scale.setScalar(1.2); this.seedA.rotation.z = 0;
         this.growPinang.visible = true; this.growPinang.position.set(1.35, 0, -0.9); this.growPinang.scale.setScalar(0.95);
         this.bucket.visible = true; this.bucket.position.set(-1.25, 0, 1.2);
