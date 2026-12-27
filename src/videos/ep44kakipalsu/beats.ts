@@ -856,7 +856,7 @@ export class Scene3d {
           walk(this.hero, 5, { x, z: 1.30, rotY: Math.PI / 2 - 0.4, expr: "senyum", lean: 0.16,
             handRTarget: [0.38, 0.72 + Math.sin(f * 0.3) * 0.10, 0.30], handLTarget: [-0.35, 0.68, 0.35] }, ph * 0.8, 0.8);
           prop(this.basket, 5, x - 0.58, 0.02, 1.62);
-          camTo(5, 4.2, lerp(-0.5, 0.35, t), 1.7, 1.0, lerp(-0.5, 0.35, t));
+          camTo(5, 4.15, x * 0.72, 1.7, 1.0, x * 0.72);
         } else if (u < 0.68) {
           show(this.hero, this.teman);
           const t = (u - 0.36) / 0.32;
