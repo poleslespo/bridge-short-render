@@ -653,7 +653,7 @@ export class Scene3d {
         show(this.hero);
         const bend = seg(u, 0.1, 0.5);
         P(this.hero, 0, { x: -0.55, rotY: 0.35, expr: "sedih", lean: 0.12 + bend * 0.22, headPitch: 0.38,
-          handLTarget: [0.28, 1.02, 0.45], handRTarget: [0.58, 0.82, 0.45] });
+          handLTarget: [-0.02, 1.00, 0.45], handRTarget: [0.48, 0.82, 0.45] });
         prop(this.legCrack, 0, 0.02, 0.40, 0.58, 0.3, 0, 0.08);
         prop(this.crackMark, 0, -0.04, 1.00, 0.70, 0.3);
         prop(this.table, 0, 1.05, 0, -0.45, 0.1);
@@ -669,7 +669,7 @@ export class Scene3d {
           handRTarget: [hx + 0.15, 0.98, 0.72], handLTarget: [-0.42, 0.82, 0.55] });
         for (let i = 0; i < 3; i++) {
           const b = this.bundles[i];
-          b.scale.setScalar(0.66); prop(b, 0, -0.52 + i * 0.54, 0.77 + (i === idx ? Math.sin(f * 0.2) * 0.015 + 0.02 : 0), 0.02, (i - 1) * 0.15);
+          b.scale.setScalar(0.60); prop(b, 0, -0.66 + i * 0.66, 0.77 + (i === idx ? Math.sin(f * 0.2) * 0.015 + 0.02 : 0), 0.02, (i - 1) * 0.15);
         }
         camTo(0, 3.95, 0);
         break; }
@@ -717,7 +717,7 @@ export class Scene3d {
         show(this.hero);
         const flex = Math.sin(f * 0.16) * 0.10;
         P(this.hero, 0, { x: -0.45, rotY: 0.3, expr: "senyum", lean: 0.10, headPitch: 0.18,
-          handLTarget: [0.30, 1.18, 0.45], handRTarget: [0.55, 0.82 + flex, 0.45] });
+          handLTarget: [0.02, 1.16, 0.45], handRTarget: [0.48, 0.82 + flex, 0.45] });
         prop(this.legHero, 0, 0.02, 0.50, 0.58, 0.3, flex * 0.6, -0.05);
         prop(this.husk, 0, 1.30, 0, 0.80);
         prop(this.table, 0, -1.25, 0, -0.55, 0.12);
@@ -763,7 +763,7 @@ export class Scene3d {
         const x = lerp(-1.05, 1.05, seg(u, 0.05, 0.95));
         walk(this.pasien, 4, { x, z: 0.1, rotY: Math.PI / 2 - 0.22, expr: u > 0.75 ? "senyum" : "serius", lean: 0.10,
           handLTarget: [-0.44, 0.92, 0.06], handRTarget: [0.44, 0.92, 0.06] }, ph * 0.75, 0.75);
-        walk(this.hero, 4, { x: x - 0.52, z: 0.82, rotY: Math.PI / 2 - 0.45, expr: "senyum", lean: 0.08,
+        walk(this.hero, 4, { x: x - 0.40, z: -0.78, rotY: Math.PI / 2 - 0.45, expr: "senyum", lean: 0.08,
           handLTarget: [0.35, 0.95, -0.30], armR: [-0.4, 0.25, 0.5] }, ph * 0.75 + 0.8, 0.8);
         camTo(4, 4.35, lerp(-0.45, 0.45, u), 1.65, 1.0, lerp(-0.45, 0.45, u));
         break; }
@@ -776,9 +776,9 @@ export class Scene3d {
         else { const t = seg(u, 0.58, 0.98); px = lerp(1.55, -1.0, t); py = 0.85 * (1 - Math.floor(t * 5) / 5 * seg(t, 0, 0.8)); ry = -Math.PI / 2 + 0.3; }
         walk(this.pasien, 4, { x: px, y: Math.max(0, py), z: -0.05, rotY: ry, expr: "serius", lean: 0.12,
           handRTarget: [0.15, 0.95, 0.42], armL: [-0.3, 0.3, 0.5] }, ph * 0.7, 0.7);
-        P(this.hero, 4, { x: -1.18, z: 0.75, rotY: 0.85, expr: "senyum", lean: 0.08,
+        P(this.hero, 4, { x: -1.02, z: 0.75, rotY: 0.85, expr: "senyum", lean: 0.08,
           armR: [-1.15 + Math.sin(f * 0.18) * 0.15, 0.3, 0.25], armL: [0.15, 0.25, 0.4], headYaw: 0.35 });
-        camTo(4, 4.45, 0.15, 1.75, 1.08);
+        camTo(4, 4.35, 0.0, 1.75, 1.08);
         break; }
       case 26: { // rak seratus kaki: sapuan tangan hero
         show(this.hero, this.pasien2);
@@ -827,7 +827,7 @@ export class Scene3d {
       case 29: { // lelaki mengemis dibuatkan kaki gratis
         show(this.hero, this.lelaki);
         prop(this.bowl, 1, 0.62, 0.02, 0.15);
-        P(this.lelaki, 1, { x: 0.78, z: -0.35, rotY: -0.55, sit: 1, y: -0.16, expr: u > 0.6 ? "kaget" : "sedih", lean: 0.22, headPitch: 0.35,
+        P(this.lelaki, 1, { x: 0.78, z: -0.20, rotY: -0.55, sit: 1, y: -0.02, expr: u > 0.6 ? "kaget" : "sedih", lean: 0.22, headPitch: 0.35,
           armL: [-0.55, 0.3, 0.5], armR: [-0.55, 0.3, 0.5], legL: [-1.3, 0.5], legR: [-1.1, 0.8] });
         const x = lerp(-2.2, -0.35, seg(u, 0, 0.62));
         if (u < 0.62) walk(this.hero, 1, { x, z: -0.05, rotY: Math.PI / 2 - 0.3, expr: "serius",
@@ -843,9 +843,9 @@ export class Scene3d {
         walk(this.lelaki2, 1, { x, z: 0.15, rotY: Math.PI / 2 - 0.3, expr: "senyum",
           handRTarget: [0.32, 0.85, 0.28], armL: [-0.35, 0.25, 0.55] }, ph);
         this.bagP.scale.setScalar(0.72); prop(this.bagP, 1, x + 0.42, 0.88, 0.42, 0.3);
-        P(this.hero, 1, { x: -1.28, z: -0.75, rotY: 0.7, expr: "senyum",
+        P(this.hero, 1, { x: -1.02, z: -0.75, rotY: 0.7, expr: "senyum",
           armR: [-1.7 + Math.sin(f * 0.35) * 0.3, 0.35, 0.3], armL: [0.15, 0.25, 0.4] });
-        P(this.warga, 1, { x: 1.52, z: -0.55, rotY: -0.7, expr: "senyum", armL: [-0.7, 0.3, 0.6], armR: [-0.7, 0.3, 0.6] });
+        P(this.warga, 1, { x: 1.32, z: -0.55, rotY: -0.7, expr: "senyum", armL: [-0.7, 0.3, 0.6], armR: [-0.7, 0.3, 0.6] });
         camTo(1, 4.25, lerp(-0.4, 0.3, u), 1.62, 1.0, lerp(-0.4, 0.3, u));
         break; }
       case 31: { // bertani cabai / bulu tangkis / pasang listrik (3 sub-shot)
@@ -855,7 +855,7 @@ export class Scene3d {
           const x = lerp(-1.7, 0.9, seg(t, 0, 1));
           walk(this.hero, 5, { x, z: 1.30, rotY: Math.PI / 2 - 0.4, expr: "senyum", lean: 0.16,
             handRTarget: [0.38, 0.72 + Math.sin(f * 0.3) * 0.10, 0.30], handLTarget: [-0.35, 0.68, 0.35] }, ph * 0.8, 0.8);
-          prop(this.basket, 5, x - 0.42, 0.02, 1.55);
+          prop(this.basket, 5, x - 0.58, 0.02, 1.62);
           camTo(5, 4.2, lerp(-0.5, 0.35, t), 1.7, 1.0, lerp(-0.5, 0.35, t));
         } else if (u < 0.68) {
           show(this.hero, this.teman);
@@ -876,7 +876,7 @@ export class Scene3d {
           P(this.hero, 7, { x: 0.55, y: 0.95, z: -0.82, rotY: 0.25, expr: "serius", lean: 0.14, headPitch: -0.18,
             handRTarget: [0.30, 1.62, 0.30], handLTarget: [-0.32, 1.15, 0.32],
             legL: [-0.55, 0.75], legR: [-0.15, 0.35] });
-          prop(this.bulb, 7, 0.98, 2.42, -1.28);
+          this.bulb.scale.setScalar(1.7); prop(this.bulb, 7, 0.80, 2.34, -1.20);
           P(this.teman2, 7, { x: -0.75, z: -0.35, rotY: 0.75, expr: t > 0.7 ? "senyum" : "netral", headPitch: -0.25,
             handLTarget: [0.30, 0.95, 0.30], armR: [-0.5, 0.3, 0.6] });
           camTo(7, 4.2, 0.1, 1.9, 1.38);
@@ -888,10 +888,10 @@ export class Scene3d {
         P(this.hero, 0, { x: -0.25, rotY: 0.2, expr: "senyum", lean: 0.05,
           handRTarget: [0.38, 1.05 + lift * 0.55, 0.35], handLTarget: [-0.42, 0.95 + lift * 0.25, 0.42] });
         prop(this.trophy, 0, 0.20, 1.02 + lift * 0.55, 0.48, 0.3);
-        prop(this.cert, 0, -0.78, 1.18 + lift * 0.25, 0.52, 0.25, -0.08, 0.05);
+        prop(this.cert, 0, -0.60, 1.18 + lift * 0.25, 0.52, 0.25, -0.08, 0.05);
         const clap = Math.sin(f * 0.45) * 0.18;
         P(this.teman, 0, { x: 1.08, z: -0.5, rotY: -0.6, expr: "senyum", armL: [-1.25, 0.18 + clap, 0.5], armR: [-1.25, 0.18 - clap, 0.5] });
-        P(this.ibu, 0, { x: -1.28, z: -0.55, rotY: 0.65, expr: "senyum", armL: [-1.2, 0.2 - clap, 0.5], armR: [-1.2, 0.2 + clap, 0.5] });
+        P(this.ibu, 0, { x: -1.12, z: -0.55, rotY: 0.65, expr: "senyum", armL: [-1.2, 0.2 - clap, 0.5], armR: [-1.2, 0.2 + clap, 0.5] });
         P(this.pasien, 0, { x: 1.62, z: 0.45, rotY: -0.85, expr: "senyum", armL: [-1.2, 0.2 + clap, 0.5], armR: [-1.2, 0.2 - clap, 0.5] });
         prop(this.rack, 0, 0.15, 0, -1.35, 0.05);
         camTo(0, lerp(4.25, 3.95, u), 0);
@@ -900,8 +900,8 @@ export class Scene3d {
         show(this.hero, this.pasien, this.pasien2, this.lelaki2);
         const t = seg(u, 0, 1);
         walk(this.hero, 1, { x: lerp(-0.4, -0.15, t), z: lerp(-0.9, 0.75, t), rotY: 0.12, expr: "senyum" }, ph);
-        walk(this.pasien, 1, { x: lerp(-2.0, -1.28, t), z: lerp(-0.7, 0.85, t), rotY: 0.3, expr: "senyum" }, ph + 1.6);
-        walk(this.pasien2, 1, { x: lerp(1.95, 1.22, t), z: lerp(-0.75, 0.8, t), rotY: -0.28, expr: "senyum" }, ph + 3.1);
+        walk(this.pasien, 1, { x: lerp(-1.85, -1.12, t), z: lerp(-0.7, 0.85, t), rotY: 0.3, expr: "senyum" }, ph + 1.6);
+        walk(this.pasien2, 1, { x: lerp(1.8, 1.08, t), z: lerp(-0.75, 0.8, t), rotY: -0.28, expr: "senyum" }, ph + 3.1);
         walk(this.lelaki2, 1, { x: lerp(0.9, 0.62, t), z: lerp(-1.15, 0.55, t), rotY: -0.1, expr: "lega" }, ph + 4.4);
         prop(this.legHero, 1, -2.15, 0, -0.35, 0.5);
         camTo(1, lerp(5.7, 5.35, u), 0, 2.0, 1.02);
