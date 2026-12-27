@@ -349,7 +349,7 @@ export class Scene3d {
       this.hero.pose({
         x: hx, z: hz, rotY, lean: lean + breath * 0.05, roll: breath * 0.035, expr, ground,
         headPitch: 0.34 + breath * 0.06, headYaw: 0.28,
-        handLTarget: [-0.04, 1.08 + breath * 0.03, 0.32], handRTarget: [0.04, 1.08 + breath * 0.03, 0.32],
+        handLTarget: [-0.04, 1.15 + breath * 0.03, 0.34], handRTarget: [0.04, 1.15 + breath * 0.03, 0.34],
       });
     }
     return V3(handR[0], handR[1], handR[2]);
@@ -680,15 +680,15 @@ export class Scene3d {
           const k = seg(u, 0.58, 0.80);
           this.show(this.hero);
           const lean5 = 0.20 * k;
-          const touch: [number, number, number] = [-0.80, 0.68 + Math.sin(lf * 0.30) * 0.05, 0.34];
+          const touch: [number, number, number] = [-0.82, 0.66 + Math.sin(lf * 0.30) * 0.05, 0.30];
           const rest: [number, number, number] = [-0.68, 0.78, 0.92];
           const handL: [number, number, number] = [
             lerp(rest[0], touch[0], k), lerp(rest[1], touch[1], k), lerp(rest[2], touch[2], k)];
           this.hero.pose({
-            x: -0.42, z: 0.88, rotY: lerp(-1.62, -0.85, k), expr: "serius", lean: lean5,
+            x: -0.40, z: 0.90, rotY: lerp(-1.62, -0.35, k), expr: "serius", lean: lean5,
             headPitch: 0.24 * k, headYaw: 0.25 * k,
             // sentuh ilalang pakai tangan KIRI (sisi makam); kanan di sisi badan
-            handLTarget: this.toLocal(-0.42, 0.88, lerp(-1.62, -0.85, k), 0, lean5, handL),
+            handLTarget: this.toLocal(-0.40, 0.90, lerp(-1.62, -0.35, k), 0, lean5, handL),
             armR: [0.2 + Math.sin(lf * 0.17) * 0.10, 0.35, 0.5],
           });
         }
@@ -804,7 +804,7 @@ export class Scene3d {
         const idx = Math.min(2, Math.floor(ph));
         const [hx, hz, ry, gx] = spots[idx];
         this.sweepWork(lf, hx, hz, ry, gx, idx === 0 ? -0.65 : idx === 1 ? -0.85 : -0.70);
-        CAM_B2();
+        cam(1.05 + idx * 0.9, 1.62, 4.75, -0.60 + idx * 0.85, 0.85, -0.30);
         break;
       }
       case 12: { // orang bertanya-tanya: dua warga masuk, gestur tanya ke hero
@@ -1126,7 +1126,7 @@ export class Scene3d {
           this.pack.visible = true; this.pack.position.set(39.95, 0, 0.62); this.pack.rotation.y = 0.6;
           this.broomRest(39.55, 0.55, -0.12);
         }
-        CAM_ROOM();
+        if (u < 0.55) CAM_ROOM(); else cam(42.55, 1.62, 2.35, 39.95, 0.88, 0.05);
         break;
       }
       case 29: { // permintaan + bayaran seikhlasnya: menyapu, lalu amplop berpindah tangan
