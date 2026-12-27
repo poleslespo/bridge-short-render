@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { Person, Pose, lerp, seg, pulse, mat, mesh, V3, canvasTex, matTex, limbBetween, tube, clamp01 } from "./people";
 import { house, tree, bush, motor, car, wheelchair, moneyStack, jar, bag, certificate, simpleChair } from "./world";
 import { beatLocal } from "./timing";
+import { LIP_OPEN, LIP_W } from "./lipsync";
 
 const LEAF = ["#3f8434", "#4c9440", "#5aa64a", "#35702c", "#67b356"];
 function blob(r: number, color: string, x: number, y: number, z: number, sy = 0.85) {
@@ -463,7 +464,11 @@ export class Scene3d {
   update(frame: number, cam: THREE.PerspectiveCamera) {
     const { beat, u, lf } = beatLocal(frame);
     const f = frame;
-    const mouth = Math.sin(f * 0.55) > 0.1 ? 0.72 : 0.18;
+    // Lip-sync hero dari envelope RMS narasi asli (lipsync.ts): jeda = tertutup.
+    const mouth = LIP_OPEN[f] ?? 0;
+    const mouthW = LIP_W[f] ?? 1;
+    // Reaksi kaget tokoh pendukung: gasp singkat di awal beat, lalu tertutup.
+    const gasp = 0.42 * seg(lf, 2, 8) * (1 - seg(lf, 24, 38));
     const blink = f % 97 < 4 ? 1 : 0;
     for (const p of this.all) p.group.visible = false;
     for (const p of this.props) p.visible = false;
@@ -472,7 +477,16 @@ export class Scene3d {
     const prop = (o: THREE.Object3D, zone: number, x: number, y: number, z: number, ry = 0, rx = 0, rz = 0) => {
       o.visible = true; o.position.set(ZX[zone] + x, y, z); o.rotation.set(rx, ry, rz); return o;
     };
-    const P = (p: Person, zone: number, pose: Pose) => p.pose({ mouth: p === this.hero || p === this.heroN ? mouth : mouth * 0.4, blink, ...pose, x: ZX[zone] + (pose.x ?? 0) });
+    // Hanya hero/heroN (orang yang sama, pembicara narasi) mengikuti envelope;
+    // pendukung mulut tertutup berekspresi, kecuali gasp kaget singkat di atas.
+    const P = (p: Person, zone: number, pose: Pose) => {
+      const isHero = p === this.hero || p === this.heroN;
+      p.pose({
+        mouth: isHero ? mouth : pose.expr === "kaget" ? gasp : 0,
+        mouthW: isHero ? mouthW : 1,
+        blink, ...pose, x: ZX[zone] + (pose.x ?? 0),
+      });
+    };
     const walk = (p: Person, zone: number, pose: Pose, phase: number, amp = 1) => {
       const wp = p.walkPose(pose, phase, amp);
       P(p, zone, wp);
