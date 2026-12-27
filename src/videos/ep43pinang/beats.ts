@@ -2,9 +2,15 @@
 // Framing sedang 45-60%, CU sesekali maks ~65%, wide maks 3, nol kepotong,
 // tangan IK sisi benar (target lokal se sisi bahu), berlutut kontak tanah.
 import * as THREE from "three";
-import { Person, Pose, ease, lerp, seg, mat, mesh, V3, canvasTex, matTex, limbBetween, tube } from "./people";
+import { Person, Pose, ease, lerp, seg, pulse, mat, mesh, V3, canvasTex, matTex, limbBetween, tube } from "./people";
+import { lipAt } from "./lipsync";
 import { beatLocal, BEAT_START, BEAT_FRAMES } from "./timing";
 
+// Value-noise deterministik (knot hash terinterpolasi halus): variasi tawa
+// tidak metronom, bukan osilasi sinus periodik.
+const hash1 = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+const vnoise = (t: number, seed: number) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f);
+  return hash1(i + seed * 17.13) * (1 - u) + hash1(i + 1 + seed * 17.13) * u; };
 const LEAF = ["#3f8434", "#4c9440", "#5aa64a", "#35702c", "#67b356"];
 function blob(r: number, color: string, x: number, y: number, z: number, sy = 0.85) {
   const b = mesh(new THREE.SphereGeometry(r, 16, 12), mat(color, 0.95), x, y, z);
@@ -465,25 +471,27 @@ export class Scene3d {
     person.pose(person.walkPose(base, phase, amp));
   }
   private kneel(person: Person, x: number, z: number, rotY: number, expr: Pose["expr"],
-    handL: [number, number, number], handR: [number, number, number], lean = 0.42, y = -0.30) {
+    handL: [number, number, number], handR: [number, number, number], lean = 0.42, y = -0.30,
+    mouth = 0, mouthW = 0.5) {
     // BERLUTUT BETULAN: lutut kiri menapak, kaki kanan telapak rata di depan.
     this.show(person);
-    person.pose({ x, z, y, rotY, lean, expr, headPitch: 0.42, legL: [0, 1.52], legR: [-1.45, 1.45],
+    person.pose({ x, z, y, rotY, lean, expr, mouth, mouthW, headPitch: 0.42, legL: [0, 1.52], legR: [-1.45, 1.45],
       handLTarget: handL, handRTarget: handR });
   }
   private laugh(person: Person, x: number, z: number, rotY: number, frame: number, pointSide: "L" | "R" = "R") {
     this.show(person);
     const bob = Math.abs(Math.sin(frame * 0.32)) * 0.05;
     const pt: [number, number, number] = pointSide === "R" ? [0.52, 1.18, 0.30] : [-0.52, 1.18, 0.30];
+    const lm = 0.34 + 0.18 * vnoise(frame / 7, x * 3.1 + z);
     person.pose({ x, z, y: bob, rotY, lean: -0.06, expr: "senyum", headRoll: Math.sin(frame * 0.32) * 0.14,
-      mouth: 0.75, legL: [-0.12, 0.1], legR: [0.14, 0.06],
+      mouth: lm, mouthW: 0.85, legL: [-0.12, 0.1], legR: [0.14, 0.06],
       ...(pointSide === "R" ? { handRTarget: pt, handLTarget: [-0.30, 0.78, 0.22] as [number, number, number] }
         : { handLTarget: pt, handRTarget: [0.30, 0.78, 0.22] as [number, number, number] }) });
   }
   private clap(person: Person, x: number, z: number, rotY: number, frame: number) {
     this.show(person);
     const c = Math.abs(Math.sin(frame * 0.45)) * 0.13;
-    person.pose({ x, z, rotY, expr: "senyum", mouth: 0.5,
+    person.pose({ x, z, rotY, expr: "senyum", mouth: 0,
       handLTarget: [-0.06 - c, 1.12, 0.38], handRTarget: [0.06 + c, 1.12, 0.38] });
   }
   private snapList: THREE.Object3D[] | null = null;
@@ -544,7 +552,9 @@ export class Scene3d {
   private updateBeat(frame: number, beat: number, u: number, lf: number) {
     this.hideAll();
     const blink = (frame % 78) < 4 ? 1 : 0;
-    const mouth = 0.25 + 0.3 * Math.abs(Math.sin(frame * 0.55));
+    // Lip-sync hero dari envelope RMS narasi asli (lipsync.ts): jeda = tertutup.
+    const { mouth, mouthW } = lipAt(frame);
+    const kagetM = (a: number, b: number) => Math.max(mouth, 0.44 * pulse(u, a, b));
     let side = 1.15, dist = 3.70, camY = 1.72, lookX = 0, lookY = 0.92, lookZ = 0;
     const H = this.hero;
     const ZONE = [8,0,8,0,8,8,8,8,16,16,16,16,16,0,0,8,0,16,16,24,24,16,24,0,24,24,24,24,24,32,32,32,24];
@@ -554,7 +564,7 @@ export class Scene3d {
       // cangkul: dua tangan IK memegang gagang, mata cangkul menghantam tanah di depan
       this.show(H);
       const lift = Math.sin(swing * Math.PI);
-      H.pose({ x, z, rotY, lean: 0.30 + lift * 0.16, expr: "serius", headPitch: 0.42,
+      H.pose({ x, z, rotY, lean: 0.30 + lift * 0.16, expr: "serius", mouth, mouthW, headPitch: 0.42,
         legL: [-0.28, 0.30], legR: [0.22, 0.05],
         handLTarget: [-0.10, 0.86 + lift * 0.30, 0.42], handRTarget: [0.14, 0.62 + lift * 0.34, 0.50] });
       this.hoeP.visible = true;
@@ -564,7 +574,7 @@ export class Scene3d {
     };
     const carryBucket = (x: number, z: number, rotY: number, expr: Pose["expr"] = "serius") => {
       this.show(H);
-      H.pose({ x, z, rotY, lean: 0.10, expr, headPitch: 0.12,
+      H.pose({ x, z, rotY, lean: 0.10, expr, mouth, mouthW, headPitch: 0.12,
         handRTarget: [0.42, 0.72, 0.10], handLTarget: [-0.34, 0.80, 0.16] });
       this.bucket.visible = true;
       this.bucket.position.set(x + Math.cos(rotY) * 0.48, 0.30, z - Math.sin(rotY) * 0.48);
@@ -573,7 +583,7 @@ export class Scene3d {
     switch (beat) {
       case 1: { // HOOK: hero jalan bawa ember bibit, warga menunjuk tertawa
         this.walk(H, u, 0.05, 0.92, -1.12, 0.55, 0.38, 0.45, 1.35,
-          { expr: "serius", handRTarget: [0.42, 0.72, 0.10], armL: [0.1, 0.25, 0.5] });
+          { expr: "serius", mouth, mouthW, handRTarget: [0.42, 0.72, 0.10], armL: [0.1, 0.25, 0.5] });
         this.bucket.visible = true;
         const hx = lerp(-1.12, 0.38, seg(u, 0.05, 0.92));
         this.bucket.position.set(hx + 0.12, 0.30 + Math.abs(Math.sin(seg(u, 0.05, 0.92) * 18)) * 0.04, 0.05);
@@ -584,7 +594,7 @@ export class Scene3d {
       case 2: { // perkenalan di kampung, angkat bibit pinang
         this.show(H);
         const lift = seg(u, 0.25, 0.55);
-        H.pose({ x: -0.25, z: 0.45, rotY: 0.25, expr: "senyum", mouth, blink,
+        H.pose({ x: -0.25, z: 0.45, rotY: 0.25, expr: "senyum", mouth, mouthW, blink,
           handRTarget: [0.44, lerp(0.78, 1.18, lift), 0.42], handLTarget: [-0.34, 0.82, 0.18] });
         this.seedA.scale.setScalar(0.72); this.attach(this.seedA, H, "R", 0, 0, 0, 0.02);
         this.show(this.woman);
@@ -594,7 +604,7 @@ export class Scene3d {
       case 3: { // tunjuk lereng gundul di belakang
         this.show(H);
         const pt = seg(u, 0.2, 0.5);
-        H.pose({ x: -0.55, z: 0.65, rotY: 0.55, expr: "sedih", headYaw: 0.5 * pt, headPitch: -0.18 * pt, mouth,
+        H.pose({ x: -0.55, z: 0.65, rotY: 0.55, expr: "sedih", headYaw: 0.5 * pt, headPitch: -0.18 * pt, mouth, mouthW,
           handRTarget: [lerp(0.34, 0.55, pt), lerp(0.8, 1.35, pt), lerp(0.2, -0.15, pt)],
           handLTarget: [-0.34, 0.80, 0.15] });
         dist = 4.15; camY = 1.95; lookY = 1.0; break;
@@ -605,7 +615,8 @@ export class Scene3d {
         this.water.position.set(lerp(-2.6, 0.0, rise), lerp(0.02, 0.24, rise), 1.05);
         this.water.scale.set(0.85, 1 + rise * 1.2, 0.85);
         this.stones[0].visible = true; this.stones[0].position.set(0.82, 0.18, 0.35); this.stones[0].scale.set(1.5, 0.95, 1.25);
-        this.walk(this.kid, u, 0.15, 0.8, -0.85, 0.55, 0.72, 0.35, 1.35, { expr: "kaget", y: seg(u, 0.65, 0.85) * 0.52,
+        this.walk(this.kid, u, 0.15, 0.8, -0.85, 0.55, 0.72, 0.35, 1.35, { expr: "kaget",
+          mouth: 0.40 * pulse(u, 0.2, 0.75), mouthW: 0.3, y: seg(u, 0.65, 0.85) * 0.52,
           armL: [-1.6, 0.7, 0.3], armR: [-1.6, 0.7, 0.3] });
         lookX = 0.1; break;
       }
@@ -623,14 +634,14 @@ export class Scene3d {
         this.stream.position.set(1.45, 0.42, -1.15); this.stream.rotation.x = 0.42;
         this.stream.scale.set(1.25, 1, 0.75 + seg(u, 0.3, 0.9) * 0.45);
         this.show(H);
-        H.pose({ x: -0.15, z: 0.75, rotY: 0.15, expr: "kaget", mouth: 0.7, blink,
+        H.pose({ x: -0.15, z: 0.75, rotY: 0.15, expr: "kaget", mouth: kagetM(0.02, 0.5), mouthW: 0.3, blink,
           handLTarget: [-0.42, 1.42, 0.25], handRTarget: [0.42, 1.42, 0.25], legL: [-0.2, 0.2], legR: [0.2, 0.1] });
         break;
       }
       case 6: { // tekad: kepalan tangan, tatap lereng lalu kamera
         this.show(H);
         const fist = seg(u, 0.3, 0.6);
-        H.pose({ x: -0.15, z: 0.5, rotY: 0.2, expr: "serius", mouth, blink, lean: 0.08,
+        H.pose({ x: -0.15, z: 0.5, rotY: 0.2, expr: "serius", mouth, mouthW, blink, lean: 0.08,
           handRTarget: [0.40, lerp(0.8, 1.45, fist), 0.30], handLTarget: [-0.30, 0.95, 0.28] });
         dist = 3.15; lookX = -0.15; break;
       }
@@ -643,7 +654,7 @@ export class Scene3d {
       }
       case 8: { // mendaki bawa ember + cangkul di bahu kiri
         this.walk(H, u, 0.04, 0.95, -1.22, 0.95, 0.78, -0.15, 1.15,
-          { expr: "serius", lean: 0.22, handRTarget: [0.42, 0.72, 0.10], handLTarget: [-0.38, 1.32, -0.05] });
+          { expr: "serius", mouth, mouthW, lean: 0.22, handRTarget: [0.42, 0.72, 0.10], handLTarget: [-0.38, 1.32, -0.05] });
         const t = seg(u, 0.04, 0.95);
         const hx = lerp(-1.22, 0.78, t), hz = lerp(0.95, -0.15, t);
         this.bucket.visible = true;
@@ -660,7 +671,8 @@ export class Scene3d {
       }
       case 9: { // coba sirsak/kopi/alpukat/nangka: berlutut tanam bibit buah
         this.kneel(H, -0.45, 0.55, 0.85, "serius",
-          [-0.18, 0.42, 0.48], [0.22, 0.55 + Math.sin(u * 12) * 0.07, 0.52]);
+          [-0.18, 0.42, 0.48], [0.22, 0.55 + Math.sin(u * 12) * 0.07, 0.52],
+          0.42, -0.30, mouth, mouthW);
         this.seedA.visible = true; this.seedA.position.set(0.18, 0.02, 0.95); this.seedA.scale.setScalar(1.15);
         this.seedB.visible = true; this.seedB.position.set(0.85, 0.02, 0.55);
         this.mound.visible = true; this.mound.position.set(0.18, 0.0, 0.95); this.mound.scale.set(1.0, 0.32, 0.85);
@@ -678,14 +690,14 @@ export class Scene3d {
         eat(this.babi, 1.15, 0.65, -2.6, 2);
         eat(this.kera, 0.35, -0.65, 2.9, 4);
         this.show(H);
-        H.pose({ x: 0.15, z: 1.15, rotY: -0.15, expr: "kaget", mouth: 0.8,
+        H.pose({ x: 0.15, z: 1.15, rotY: -0.15, expr: "kaget", mouth: kagetM(0.08, 0.62), mouthW: 0.28,
           handLTarget: [-0.30, 1.62, 0.12], handRTarget: [0.30, 1.62, 0.12], legL: [-0.15, 0.15], legR: [0.15, 0.08] });
         break;
       }
       case 11: { // menemukan pinang: angkat bibit, hewan menjauh
         const lift = seg(u, 0.2, 0.55);
         this.show(H);
-        H.pose({ x: -0.3, z: 0.6, rotY: 0.3, expr: "lega", mouth, blink,
+        H.pose({ x: -0.3, z: 0.6, rotY: 0.3, expr: "lega", mouth, mouthW, blink,
           handRTarget: [0.44, lerp(0.8, 1.20, lift), 0.42], handLTarget: [-0.32, 0.85, 0.2] });
         this.seedA.scale.setScalar(0.72); this.attach(this.seedA, H, "R", 0, 0, 0, 0.02); this.seedA.rotation.z = 0;
         const away = seg(u, 0.45, 0.95);
@@ -695,7 +707,7 @@ export class Scene3d {
       }
       case 12: { // akar mencengkeram: gundukan tanah + akar menyebar + air meresap
         this.kneel(H, -0.45, 0.75, 1.05, "serius",
-          [-0.20, 0.45, 0.45], [0.30, 0.62, 0.42]);
+          [-0.20, 0.45, 0.45], [0.30, 0.62, 0.42], 0.42, -0.30, mouth, mouthW);
         this.mound.visible = true; this.mound.position.set(0.38, 0.06, 0.75); this.mound.scale.set(1.55, 0.62, 1.25);
         this.seedA.visible = true; this.seedA.position.set(0.38, 0.38, 0.75); this.seedA.scale.setScalar(1.15); this.seedA.rotation.z = 0;
         this.roots.visible = true; this.roots.position.set(0.38, 0.10, 0.75);
@@ -706,7 +718,7 @@ export class Scene3d {
       }
       case 13: { // tetangga jati/sengon bangga, hero pinang kecil
         this.show(this.man2);
-        this.man2.pose({ x: 0.82, z: 0.35, rotY: -0.45, expr: "senyum", mouth: 0.5,
+        this.man2.pose({ x: 0.82, z: 0.35, rotY: -0.45, expr: "senyum", mouth: 0,
           handRTarget: [0.45, 1.35, 0.1], handLTarget: [-0.28, 0.95, 0.25] });
         this.coinMany.visible = true; this.coinMany.position.set(1.35, 0.02, 1.05);
         carryBucket(-0.55, 0.65, 0.55, "serius");
@@ -716,7 +728,7 @@ export class Scene3d {
         this.sack.visible = true; this.sack.position.set(0.15, 0, 0.85);
         this.coinFew.visible = true; this.coinFew.position.set(0.75, 0.02, 1.25);
         this.show(H);
-        H.pose({ x: -0.52, z: 0.55, rotY: 0.6, expr: "sedih", headPitch: 0.3, mouth,
+        H.pose({ x: -0.52, z: 0.55, rotY: 0.6, expr: "sedih", headPitch: 0.3, mouth, mouthW,
           handRTarget: [0.35, 0.95, 0.35], handLTarget: [-0.32, 0.8, 0.15] });
         this.attach(this.cluster, H, "R", 0, 0, 0, -0.05);
         this.show(this.woman);
@@ -731,7 +743,7 @@ export class Scene3d {
         const lift = seg(u, 0.55, 0.9);
         this.show(H);
         H.pose({ x: -0.15, z: 0.85, rotY: 0.25, y: -0.16 * (1 - lift), lean: 0.34 * (1 - lift) + 0.08,
-          expr: lift > 0.5 ? "serius" : "sedih", headPitch: 0.45 * (1 - lift),
+          expr: lift > 0.5 ? "serius" : "sedih", mouth, mouthW, headPitch: 0.45 * (1 - lift),
           legL: [-0.3 * (1 - lift), 0.5 * (1 - lift) + 0.05], legR: [0.15, 0.08],
           handRTarget: [0.42, lerp(0.35, 0.72, lift), 0.18], handLTarget: [-0.32, 0.8, 0.15] });
         this.bucket.visible = true;
@@ -740,7 +752,7 @@ export class Scene3d {
       }
       case 16: { // tetap naik membawa bibit
         this.walk(H, u, 0.04, 0.95, -1.2, 0.9, 0.75, -0.2, 1.15,
-          { expr: "serius", lean: 0.2, handRTarget: [0.42, 0.72, 0.10], armL: [0.1, 0.25, 0.5] });
+          { expr: "serius", mouth, mouthW, lean: 0.2, handRTarget: [0.42, 0.72, 0.10], armL: [0.1, 0.25, 0.5] });
         const t = seg(u, 0.04, 0.95);
         this.bucket.visible = true;
         this.bucket.position.set(lerp(-1.2, 0.75, t) + 0.18, 0.30 + t * 0.16, lerp(0.9, -0.2, t) - 0.42);
@@ -748,7 +760,7 @@ export class Scene3d {
       }
       case 17: { // rawat bibit dekat rumah: siram polybag
         this.kneel(H, -0.35, 1.15, 0.9, "senyum",
-          [-0.18, 0.5, 0.45], [0.34, 0.78, 0.45], 0.36);
+          [-0.18, 0.5, 0.45], [0.34, 0.78, 0.45], 0.36, -0.30, mouth, mouthW);
         this.bucket.visible = true; this.bucket.position.set(0.28, 0.48, 1.30); this.bucket.rotation.set(0, 0, -0.65);
         this.pour.visible = true;
         this.pour.position.set(0.58, 0.42, 1.32); this.pour.scale.set(0.7, 0.62, 0.7); this.pour.rotation.z = 0.25;
@@ -757,7 +769,8 @@ export class Scene3d {
       case 18: { // tanam di sekitar jurang
         this.ditch.visible = true; this.ditch.position.set(0.85, 0.015, 0.05); this.ditch.rotation.y = 0.35; this.ditch.scale.set(0.75, 1, 1);
         this.kneel(H, -0.5, 0.65, 0.95, "serius",
-          [-0.16, 0.40, 0.48], [0.24, 0.52 + Math.sin(u * 13) * 0.08, 0.52]);
+          [-0.16, 0.40, 0.48], [0.24, 0.52 + Math.sin(u * 13) * 0.08, 0.52],
+          0.42, -0.30, mouth, mouthW);
         this.seedA.visible = true; this.seedA.position.set(0.22, 0.02, 0.95); this.seedA.scale.setScalar(1.1); this.seedA.rotation.z = 0;
         this.seedB.visible = true; this.seedB.position.set(0.95, 0.02, 0.45);
         this.bucket.visible = true; this.bucket.position.set(-1.1, 0, 1.15);
@@ -766,7 +779,7 @@ export class Scene3d {
       case 19: { // susun batu jalan setapak satu per satu
         const carry = seg(u, 0.05, 0.45), place = seg(u, 0.5, 0.85);
         this.show(H);
-        H.pose({ x: lerp(-0.9, 0.15, carry), z: 0.75, rotY: 1.1, lean: lerp(0.12, 0.5, place), expr: "serius", headPitch: 0.35,
+        H.pose({ x: lerp(-0.9, 0.15, carry), z: 0.75, rotY: 1.1, lean: lerp(0.12, 0.5, place), expr: "serius", mouth, mouthW, headPitch: 0.35,
           legL: [-0.25, 0.3], legR: [0.2, 0.08],
           handLTarget: [-0.24, lerp(0.72, 0.38, place), 0.42], handRTarget: [0.24, lerp(0.72, 0.38, place), 0.42] });
         this.stones[0].visible = true;
@@ -785,7 +798,7 @@ export class Scene3d {
         this.growPinang.position.set(0.38, 0, -0.35);
         const gs = lerp(0.16, 1.0, grow); this.growPinang.scale.set(gs, gs, gs);
         this.show(H);
-        H.pose({ x: -0.38, z: 0.75, rotY: 0.65, expr: "lega", headPitch: lerp(0.25, -0.42, grow), mouth, blink,
+        H.pose({ x: -0.38, z: 0.75, rotY: 0.65, expr: "lega", headPitch: lerp(0.25, -0.42, grow), mouth, mouthW, blink,
           handRTarget: [0.38, lerp(0.85, 1.30, grow), 0.25], handLTarget: [-0.32, 0.82, 0.15] });
         camY = lerp(1.85, 2.25, grow); lookY = lerp(0.85, 1.15, grow);
         break;
@@ -802,7 +815,7 @@ export class Scene3d {
         this.stream.position.set(-1.55, 0.30, -1.65); this.stream.rotation.x = 0.42;
         this.stream.scale.set(lerp(1.15, 0.45, seg(u, 0.3, 0.9)), 1, 0.8);
         this.show(H);
-        H.pose({ x: -0.35, z: 0.85, rotY: 0.45, expr: "senyum", headPitch: -0.25, mouth, blink,
+        H.pose({ x: -0.35, z: 0.85, rotY: 0.45, expr: "senyum", headPitch: -0.25, mouth, mouthW, blink,
           handRTarget: [0.40, 1.15, 0.3], handLTarget: [-0.32, 0.82, 0.15] });
         break;
       }
@@ -814,14 +827,14 @@ export class Scene3d {
         this.seedA.visible = true; this.seedA.position.set(1.15, 0.18 * fill, 0.25); this.seedA.scale.setScalar(1.3); this.seedA.rotation.z = 0;
         this.show(H);
         const step = seg(u, 0.55, 0.9);
-        H.pose({ x: lerp(-0.38, 0.10, step), z: 0.95, y: step * 0.22, rotY: 0.95, expr: "lega", headPitch: 0.3,
+        H.pose({ x: lerp(-0.38, 0.10, step), z: 0.95, y: step * 0.22, rotY: 0.95, expr: "lega", mouth, mouthW, headPitch: 0.3,
           legL: [-0.35, 0.4], legR: [0.18, 0.08], armL: [-0.4, 0.6, 0.4], armR: [-0.4, 0.6, 0.4] });
         break;
       }
       case 23: { // WIDE sabuk hijau: hero rentang tangan di hutan pinang
         this.show(H);
         const open = seg(u, 0.25, 0.65);
-        H.pose({ x: 0, z: 0.85, rotY: 0.1, expr: "lega", mouth, blink, headPitch: -0.15,
+        H.pose({ x: 0, z: 0.85, rotY: 0.1, expr: "lega", mouth, mouthW, blink, headPitch: -0.15,
           handLTarget: [lerp(-0.32, -0.62, open), lerp(0.82, 1.28, open), 0.22],
           handRTarget: [lerp(0.32, 0.62, open), lerp(0.82, 1.28, open), 0.22] });
         dist = 4.65; camY = 2.05; lookY = 1.05; break;
@@ -831,16 +844,18 @@ export class Scene3d {
         this.coinMany.visible = true; this.coinMany.position.set(0.55, 0.02, 1.3);
         this.coinMany.scale.setScalar(0.4 + seg(u, 0.2, 0.75) * 0.85);
         this.show(H);
-        H.pose({ x: -0.58, z: 0.6, rotY: 0.6, expr: "senyum", mouth, blink,
+        H.pose({ x: -0.58, z: 0.6, rotY: 0.6, expr: "senyum", mouth, mouthW, blink,
           handRTarget: [0.38, 1.05, 0.35], handLTarget: [-0.32, 0.82, 0.15] });
         this.attach(this.cluster, H, "R", 0, 0, 0, -0.05);
         this.show(this.man2);
-        this.man2.pose({ x: 0.92, z: 0.3, rotY: -0.65, expr: "kaget", mouth: 0.8,
+        this.man2.pose({ x: 0.92, z: 0.3, rotY: -0.65, expr: "kaget", mouth: 0.44 * pulse(u, 0.15, 0.72), mouthW: 0.28,
           handLTarget: [-0.42, 1.5, 0.25], handRTarget: [0.42, 1.5, 0.25] });
         break;
       }
       case 25: { // warga ikut menanam bersama
-        this.kneel(H, -0.82, 0.75, 0.9, "senyum", [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.sin(u * 12) * 0.07, 0.52]);
+        this.kneel(H, -0.82, 0.75, 0.9, "senyum", [-0.16, 0.42, 0.48],
+          [0.24, 0.55 + Math.sin(u * 12) * 0.07, 0.52],
+          0.42, -0.30, mouth, mouthW);
         this.kneel(this.man2, 0.05, 0.55, 0.75, "serius", [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.cos(u * 12) * 0.07, 0.52]);
         this.kneel(this.woman, 0.88, 0.95, 0.55, "senyum", [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.sin(u * 12 + 2) * 0.07, 0.52]);
         this.seedA.visible = true; this.seedA.position.set(-0.2, 0.02, 1.05); this.seedA.scale.setScalar(1.05); this.seedA.rotation.z = 0;
@@ -856,7 +871,7 @@ export class Scene3d {
         this.sack.position.set(lerp(1.28, 0.05, t) + 0.05, 1.18, lerp(0.35, 0.75, t) - 0.28);
         this.sack.rotation.z = 0.18;
         this.show(H);
-        H.pose({ x: -0.72, z: 0.65, rotY: 0.85, expr: "senyum", mouth, blink,
+        H.pose({ x: -0.72, z: 0.65, rotY: 0.85, expr: "senyum", mouth, mouthW, blink,
           handRTarget: [0.42, 1.05, 0.32], handLTarget: [-0.32, 0.82, 0.15] });
         this.attach(this.cluster, H, "R", 0, 0, 0, -0.05);
         this.show(this.woman);
@@ -867,11 +882,11 @@ export class Scene3d {
       case 27: { // dipertanyakan petugas: tangan stop, hero pegang cangkul
         this.show(this.official);
         const stop = seg(u, 0.2, 0.5);
-        this.official.pose({ x: 0.72, z: 0.35, rotY: -0.75, expr: "serius", mouth,
+        this.official.pose({ x: 0.72, z: 0.35, rotY: -0.75, expr: "serius", mouth: 0,
           handRTarget: [lerp(0.34, 0.30, stop), lerp(0.82, 1.32, stop), lerp(0.18, 0.48, stop)],
           handLTarget: [-0.32, 0.82, 0.15] });
         this.show(H);
-        H.pose({ x: -0.48, z: 0.65, rotY: 0.8, expr: "kaget", headPitch: 0.12,
+        H.pose({ x: -0.48, z: 0.65, rotY: 0.8, expr: "kaget", mouth: kagetM(0.05, 0.55), mouthW: 0.3, headPitch: 0.12,
           handLTarget: [-0.14, 0.95, 0.35], handRTarget: [0.18, 0.70, 0.40], legL: [-0.15, 0.15], legR: [0.15, 0.08] });
         this.hoeP.visible = true; this.hoeP.position.set(-0.12, 0.66, 1.0); this.hoeP.rotation.set(0.1, 0.8, 0.12);
         break;
@@ -879,7 +894,7 @@ export class Scene3d {
       case 28: { // jawaban sederhana: tangan di dada, tunjuk gunung, petugas angguk
         this.show(H);
         const pt = seg(u, 0.45, 0.75);
-        H.pose({ x: -0.45, z: 0.65, rotY: 0.55, expr: "serius", mouth, blink,
+        H.pose({ x: -0.45, z: 0.65, rotY: 0.55, expr: "serius", mouth, mouthW, blink,
           handRTarget: [lerp(0.10, 0.52, pt), lerp(1.08, 1.38, pt), lerp(0.34, 0.05, pt)],
           handLTarget: [-0.10, 1.05, 0.32] });
         this.show(this.official);
@@ -889,16 +904,16 @@ export class Scene3d {
       }
       case 29: { // WIDE hutan pinang: hero jalan di antara batang
         this.walk(H, u, 0.04, 0.95, -1.18, 0.9, 0.88, 0.55, 1.35,
-          { expr: "lega", headPitch: -0.2, armL: [0.1, 0.3, 0.45], armR: [0.1, 0.3, 0.45] });
+          { expr: "lega", mouth, mouthW, headPitch: -0.2, armL: [0.1, 0.3, 0.45], armR: [0.1, 0.3, 0.45] });
         dist = 4.65; camY = 2.1; lookY = 1.1; lookX = -0.15; break;
       }
       case 30: { // Kalpataru: piagam diserahkan, warga tepuk tangan
         const give = seg(u, 0.25, 0.6);
         this.show(this.official);
-        this.official.pose({ x: 0.85, z: 0.4, rotY: -0.8, expr: "senyum", mouth,
+        this.official.pose({ x: 0.85, z: 0.4, rotY: -0.8, expr: "senyum", mouth: 0,
           handLTarget: [-0.28, 1.05, 0.42], handRTarget: [0.28, 1.05, 0.42] });
         this.show(H);
-        H.pose({ x: -0.6, z: 0.7, rotY: 0.8, expr: "lega", mouth, blink, headPitch: 0.18 * (1 - give),
+        H.pose({ x: -0.6, z: 0.7, rotY: 0.8, expr: "lega", mouth, mouthW, blink, headPitch: 0.18 * (1 - give),
           handLTarget: [-0.30, 1.02, 0.42], handRTarget: [0.30, 1.02, 0.42] });
         this.cert.visible = true;
         this.cert.position.set(lerp(0.42, -0.08, give), 1.08, lerp(0.78, 1.08, give));
@@ -909,7 +924,7 @@ export class Scene3d {
       }
       case 31: { // CU piagam di tangan hero
         this.show(H);
-        H.pose({ x: -0.2, z: 0.65, rotY: 0.22, expr: "senyum", mouth, blink,
+        H.pose({ x: -0.2, z: 0.65, rotY: 0.22, expr: "senyum", mouth, mouthW, blink,
           handLTarget: [-0.32, 0.98, 0.42], handRTarget: [0.32, 0.98, 0.42] });
         this.cert.visible = true;
         this.cert.position.set(-0.08, 0.96, 1.12); this.cert.rotation.set(0, 0.22, 0);
@@ -919,7 +934,7 @@ export class Scene3d {
       }
       case 32: { // kampung kini dijaga pohon: warga tatap lereng hijau
         this.show(H);
-        H.pose({ x: -0.42, z: 0.8, rotY: 0.5, expr: "lega", headPitch: -0.22, mouth, blink,
+        H.pose({ x: -0.42, z: 0.8, rotY: 0.5, expr: "lega", headPitch: -0.22, mouth, mouthW, blink,
           handRTarget: [0.45, 1.30, 0.05], handLTarget: [-0.32, 0.82, 0.15] });
         this.show(this.woman);
         this.woman.pose({ x: 0.42, z: 0.55, rotY: 0.35, expr: "senyum", headPitch: -0.2, blink,
@@ -933,7 +948,8 @@ export class Scene3d {
       }
       case 33: { // penutup: tanam bibit lagi bersama anak, senyum ke kamera
         this.kneel(H, -0.55, 0.75, 0.75, "senyum",
-          [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.sin(u * 11) * 0.06, 0.52]);
+          [-0.16, 0.42, 0.48], [0.24, 0.55 + Math.sin(u * 11) * 0.06, 0.52],
+          0.42, -0.30, mouth, mouthW);
         this.kneel(this.kid, 0.65, 0.95, -0.7, "senyum",
           [-0.16, 0.42, 0.48], [0.24, 0.52, 0.52], 0.42, -0.30);
         this.seedA.visible = true; this.seedA.position.set(0.12, 0.02, 1.12); this.seedA.scale.setScalar(1.2); this.seedA.rotation.z = 0;
@@ -941,7 +957,7 @@ export class Scene3d {
         this.bucket.visible = true; this.bucket.position.set(-1.25, 0, 1.2);
         dist = 3.85; lookY = 0.85; break;
       }
-      default: { this.show(H); H.pose({ x: 0, z: 0.6, expr: "netral", mouth, blink }); }
+      default: { this.show(H); H.pose({ x: 0, z: 0.6, expr: "netral", mouth, mouthW, blink }); }
     }
     return { side, dist, camY, lookX, lookY, lookZ, drift: Math.sin(frame * 0.006) * 0.10 };
   }
