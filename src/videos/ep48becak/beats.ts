@@ -113,7 +113,7 @@ export class Scene3d{
       who.pose({...who.walkPose(base,phase,amp),mouth:0,blink:(frame%113)<4?1:0});};
     switch(beat){
       case 1:{becakAt(0,0.45,0.25,-0.42);
-        H({x:-1.38,z:1.18,rotY:0.5,handRTarget:[0.42,1.28,0.30],armL:[0.2,0.5,0.4],headYaw:0.25,expr:"kaget"});
+        H({x:-0.92,z:1.18,rotY:0.5,handRTarget:[0.42,1.28,0.30],armL:[0.2,0.5,0.4],headYaw:0.25,expr:"kaget"});
         camShot(0,34,18,3.65,3.02,1.55,1.38,1.12,1.05,-0.72);break;}
       case 2:{becakAt(0,0.85,-0.15,-0.55);
         const wave=Math.sin(t*7)*0.18*seg(u,0.15,0.4)*(1-seg(u,0.8,1));
@@ -125,7 +125,7 @@ export class Scene3d{
         camShot(1,22,8,4.05,3.48,1.85,1.55,0.95,0.92,-0.4);break;}
       case 4:{const x=lerp(-1.7,1.15,seg(u,0.05,0.95));
         ride(0,x,0.55,Math.PI/2-0.12,t*2.4);this.becak.rack.visible=false;this.becak.sign.visible=false;
-        camShot(0,64,46,4.45,3.95,1.5,1.35,1.0,0.98,x*0.55);break;}
+        camShot(0,42,27,4.45,3.95,1.5,1.35,1.0,0.98,x*0.55);break;}
       case 5:{becakAt(0,0.95,0.1,-0.5,false);
         const up=seg(u,0.1,0.45)-seg(u,0.7,0.95);
         H({x:-0.8,z:0.6,rotY:0.15,expr:"lega",
@@ -133,14 +133,14 @@ export class Scene3d{
           legL:[0.22,0.1],legR:[-0.22,0.1]});
         camShot(0,-16,-30,3.28,3.85,0.92,1.22,1.05,1.1,-0.3);break;}
       case 6:{becakAt(0,1.05,0.0,-0.38,false);
-        H({...readPose(-0.95,0.30,0.85,0.42,pulse(u,0.55,0.85)),sit:1,expr:"lega"});
-        this.chair.visible=true;this.chair.position.set(-0.95,0,0.82);this.chair.rotation.y=0.42;
-        showBook(-0.82,1.12,1.12,0.42);
+        H({...readPose(-0.52,0.30,0.85,0.42,pulse(u,0.55,0.85)),sit:1,expr:"lega"});
+        this.chair.visible=true;this.chair.position.set(-0.52,0,0.82);this.chair.rotation.y=0.42;
+        showBook(-0.39,1.12,1.12,0.42);
         camShot(0,40,25,2.95,2.48,1.6,1.42,1.05,1.02,-0.88);break;}
       case 7:{becakAt(0,0.75,0.0,-0.5,false);
-        H({...readPose(-1.15,0.30,0.7,0.35),sit:1});
-        this.chair.visible=true;this.chair.position.set(-1.15,0,0.68);this.chair.rotation.y=0.35;
-        showBook(-1.04,1.12,0.98,0.35);
+        H({...readPose(-0.78,0.30,0.7,0.35),sit:1});
+        this.chair.visible=true;this.chair.position.set(-0.78,0,0.68);this.chair.rotation.y=0.35;
+        showBook(-0.67,1.12,0.98,0.35);
         const wx=lerp(2.3,0.9,seg(u,0.05,0.8));
         walk(this.ibu,{x:wx,z:1.15,rotY:-1.25,expr:"kaget",headYaw:-0.4},t*5.2,seg(u,0.05,0.75));
         walk(this.anak,{x:wx+0.55,z:1.35,rotY:-1.25,expr:"kaget"},t*6.4,seg(u,0.05,0.75));
@@ -167,7 +167,7 @@ export class Scene3d{
         this.giveBook.visible=true;
         this.giveBook.position.set(lerp(-1.3,-0.25,seg(u,0.25,0.7)),0.55+lift*0.75,lerp(1.0,0.55,seg(u,0.25,0.7)));
         this.giveBook.rotation.set(0,0.5,0);
-        H({x:-1.05,z:0.75,rotY:0.65,lean:0.15,handRTarget:[0.4,1.05+lift*0.5,0.4],armL:[0.3,0.4,0.5]});
+        H({x:-0.68,z:0.75,rotY:0.65,lean:0.15,handRTarget:[0.4,1.05+lift*0.5,0.4],armL:[0.3,0.4,0.5]});
         camShot(0,44,29,2.85,2.42,1.45,1.28,1.18,1.15,-0.25);break;}
       case 11:{const x=lerp(-1.5,1.0,seg(u,0.05,0.95));
         ride(0,x,0.5,Math.PI/2-0.15,t*2.2);
@@ -191,7 +191,7 @@ export class Scene3d{
         const take=seg(u,0.45,0.85);
         this.giveBook.position.set(lerp(-0.15,-0.95,take),lerp(1.45,1.15,take),lerp(0.42,0.95,take));
         this.giveBook.rotation.set(-0.3,0.45,0);
-        H({x:-1.2,z:0.8,rotY:0.55,handRTarget:[0.42,1.2,0.38],armL:[0.25,0.4,0.45]});
+        H({x:-0.82,z:0.8,rotY:0.55,handRTarget:[0.42,1.2,0.38],armL:[0.25,0.4,0.45]});
         camShot(0,32,19,2.65,2.28,1.5,1.36,1.22,1.14,lerp(-0.35,0.05,u));break;}
       case 15:{const x=lerp(-1.6,1.25,seg(u,0.04,0.96));
         ride(0,x,0.55,Math.PI/2-0.1,t*2.5);
@@ -209,7 +209,7 @@ export class Scene3d{
         this.giveBook.visible=true;
         this.giveBook.position.set(lerp(-0.55,0.35,give),1.18+Math.sin(give*Math.PI)*0.14,0.92);
         this.giveBook.rotation.set(-0.25,0.2,0);
-        H({x:-1.05,z:0.7,rotY:0.6,lean:0.14,handRTarget:[0.42,1.12,0.4],armL:[0.25,0.4,0.4]});
+        H({x:-0.72,z:0.7,rotY:0.6,lean:0.14,handRTarget:[0.42,1.12,0.4],armL:[0.25,0.4,0.4]});
         S(this.pemulung,{x:0.95,z:0.95,rotY:-0.65,lean:0.12,handLTarget:[-0.35,1.08,0.42],handRTarget:[0.25,1.02,0.4],expr:"kaget"});
         camShot(0,25,11,3.85,3.28,1.48,1.34,1.0,0.97,-0.1);break;}
       case 18:{becakAt(0,-0.7,0.0,0.5);
@@ -225,15 +225,15 @@ export class Scene3d{
         S(this.warga1,{x:0.95,z:1.05,rotY:-0.6,expr:"kaget",handRTarget:[-0.42,1.18,0.42],armL:[0.2,0.4,0.35]});
         camShot(0,19,31,3.12,3.65,1.42,1.3,1.02,1.0,-0.15);break;}
       case 20:{becakAt(0,0.15,0.0,-0.35);
-        H({x:-1.55,z:0.55,rotY:0.5,handRTarget:[0.45,1.3,0.3],armL:[0.2,0.45,0.35]});
+        H({x:-1.12,z:0.55,rotY:0.5,handRTarget:[0.45,1.3,0.3],armL:[0.2,0.45,0.35]});
         S(this.mhs,{...readPose(1.35,0,1.0,-0.6,pulse(u,0.3,0.6))});
         S(this.pedagang,{...readPose(-0.55,0,1.55,0.15,pulse(u,0.55,0.85))});
         S(this.pemulung,{...readPose(0.75,0,1.7,-0.25)});
         showBook(-0.5,1.02,1.85,0.15);
         camShot(0,-31,-17,4.05,4.85,1.6,1.85,1.0,1.02,0);break;}
       case 21:{becakAt(0,0.9,-0.25,-0.6);
-        H({...readPose(-0.95,0,0.7,0.45),headPitch:0.08,expr:"serius"});
-        showBook(-0.8,1.05,1.02,0.45);
+        H({...readPose(-0.62,0,0.7,0.45),headPitch:0.08,expr:"serius"});
+        showBook(-0.47,1.05,1.02,0.45);
         S(this.pedagang,{x:0.75,z:1.1,rotY:-0.6,expr:"sedih",handLTarget:[-0.2,0.92,0.38],handRTarget:[0.2,0.92,0.38],headPitch:0.3});
         camShot(0,27,39,3.95,3.38,1.5,1.36,1.0,0.97,-0.2);break;}
       case 22:{this.becak.group.visible=false;
@@ -274,12 +274,12 @@ export class Scene3d{
         this.giveBook.visible=true;
         this.giveBook.position.set(lerp(-1.35,-0.2,seg(u,0.25,0.7)),0.6+swap*0.85,lerp(1.05,0.5,seg(u,0.25,0.7)));
         this.giveBook.rotation.set(0,0.5,0);
-        H({x:-1.05,z:0.75,rotY:0.6,lean:0.14,handRTarget:[0.42,1.1+swap*0.45,0.4],armL:[0.3,0.4,0.5]});
+        H({x:-0.72,z:0.75,rotY:0.6,lean:0.14,handRTarget:[0.42,1.1+swap*0.45,0.4],armL:[0.3,0.4,0.5]});
         camShot(0,37,23,3.45,2.92,1.52,1.38,1.1,1.05,-0.2);break;}
       case 26:{becakAt(0,0.8,-0.2,-0.55);
         this.giveBook.visible=true;this.giveBook.position.set(-0.42,1.32,0.95);
         this.giveBook.rotation.set(-0.25,0.35,0);
-        H({x:-0.95,z:0.65,rotY:0.5,expr:"kaget",handRTarget:[0.45,1.3,0.4],armL:[0.2,0.45,0.35]});
+        H({x:-0.62,z:0.65,rotY:0.5,expr:"kaget",handRTarget:[0.45,1.3,0.4],armL:[0.2,0.45,0.35]});
         S(this.penumpang,{x:0.75,z:1.1,rotY:-0.55,expr:"kaget",armL:[-1.4,0.5,0.3],armR:[-1.4,0.5,0.3]});
         S(this.anak,{x:1.5,z:1.3,rotY:-0.4,armL:[-1.7,0.5,0.15],armR:[-1.7,0.5,0.15]});
         camShot(0,-19,-32,3.85,3.32,1.45,1.33,1.02,1.0,-0.1);break;}
@@ -299,7 +299,7 @@ export class Scene3d{
         S(this.mhs,{x:-1.35,z:0.6,rotY:0.45,...readPose(-1.35,0,0.6,0.45)});
         camShot(0,-27,-13,5.05,4.48,1.85,1.65,1.12,1.05,0.7);break;}
       case 30:{becakAt(0,0.3,0.0,-0.38,true,true);
-        H({x:-1.6,z:0.5,rotY:0.55,handRTarget:[0.45,1.28,0.3],armL:[0.2,0.45,0.35]});
+        H({x:-1.18,z:0.5,rotY:0.55,handRTarget:[0.45,1.28,0.3],armL:[0.2,0.45,0.35]});
         S(this.anak,{...readPose(1.3,0,1.05,-0.55,pulse(u,0.25,0.55)),expr:"kaget"});
         S(this.pedagang,{...readPose(-0.5,0,1.6,0.12,pulse(u,0.55,0.85))});
         S(this.penumpang,{...readPose(0.72,0,1.72,-0.22)});
@@ -312,7 +312,7 @@ export class Scene3d{
         S(this.anak,{x:0.65,z:1.2,rotY:-0.35,expr:"kaget",headPitch:-0.3,armR:[-1.8,0.4,0.1],armL:[0.2,0.4,0.3]});
         camShot(0,-17,-29,3.65,3.08,0.88,1.15,1.08,1.12,-0.25);break;}
       case 32:{becakAt(0,0.15,0.05,-0.38,true,true);
-        H({x:-1.35,z:0.6,rotY:0.5,expr:"lega",handLTarget:[-0.55,1.25,0.3],handRTarget:[0.55,1.25,0.3]});
+        H({x:-1.0,z:0.6,rotY:0.5,expr:"lega",handLTarget:[-0.55,1.25,0.3],handRTarget:[0.55,1.25,0.3]});
         S(this.warga1,{...readPose(1.3,0,1.05,-0.55,pulse(u,0.4,0.7))});
         S(this.warga2,{...readPose(-0.45,0,1.6,0.12)});
         S(this.ibu,{x:0.75,z:1.75,rotY:-0.2,armL:[-0.8,0.4,0.4],armR:[-0.8,0.4,0.4]});
