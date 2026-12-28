@@ -529,7 +529,7 @@ export class Scene3d{
      // saung lesehan: tiang + atap + tikar
      for(const sx of[-2.3,2.3])for(const sz of[-2.6,-0.2])zg.add(mesh(new THREE.CylinderGeometry(0.05,0.06,2.9,8),mat("#6b4a2e",0.9),sx,1.45,sz));
      const roof=mesh(new THREE.ConeGeometry(3.1,1.0,4),mat("#a8845c",0.95,{flatShading:true,bumpMap:noiseBump("atap-rumbia",6,3,1200,3000),bumpScale:0.3}),0,3.15,-0.6);
-     roof.rotation.y=Math.PI/4; roof.scale.set(1.15,1,0.75); roof.position.set(0,3.85,-1.4); zg.add(roof);
+     roof.rotation.y=Math.PI/4; roof.scale.set(1.15,1,0.75); roof.position.set(0,4.25,-2.2); zg.add(roof);
      const mat1=mesh(new THREE.BoxGeometry(4.4,0.035,2.6),matTex(clothTex("plaid","#c8a24a","#8a5a2b"),0.95),0,0.035,-0.3,false,true);zg.add(mat1);
      const stage=mesh(new THREE.BoxGeometry(4.6,0.34,2.0),mat("#966f42",0.9),0,0.17,-3.1,true,true);zg.add(stage);
      zg.add(mesh(new THREE.BoxGeometry(4.4,0.03,1.85),mat("#a62b2b",0.95),0,0.355,-3.1,false,true));
@@ -767,7 +767,7 @@ export class Scene3d{
         prop(this.shrimps[1],3,2.25,1.04,-0.85,2.6);
         camShot(3,20,6,5.05,4.50,1.95,1.82,1.45,1.42,-0.22,0.10);break;}
       case 20:{show(this.hero); // ILUSTRASI ECU capit panjang merayap dasar
-        P(this.hero,3,{x:-1.05,z:0.90,rotY:0.65,expr:"kaget",
+        P(this.hero,3,{x:-0.92,z:0.90,rotY:0.65,expr:"kaget",
           armR:[-1.25,0.35,0.20],armL:[0.2,0.3,0.6],headYaw:0.45,headPitch:0.18});
         const crawl=seg(u,0,1);
         const big=prop(this.shrimps[5],3,lerp(-0.15,1.35,crawl),1.06+Math.sin(f*0.20)*0.012,-0.30,-0.10+Math.sin(u*7)*0.06);
@@ -775,7 +775,7 @@ export class Scene3d{
         for(let i=0;i<12;i++){const t=((f*0.016+i*0.10)%1);
           prop(this.bubbles[i],3,-0.6+((i*0.71)%2.9),1.12+t*1.42,-0.75+((i*0.41)%0.55));}
         prop(this.shrimps[3],3,2.35,1.04,-0.90,2.9);
-        camShot(3,-14,4,4.35,3.80,1.55,1.38,1.28,1.22,lerp(-0.30,0.25,u),0.05);break;}
+        camShot(3,-14,4,4.35,3.80,1.55,1.38,1.28,1.22,lerp(-0.45,0.02,u),0.05);break;}
       case 21:{show(this.hero,this.official); // bawa panen ke restoran Pangandaran
         const x=lerp(-1.70,-0.35,seg(u,0,0.85));
         if(u<0.85)walk(this.hero,4,{x,z:0.65,rotY:1.25,expr:"senyum",armL:[-0.85,0.25,0.35],armR:[-0.85,0.25,0.35]},ph);
