@@ -1,0 +1,52 @@
+name: QC gate Ep46Cimuntur render-v3 Ngertive (33 beat x2 + transisi)
+on:
+  workflow_dispatch:
+jobs:
+  qc:
+    name: QC beat ${{ matrix.beat }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        beat: [1,4,5,11,12,19,20,21,28,33]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render 2 momen + jendela transisi beat ini
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TEMP: ${{ runner.temp }}/remotion-tmp
+          TMP: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p out qc
+          STARTS=(0 115 292 426 553 678 806 936 1057 1173 1299 1384 1502 1589 1695 1806 1908 1998 2103 2207 2296 2392 2506 2599 2716 2838 2945 3051 3152 3271 3376 3470 3563 3663)
+          B=${{ matrix.beat }}
+          START=${STARTS[$((B-1))]}; END=${STARTS[$B]}
+          DUR=$((END-START))
+          A1=$((START + DUR*35/100)); B1=$((START + DUR*75/100))
+          BB=$(printf "%02d" $B)
+          npx remotion render src/ep46-index.ts Ep46Cimuntur out/a.mp4 --codec h264 --crf 18 --scale=0.5 --frames=$((A1-4))-$A1 --concurrency=1 --gl=swangle --timeout=300000
+          npx remotion render src/ep46-index.ts Ep46Cimuntur out/b.mp4 --codec h264 --crf 18 --scale=0.5 --frames=$((B1-4))-$B1 --concurrency=1 --gl=swangle --timeout=300000
+          ffmpeg -y -v error -i out/a.mp4 -vf "select='eq(n\,4)'" -vframes 1 qc/beat${BB}a.png
+          ffmpeg -y -v error -i out/b.mp4 -vf "select='eq(n\,4)'" -vframes 1 qc/beat${BB}b.png
+          if [ "$B" -lt 33 ]; then
+            npx remotion render src/ep46-index.ts Ep46Cimuntur out/win.mp4 --codec h264 --crf 18 --scale=0.5 --frames=$((END-6))-$((END+6)) --concurrency=1 --gl=swangle --timeout=300000
+            for pair in "0 m6" "3 m3" "5 m1" "6 p0" "7 p1" "9 p3" "12 p6"; do
+              set -- $pair
+              ffmpeg -y -v error -i out/win.mp4 -vf "select='eq(n\,$1)'" -vframes 1 qc/trans${BB}_$2.png
+            done
+          fi
+          ls -la qc/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep46v3-qc-${{ matrix.beat }}
+          path: qc/*.png
+          retention-days: 7
