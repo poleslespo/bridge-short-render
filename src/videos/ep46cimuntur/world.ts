@@ -1,6 +1,6 @@
 // Dunia geometri 3D: kios pangkas + rel melintang jalan + kampung + ruang panti.
 import * as THREE from "three";
-import { canvasTex, clothTex, mat, matTex, mesh, rnd, resetSeed, tube, limbBetween, V3 } from "./people";
+import { canvasTex, clothTex, mat, matTex, mesh, rnd, resetSeed, tube, limbBetween, V3, noiseBump, bumpTex, skyEnvTex } from "./people";
 
 export const RAIL_Z = -2.35, ROAD_X = 1.75;
 
@@ -53,30 +53,35 @@ export function prismRoof(w: number, h: number, d: number, m: THREE.Material): T
 }
 export function house(w: number, h: number, d: number, wall: string, roof: string): THREE.Group {
   const g = new THREE.Group();
-  const body = mesh(new THREE.BoxGeometry(w, h, d), matTex(wallTex(wall)), 0, h / 2, 0, true, true);
-  const rf = prismRoof(w + 0.5, h * 0.55, d + 0.5, matTex(roofTex(roof)));
+  const body = mesh(new THREE.BoxGeometry(w, h, d), matTex(wallTex(wall), 0.92, { bumpMap: noiseBump("plester", 3, 2, 500, 1800), bumpScale: 0.10 }), 0, h / 2, 0, true, true);
+  const rf = prismRoof(w + 0.5, h * 0.55, d + 0.5, matTex(roofTex(roof), 0.85, { bumpMap: noiseBump("genteng", 4, 3, 700, 1500), bumpScale: 0.22 }));
   rf.position.y = h; rf.rotation.y = Math.PI / 2;
   // atap prisma membujur z: putar supaya bubungan searah kedalaman, sisi samping terlihat
   g.add(body, rf);
-  const winM = mat("#2c4256", 0.25, { metalness: 0.25 });
+  const winM = mat("#2c4256", 0.12, { metalness: 0.15, envMap: skyEnvTex(), envMapIntensity: 1.1 });
   const frameM = mat("#f4ead6", 0.8);
   for (const sx of [-0.28, 0.28]) {
     const fr = mesh(new THREE.BoxGeometry(w * 0.24, h * 0.34, 0.06), frameM, sx * w, h * 0.58, d / 2 + 0.02);
     const gl = mesh(new THREE.BoxGeometry(w * 0.19, h * 0.28, 0.07), winM, sx * w, h * 0.58, d / 2 + 0.03, false);
     g.add(fr, gl);
   }
-  const door = mesh(new THREE.BoxGeometry(w * 0.22, h * 0.62, 0.07), mat("#6b4426", 0.8), 0, h * 0.31, d / 2 + 0.03);
+  const door = mesh(new THREE.BoxGeometry(w * 0.22, h * 0.62, 0.07), mat("#6b4426", 0.82, { bumpMap: bumpTex("kayu", 256, 256, (c, ww, hh) => { c.fillStyle = "#808080"; c.fillRect(0, 0, ww, hh); for (let x = 0; x < ww; x += 3) { const g = 90 + Math.floor(70 * Math.abs(Math.sin(x * 0.55))); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(x, 0, 2, hh); } }, 2, 1), bumpScale: 0.18 }), 0, h * 0.31, d / 2 + 0.03);
   g.add(door);
   // jendela sisi samping
   const sw = mesh(new THREE.BoxGeometry(0.06, h * 0.3, d * 0.3), winM, w / 2 + 0.02, h * 0.58, 0, false);
   g.add(sw);
   return g;
 }
-const leafMats = ["#3e7d2e", "#4c8f36", "#5da243", "#6fb34e", "#35702a"].map((c) => mat(c, 0.95, { flatShading: true }));
+const leafMats = ["#3e7d2e", "#4c8f36", "#5da243", "#6fb34e", "#35702a"].map((c) => mat(c, 0.58, { flatShading: true, emissive: 0x1e4d16, emissiveIntensity: 0.20, bumpMap: noiseBump("daun", 4, 4, 1400, 3000), bumpScale: 0.25 }));
 export function tree(scale = 1, blobs = 26): THREE.Group {
   const g = new THREE.Group();
-  const trunkM = mat("#6b4a2e", 0.95);
-  const trunk = mesh(new THREE.CylinderGeometry(0.13, 0.24, 2.3, 9), trunkM, 0, 1.15, 0);
+  const trunkM = mat("#6b4a2e", 0.95, { bumpMap: bumpTex("kulit-pohon", 256, 256, (c, ww, hh) => { c.fillStyle = "#7a7a7a"; c.fillRect(0, 0, ww, hh); for (let x = 0; x < ww; x += 4) { const g = 60 + Math.floor(110 * Math.abs(Math.sin(x * 0.9 + Math.sin(x * 0.23) * 2))); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(x, 0, 3, hh); } for (let i = 0; i < 260; i++) { const g = 50 + (i * 37) % 130; c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect((i * 53) % ww, (i * 71) % hh, 3, 14 + (i % 5) * 7); } }, 3, 2), bumpScale: 0.4 });
+  const trunkGeo = new THREE.CylinderGeometry(0.13, 0.24, 2.3, 14, 6);
+  { const pa = trunkGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const r = Math.hypot(x, z);
+      if (r > 0.01) { const k = 1 + Math.sin(Math.atan2(z, x) * 7 + y * 1.7) * 0.055 + Math.sin(y * 5.1) * 0.02; pa.setX(i, x * k); pa.setZ(i, z * k); } }
+    trunkGeo.computeVertexNormals(); }
+  const trunk = mesh(trunkGeo, trunkM, 0, 1.15, 0);
   trunk.rotation.z = (rnd() - 0.5) * 0.10; g.add(trunk);
   for (let i = 0; i < 4; i++) {
     const br = tube(0.055, trunkM);
@@ -122,11 +127,11 @@ export function barberChair(): THREE.Group {
   return g;
 }
 export function simpleChair(color = "#2e6da4"): THREE.Group {
-  const g = new THREE.Group(); const m = mat(color, 0.7);
+  const g = new THREE.Group(); const m = mat(color, 0.55);
   g.add(mesh(new THREE.BoxGeometry(0.46, 0.06, 0.44), m, 0, 0.46, 0));
   const back = mesh(new THREE.BoxGeometry(0.46, 0.5, 0.06), m, 0, 0.78, -0.21); g.add(back);
   for (const sx of [-1, 1]) for (const sz of [-1, 1])
-    g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.46, 8), mat("#555c63", 0.5, { metalness: 0.5 }), sx * 0.19, 0.23, sz * 0.18));
+    g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.46, 8), mat("#8a929c", 0.32, { metalness: 0.8, envMap: skyEnvTex(), envMapIntensity: 0.9 }), sx * 0.19, 0.23, sz * 0.18));
   return g;
 }
 export function wheelchair(): THREE.Group {
@@ -312,7 +317,7 @@ export function jar(): { group: THREE.Group; fill: THREE.Mesh } {
 }
 export function bag(color = "#2e6da4"): THREE.Group {
   const g = new THREE.Group();
-  g.add(mesh(new THREE.BoxGeometry(0.44, 0.40, 0.20), mat(color, 0.8), 0, -0.26, 0));
+  g.add(mesh(new THREE.BoxGeometry(0.44, 0.40, 0.20), mat(color, 0.97, { bumpMap: noiseBump("kain", 6, 6, 300, 4000), bumpScale: 0.12 }), 0, -0.26, 0));
   const handle = mesh(new THREE.TorusGeometry(0.13, 0.022, 8, 20, Math.PI), mat("#33373d", 0.7), 0, -0.05, 0, false);
   g.add(handle);
   g.add(mesh(new THREE.BoxGeometry(0.46, 0.09, 0.22), mat("#f0c94a", 0.7), 0, -0.12, 0, false));
@@ -336,7 +341,7 @@ export function certificate(): THREE.Group {
 export function phone(): THREE.Group {
   const g = new THREE.Group();
   g.add(mesh(new THREE.BoxGeometry(0.15, 0.30, 0.025), mat("#1d2026", 0.4), 0, 0, 0, false));
-  g.add(mesh(new THREE.BoxGeometry(0.13, 0.27, 0.006), mat("#bfe0f2", 0.25, { emissive: 0x9fcbe8, emissiveIntensity: 0.55 }), 0, 0, 0.016, false));
+  g.add(mesh(new THREE.BoxGeometry(0.13, 0.27, 0.006), mat("#bfe0f2", 0.15, { emissive: 0x9fcbe8, emissiveIntensity: 0.55, envMap: skyEnvTex(), envMapIntensity: 0.8 }), 0, 0, 0.016, false));
   return g;
 }
 export function cape(color = "#31517d"): THREE.Group {
