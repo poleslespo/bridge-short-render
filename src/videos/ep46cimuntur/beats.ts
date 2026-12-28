@@ -319,7 +319,7 @@ export class Scene3d{
         P(this.teman2,1,{x:1.28,z:-0.48,rotY:-0.1,sit:1,expr:"senyum",headPitch:0.45,handLTarget:[-0.14,0.78,0.34],handRTarget:[0.14,0.78,0.34]});
         const x=lerp(-1.55,0.35,seg(u,0.05,0.95));
         walk(this.hero,1,{x,z:0.85,rotY:1.3,expr:"serius",armR:[-0.25,0.42,0.35],headYaw:0.35},ph);
-        sackAt(0,1,x+0.12,0.28,1.18);camShot(1,26,38,4.35,4.10,1.55,1.50,0.98,0.98,x*0.35+0.10);break;}
+        sackAt(0,1,x+0.12,0.28,1.18);camShot(1,26,38,4.35,4.10,1.55,1.50,0.98,0.98,x*0.45+0.05);break;}
       case 4:{show(this.hero);
         layTrash(0,16,u*0.5);
         const x=lerp(-1.2,-0.55,seg(u,0,0.5));
@@ -351,7 +351,7 @@ export class Scene3d{
         sackAt(0,0,0.28,0,0.80);
         const bx=lerp(-0.02,0.28,lift),by=lerp(0.16,0.62,lift);
         prop(this.trash[12],0,bx,by,0.88,idx,0,lerp(Math.PI/2.2,0.3,lift));
-        camShot(0,42,30,2.70,2.45,1.15,1.05,0.62,0.60,0.05);break;}
+        camShot(0,42,30,2.80,2.55,1.15,1.05,0.62,0.60,-0.05);break;}
       case 8:{show(this.hero,this.ibu,this.bapak);layTrash(0,7);
         const x=lerp(-1.45,0.15,seg(u,0,0.9));
         walk(this.hero,0,{x,z:0.6,rotY:1.3,expr:"serius",armR:[-0.25,0.42,0.35],headPitch:0.18},ph);
@@ -514,7 +514,7 @@ export class Scene3d{
         prop(this.seedlings[0],0,tx+0.35,0.55,0.05);
         const yx=lerp(0.4,0.15,enter);walk(this.youth,0,{x:yx,z:-0.75,rotY:-1.1,expr:"senyum",armR:[-0.25,0.42,0.35]},ph+3);
         sackAt(3,0,yx-0.1,0.28,-0.42);
-        camShot(0,20,12,5.40,5.05,2.00,1.88,1.00,1.00,-0.20);break;}
+        camShot(0,20,12,5.50,5.15,2.00,1.88,1.00,1.00,-0.45);break;}
       case 24:{show(this.hero,this.teman,this.teman2,this.youth,this.youth2);layTrash(0,2);
         const people=[this.hero,this.teman,this.teman2,this.youth,this.youth2];
         people.forEach((p,i)=>{
@@ -601,7 +601,7 @@ export class Scene3d{
           if(i<4)sackAt(i,0,x+0.12,0.28,0.88-(i%2)*0.6);
           else prop(this.seedlings[i-4],0,x+0.38,0.55,0.35-(i%2)*0.6);
         });
-        camShot(0,26,16,4.85,4.60,1.68,1.60,1.00,1.00,lerp(-0.55,0.00,u));break;}
+        camShot(0,26,16,5.00,4.75,1.68,1.60,1.00,1.00,lerp(-0.75,-0.20,u));break;}
       case 33:{show(this.hero,this.teman,this.teman2,this.youth,this.ibu,this.bapak);
         for(let i=0;i<5;i++){const t=prop(this.youngTrees[i],0,-3.2+i*1.6,0.15,-3.6,i);t.scale.setScalar(0.85);}
         const wave=seg(u,0.3,0.7);
