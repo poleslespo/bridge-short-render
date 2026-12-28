@@ -1,5 +1,12 @@
 // Ep.46 Karung Sungai Cimuntur — 3D sungguhan, aksi berfase sebab-akibat.
-// Framing sedang 45-60%, CU maks ~65% (beat 28), wide beat 23 & 33 saja.
+// V2 KAMERA (keluhan Rangga 28 Des: view/angle dimainkan biar hidup):
+// peta kamera per beat — azimuth 3/4 kiri/kanan, over-shoulder, low/high
+// angle ringan, side profile pungut/tanam, ECU prop/karung/tangan/sampah,
+// wide establishing maks 3 (beat 5/23/33), skala berganti tiap beat
+// (medium 45-60%, CU maks ~65% kepala utuh, wide 36-42%), gerakan bermakna
+// (dolly/push reveal, pan aliran sungai, tilt sampah/mata air, arc kecil
+// saat kerja, track samping menyusuri sungai). Hard cut antar beat, sumbu
+// dijaga, kamera tidak goyang/filler. Audio/naskah/caption tidak diubah.
 import * as THREE from "three";
 import { Person, Pose, lerp, seg, pulse, mat, mesh, V3, canvasTex, matTex, limbBetween, tube, clamp01, ease } from "./people";
 import { house, tree, bush, certificate, phone, bag, simpleChair } from "./world";
@@ -264,8 +271,17 @@ export class Scene3d{
       const isHero=p===this.hero;
       p.pose({mouth:isHero?mouth:0,mouthW:isHero?mouthW:1,blink,...pose,x:ZX[zone]+(pose.x??0)});};
     const walk=(p:Person,zone:number,pose:Pose,phase:number,amp=1)=>P(p,zone,p.walkPose(pose,phase,amp));
-    const camTo=(zone:number,dist:number,xoff=0,y=1.62,lookY=1.02,lookX=0)=>{
-      cam.position.set(ZX[zone]+xoff,y+0.02,dist+1.05);cam.lookAt(ZX[zone]+lookX,lookY+0.12,0);};
+    // camShot: interpolasi eased azimuth/jarak/tinggi/lookY antar awal-akhir
+    // beat. az derajat (+ kamera kanan tokoh, - kiri), dist skala shot,
+    // lookX dinamis utk track mengikuti tokoh. Target z=0.30 (tepian aktor).
+    const camShot=(zone:number,az0:number,az1:number,d0:number,d1:number,
+        y0:number,y1:number,ly0:number,ly1:number,lookX=0,lookZ=0.30)=>{
+      const e=u*u*(3-2*u);
+      const az=(az0+(az1-az0)*e)*Math.PI/180, D=(d0+(d1-d0)*e)+0.85;
+      const tx=ZX[zone]+lookX, ty=(ly0+(ly1-ly0)*e)+0.12;
+      cam.position.set(tx+Math.sin(az)*D,(y0+(y1-y0)*e)+0.02,lookZ+Math.cos(az)*D);
+      cam.lookAt(tx,ty,lookZ);};
+    const camTo=(zone:number,dist:number)=>camShot(zone,0,0,dist,dist,1.62,1.62,1.02,1.02);
     const zoneOf:Record<number,number>={1:0,2:1,3:1,4:0,5:2,6:1,7:0,8:0,9:0,10:0,11:2,12:2,13:1,14:0,15:0,16:0,17:3,18:3,19:0,20:2,21:0,22:0,23:0,24:0,25:1,26:1,27:4,28:4,29:4,30:0,31:0,32:0,33:0};
     const zone=zoneOf[beat]??0; this.zones[zone].visible=true;
     const ph=lf*0.30;
@@ -288,14 +304,14 @@ export class Scene3d{
         else{P(this.hero,0,{x,z:0.55,rotY:0.12,expr:"serius",handRTarget:[0.48,0.72,0.30],armL:[0.15,0.25,0.4]});sackAt(0,0,x+0.48,0.14,0.85);}
         P(this.bapak,0,{x:0.95,z:-0.15,rotY:-0.55,expr:"kaget",armR:[-1.15,0.25,0.15],armL:[0.2,0.3,0.7],headYaw:-0.3});
         P(this.ibu,0,{x:1.55,z:-0.75,rotY:-0.6,expr:"kaget",armL:[-0.6,0.35,0.9],armR:[0.15,0.3,0.5]});
-        layTrash(0,10);camTo(0,lerp(4.15,3.9,u),0.05);break;}
+        layTrash(0,10);camShot(0,34,22,4.30,3.55,1.25,1.48,0.95,0.98,-0.20);break;}
       case 2:{show(this.hero,this.ibu,this.bapak);
         const x=lerp(-1.5,-0.35,seg(u,0,0.6));
         if(u<0.6)walk(this.hero,1,{x,z:0.7,rotY:1.25,expr:"senyum"},ph);
         else P(this.hero,1,{x,z:0.7,rotY:0.12,expr:"senyum",armR:[-2.45+Math.sin(f*0.30)*0.30,0.35,0.25],armL:[0.15,0.22,0.3]});
         P(this.ibu,1,{x:0.85,z:0.1,rotY:-0.45,expr:"senyum",armR:[-0.5,0.25,0.6]});
         P(this.bapak,1,{x:1.45,z:-0.55,rotY:-0.55,expr:"netral",armL:[0.15,0.3,0.8],armR:[0.15,0.3,0.8]});
-        sackAt(0,1,-1.15,0,0.95);camTo(1,4.0,0);break;}
+        sackAt(0,1,-1.15,0,0.95);camShot(1,-32,-14,3.90,3.45,1.72,1.62,1.00,1.02,-0.10);break;}
       case 3:{show(this.hero,this.teman,this.teman2);
         prop(this.bench,1,0.95,0,-0.55,0.1);
         P(this.teman,1,{x:0.62,z:-0.48,rotY:0.15,sit:1,expr:"senyum",headPitch:0.5,handLTarget:[-0.14,0.78,0.34],handRTarget:[0.14,0.78,0.34]});
@@ -303,19 +319,19 @@ export class Scene3d{
         P(this.teman2,1,{x:1.28,z:-0.48,rotY:-0.1,sit:1,expr:"senyum",headPitch:0.45,handLTarget:[-0.14,0.78,0.34],handRTarget:[0.14,0.78,0.34]});
         const x=lerp(-1.55,0.35,seg(u,0.05,0.95));
         walk(this.hero,1,{x,z:0.85,rotY:1.3,expr:"serius",armR:[-0.25,0.42,0.35],headYaw:0.35},ph);
-        sackAt(0,1,x+0.12,0.28,1.18);camTo(1,4.05,x*0.35,1.62,1.02,x*0.35);break;}
+        sackAt(0,1,x+0.12,0.28,1.18);camShot(1,26,38,4.20,3.95,1.55,1.50,0.98,0.98,x*0.55+0.15);break;}
       case 4:{show(this.hero);
         layTrash(0,16,u*0.5);
         const x=lerp(-1.2,-0.55,seg(u,0,0.5));
         if(u<0.5)walk(this.hero,0,{x,z:0.45,rotY:1.2,expr:"sedih",headPitch:0.3},ph);
         else P(this.hero,0,{x,z:0.45,rotY:0.35,expr:"sedih",lean:0.22,armR:[-1.0,0.3,0.1],armL:[0.2,0.3,0.5],headPitch:0.38,headYaw:0.25});
-        sackAt(0,0,-1.25,0,0.85);camTo(0,lerp(4.2,3.9,u),-0.1,1.5,0.92);break;}
+        sackAt(0,0,-1.25,0,0.85);camShot(0,-28,-18,4.00,3.50,2.50,2.00,0.75,0.55,-0.30);break;}
       case 5:{show(this.hero);
         const x=lerp(-0.9,-0.25,seg(u,0,0.55));
         if(u<0.55)walk(this.hero,2,{x,z:0.55,rotY:1.2,expr:"sedih"},ph);
         else P(this.hero,2,{x,z:0.55,rotY:-0.25,expr:"sedih",armL:[-0.95+Math.sin(u*7)*0.22,0.35,0.1],armR:[0.2,0.3,0.5],headYaw:-0.45+Math.sin(u*5)*0.25,headPitch:0.18});
         prop(this.seedlings[0],2,0.75,0,0.35);sackAt(0,2,-1.35,0,0.9);
-        camTo(2,lerp(4.15,3.8,u),0,1.66,1.05);break;}
+        camShot(2,30,18,5.00,4.65,2.20,1.95,1.00,0.98,0);break;}
       case 6:{show(this.hero,this.teman,this.teman2);
         const x=lerp(-0.5,1.15,seg(u,0.15,0.95));
         prop(this.bagP,1,x-0.34,0.95,0.65,0.2);
@@ -324,7 +340,7 @@ export class Scene3d{
         sackAt(0,1,x+0.14,0.28,0.98);
         P(this.teman,1,{x:-1.25,z:-0.3,rotY:0.5,expr:"kaget",armR:[-1.0,0.3,0.2]});
         P(this.teman2,1,{x:-0.72,z:-0.75,rotY:0.4,expr:"netral",armL:[-0.5,0.3,0.8]});
-        camTo(1,4.05,x*0.4,1.62,1.02,x*0.4);break;}
+        camShot(1,24,36,4.10,3.80,1.50,1.48,0.98,0.98,x*0.45);break;}
       case 7:{show(this.hero);layTrash(0,9);
         // 3 siklus pungut: jongkok raih botol -> angkat -> masukkan karung
         const cyc=(u*3)%1, idx=Math.floor(u*3);
@@ -335,14 +351,14 @@ export class Scene3d{
         sackAt(0,0,0.28,0,0.80);
         const bx=lerp(-0.02,0.28,lift),by=lerp(0.16,0.62,lift);
         prop(this.trash[12],0,bx,by,0.88,idx,0,lerp(Math.PI/2.2,0.3,lift));
-        camTo(0,3.85,-0.05,1.55,0.95);break;}
+        camShot(0,42,30,2.55,2.30,1.15,1.05,0.62,0.60,-0.05);break;}
       case 8:{show(this.hero,this.ibu,this.bapak);layTrash(0,7);
         const x=lerp(-1.45,0.15,seg(u,0,0.9));
         walk(this.hero,0,{x,z:0.6,rotY:1.3,expr:"serius",armR:[-0.25,0.42,0.35],headPitch:0.18},ph);
         sackAt(0,0,x+0.12,0.28,0.93);
         P(this.ibu,0,{x:1.05,z:-0.25,rotY:-0.6,expr:"kaget",armR:[-1.15,0.25,0.12],headYaw:-0.3});
         P(this.bapak,0,{x:1.58,z:-0.8,rotY:-0.65,expr:"serius",armL:[-0.9,0.35,0.15],armR:[0.2,0.3,0.8]});
-        camTo(0,4.05,x*0.3,1.62,1.02,x*0.3);break;}
+        camShot(0,30,20,3.90,3.65,1.45,1.52,0.98,0.98,x*0.45+0.20);break;}
       case 9:{show(this.hero,this.bapak,this.teman);layTrash(0,7);
         const reach=pulse(u,0.1,0.75);
         P(this.hero,0,{x:-0.75,z:0.5,rotY:0.3,expr:"serius",y:-0.34*reach,lean:0.15+0.4*reach,
@@ -354,12 +370,12 @@ export class Scene3d{
         P(this.bapak,0,{x:0.75,z:0.05,rotY:lerp(-0.6,-2.2,turn),expr:"serius",
           armR:turn<0.5?[-1.15,0.25,0.12]:[0.35,0.55,1.5],armL:[0.35,0.55,1.5],headYaw:-0.2});
         P(this.teman,0,{x:1.35,z:-0.55,rotY:lerp(-0.6,-2.0,turn),expr:"netral",armL:[0.35,0.55,1.5],armR:[0.35,0.55,1.5]});
-        camTo(0,4.05,0);break;}
+        camShot(0,36,26,4.00,3.70,1.72,1.62,0.98,0.95,0.05);break;}
       case 10:{show(this.hero);layTrash(0,8,u*0.4);
         const x=lerp(-1.6,1.05,seg(u,0,1));
         walk(this.hero,0,{x,z:0.55,rotY:1.32,expr:"serius",armR:[-0.25,0.42,0.35],headYaw:0.3},ph);
         sackAt(0,0,x+0.12,0.28,0.88);
-        camTo(0,4.0,x*0.72,1.62,1.02,x*0.72);break;}
+        camShot(0,18,42,4.15,3.95,1.50,1.42,0.95,0.92,x*0.68);break;}
       case 11:{show(this.hero);
         const dig=pulse(u,0.05,0.5), plant=seg(u,0.5,0.85);
         P(this.hero,2,{x:-0.35,z:0.45,rotY:0.35,expr:"serius",...kneel,
@@ -368,7 +384,7 @@ export class Scene3d{
         const sd=prop(this.seedlings[0],2,lerp(-0.95,0.28,plant),lerp(0,0.02,plant),0.92);
         sd.scale.setScalar(0.85+plant*0.3);
         prop(this.seedlings[1],2,-1.25,0,0.75);prop(this.seedlings[2],2,-1.5,0,1.05);
-        sackAt(0,2,-1.05,0,-0.15);camTo(2,3.9,-0.05,1.52,0.92);break;}
+        sackAt(0,2,-1.05,0,-0.15);camShot(2,-40,-28,2.90,2.65,1.20,1.10,0.65,0.62,-0.05);break;}
       case 12:{show(this.hero);
         const pour=seg(u,0.15,0.45)*(1-seg(u,0.8,1));
         P(this.hero,2,{x:-0.55,z:0.45,rotY:0.45,expr:"senyum",lean:0.18+pour*0.22,headPitch:0.35,
@@ -377,7 +393,7 @@ export class Scene3d{
         const sd=prop(this.seedlings[0],2,0.48,0,0.95);sd.scale.setScalar(1.05+seg(u,0.3,1)*0.45);
         if(pour>0.25)for(let i=0;i<10;i++){const t=((f*0.045+i*0.13)%1);
           prop(this.drops[i],2,0.30+t*0.20,0.78-t*0.62,0.95+(i%3-1)*0.05);}
-        prop(this.seedlings[1],2,1.05,0,0.70);camTo(2,3.85,0,1.52,0.95);break;}
+        prop(this.seedlings[1],2,1.05,0,0.70);camShot(2,34,24,2.75,2.45,1.32,1.05,0.70,0.55,0);break;}
       case 13:{show(this.hero,this.teman,this.teman2,this.youth);
         const gest=Math.sin(u*Math.PI*3)*0.18;
         P(this.hero,1,{x:-0.75,z:0.55,rotY:0.55,expr:"senyum",
@@ -386,7 +402,7 @@ export class Scene3d{
         P(this.teman,1,{x:0.45,z:0.05,rotY:-0.55,expr:"netral",armL:[0.2,0.3,0.8],armR:[0.2,0.3,0.8],headYaw:-0.25});
         P(this.teman2,1,{x:1.05,z:-0.45,rotY:-0.6,expr:"senyum",armR:[-0.45,0.3,0.7]});
         P(this.youth,1,{x:0.05,z:-0.75,rotY:-0.35,expr:"netral",armL:[0.35,0.55,1.4],armR:[0.35,0.55,1.4]});
-        camTo(1,4.05,0);break;}
+        camShot(1,-30,-18,4.05,3.75,1.68,1.60,1.00,1.00,0.10);break;}
       case 14:{show(this.hero,this.teman,this.teman2,this.youth);layTrash(0,8);
         P(this.bapak,0,{x:9,z:9}); // placeholder hidden below
         this.bapak.group.visible=false;
@@ -403,7 +419,7 @@ export class Scene3d{
         else P(this.youth,0,{x:jx2,z:-0.35,rotY:-0.5,expr:"senyum"});
         prop(this.seedlings[1],0,jx2-0.35,0.55,0.0);
         P(this.teman2,0,{x:-1.65,z:-0.55,rotY:2.4,expr:"netral",armL:[0.35,0.55,1.4],armR:[0.35,0.55,1.4]});
-        camTo(0,4.15,0.1);break;}
+        camShot(0,-26,-12,4.35,4.05,1.78,1.68,0.98,0.98,0.10);break;}
       case 15:{show(this.hero,this.teman,this.teman2,this.youth,this.youth2);layTrash(0,6);
         const raise=seg(u,0.35,0.75);
         P(this.hero,0,{x:-0.15,z:0.45,rotY:0.1,expr:"senyum",armR:[-0.4-raise*1.9+Math.sin(f*0.28)*0.20*raise,0.4,0.2],armL:[-0.4-raise*1.9+Math.cos(f*0.28)*0.20*raise,0.4,0.2],headPitch:-0.08*raise});
@@ -412,7 +428,7 @@ export class Scene3d{
         P(this.youth,0,{x:-0.75,z:-0.65,rotY:0.3,expr:"senyum",armR:[-0.3-raise*1.7,0.4,0.25]});
         P(this.youth2,0,{x:0.5,z:-0.7,rotY:-0.3,expr:"senyum",armL:[-0.3-raise*1.7,0.4,0.25]});
         sackAt(0,0,-0.75,0,0.95);sackAt(1,0,0.55,0,0.95);prop(this.seedlings[0],0,0.05,0,1.05);
-        camTo(0,lerp(4.45,4.1,u),0);break;}
+        camShot(0,20,8,4.55,4.15,1.15,1.28,1.05,1.05,0);break;}
       case 16:{show(this.hero,this.teman,this.youth,this.youth2);layTrash(0,5);
         const reach=pulse(u,0.05,0.7);
         P(this.hero,0,{x:-0.85,z:0.5,rotY:0.3,expr:"serius",y:-0.34*reach,lean:0.15+0.4*reach,
@@ -426,7 +442,7 @@ export class Scene3d{
         const sd=prop(this.seedlings[2],0,1.68,0,0.95);sd.scale.setScalar(1.1);
         P(this.youth2,0,{x:-0.35,z:-0.7,rotY:0.25,expr:"senyum",handRTarget:[0.45,0.72,0.3]});
         sackAt(2,0,0.15,0,-0.35);
-        camTo(0,4.55,0.30);break;}
+        camShot(0,-30,-16,4.55,4.25,1.92,1.80,0.95,0.92,0.30);break;}
       case 17:{show(this.hero,this.youth);
         prop(this.table,3,0.35,0,-0.35,0.08);
         for(let i=0;i<6;i++)prop(this.ecoBottles[i],3,-0.15+i*0.20,0.77,-0.42,i*0.4);
@@ -437,7 +453,7 @@ export class Scene3d{
         prop(this.ecoBottles[6],3,lerp(-0.28,0.42,putB),lerp(0.82,1.10,putB),0.72,0.3,0,lerp(0.4,0,putB));
         P(this.youth,3,{x:1.25,z:0.35,rotY:-0.5,expr:"senyum",handLTarget:[-0.45,0.8,0.35],armR:[0.2,0.3,0.6]});
         prop(this.ecoBottles[7],3,0.82,0.72,0.68,0.2);
-        camTo(3,4.0,0);break;}
+        camShot(3,36,26,3.15,2.85,1.58,1.48,0.85,0.82,0.05);break;}
       case 18:{show(this.hero,this.teman2);
         prop(this.table,3,-0.55,0,-0.3,0.08);
         const push=pulse(u,0.1,0.55), done=seg(u,0.6,0.9);
@@ -449,7 +465,7 @@ export class Scene3d{
         const ch=prop(this.chairEco,3,0.80,0,0.25,-0.25);ch.scale.setScalar(0.75+done*0.25);
         prop(this.table2,3,1.55,0,-0.75,-0.15);
         P(this.teman2,3,{x:0.35,z:-0.75,rotY:-0.35,expr:"senyum",armR:[-0.7,0.3,0.4],armL:[0.2,0.3,0.6]});
-        camTo(3,4.05,0);break;}
+        camShot(3,-34,-22,3.30,3.00,1.52,1.42,0.80,0.78,-0.05);break;}
       case 19:{show(this.hero,this.teman);layTrash(0,3,u*0.3);
         const scoop=pulse(u,0.15,0.8);
         P(this.hero,0,{x:-0.45,z:0.35,rotY:0.25,expr:"lega",y:-0.30*scoop,lean:0.12+0.42*scoop,
@@ -458,7 +474,7 @@ export class Scene3d{
         if(scoop>0.4)for(let i=0;i<6;i++){const t=((f*0.05+i*0.17)%1);
           prop(this.drops[i],0,-0.55+i*0.07,0.55-t*0.35,0.82);}
         P(this.teman,0,{x:0.75,z:0.1,rotY:-0.45,expr:"senyum",armR:[-0.85,0.3,0.2]});
-        sackAt(0,0,-1.25,0,0.85);camTo(0,3.95,-0.05,1.55,0.95);break;}
+        sackAt(0,0,-1.25,0,0.85);camShot(0,28,18,3.35,3.05,1.92,1.45,0.75,0.60,-0.25);break;}
       case 20:{show(this.hero,this.youth);
         const grow=seg(u,0.1,0.9);
         for(let i=0;i<6;i++){const x=-2.4+i*0.95,z=-2.6-(i%2)*0.9;
@@ -467,7 +483,7 @@ export class Scene3d{
         if(u<0.55)walk(this.hero,2,{x,z:0.55,rotY:1.2,expr:"senyum"},ph);
         else P(this.hero,2,{x,z:0.55,rotY:-0.2,expr:"lega",armR:[-1.15,0.35,0.1],headYaw:0.4,headPitch:-0.15});
         P(this.youth,2,{x:0.85,z:0.2,rotY:-0.4,expr:"senyum",armL:[-1.0,0.35,0.15],headPitch:-0.12});
-        prop(this.seedlings[0],2,-1.35,0,0.9);camTo(2,4.2,0,1.68,1.08);break;}
+        prop(this.seedlings[0],2,-1.35,0,0.9);camShot(2,-32,-18,4.50,4.15,2.35,1.95,1.00,1.02,0);break;}
       case 21:{show(this.hero,this.teman2);layTrash(0,2);
         for(let i=0;i<3;i++){const bx=lerp(-2.4,2.4,seg(u,i*0.12,0.95));
           const by=2.45+Math.sin(u*9+i*2)*0.18-i*0.30;
@@ -476,7 +492,7 @@ export class Scene3d{
           this.bats[i].wl.rotation.z=flap;this.bats[i].wr.rotation.z=-flap;}
         P(this.hero,0,{x:-0.5,z:0.5,rotY:0.25,expr:"kaget",armR:[-2.15,0.35,0.1],armL:[0.2,0.3,0.5],headPitch:-0.42,headYaw:lerp(-0.4,0.45,u)});
         P(this.teman2,0,{x:0.55,z:0.15,rotY:-0.3,expr:"kaget",armL:[-2.0,0.35,0.15],headPitch:-0.4,headYaw:lerp(-0.35,0.4,u)});
-        sackAt(0,0,-1.2,0,0.9);camTo(0,4.15,0,1.78,1.18);break;}
+        sackAt(0,0,-1.2,0,0.9);camShot(0,22,34,4.20,4.00,1.05,1.12,1.32,1.52,lerp(-0.40,0.40,u));break;}
       case 22:{show(this.hero,this.ibu);layTrash(0,3);
         const putIn=seg(u,0.4,0.8);
         P(this.ibu,0,{x:0.75,z:0.35,rotY:-0.55,expr:"senyum",lean:0.10+putIn*0.18,
@@ -484,7 +500,7 @@ export class Scene3d{
         prop(this.plasticBag,0,lerp(1.22,0.28,putIn),lerp(0.62,0.52,putIn),0.78,0.4);
         sackAt(0,0,0.18,0,0.85);
         P(this.hero,0,{x:-0.65,z:0.45,rotY:0.5,expr:"senyum",handLTarget:[-0.45,0.72,0.32],armR:[-0.5,0.3,0.6],headYaw:0.35});
-        camTo(0,3.95,0.05);break;}
+        camShot(0,-36,-24,3.55,3.25,1.62,1.52,0.90,0.85,0.10);break;}
       case 23:{show(this.hero,this.ibu,this.bapak,this.teman,this.youth);layTrash(0,3);
         const enter=seg(u,0.05,0.85);
         const hx=lerp(-2.0,-0.9,enter);
@@ -498,7 +514,7 @@ export class Scene3d{
         prop(this.seedlings[0],0,tx+0.35,0.55,0.05);
         const yx=lerp(0.4,0.15,enter);walk(this.youth,0,{x:yx,z:-0.75,rotY:-1.1,expr:"senyum",armR:[-0.25,0.42,0.35]},ph+3);
         sackAt(3,0,yx-0.1,0.28,-0.42);
-        camTo(0,5.15,0,1.75,1.05);break;}
+        camShot(0,26,14,5.25,4.95,2.00,1.88,1.00,1.00,0);break;}
       case 24:{show(this.hero,this.teman,this.teman2,this.youth,this.youth2);layTrash(0,2);
         const people=[this.hero,this.teman,this.teman2,this.youth,this.youth2];
         people.forEach((p,i)=>{
@@ -507,7 +523,7 @@ export class Scene3d{
           if(i%2===0)sackAt(i/2,0,x+0.12,0.28,0.88-(i%2)*0.55);
           else prop(this.seedlings[i],0,x+0.38,0.55,0.35-(i%2)*0.55);
         });
-        camTo(0,4.45,0,1.68,1.05);break;}
+        camShot(0,34,22,4.45,4.25,1.55,1.50,0.98,0.98,lerp(-0.30,0.30,u));break;}
       case 25:{show(this.hero,this.official,this.ibu);
         const give=seg(u,0.35,0.75);
         P(this.hero,1,{x:-0.75,z:0.55,rotY:0.55,expr:"senyum",lean:0.12,
@@ -519,7 +535,7 @@ export class Scene3d{
         sackAt(0,1,-1.45,0,0.85);
         // kantong plastik diturunkan ke tanah, diganti botol ecobrick
         prop(this.plasticBag,1,0.15,lerp(0.55,0.02,give),1.05,0.5);
-        camTo(1,4.0,0);break;}
+        camShot(1,-30,-16,3.90,3.50,1.68,1.60,1.00,1.00,0);break;}
       case 26:{show(this.hero,this.teman);
         prop(this.table,1,0.55,0,-0.45,0.08);
         const close=seg(u,0.1,0.45), leave=seg(u,0.5,0.95);
@@ -530,7 +546,7 @@ export class Scene3d{
         else{walk(this.hero,1,{x,z:0.65,rotY:-1.3,expr:"serius",armR:[-0.25,0.42,0.35]},ph);sackAt(0,1,x-0.12,0.28,0.98);}
         if(u<0.5)sackAt(0,1,-0.85,0,0.85);
         P(this.teman,1,{x:1.35,z:-0.35,rotY:-0.5,expr:"kaget",armR:[-0.8,0.3,0.3]});
-        camTo(1,4.05,x*0.3,1.62,1.02,x*0.3);break;}
+        camShot(1,-18,-38,3.95,3.75,1.55,1.48,0.98,0.95,x*0.45);break;}
       case 27:{show(this.hero,this.official,this.teman2);
         prop(this.table,4,1.15,0.34,-0.85,0.05);
         prop(this.trophy,4,0.95,1.11,-0.85);prop(this.cert2,4,1.42,1.11,-0.80,-0.2);
@@ -540,7 +556,7 @@ export class Scene3d{
         P(this.official,4,{x:0.45,z:-0.75,rotY:-0.55,y:0.34,expr:"senyum",handLTarget:[-0.55,0.95,0.35],armR:[0.2,0.3,0.6]});
         P(this.teman2,4,{x:-1.35,y:0.34,z:-0.75,rotY:0.4,expr:"senyum",armR:[-0.6,0.3,0.5]});
         
-        camTo(4,4.25,0,1.75,1.15);break;}
+        camShot(4,30,16,4.30,3.95,1.20,1.32,1.15,1.15,-0.10);break;}
       case 28:{show(this.hero,this.official);
         const lift=seg(u,0.15,0.55);
         P(this.hero,4,{x:-0.35,y:0.34,z:-0.55,rotY:0.15,expr:"senyum",
@@ -548,7 +564,7 @@ export class Scene3d{
         prop(this.cert,4,-0.35,0.95+lift*0.38,-0.05,0.08);
         P(this.official,4,{x:0.85,y:0.34,z:-0.85,rotY:-0.5,expr:"senyum",armR:[-0.7,0.3,0.35]});
         prop(this.trophy,4,1.25,0.34,-0.35);
-        camTo(4,lerp(3.9,3.35,u),-0.1,1.78,1.22,-0.15);break;}
+        camShot(4,24,12,3.25,2.90,1.68,1.62,1.15,1.18,-0.20);break;}
       case 29:{show(this.hero,this.official,this.teman,this.teman2);
         const lift=seg(u,0.2,0.6);
         P(this.hero,4,{x:-0.4,y:0.34,z:-0.55,rotY:0.2,expr:"senyum",
@@ -558,7 +574,7 @@ export class Scene3d{
         P(this.official,4,{x:0.85,y:0.34,z:-0.8,rotY:-0.55,expr:"senyum",armL:[-0.7,0.3,0.35]});
         P(this.teman,4,{x:-1.25,z:0.8,rotY:0.3,expr:"senyum",armR:[-1.6+Math.sin(f*0.30)*0.25,0.35,0.25]});
         P(this.teman2,4,{x:1.3,z:0.8,rotY:-0.3,expr:"senyum",armL:[-1.6+Math.cos(f*0.30)*0.25,0.35,0.25]});
-        camTo(4,4.1,0,1.75,1.15);break;}
+        camShot(4,-26,-12,3.90,3.55,1.35,1.45,1.15,1.18,-0.10);break;}
       case 30:{show(this.hero,this.teman);layTrash(0,1);
         const lower=seg(u,0.1,0.5);
         P(this.hero,0,{x:-0.45,z:0.5,rotY:0.3,expr:"lega",
@@ -566,7 +582,7 @@ export class Scene3d{
         prop(this.cert,0,-0.95,lerp(0.95,0.62,lower),0.85,0.2);
         for(let i=0;i<4;i++){const t=prop(this.youngTrees[i],0,-2.6+i*1.7,0.15,-3.55,i);t.scale.setScalar(0.75);}
         P(this.teman,0,{x:0.75,z:0.1,rotY:-0.45,expr:"senyum",armR:[-0.8,0.3,0.25]});
-        sackAt(0,0,-1.35,0,0.9);camTo(0,lerp(4.15,3.85,u),0);break;}
+        sackAt(0,0,-1.35,0,0.9);camShot(0,36,22,4.00,3.65,1.72,1.60,1.00,1.00,-0.15);break;}
       case 31:{show(this.hero,this.teman,this.teman2,this.youth,this.ibu);layTrash(0,1);
         const gest=Math.sin(u*Math.PI*2.5)*0.20;
         P(this.hero,0,{x:-0.85,z:0.5,rotY:0.55,expr:"senyum",
@@ -576,7 +592,7 @@ export class Scene3d{
         P(this.teman2,0,{x:0.95,z:-0.35,rotY:-0.6,expr:"senyum",armR:[-0.45,0.3,0.7]});
         P(this.youth,0,{x:-0.05,z:-0.7,rotY:-0.3,expr:"netral",armL:[0.2,0.3,0.8],armR:[0.2,0.3,0.8]});
         P(this.ibu,0,{x:1.5,z:-0.75,rotY:-0.65,expr:"senyum",armL:[-0.45,0.3,0.7]});
-        camTo(0,4.15,0.05);break;}
+        camShot(0,-28,-14,4.25,3.95,1.62,1.55,1.00,1.00,0.15);break;}
       case 32:{show(this.hero,this.teman,this.teman2,this.youth,this.ibu,this.bapak);layTrash(0,1);
         const people=[this.hero,this.teman,this.teman2,this.youth,this.ibu,this.bapak];
         people.forEach((p,i)=>{
@@ -585,7 +601,7 @@ export class Scene3d{
           if(i<4)sackAt(i,0,x+0.12,0.28,0.88-(i%2)*0.6);
           else prop(this.seedlings[i-4],0,x+0.38,0.55,0.35-(i%2)*0.6);
         });
-        camTo(0,4.55,0,1.7,1.05);break;}
+        camShot(0,30,18,4.65,4.40,1.68,1.60,1.00,1.00,lerp(-0.25,0.25,u));break;}
       case 33:{show(this.hero,this.teman,this.teman2,this.youth,this.ibu,this.bapak);
         for(let i=0;i<5;i++){const t=prop(this.youngTrees[i],0,-3.2+i*1.6,0.15,-3.6,i);t.scale.setScalar(0.85);}
         const wave=seg(u,0.3,0.7);
@@ -599,7 +615,7 @@ export class Scene3d{
         P(this.ibu,0,{x:0.55,z:-0.7,rotY:-0.3,expr:"senyum",armL:[-0.3-wave*1.8,0.4,0.25]});
         P(this.bapak,0,{x:1.42,z:-0.65,rotY:-0.5,expr:"senyum",armR:[-0.3-wave*1.7,0.4,0.25]});
         prop(this.seedlings[0],0,0.25,0,1.05);
-        camTo(0,lerp(4.6,5.15,u),0,1.75,1.05);break;}
+        camShot(0,-22,-8,4.75,5.20,1.85,2.05,1.00,1.02,0);break;}
       default:{show(this.hero);P(this.hero,zone,{expr:"netral"});camTo(zone,4.0);break;}
     }
   }
