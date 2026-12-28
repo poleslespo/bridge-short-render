@@ -12,11 +12,11 @@ const Inner: React.FC = () => {
   const sc = useMemo(() => new Scene3d(), []);
   useMemo(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.22;
+    gl.toneMappingExposure = 1.18;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFSoftShadowMap;
-    scene.fog = new THREE.Fog(0xcfe4f2, 26, 85);
+    scene.fog = new THREE.Fog(0xdcecf5, 13, 52); // aerial perspective bukit jauh, tokoh ~5m aman
   }, [gl, scene]);
   const cam = camera as THREE.PerspectiveCamera;
   cam.fov = 46; cam.near = 0.1; cam.far = 220;
