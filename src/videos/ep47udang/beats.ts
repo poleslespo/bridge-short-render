@@ -527,9 +527,9 @@ export class Scene3d{
      put(zg,tree(1.1),-3.8,-2.8);put(zg,tree(1.0),3.9,-2.7);put(zg,bush(1.0),-2.2,-3.6);put(zg,bush(0.9),2.3,-3.7);
      const yard=mesh(new THREE.BoxGeometry(9,0.03,4.2),mat("#c9b088",0.98),0,0.015,0.35,false,true);zg.add(yard);
      // saung lesehan: tiang + atap + tikar
-     for(const sx of[-2.3,2.3])for(const sz of[-1.5,0.9])zg.add(mesh(new THREE.CylinderGeometry(0.05,0.06,2.6,8),mat("#6b4a2e",0.9),sx,1.3,sz-0.3));
+     for(const sx of[-2.3,2.3])for(const sz of[-2.6,-0.2])zg.add(mesh(new THREE.CylinderGeometry(0.05,0.06,2.9,8),mat("#6b4a2e",0.9),sx,1.45,sz));
      const roof=mesh(new THREE.ConeGeometry(3.1,1.0,4),mat("#a8845c",0.95,{flatShading:true,bumpMap:noiseBump("atap-rumbia",6,3,1200,3000),bumpScale:0.3}),0,3.15,-0.6);
-     roof.rotation.y=Math.PI/4; roof.scale.set(1.25,1,0.8); roof.position.y=3.45; zg.add(roof);
+     roof.rotation.y=Math.PI/4; roof.scale.set(1.15,1,0.75); roof.position.set(0,3.85,-1.4); zg.add(roof);
      const mat1=mesh(new THREE.BoxGeometry(4.4,0.035,2.6),matTex(clothTex("plaid","#c8a24a","#8a5a2b"),0.95),0,0.035,-0.3,false,true);zg.add(mat1);
      const stage=mesh(new THREE.BoxGeometry(4.6,0.34,2.0),mat("#966f42",0.9),0,0.17,-3.1,true,true);zg.add(stage);
      zg.add(mesh(new THREE.BoxGeometry(4.4,0.03,1.85),mat("#a62b2b",0.95),0,0.355,-3.1,false,true));
@@ -606,7 +606,7 @@ export class Scene3d{
         const lift=seg(u,0.15,0.6);
         P(this.hero,0,{x:-0.55,z:0.55,rotY:0.25,expr:"serius",lean:0.10,
           handRTarget:[0.48,0.72+lift*0.42,0.40],handLTarget:[-0.45,0.70,0.32],headYaw:0.30,headPitch:-0.05*lift});
-        prop(this.shrimps[0],0,-0.12,0.78+lift*0.42,0.98,-0.9);
+        const hs=prop(this.shrimps[0],0,-0.12,0.78+lift*0.42,0.98,-0.9); hs.scale.setScalar(0.88);
         prop(this.buckets[0],0,-1.15,0,0.95);
         laugh(this.bapak,0,0.95,0.05,-0.60,0); laugh(this.ibu,0,1.58,-0.55,-0.65,2.1);
         camShot(0,34,20,4.55,3.90,1.28,1.50,0.98,1.00,0.10);break;}
@@ -668,7 +668,7 @@ export class Scene3d{
         prop(this.buckets[3],1,jx-0.35,0.30,0.68);
         walk(this.youth2,1,{x:jx2,z:-0.45,rotY:-1.3,expr:"netral"},ph+4);
         prop(this.sack,1,jx2-0.30,0.28,-0.12);
-        camShot(1,32,18,4.60,4.10,1.95,1.78,0.98,0.96,0.05);break;}
+        camShot(1,32,18,4.60,4.10,1.95,1.78,0.98,0.96,-0.28);break;}
       case 9:{show(this.hero); // pesisir rusak: hero pandang tambak + pohon tumbang
         const x=lerp(-0.95,-0.30,seg(u,0,0.55));
         if(u<0.55)walk(this.hero,1,{x,z:0.55,rotY:1.2,expr:"sedih",headPitch:0.28},ph);
@@ -683,7 +683,7 @@ export class Scene3d{
         const jump=pulse(u,0.35,0.8);
         prop(this.fishes[0],2,2.55,0.02+jump*0.42,-1.55,0.6,0,jump*0.7);
         prop(this.fishes[1],2,3.25,-0.04,-2.15,2.2);
-        camShot(2,24,38,4.25,3.80,1.52,1.44,0.98,0.96,x*0.40+0.15);break;}
+        camShot(2,24,38,4.25,3.80,1.52,1.44,0.98,0.96,x*0.40+0.02);break;}
       case 11:{show(this.hero); // ingin udang air tawar: berlutut di pematang, raih air
         const reach=pulse(u,0.1,0.85);
         P(this.hero,0,{x:-0.45,z:0.45,rotY:0.30,expr:"serius",...kneel,
@@ -756,7 +756,7 @@ export class Scene3d{
         camShot(2,-26,-12,3.75,3.30,1.58,1.70,0.98,1.00,-0.05);break;}
       case 19:{show(this.hero); // ILUSTRASI: penampang kolam air tawar, aliran masuk
         const gest=Math.sin(u*Math.PI*2.5)*0.16;
-        P(this.hero,3,{x:-1.28,z:0.85,rotY:0.55,expr:"senyum",
+        P(this.hero,3,{x:-1.02,z:0.85,rotY:0.55,expr:"senyum",
           armR:[-1.10+gest,0.35,0.30],armL:[-0.45-gest,0.4,0.6],headYaw:0.40,headPitch:-0.05});
         const big=prop(this.shrimps[5],3,lerp(-0.35,1.45,seg(u,0.1,0.95)),1.06,-0.45,-0.15);
         big.scale.setScalar(1.05);
@@ -765,9 +765,9 @@ export class Scene3d{
         for(let i=0;i<14;i++){const t=((f*0.014+i*0.09)%1);
           prop(this.bubbles[i],3,-0.7+((i*0.83)%3.1),1.12+t*1.42,-0.85+((i*0.37)%0.6));}
         prop(this.shrimps[1],3,2.25,1.04,-0.85,2.6);
-        camShot(3,20,6,4.75,4.20,1.95,1.82,1.45,1.42,0.10,0.10);break;}
+        camShot(3,20,6,5.05,4.50,1.95,1.82,1.45,1.42,-0.22,0.10);break;}
       case 20:{show(this.hero); // ILUSTRASI ECU capit panjang merayap dasar
-        P(this.hero,3,{x:-1.32,z:0.90,rotY:0.65,expr:"kaget",
+        P(this.hero,3,{x:-1.05,z:0.90,rotY:0.65,expr:"kaget",
           armR:[-1.25,0.35,0.20],armL:[0.2,0.3,0.6],headYaw:0.45,headPitch:0.18});
         const crawl=seg(u,0,1);
         const big=prop(this.shrimps[5],3,lerp(-0.15,1.35,crawl),1.06+Math.sin(f*0.20)*0.012,-0.30,-0.10+Math.sin(u*7)*0.06);
@@ -775,7 +775,7 @@ export class Scene3d{
         for(let i=0;i<12;i++){const t=((f*0.016+i*0.10)%1);
           prop(this.bubbles[i],3,-0.6+((i*0.71)%2.9),1.12+t*1.42,-0.75+((i*0.41)%0.55));}
         prop(this.shrimps[3],3,2.35,1.04,-0.90,2.9);
-        camShot(3,-14,4,4.05,3.50,1.55,1.38,1.28,1.22,lerp(-0.15,0.40,u),0.05);break;}
+        camShot(3,-14,4,4.35,3.80,1.55,1.38,1.28,1.22,lerp(-0.30,0.25,u),0.05);break;}
       case 21:{show(this.hero,this.official); // bawa panen ke restoran Pangandaran
         const x=lerp(-1.70,-0.35,seg(u,0,0.85));
         if(u<0.85)walk(this.hero,4,{x,z:0.65,rotY:1.25,expr:"senyum",armL:[-0.85,0.25,0.35],armR:[-0.85,0.25,0.35]},ph);
@@ -846,9 +846,9 @@ export class Scene3d{
         if(u<0.6)walk(this.hero,0,{x,z:0.6,rotY:1.25,expr:"senyum",armR:[-0.25,0.42,0.35]},ph);
         else P(this.hero,0,{x,z:0.6,rotY:0.20,expr:"senyum",armR:[-1.15,0.35,0.1],headYaw:0.35});
         prop(this.aerators[0],0,-2.05,0.02,-1.15,0.2); prop(this.aerators[1],0,2.35,0.02,-1.95,-0.3);
-        prop(this.crates[0],0,0.85,0,0.92,0.12);prop(this.crates[1],0,0.85,0.42,0.92,-0.08);prop(this.crates[2],0,1.65,0,0.88,0.3);
+        prop(this.crates[0],0,0.60,0,0.92,0.12);prop(this.crates[1],0,0.60,0.42,0.92,-0.08);prop(this.crates[2],0,1.35,0,0.88,0.3);
         P(this.youth,0,{x:1.85,z:0.30,rotY:-0.5,expr:"senyum",handLTarget:[-0.45,0.80,0.35],armR:[0.2,0.3,0.6]});
-        camShot(0,-26,-12,5.35,4.80,2.25,2.00,1.00,0.98,-0.15);break;}
+        camShot(0,-26,-12,5.35,4.80,2.25,2.00,1.00,0.98,0.10);break;}
       case 29:{show(this.hero,this.official,this.ibu); // kirim restoran Jakarta harga lebih baik
         const give=seg(u,0.35,0.75);
         P(this.hero,4,{x:-0.75,z:0.55,rotY:0.55,expr:"senyum",lean:0.10,
@@ -868,7 +868,7 @@ export class Scene3d{
         P(this.official,4,{x:0.85,y:0.34,z:-3.05,rotY:-0.5,expr:"senyum",armR:[-0.7,0.3,0.35]});
         prop(this.table,4,1.35,0.34,-3.15,0.05);
         prop(this.trophy,4,1.35,1.12,-3.15);
-        P(this.teman2,4,{x:-1.35,z:0.55,rotY:0.35,expr:"senyum",armR:[-1.6+Math.sin(f*0.30)*0.25,0.35,0.25]});
+        P(this.teman2,4,{x:1.65,z:0.35,rotY:0.35,expr:"senyum",armR:[-1.6+Math.sin(f*0.30)*0.25,0.35,0.25]});
         camShot(4,-24,-10,4.15,3.65,1.42,1.60,1.28,1.34,-0.15,-1.55);break;}
       case 31:{show(this.hero,this.youth,this.youth2,this.ibu); // berbagi ilmu lingkaran belajar
         const gest=Math.sin(u*Math.PI*2.5)*0.20;
