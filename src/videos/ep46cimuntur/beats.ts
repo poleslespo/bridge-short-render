@@ -262,8 +262,8 @@ export class Scene3d{
   // permukaan air berombak (4) + bening (5) + pantulan langit (9)
   private waterSurf(w:number,d:number,segX:number,segZ:number,amp:number,ph=0){
     const geo=new THREE.PlaneGeometry(w,d,segX,segZ); geo.rotateX(-Math.PI/2);
-    const m=mat("#6a9a8a",0.09,{metalness:0.0,transparent:true,opacity:0.94,
-      envMap:skyEnvTex(),envMapIntensity:0.65,
+    const m=mat("#6a9a8a",0.15,{metalness:0.0,transparent:true,opacity:0.94,
+      envMap:skyEnvTex(),envMapIntensity:0.28,
       bumpMap:noiseBump("riak-air",8,3,500,2200),bumpScale:0.10,depthWrite:false});
     this.waterMats.push(m);
     const o=mesh(geo,m,0,0,0,false,true); o.renderOrder=3;
@@ -297,7 +297,7 @@ export class Scene3d{
       h.scale.set(1,0.62,0.55); zg.add(h);
     });
     // kabut latar bukit (10): dua lapis mist di belakang sungai, tidak menutup tokoh
-    zg.add(this.mist(-6.2,1.05,2.1,0.13),this.mist(-9.6,1.7,3.2,0.20));
+    zg.add(this.mist(-6.2,1.05,2.1,0.055),this.mist(-9.6,1.7,3.2,0.10));
     for(let i=0;i<5;i++){const cl=new THREE.Group();
       for(let j=0;j<4;j++){const b=blob(0.55+(j%2)*0.25,"#ffffff",j*0.55-0.8,(j%2)*0.18,0,0.55);
         (b.material as THREE.MeshStandardMaterial).emissive=new THREE.Color(0xffffff);
@@ -389,7 +389,7 @@ export class Scene3d{
      for(let i=0;i<9;i++){const a=i*0.8;zg.add(rock(0.20+(i%3)*0.07,-1.55+Math.cos(a)*1.35,0.10,-0.85+Math.sin(a)*0.95,0.65,true,i*1.9+2));}
      // sinar pagi miring di mata air (padanan volumetric, 10) — jauh dari tokoh
      for(let i=0;i<2;i++){const shaft=new THREE.Mesh(new THREE.PlaneGeometry(0.85,3.4),
-       new THREE.MeshBasicMaterial({map:mistTex(),transparent:true,opacity:0.10-i*0.03,
+       new THREE.MeshBasicMaterial({map:mistTex(),transparent:true,opacity:0.045-i*0.015,
          blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
        shaft.position.set(-2.35+i*0.85,1.55,-1.15); shaft.rotation.z=0.52; shaft.renderOrder=4; zg.add(shaft);}
      for(const [x,z] of [[-3.2,-3.2],[2.9,-3.4],[4.3,-2.2],[-4.5,-1.8]] as const){
@@ -474,14 +474,14 @@ export class Scene3d{
     // keadaan sungai: sampah berkurang + air jernih progresif antar beat
     const trashCount=beat<=4?16:beat<=10?13:beat<=16?9:beat<=19?5:beat<=24?3:1;
     const clearK=beat<=10?0:beat<=16?0.35:beat<=19?0.7:1;
-    const murky=new THREE.Color(0x6a8a72), clear=new THREE.Color(0x3f9ec9);
+    const murky=new THREE.Color(0x4e7358), clear=new THREE.Color(0x1e7fb4);
     for(const m of this.waterMats){m.color.copy(murky).lerp(clear,clearK);
-      m.opacity=lerp(0.94,0.52,clearK); m.envMapIntensity=lerp(0.65,1.25,clearK);}
+      m.opacity=lerp(0.96,0.60,clearK); m.envMapIntensity=lerp(0.28,0.75,clearK);}
     for(const cm of this.causticMats)cm.opacity=0.04+0.34*clearK;
     for(const fi of this.foamItems){
       const span=12.4; let x=fi.bx+f*fi.sp*0.06; x=-6.2+((x+6.2)%span+span)%span;
       fi.m.position.x=x;
-      (fi.m.material as THREE.MeshStandardMaterial).opacity=(0.30+0.42*clearK)*(0.75+0.25*Math.sin(f*0.07+fi.ph));
+      (fi.m.material as THREE.MeshStandardMaterial).opacity=(0.38+0.45*clearK)*(0.75+0.25*Math.sin(f*0.07+fi.ph));
     }
     const layTrash=(zn:number,n:number,drift=0)=>{
       for(let i=0;i<n;i++){const x=-2.6+((i*1.31)%5.2)+drift*(i%3)*0.12;
