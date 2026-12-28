@@ -20,6 +20,43 @@ export function canvasTex(key: string, w: number, h: number, draw: (c: CanvasRen
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   texCache.set(k, t); return t;
 }
+// Bump map prosedural (teknik 2 Ngertive: normal/bump mapping permukaan).
+// Grayscale, NoColorSpace supaya nilai bump tidak terdistorsi sRGB.
+export function bumpTex(key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void, rx = 1, ry = 1): THREE.CanvasTexture {
+  const k = `bump|${key}|${rx}|${ry}`;
+  const hit = texCache.get(k); if (hit) return hit;
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const c = cv.getContext("2d")!; draw(c, w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+  t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
+  texCache.set(k, t); return t;
+}
+export function noiseBump(key: string, rx = 3, ry = 3, coarse = 900, fine = 2600): THREE.CanvasTexture {
+  return bumpTex(key, 256, 256, (c, w, h) => {
+    c.fillStyle = "#808080"; c.fillRect(0, 0, w, h);
+    let sd = 1234567; const rr = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+    for (let i = 0; i < coarse; i++) { const g = 70 + Math.floor(rr() * 120); c.fillStyle = `rgb(${g},${g},${g})`; c.beginPath(); c.ellipse(rr() * w, rr() * h, 4 + rr() * 16, 3 + rr() * 9, rr() * 3, 0, 7); c.fill(); }
+    for (let i = 0; i < fine; i++) { const g = 40 + Math.floor(rr() * 180); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(rr() * w, rr() * h, 2 + rr() * 3, 1 + rr() * 3); }
+  }, rx, ry);
+}
+// Envmap gradien langit->hijau tanah (padanan planar reflection teknik 9):
+// pantulan langit/pohon di air & permukaan mengkilap tanpa render target mahal.
+export function skyEnvTex(): THREE.CanvasTexture {
+  const hit = texCache.get("sky-env"); if (hit) return hit;
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 128;
+  const c = cv.getContext("2d")!;
+  const gr = c.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, "#3f83c4"); gr.addColorStop(0.42, "#9ec9ec");
+  gr.addColorStop(0.52, "#e6f2f8"); gr.addColorStop(0.58, "#7fae62"); gr.addColorStop(1, "#4c7a3c");
+  c.fillStyle = gr; c.fillRect(0, 0, 256, 128);
+  c.fillStyle = "rgba(255,244,214,0.95)"; c.beginPath(); c.arc(190, 34, 15, 0, 7); c.fill();
+  c.fillStyle = "rgba(255,255,255,0.55)";
+  for (const [x, y, r] of [[40, 30, 16], [110, 22, 12], [230, 48, 13]] as const) { c.beginPath(); c.ellipse(x, y, r * 1.8, r * 0.55, 0, 0, 7); c.fill(); }
+  const t = new THREE.CanvasTexture(cv);
+  t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+  texCache.set("sky-env", t); return t;
+}
 let seed = 7; export const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 export const resetSeed = (s: number) => { seed = s; };
 
@@ -55,7 +92,8 @@ export function clothTex(kind: string, base: string, accent: string): THREE.Canv
 }
 export const mat = (color: string | number, rough = 0.75, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
-export const matTex = (tex: THREE.Texture, rough = 0.8) => new THREE.MeshStandardMaterial({ map: tex, roughness: rough, metalness: 0 });
+export const matTex = (tex: THREE.Texture, rough = 0.8, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
+  new THREE.MeshStandardMaterial({ map: tex, roughness: rough, metalness: 0, ...extra });
 
 export function mesh(geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0, cast = true, recv = false): THREE.Mesh {
   const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = recv; return o;
@@ -111,9 +149,9 @@ export class Person {
     this.hairCap.position.y = 0.015 + k * 0.012;
   }
   constructor(o: PersonOpts = {}) {
-    const skin = mat(o.skin ?? "#f2c79b", 0.62);
-    const shirtM = matTex(clothTex(o.cloth ?? "batik", o.shirt ?? "#8a5a2b", o.accent ?? "#e8c98a"));
-    const pantsM = mat(o.pants ?? "#3c4a63", 0.85);
+    const skin = mat(o.skin ?? "#f2c79b", 0.55);
+    const shirtM = matTex(clothTex(o.cloth ?? "batik", o.shirt ?? "#8a5a2b", o.accent ?? "#e8c98a"), 0.82, { bumpMap: noiseBump("kain", 6, 6, 300, 4000), bumpScale: 0.12 });
+    const pantsM = mat(o.pants ?? "#3c4a63", 0.88, { bumpMap: noiseBump("kain", 6, 6, 300, 4000), bumpScale: 0.10 });
     this.s = o.scale ?? 1;
     const belly = o.belly ?? 1;
     // torso kapsul membungkus motif
