@@ -1,5 +1,9 @@
 // Ep.45 Mangrove Kendal — 3D sungguhan, aksi berfase sebab-akibat.
-// Framing sedang 45-60%, CU sesekali maks ~65%, wide maks 3 (beat 19/23/33).
+// v2 kamera (keluhan Rangga 28 Des: view/angle dimainkan): peta per beat di
+// audit-ep45-v2.md. 3/4 kiri/kanan, OTS, low/high ringan, side profile,
+// ECU bibit/tangan, CU maks ~65%, wide maks 3 (19/23/33), gerak bermakna
+// (track/pan/tilt/arc/push/pull-back), hard cut batas kalimat, tanpa goyang.
+// Framing sedang 45-60% untuk tokoh utama pada beat medium.
 // Pendukung: mulut tertutup, tanpa osilasi/bounce/gasp. Hanya hero lip-sync.
 import * as THREE from "three";
 import { Person, Pose, lerp, seg, pulse, mat, mesh, V3, canvasTex, matTex, limbBetween, tube, clamp01, resetSeed, rnd } from "./people";
@@ -393,6 +397,14 @@ export class Scene3d {
       cam.position.set(ZX[zone] + xoff, y + 0.05, dist + 0.55);
       cam.lookAt(ZX[zone] + lookX, lookY + 0.13, 0);
     };
+    // Shot v2: [camX,camY,camZ, lookX,lookY,lookZ] offset dunia dari zona
+    // (aktor x terkompres x0,68 di P(), jadi lookX sudah koordinat dunia).
+    // Interpolasi smoothstep seg() = gerak mulai/berhenti lembut, tanpa goyang.
+    type Shot = [number, number, number, number, number, number];
+    const camShot = (zone: number, a: Shot, b: Shot, t = seg(u, 0.04, 0.96)) => {
+      cam.position.set(ZX[zone] + lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t));
+      cam.lookAt(ZX[zone] + lerp(a[3], b[3], t), lerp(a[4], b[4], t), lerp(a[5], b[5], t));
+    };
     const zoneOf: Record<number, number> = { 1: 0, 2: 1, 3: 1, 4: 1, 5: 0, 6: 2, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 3, 14: 3, 15: 0, 16: 4, 17: 4, 18: 2, 19: 4, 20: 0, 21: 5, 22: 5, 23: 4, 24: 4, 25: 5, 26: 0, 27: 3, 28: 1, 29: 0, 30: 0, 31: 0, 32: 4, 33: 4 };
     const zone = zoneOf[beat] ?? 0;
     this.zones[zone].visible = true;
@@ -411,7 +423,7 @@ export class Scene3d {
         prop(this.seedBasket, 0, -1.05, 0, 0.75);
         P(this.warga1, 0, { x: 0.85, z: -0.35, rotY: -0.55, expr: "senyum", armL: [-0.35, 1.25, 0.05], armR: [0.2, 0.35, 1.1], headYaw: -0.3 });
         P(this.warga2, 0, { x: 1.12, z: 0.15, rotY: -0.7, expr: "senyum", armL: [-1.2, 0.2, 0.15], armR: [0.2, 0.35, 1.1], headYaw: -0.35 });
-        camTo(0, lerp(4.35, 4.05, u), 0.05, 1.55, 0.82);
+        camShot(0, [1.35, 1.36, 4.58, 0.08, 0.82, 0.30], [0.95, 1.50, 4.18, 0.05, 0.84, 0.30]);
         break; }
       case 2: {
         show(this.hero, this.ibu);
@@ -420,7 +432,7 @@ export class Scene3d {
         else P(this.hero, 1, { x, z: 0.35, rotY: 0.15, expr: "senyum", armR: [-2.55, 0.4, 0.3 + Math.sin(f * 0.35) * 0.28], armL: [0.15, 0.22, 0.3], headYaw: Math.sin(f * 0.05) * 0.08 });
         P(this.ibu, 1, { x: 0.95, z: -0.75, rotY: -0.4, expr: "senyum", handLTarget: [-0.2, 0.82, 0.34], handRTarget: [0.2, 0.82, 0.34] });
         prop(this.basket2, 1, 0.82, 0.48, -0.42);
-        camTo(1, lerp(4.4, 4.08, u), -0.1);
+        camShot(1, [-0.30, 1.54, 4.38, -0.62, 0.98, 0.35], [0.58, 1.62, 4.28, 0.05, 1.00, 0.35]);
         break; }
       case 3: {
         show(this.hero, this.bapak);
@@ -429,7 +441,7 @@ export class Scene3d {
         prop(this.bagP, 1, x + 0.12, 0.86, 0.78, 0.2);
         prop(this.motorA.group, 1, 0.92, 0, 0.45, 0);
         P(this.bapak, 1, { x: -1.15, z: -0.95, rotY: 0.45, expr: "senyum", armR: [-2.4, 0.35, 0.3], armL: [0.15, 0.22, 0.3], headYaw: 0.3 });
-        camTo(1, 4.3, 0);
+        camShot(1, [1.72, 2.04, 4.86, -0.02, 0.96, 0.35], [1.32, 1.88, 4.62, 0.06, 0.98, 0.35]);
         break; }
       case 4: {
         show(this.hero, this.ibu, this.warga1);
@@ -442,7 +454,7 @@ export class Scene3d {
         P(this.ibu, 1, { x: 1.35, z: -0.55, y: 0.14, rotY: -0.5, expr: "kaget", armL: [-0.9, 0.35, 0.5], armR: [-0.9, 0.35, 0.5], headYaw: -0.3 });
         P(this.warga1, 1, { x: -1.5, z: -0.7, y: 0.14, rotY: 0.5, expr: "serius", handLTarget: [-0.2, 1.0, 0.34], handRTarget: [0.2, 1.0, 0.34] });
         prop(this.basket2, 1, -1.38, 0.72, -0.38);
-        camTo(1, lerp(4.5, 4.25, u), 0);
+        camShot(1, [0.28, 1.08, 4.78, -0.42, 0.88, 0.45], [1.58, 1.20, 4.58, 0.40, 0.92, 0.45]);
         break; }
       case 5: {
         show(this.hero);
@@ -453,7 +465,7 @@ export class Scene3d {
           prop(this.chunks[i], 0, 0.35 + i * 0.42, lerp(0.32, -0.05, t * t), lerp(-1.85, -2.75, t), i * 0.8, t * 2.2, t * 1.4);
         }
         prop(this.waveSlab, 0, 0.4, -0.05, lerp(-3.6, -2.55, seg(u, 0.1, 0.8)));
-        camTo(0, 4.15, 0.1, 1.5, 0.8);
+        camShot(0, [1.08, 2.08, 3.30, -0.30, 0.78, -0.30], [0.88, 1.92, 3.18, 0.24, 0.50, -1.02]);
         break; }
       case 6: {
         show(this.hero, this.petani);
@@ -462,7 +474,7 @@ export class Scene3d {
         P(this.hero, 2, { x: -0.75, z: 0.75, rotY: 0.35, expr: "sedih", armR: [-1.3, 0.2, 0.15], armL: [0.15, 0.22, 0.3], headPitch: 0.18 });
         P(this.petani, 2, { x: 0.55, z: 0.65, rotY: -0.3, expr: "sedih", armL: [-0.8, 0.3, 0.7], armR: [-0.8, 0.3, 0.7], headPitch: 0.3, headYaw: -0.2 });
         prop(this.hoe, 2, 1.15, 0, 0.85, 0.3, 0, 0.28);
-        camTo(2, lerp(4.6, 4.3, u), -0.05, 1.7, 0.95);
+        camShot(2, [1.56, 1.74, 4.06, -0.16, 0.96, 0.55], [1.30, 1.64, 3.86, -0.18, 0.96, 0.55]);
         break; }
       case 7: {
         show(this.hero);
@@ -479,7 +491,7 @@ export class Scene3d {
           prop(this.seedBasket, 0, x + 0.55, Math.max(0, 0.58 - k * 1.5), 0.75);
           prop(this.seed1, 0, x + 0.18, lerp(0.55, 0.30, k), 0.85, 0.1);
         }
-        camTo(0, 4.3, -0.15, 1.55, 0.85);
+        camShot(0, [0.52, 1.54, 4.32, -0.72, 0.98, 0.40], [1.00, 1.36, 4.02, -0.08, 0.82, 0.40]);
         break; }
       case 8: {
         show(this.hero);
@@ -489,7 +501,7 @@ export class Scene3d {
         prop(this.seed2, 0, 0.42, lerp(0.20, 0.02, t2), 0.62, -0.15);
         prop(this.seedBasket, 0, -0.82, 0, 0.8);
         prop(this.seed3, 0, -1.0, 0.30, 0.8, 0.4, 0, 0.25);
-        camTo(0, 3.55, 0, 1.35, 0.72);
+        camShot(0, [1.12, 0.72, 3.36, -0.28, 0.66, 0.60], [0.72, 0.86, 3.18, -0.18, 0.70, 0.60]);
         break; }
       case 9: {
         show(this.hero, this.warga1, this.bapak);
@@ -499,7 +511,7 @@ export class Scene3d {
         prop(this.seedBasket, 0, -1.35, 0, 0.85);
         P(this.warga1, 0, { x: 0.55, z: -0.5, rotY: -0.6, expr: "senyum", armL: [-0.35, 1.25, 0.05], armR: [0.2, 0.4, 1.2], headYaw: -0.3 });
         P(this.bapak, 0, { x: 1.3, z: 0.05, rotY: -0.75, expr: "netral", armL: [-0.5, 0.3, 1.3], armR: [-0.5, 0.3, 1.3], headYaw: -0.35 });
-        camTo(0, 4.35, 0.05, 1.55, 0.85);
+        camShot(0, [-1.84, 1.80, 4.34, 0.16, 0.90, 0.10], [-1.56, 1.70, 4.12, 0.12, 0.90, 0.10]);
         break; }
       case 10: {
         show(this.hero);
@@ -510,7 +522,7 @@ export class Scene3d {
         prop(this.seed1, 0, 0.1, 0.02, -0.75, 0.1, 0, Math.sin(f * 0.12) * 0.04 * adv * (1 - rec));
         prop(this.seed2, 0, 0.85, 0.02, -0.95, -0.1, 0, Math.sin(f * 0.12 + 1) * 0.04 * adv * (1 - rec));
         prop(this.seedBasket, 0, -1.45, 0, 0.85);
-        camTo(0, 4.4, 0, 1.6, 0.9);
+        camShot(0, [-1.46, 1.48, 4.46, -0.44, 0.96, 0.30], [-0.66, 1.32, 4.36, 0.16, 0.66, -0.55]);
         break; }
       case 11: {
         show(this.hero, this.warga2);
@@ -526,7 +538,7 @@ export class Scene3d {
           prop(this.seedBasket, 0, x + 0.72, 0, 0.85);
         }
         P(this.warga2, 0, { x: -1.35, z: -0.55, rotY: 0.65, expr: "kaget", armL: [-0.7, 0.3, 0.4], armR: [-0.7, 0.3, 0.4], headYaw: 0.35 });
-        camTo(0, 4.3, 0.1, 1.55, 0.85);
+        camShot(0, [-0.54, 1.54, 4.52, 0.82, 0.96, 0.45], [-1.12, 1.40, 4.28, 0.16, 0.82, 0.45]);
         break; }
       case 12: {
         show(this.hero, this.ibu, this.anak);
@@ -540,7 +552,7 @@ export class Scene3d {
           handLTarget: [-0.2, 0.8, 0.34], handRTarget: [0.2, 0.8, 0.34], headYaw: -0.2 });
         prop(this.basket2, 0, 1.02, 0.30, 0.88);
         prop(this.seed3, 0, 1.02, 0.68, 0.88, 0.3, 0, 0.2);
-        camTo(0, 4.45, 0, 1.55, 0.85);
+        camShot(0, [1.86, 1.68, 4.68, 0.06, 0.82, 0.40], [1.32, 1.52, 4.46, 0.08, 0.82, 0.40]);
         break; }
       case 13: {
         show(this.hero, this.pemuda, this.warga1);
@@ -552,7 +564,7 @@ export class Scene3d {
         walk(this.warga1, 3, { x: x2, z: 0.35, rotY: -1.3, expr: "netral", armR: [-0.9, 0.35, 0.5] }, ph + 2.1, 0.9);
         prop(this.hoe, 3, x2 - 0.30, 0.55, 0.55, 0, 0, 0.85);
         P(this.hero, 3, { x: -0.75, z: 0.75, rotY: 0.65, expr: "senyum", armR: [-1.5, 0.3, 0.2], armL: [0.15, 0.22, 0.3], headYaw: 0.35 });
-        camTo(3, 4.5, 0.15, 1.6, 0.92);
+        camShot(3, [1.40, 1.74, 4.92, 0.22, 0.96, 0.60], [0.40, 1.62, 4.72, -0.08, 0.94, 0.60]);
         break; }
       case 14: {
         show(this.hero, this.mahasiswa, this.pemuda);
@@ -566,7 +578,7 @@ export class Scene3d {
         walk(this.pemuda, 3, { x, z: 0.15, rotY: 1.25, expr: "senyum",
           handLTarget: [-0.22, 0.88, 0.36], handRTarget: [0.22, 0.88, 0.36] }, ph, 0.9);
         prop(this.basket2, 3, x + 0.36, 0.58, 0.23);
-        camTo(3, 4.3, -0.05, 1.6, 0.95);
+        camShot(3, [1.46, 1.68, 3.86, -0.12, 0.96, 0.70], [1.20, 1.62, 3.64, -0.08, 0.96, 0.70]);
         break; }
       case 15: {
         show(this.hero, this.ibu, this.pemuda, this.mahasiswa);
@@ -578,7 +590,7 @@ export class Scene3d {
           P(p, 0, { x, z: 0.35, rotY: 0.18, expr: p === this.hero ? "serius" : "senyum", ...SQUAT, ...plantHands(t) });
           prop(sd, 0, x + 0.13, lerp(0.18, 0.02, t), 0.82, 0.1);
         }
-        camTo(0, 4.9, lerp(-0.35, 0.35, u), 1.6, 0.85);
+        camShot(0, [-2.52, 1.50, 4.46, -0.30, 0.78, 0.35], [-1.70, 1.66, 4.92, -0.08, 0.82, 0.35]);
         break; }
       case 16: {
         show(this.hero, this.anak);
@@ -587,7 +599,7 @@ export class Scene3d {
           handRTarget: [lerp(0.3, 0.42, reach), lerp(0.85, 1.28, reach), 0.42], armL: [0.15, 0.22, 0.3], headPitch: -0.08, headYaw: 0.25 });
         P(this.anak, 4, { x: 0.75, z: 0.75, rotY: -0.4, expr: "kaget", armR: [-1.6, 0.3, 0.2], armL: [0.15, 0.22, 0.3], headPitch: -0.15 });
         prop(this.seedBasket, 4, -1.25, 0, 0.95);
-        camTo(4, lerp(4.5, 4.2, u), 0, 1.62, 0.95);
+        camShot(4, [-1.14, 0.96, 4.00, 0.02, 0.96, 0.40], [-0.70, 1.08, 3.74, 0.06, 1.14, 0.40]);
         break; }
       case 17: {
         show(this.hero);
@@ -595,7 +607,7 @@ export class Scene3d {
         prop(this.waveSlab, 4, 0.55, -0.05, lerp(-4.2, -1.75, adv));
         P(this.hero, 4, { x: -0.95, z: 0.35, rotY: 0.55, expr: "serius", ...KNEEL,
           handRTarget: [0.34, 0.72, 0.44], handLTarget: [-0.28, 0.82, 0.3], headPitch: 0.3, headYaw: 0.3 });
-        camTo(4, 4.35, 0.1, 1.55, 0.88);
+        camShot(4, [1.02, 1.06, 4.10, -0.48, 0.76, -0.05], [0.78, 1.16, 4.26, -0.16, 0.68, -0.55]);
         break; }
       case 18: {
         show(this.hero, this.petani, this.ibu);
@@ -605,7 +617,7 @@ export class Scene3d {
         prop(this.basket2, 2, 0.28, lerp(0.28, 0.72, lift), 1.22);
         P(this.hero, 2, { x: -0.85, z: 0.8, rotY: 0.45, expr: "senyum", armR: [-1.7, 0.3, 0.9], armL: [0.15, 0.22, 0.3], headYaw: 0.25 });
         P(this.ibu, 2, { x: 1.35, z: 0.55, rotY: -0.5, expr: "senyum", armL: [-0.8, 0.3, 0.5], armR: [-0.8, 0.3, 0.5] });
-        camTo(2, 4.4, 0, 1.62, 0.95);
+        camShot(2, [-1.62, 1.78, 4.66, 0.08, 0.96, 0.60], [-1.30, 1.66, 4.46, 0.06, 0.96, 0.60]);
         break; }
       case 19: {
         show(this.hero, this.ibu, this.pemuda, this.mahasiswa, this.warga1, this.petani);
@@ -616,7 +628,7 @@ export class Scene3d {
         const others: [Person, number, number][] = [[this.ibu, -1.95, 0.1], [this.pemuda, -1.0, -0.25], [this.mahasiswa, 0.1, 0.05], [this.warga1, 1.1, -0.2], [this.petani, 2.0, 0.1]];
         for (const [p, px, pz] of others)
           P(p, 4, { x: px, z: pz, rotY: 0.2, expr: "senyum", ...SQUAT, ...plantHands(seg(u, 0.1, 0.9)) });
-        camTo(4, 6.3, 0, 2.0, 1.0);
+        camShot(4, [-1.65, 2.38, 6.05, -0.55, 0.96, 0.55], [1.35, 2.26, 5.88, 0.58, 0.96, 0.55]);
         break; }
       case 20: {
         show(this.hero, this.mahasiswa, this.pemuda, this.anak2);
@@ -630,7 +642,7 @@ export class Scene3d {
         prop(this.hoe, 0, x2 - 0.3, 0.55, 0.25, 0, 0, 0.85);
         const x3 = lerp(2.2, 0.35, seg(u, 0.2, 0.95));
         walk(this.anak2, 0, { x: x3, z: 1.25, rotY: -1.2, expr: "senyum" }, ph + 1.2, 0.85);
-        camTo(0, 4.6, 0.1, 1.6, 0.92);
+        camShot(0, [1.86, 1.58, 4.36, -0.22, 0.96, 0.50], [1.52, 1.52, 4.16, -0.18, 0.96, 0.50]);
         break; }
       case 21: {
         show(this.hero, this.ibu, this.anak);
@@ -644,7 +656,7 @@ export class Scene3d {
           handLTarget: [-0.26, lerp(0.8, 1.05, lift), 0.4], handRTarget: [0.26, lerp(0.8, 1.05, lift), 0.4] });
         prop(this.trayKl, 5, -0.68, lerp(0.5, 0.78, lift), 0.88);
         P(this.anak, 5, { x: 0.15, z: 1.05, rotY: -0.15, expr: "kaget", armR: [-1.1, 0.25, 0.3], armL: [0.15, 0.22, 0.3], headPitch: 0.1 });
-        camTo(5, 4.35, 0.05, 1.6, 0.95);
+        camShot(5, [-1.22, 1.90, 4.24, -0.14, 0.88, 0.35], [-0.92, 1.68, 3.98, 0.08, 0.86, 0.32]);
         break; }
       case 22: {
         show(this.hero, this.ibu, this.anak2);
@@ -658,14 +670,14 @@ export class Scene3d {
         const take = seg(u, 0.45, 0.85);
         P(this.anak2, 5, { x: 0.05, z: 1.15, rotY: 0, expr: "senyum",
           handRTarget: [0.22, lerp(0.75, 1.02, take), lerp(0.3, 0.42, take)], armL: [0.15, 0.22, 0.3], headPitch: 0.15 });
-        camTo(5, 4.15, 0, 1.55, 0.92);
+        camShot(5, [1.42, 1.74, 4.14, -0.08, 0.88, 0.35], [1.12, 1.58, 3.92, -0.04, 0.88, 0.35]);
         break; }
       case 23: {
         show(this.hero, this.anak);
         const z = lerp(-1.6, 1.5, seg(u, 0.05, 0.95));
         walk(this.hero, 4, { x: -0.25, z, rotY: 0.18, expr: "senyum" }, ph, 0.92);
         walk(this.anak, 4, { x: 0.55, z: z - 0.55, rotY: 0.1, expr: "senyum" }, ph + 1.6, 0.85);
-        camTo(4, 6.2, 0, 2.05, 1.05);
+        camShot(4, [-2.02, 2.46, 5.08, 0.06, 0.96, 0.15], [-1.36, 2.22, 5.52, 0.10, 0.98, 0.35]);
         break; }
       case 24: {
         show(this.hero, this.pemuda, this.mahasiswa);
@@ -677,7 +689,7 @@ export class Scene3d {
         P(this.mahasiswa, 4, { x: 1.42, z: 0.75, rotY: -0.3, expr: "senyum",
           handLTarget: [-0.22, 0.88, 0.36], handRTarget: [0.22, 0.88, 0.36] });
         prop(this.seedBasket, 4, 1.58, 0.58, 1.12);
-        camTo(4, 4.55, 0.1, 1.65, 0.98);
+        camShot(4, [-1.36, 1.28, 3.86, -0.14, 1.00, 0.55], [-1.00, 1.44, 3.64, -0.08, 1.02, 0.55]);
         break; }
       case 25: {
         show(this.hero, this.pejabat, this.ibu, this.warga1);
@@ -691,7 +703,7 @@ export class Scene3d {
         prop(this.cert, 5, lerp(0.42, -0.05, t), 1.12, 0.78, lerp(-0.5, 0.35, t));
         P(this.ibu, 5, { x: -1.28, z: -0.35, rotY: 0.5, expr: "senyum", armL: [-2.3, 0.45, 0.35], armR: [-2.3, 0.45, 0.35] });
         P(this.warga1, 5, { x: 1.38, z: -0.4, rotY: -0.5, expr: "senyum", armL: [-2.3, 0.45, 0.35], armR: [-2.3, 0.45, 0.35] });
-        camTo(5, lerp(4.5, 4.2, u), 0, 1.62, 1.0);
+        camShot(5, [1.78, 1.78, 3.88, -0.08, 1.00, 0.45], [1.42, 1.68, 3.58, -0.04, 1.00, 0.45]);
         break; }
       case 26: {
         show(this.hero, this.anak);
@@ -702,7 +714,7 @@ export class Scene3d {
         P(this.anak, 0, { x: 0.75, z: 0.6, rotY: -0.4, expr: "senyum",
           handLTarget: [-0.2, 0.8, 0.34], handRTarget: [0.2, 0.8, 0.34], headYaw: -0.2 });
         prop(this.basket2, 0, 0.63, 0.30, 0.92);
-        camTo(0, 4.25, -0.05, 1.55, 0.85);
+        camShot(0, [1.06, 0.84, 3.82, -0.12, 0.70, 0.55], [0.62, 0.98, 3.62, -0.04, 0.74, 0.55]);
         break; }
       case 27: {
         show(this.hero, this.anak, this.anak2, this.mahasiswa);
@@ -716,7 +728,7 @@ export class Scene3d {
           handLTarget: [-0.2, 0.82, 0.34], handRTarget: [0.2, 0.82, 0.34], headYaw: -0.25 });
         prop(this.basket2, 3, 1.14, 0.45, 1.02);
         P(this.mahasiswa, 3, { x: -1.48, z: 0.25, rotY: 0.7, expr: "senyum", armR: [-1.3, 0.25, 0.2], armL: [0.15, 0.22, 0.3], headYaw: 0.3 });
-        camTo(3, 4.5, 0, 1.58, 0.9);
+        camShot(3, [1.82, 2.26, 4.82, 0.00, 0.84, 0.65], [1.26, 2.06, 4.62, 0.02, 0.84, 0.65]);
         break; }
       case 28: {
         show(this.hero, this.ibu, this.bapak);
@@ -729,7 +741,7 @@ export class Scene3d {
         P(this.bapak, 1, { x: 1.5, z: -0.65, y: 0.14, rotY: -0.55, expr: "serius",
           handLTarget: [-0.2, 1.0, 0.34], handRTarget: [0.2, 1.0, 0.34] });
         prop(this.basket2, 1, 1.38, 0.72, -0.32);
-        camTo(1, 4.45, 0);
+        camShot(1, [-1.72, 1.12, 4.72, 0.52, 0.92, 0.50], [-1.20, 1.24, 4.52, -0.08, 0.90, 0.50]);
         break; }
       case 29: {
         show(this.hero, this.warga1);
@@ -740,7 +752,7 @@ export class Scene3d {
         const x = lerp(0.4, 1.85, seg(u, 0.05, 0.92));
         walk(this.warga1, 0, { x, z: -0.35, rotY: 1.3, expr: "netral", armR: [-2.2, 0.5, 0.4] }, ph, 0.9);
         prop(this.hoe, 0, x + 0.18, 1.05, -0.42, 0, 0, 1.35);
-        camTo(0, 4.5, 0.05, 1.6, 0.92);
+        camShot(0, [-1.54, 1.68, 4.44, -0.32, 0.96, 0.30], [-0.78, 1.84, 4.60, 0.52, 1.06, -0.62]);
         break; }
       case 30: {
         show(this.hero, this.ibu, this.bapak, this.pemuda);
@@ -751,7 +763,7 @@ export class Scene3d {
         P(this.ibu, 0, { x: 0.55, z: 0.15, rotY: -0.65, expr: "netral", armL: [-0.5, 0.3, 1.2], armR: [-0.5, 0.3, 1.2], headYaw: -0.3 });
         P(this.bapak, 0, { x: 1.35, z: 0.6, rotY: -0.8, expr: "netral", armL: [0.15, 0.22, 0.3], armR: [0.15, 0.22, 0.3], headYaw: -0.35 });
         P(this.pemuda, 0, { x: 0.75, z: -0.75, rotY: -0.5, expr: "serius", armL: [-0.5, 0.3, 1.2], armR: [-0.5, 0.3, 1.2], headYaw: -0.25 });
-        camTo(0, 4.45, 0.05, 1.6, 0.95);
+        camShot(0, [1.96, 1.74, 4.10, -0.26, 0.98, 0.40], [1.60, 1.64, 3.84, -0.22, 0.98, 0.40]);
         break; }
       case 31: {
         show(this.hero, this.ibu, this.pemuda, this.anak);
@@ -764,7 +776,7 @@ export class Scene3d {
         P(this.anak, 0, { x: 1.3, z: 0.7, rotY: -0.4, expr: "senyum",
           handLTarget: [-0.2, 0.8, 0.34], handRTarget: [0.2, 0.8, 0.34] });
         prop(this.basket2, 0, 1.18, 0.30, 1.02);
-        camTo(0, 4.7, 0, 1.58, 0.88);
+        camShot(0, [2.56, 1.56, 4.52, -0.18, 0.82, 0.40], [1.80, 1.70, 4.92, -0.10, 0.86, 0.40]);
         break; }
       case 32: {
         show(this.hero, this.anak);
@@ -774,7 +786,7 @@ export class Scene3d {
         P(this.hero, 4, { x: -0.65, z: 0.65, rotY: 0.5, expr: "senyum",
           handRTarget: [lerp(0.3, 0.44, touch), lerp(0.85, 1.18, touch), 0.4], armL: [0.15, 0.22, 0.3], headPitch: -0.06, headYaw: 0.25 });
         P(this.anak, 4, { x: 0.65, z: 0.9, rotY: -0.45, expr: "senyum", armR: [-1.5, 0.3, 0.2], armL: [0.15, 0.22, 0.3], headPitch: -0.1 });
-        camTo(4, lerp(4.4, 4.15, u), 0, 1.6, 0.95);
+        camShot(4, [1.34, 0.98, 3.96, -0.04, 0.92, 0.55], [1.00, 1.12, 3.74, 0.00, 1.10, 0.55]);
         break; }
       case 33: {
         show(this.hero, this.ibu, this.pemuda, this.anak, this.mahasiswa);
@@ -793,7 +805,7 @@ export class Scene3d {
         prop(this.seed2, 4, 1.78, lerp(0.18, 0.02, seg(u, 0.1, 0.85)), 0.72, -0.1);
         P(this.anak, 4, { x: 0.35, z: 1.45, rotY: -0.2, expr: "senyum", armR: [-2.4, 0.4, 0.3], armL: [0.15, 0.22, 0.3] });
         P(this.mahasiswa, 4, { x: -1.42, z: 0.45, rotY: 0.5, expr: "senyum", armL: [-2.3, 0.45, 0.35], armR: [-2.3, 0.45, 0.35] });
-        camTo(4, lerp(6.0, 5.6, u), 0, 1.95, 1.0);
+        camShot(4, [-2.52, 2.16, 5.92, 0.02, 0.96, 0.65], [0.58, 1.96, 5.62, 0.10, 0.98, 0.65]);
         break; }
       default: camTo(zone, 4.3);
     }
