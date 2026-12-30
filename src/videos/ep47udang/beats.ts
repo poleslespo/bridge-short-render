@@ -162,7 +162,7 @@ function tableProp(w=1.5,h=0.74){
   g.add(mesh(new THREE.BoxGeometry(0.07,h-0.06,0.07),mat("#6b4a2e",0.9),sx*(w/2-0.08),(h-0.06)/2,sz));
  return g;}
 function trophyProp(){
- const g=new THREE.Group(),gold=mat("#e8c95a",0.24,{metalness:0.85,envMap:skyEnvTex(),envMapIntensity:1.2});
+ const g=new THREE.Group(),gold=mat("#e8c95a",0.24,{metalness:0.7,envMap:skyEnvTex(),envMapIntensity:1.2,emissive:0x8a6a1f,emissiveIntensity:0.35});
  g.add(mesh(new THREE.CylinderGeometry(0.16,0.09,0.26,16,1,true),mat("#e8c95a",0.3,{metalness:0.75,side:THREE.DoubleSide}),0,0.42,0,false));
  g.add(mesh(new THREE.CylinderGeometry(0.035,0.035,0.16,10),gold,0,0.22,0,false));
  g.add(mesh(new THREE.BoxGeometry(0.24,0.07,0.24),mat("#5d4630",0.8),0,0.035,0,false));
@@ -223,8 +223,8 @@ export class Scene3d{
    d.scale.y=1.7;this.drops.push(d);}
   for(let i=0;i<16;i++)this.bubbles.push(mesh(new THREE.SphereGeometry(0.02+(i%3)*0.012,10,8),
    mat("#dff4ff",0.1,{transparent:true,opacity:0.55,envMap:skyEnvTex(),envMapIntensity:1.1}),0,0,0,false));
-  for(let i=0;i<6;i++){const r=mesh(new THREE.TorusGeometry(0.30,0.012,6,36),
-   mat("#dff4ff",0.3,{transparent:true,opacity:0.7,emissive:0x9fd4f0,emissiveIntensity:0.35}),0,0,0,false);
+  for(let i=0;i<6;i++){const r=mesh(new THREE.TorusGeometry(0.30,0.008,6,36),
+   mat("#bfe8ff",0.3,{transparent:true,opacity:0.55,emissive:0x6fb8dd,emissiveIntensity:0.18}),0,0,0,false);
    r.rotation.x=Math.PI/2;this.ripples.push(r);}
   this.props=[...this.shrimps,...this.fishes,...this.buckets,...this.crates,...this.drops,...this.bubbles,...this.ripples,
    this.net,this.scaleP,this.plate,this.plate2,this.seed,this.seed2,this.book,this.cert,this.trophy,
@@ -349,8 +349,7 @@ export class Scene3d{
    const hull=mesh(new THREE.CylinderGeometry(0.42,0.16,2.4,12,1,false,0,Math.PI),hullM,0,0.35,0);
    hull.rotation.z=Math.PI/2;hull.rotation.y=Math.PI/2;boat.add(hull);
    boat.add(mesh(new THREE.CylinderGeometry(0.03,0.04,1.7,8),mat("#6b4a2e",0.9),0,1.1,0));
-   const sail=mesh(new THREE.BoxGeometry(0.02,1.15,0.85),mat("#f6f2e8",0.9),0.05,1.15,0.42,false);sail.rotation.y=0.2;boat.add(sail);
-   put(zg,boat,3.4,-8.2,0.5);boat.position.y=0.05;
+   put(zg,boat,5.2,-8.8,0.5);boat.position.y=0.05;
    const dead=tree(0.8,10);dead.rotation.z=1.25;put(zg,dead,-3.9,-3.9,0.6);dead.position.y=0.25;
    // petak kering retak di tepi kolam depan (beat 9)
    const dry=mesh(new THREE.BoxGeometry(2.6,0.06,1.1),matTex(canvasTex("retak",256,128,(c,w,h)=>{c.fillStyle="#b8a078";c.fillRect(0,0,w,h);
@@ -418,11 +417,6 @@ export class Scene3d{
    zg.add(mesh(new THREE.BoxGeometry(4.6,0.035,2.8),matTex(clothTex("plaid","#c8a24a","#8a5a2b"),0.95),0,0.035,-0.5,false,true));
    const stage=mesh(new THREE.BoxGeometry(4.6,0.34,2.0),mat("#966f42",0.9,{bumpMap:woodBump(),bumpScale:0.2}),0,0.17,-3.3,true,true);zg.add(stage);
    zg.add(mesh(new THREE.BoxGeometry(4.4,0.03,1.85),mat("#a62b2b",0.95),0,0.355,-3.3,false,true));
-   const banner=mesh(new THREE.BoxGeometry(3.6,0.85,0.06),matTex(canvasTex("spanduk",512,128,(c,w,h)=>{
-    c.fillStyle="#1f8a4c";c.fillRect(0,0,w,h);c.fillStyle="#f6f2e8";
-    c.font="bold 52px sans-serif";c.textAlign="center";c.fillText("KELOMPOK PEMBUDIDAYA",w/2,58);
-    c.font="bold 40px sans-serif";c.fillStyle="#f0c94a";c.fillText("UDANG GALAH CISAYONG",w/2,106);})),0,2.45,-4.15,false);
-   zg.add(banner);
   }
  }
  update(frame:number,cam:THREE.PerspectiveCamera){
@@ -459,7 +453,7 @@ export class Scene3d{
   // KAMERA SELALU AKTIF: arc+dolly+tinggi, smoothstep, look ikut bergerak.
   const camShot=(zone:number,az0:number,az1:number,d0:number,d1:number,y0:number,y1:number,
     lx0:number,lx1:number,ly0:number,ly1:number,lz0=0.2,lz1?:number)=>{
-   const e=u*u*(3-2*u),az=lerp(az0,az1,e)*Math.PI/180,D=lerp(d0,d1,e);
+   const e=u*u*(3-2*u),az=lerp(az0,az1,e)*Math.PI/180,D=lerp(d0,d1,e)+0.45;
    const tx=ZX[zone]+lerp(lx0,lx1,e),ty=lerp(ly0,ly1,e),tz=lerp(lz0,lz1??lz0,e);
    cam.position.set(tx+Math.sin(az)*D,lerp(y0,y1,e),tz+Math.cos(az)*D);cam.lookAt(tx,ty,tz);};
   const KNEEL:Pose={y:-0.38,legL:[-0.30,1.80],legR:[-1.60,1.60]};
@@ -468,8 +462,8 @@ export class Scene3d{
   const hips=(p:Person,base:Pose):Hands=>({L:localPt(p,base,-0.32,0.80,0.04),R:localPt(p,base,0.32,0.80,0.04)});
   const laugh=(p:Person,zone:number,x:number,z:number,rotY:number)=>{
    // tertawa tanpa bounce: tunjuk + kepala mendongak, mulut tertutup senyum
-   const base:Pose={x,z,rotY,expr:"senyum",headPitch:-0.26,headYaw:rotY>0?-0.28:0.28,armR:[-1.45,0.18,0.05]};
-   P(p,zone,base,{L:localPt(p,base,-0.32,0.80,0.04)});};
+   P(p,zone,{x,z,rotY,expr:"senyum",headPitch:-0.26,headYaw:rotY>0?-0.28:0.28,
+    armR:[-1.45,0.18,0.05],armL:[0.25,0.35,0.9]});};
   const ripple=(idx:number,zone:number,x:number,z:number,sc=1,y=0.07)=>{
    const t=(f*0.028+idx*0.37)%1,r=this.ripples[idx%this.ripples.length];
    place(r,zone,x,y,z);r.rotation.x=Math.PI/2;
@@ -525,37 +519,37 @@ export class Scene3d{
   const ph=lf*0.30;
   // siklus jaring standar: angkat (0) -> celup air (1) -> angkat
   const scoopCycle=(hx:number,hz:number,scoop:number)=>{
-   const grip1=V3(lerp(hx+0.04,hx-0.12,scoop),lerp(0.68,0.92,scoop),lerp(hz-0.19,hz+0.14,scoop));
+   const grip1=V3(lerp(hx+0.08,hx-0.02,scoop),lerp(0.68,0.92,scoop),lerp(hz-0.05,hz+0.22,scoop));
    const hoop=V3(lerp(hx+0.25,hx+0.22,scoop),lerp(0.79,0.20,scoop),lerp(hz+0.80,hz+0.81,scoop));
    return netHands(zone,grip1,hoop);};
   switch(beat){
   case 1:{show(this.hero,this.bapak,this.ibu);
    const lift=seg(u,0.15,0.6);
-   const hands=holdShrimp(0,0,V3(-0.30,0.80+lift*0.22,0.50),-1.0,0.55);
+   const hands=holdShrimp(0,0,V3(-0.30,0.80+lift*0.22,0.50),-1.0,0.50);
    P(this.hero,0,{x:-0.48,z:0.05,rotY:0.28,expr:"serius",lean:0.08,headYaw:0.30,headPitch:0.12-lift*0.17},hands);
    place(this.buckets[0],0,-0.95,0.53,0.35);
    laugh(this.bapak,0,0.58,-0.28,-0.55);laugh(this.ibu,0,0.95,-0.78,-0.60);
    camShot(0,32,16,4.7,4.2,1.35,1.55,0.0,0.02,0.95,1.0,0.15);break;}
   case 2:{show(this.hero,this.ibu,this.bapak);
    const x=lerp(-1.35,-0.45,seg(u,0,0.6)),walking=u<0.6;
-   const handR=V3(x,0.72,0.21);
+   const handR=V3(x,0.72,0.89);
    place(this.bagP,2,handR.x,handR.y,handR.z,0.2,0,Math.sin(f*0.18)*0.07);
-   if(walking)walkP(this.hero,2,{x,z:0.55,rotY:1.15,expr:"senyum",headYaw:-0.2},ph,{R:handR});
-   else{const base:Pose={x,z:0.55,rotY:0.25,expr:"senyum",armL:[-2.5+Math.sin(f*0.30)*0.28,0.35,0.25]};
-    P(this.hero,2,base,{R:localPt(this.hero,base,0.36,0.72,0.05)});
+   if(walking)walkP(this.hero,2,{x,z:0.55,rotY:1.15,expr:"senyum",headYaw:-0.2},ph,{L:handR});
+   else{const base:Pose={x,z:0.55,rotY:0.25,expr:"senyum",armR:[-2.5+Math.sin(f*0.30)*0.28,0.35,0.25]};
+    P(this.hero,2,base,{L:localPt(this.hero,base,-0.36,0.72,0.05)});
     const hb=grip(this.bagP,2,0,0,0);place(this.bagP,2,hb.x,hb.y,hb.z,0.2);}
-   P(this.ibu,2,{x:0.55,z:0.05,rotY:-0.5,expr:"senyum",armR:[-2.4+Math.sin(f*0.30+2)*0.28,0.35,0.25],armL:[0.2,0.3,0.5]});
-   const bb:Pose={x:0.95,z:-0.45,rotY:-0.55,expr:"netral"};P(this.bapak,2,bb,hips(this.bapak,bb));
+   P(this.ibu,2,{x:0.50,z:0.05,rotY:-0.5,expr:"senyum",armR:[-2.4+Math.sin(f*0.30+2)*0.28,0.35,0.25],armL:[0.2,0.3,0.5]});
+   const bb:Pose={x:0.90,z:-0.55,rotY:-0.55,expr:"netral"};P(this.bapak,2,bb,hips(this.bapak,bb));
    camShot(2,-26,-10,3.8,4.3,1.70,1.55,-0.3,0.0,0.98,1.0,0.25);break;}
   case 3:{show(this.hero,this.teman);
    place(this.table,2,0.25,0,-0.15,0.06);
    place(this.book,2,0.05,0.74,0.02,0.3);
    place(this.buckets[0],2,0.68,1.27,-0.20);
    this.shrimps[1].scale.setScalar(0.5);place(this.shrimps[1],2,0.68,1.04,-0.20,0.7);
-   P(this.hero,2,{x:-0.55,z:0.35,rotY:0.5,expr:"senyum",lean:0.22,headPitch:0.42,headYaw:0.25},
+   P(this.hero,2,{x:-0.45,z:0.35,rotY:0.5,expr:"senyum",lean:0.22,headPitch:0.42,headYaw:0.25},
     {R:V3(0.12,0.84,0.10),L:V3(-0.30,0.76,0.12)});
-   P(this.teman,2,{x:0.78,z:-0.38,rotY:-0.6,expr:"netral",headPitch:0.3},
-    {L:V3(0.52,1.10,-0.08),R:localPt(this.teman,{x:0.78,z:-0.38,rotY:-0.6},0.32,0.80,0.04)});
+   P(this.teman,2,{x:0.68,z:-0.38,rotY:-0.6,expr:"netral",headPitch:0.3},
+    {L:V3(0.52,1.10,-0.08),R:localPt(this.teman,{x:0.68,z:-0.38,rotY:-0.6},0.32,0.80,0.04)});
    camShot(2,26,12,3.7,3.35,1.60,1.42,0.05,0.12,0.90,0.88,0.05);break;}
   case 4:{show(this.hero,this.bapak);
    const scoop=pulse(u,0.08,0.9),net=scoopCycle(-0.38,0.28,scoop);
@@ -572,17 +566,17 @@ export class Scene3d{
   case 5:{show(this.hero);
    const base:Pose={x:-0.45,z:0.30,rotY:0.35,expr:"serius",...KNEEL,lean:0.30,headPitch:0.42,headYaw:0.25};
    P(this.hero,1,base,{R:V3(-0.02,0.48,0.72),L:localPt(this.hero,base,0.115,0.38,0.34)});
-   this.shrimps[2].scale.setScalar(0.85);place(this.shrimps[2],1,0.28,-0.03,1.32,-0.6);
+   this.shrimps[2].scale.setScalar(0.68);place(this.shrimps[2],1,0.28,-0.03,1.32,-0.6);
    ripple(0,1,0.28,1.32,0.9);
    place(this.buckets[1],1,-1.0,0.53,0.30);
    camShot(1,24,40,4.6,5.2,2.0,1.75,-0.15,0.0,0.80,0.85,0.35);break;}
   case 6:{show(this.hero,this.bapak);
-   const x=lerp(0.35,-1.05,seg(u,0.15,0.95));
+   const x=lerp(0.30,-0.85,seg(u,0.15,0.95));
    const handR=V3(x,0.72,0.79);
    place(this.bagP,1,handR.x,handR.y,handR.z,-0.2,0,Math.sin(f*0.18)*0.07);
    if(u<0.15)P(this.hero,1,{x,z:0.45,rotY:-0.4,expr:"serius",armR:[-0.5,0.3,0.6],armL:[0.2,0.3,0.5]});
    else walkP(this.hero,1,{x,z:0.45,rotY:-1.25,expr:"serius",headYaw:0.2},ph,{R:handR});
-   P(this.bapak,1,{x:0.75,z:-0.10,rotY:-0.6,expr:"kaget",armR:[-2.2,0.3,0.2],armL:[0.2,0.3,0.5],headYaw:-0.3});
+   P(this.bapak,1,{x:0.65,z:-0.10,rotY:-0.6,expr:"kaget",armR:[-2.2,0.3,0.2],armL:[0.2,0.3,0.5],headYaw:-0.3});
    camShot(1,16,32,4.1,3.65,1.45,1.60,0.25,-0.35,0.96,0.94,0.25);break;}
   case 7:{show(this.hero,this.teman);
    const give=seg(u,0.25,0.7);
@@ -616,10 +610,10 @@ export class Scene3d{
    place(this.buckets[1],1,-1.05,0.53,0.60);
    camShot(1,-34,-19,4.9,4.4,2.25,2.0,-0.20,-0.10,0.95,0.92,0.2);break;}
   case 10:{show(this.hero,this.ibu);
-   const x=lerp(-1.45,0.05,seg(u,0,0.9)),handR=V3(x,0.72,0.41);
+   const x=lerp(-1.35,0.0,seg(u,0,0.9)),handR=V3(x,0.72,1.09);
    place(this.bagP,2,handR.x,handR.y,handR.z,0.2,0,Math.sin(f*0.18)*0.07);
-   walkP(this.hero,2,{x,z:0.75,rotY:1.30,expr:"lega",headYaw:-0.25},ph,{R:handR});
-   P(this.ibu,2,{x:0.72,z:0.15,rotY:-0.55,expr:"senyum",armR:[-2.4+Math.sin(f*0.30)*0.28,0.35,0.25],armL:[0.2,0.3,0.5]});
+   walkP(this.hero,2,{x,z:0.75,rotY:1.30,expr:"lega",headYaw:-0.25},ph,{L:handR});
+   P(this.ibu,2,{x:0.62,z:0.15,rotY:-0.55,expr:"senyum",armR:[-2.4+Math.sin(f*0.30)*0.28,0.35,0.25],armL:[0.2,0.3,0.5]});
    const jump=pulse(u,0.35,0.8);
    this.fishes[0].scale.setScalar(0.9);
    place(this.fishes[0],2,1.65,0.0+jump*0.45,-1.65,0.6,0,jump*0.7);
@@ -628,29 +622,29 @@ export class Scene3d{
    camShot(2,24,38,4.3,3.85,1.52,1.42,-0.45,0.05,0.96,0.94,0.3);break;}
   case 11:{show(this.hero);
    const reach=pulse(u,0.1,0.85);
-   const base:Pose={x:-0.42,z:0.30,rotY:0.25,expr:"serius",...KNEEL,lean:lerp(0.45,0.95,reach),
+   const base:Pose={x:-0.42,z:0.36,rotY:0.25,expr:"serius",...KNEEL,lean:lerp(0.45,1.0,reach),
     headPitch:lerp(0.35,0.65,reach),headYaw:0.15};
-   const handR=V3(lerp(-0.20,-0.12,reach),lerp(0.42,0.10,reach),lerp(0.62,0.78,reach));
+   const handR=V3(lerp(-0.20,-0.08,reach),lerp(0.42,0.07,reach),lerp(0.66,0.86,reach));
    P(this.hero,0,base,{R:handR,L:localPt(this.hero,base,0.115,0.38,0.34)});
-   if(reach>0.55){ripple(0,0,handR.x,0.82,0.85);ripple(1,0,handR.x,0.82,0.6);}
+   if(reach>0.55){ripple(0,0,handR.x,0.90,0.85);ripple(1,0,handR.x,0.90,0.6);}
    const sx=lerp(0.30,0.05,seg(u,0.2,0.9));
    this.shrimps[1].scale.setScalar(0.62);place(this.shrimps[1],0,sx,-0.02,1.08,-2.6);
    place(this.buckets[0],0,-1.05,0.53,0.35);
    camShot(0,40,25,3.6,4.05,1.15,1.38,-0.15,-0.08,0.62,0.70,0.4);break;}
   case 12:{show(this.hero,this.bapak);
    const scoop=pulse(u,0.05,0.55),swing=seg(u,0.55,0.88);
-   let grip1=V3(lerp(-0.34,-0.50,scoop),lerp(0.68,0.92,scoop),lerp(0.09,0.42,scoop));
+   let grip1=V3(lerp(-0.47,-0.57,scoop),lerp(0.68,0.92,scoop),lerp(0.20,0.47,scoop));
    let hoop=V3(lerp(-0.13,-0.16,scoop),lerp(0.79,0.20,scoop),lerp(1.08,1.09,scoop));
-   grip1=grip1.lerp(V3(-0.28,0.66,-0.05),swing);hoop=hoop.lerp(V3(0.42,0.82,0.62),swing);
+   grip1=grip1.lerp(V3(-0.20,0.70,0.10),swing);hoop=hoop.lerp(V3(0.42,0.84,0.40),swing);
    const net=netHands(0,grip1,hoop);
    P(this.hero,0,{x:-0.55,z:0.25,rotY:lerp(0.30,0.55,swing),expr:"serius",...CROUCH,
     y:lerp(-0.02,-0.10,scoop)*(1-swing),lean:lerp(0.20,0.44,scoop)*(1-swing)+0.15*swing,
     headPitch:lerp(0.15,0.42,scoop)*(1-swing)+0.25*swing,headYaw:0.15+0.25*swing},net.hands);
-   place(this.crates[0],0,0.42,0,0.62,0.12);
+   place(this.crates[0],0,0.42,0,0.38,0.12);
    if(scoop<0.55&&swing<0.85){this.shrimps[0].scale.setScalar(0.55);
     place(this.shrimps[0],0,net.inNet.x,net.inNet.y-0.05,net.inNet.z,-0.4);
     if(scoop<0.4)drips(0,5,0,net.bagTip);}
-   if(swing>=0.85){this.shrimps[3].scale.setScalar(0.5);place(this.shrimps[3],0,0.42,0.40,0.62,0.8);}
+   if(swing>=0.85){this.shrimps[3].scale.setScalar(0.5);place(this.shrimps[3],0,0.42,0.40,0.38,0.8);}
    if(net.hoop.y<0.42)ripple(0,0,net.hoop.x,net.hoop.z,1.15);
    const bb:Pose={x:0.82,z:-0.38,rotY:-0.6,expr:"serius",headYaw:-0.25};
    P(this.bapak,0,bb,hips(this.bapak,bb));
@@ -665,19 +659,19 @@ export class Scene3d{
    camShot(0,20,35,3.5,3.95,1.45,1.62,-0.05,-0.02,0.90,0.92,0.2);break;}
   case 14:{show(this.hero);
    const lift=seg(u,0.2,0.65);
-   const hands=holdShrimp(0,0,V3(-0.08,0.88+lift*0.24,0.52),-0.95,0.62);
+   const hands=holdShrimp(0,0,V3(-0.08,0.88+lift*0.24,0.52),-0.95,0.52);
    P(this.hero,0,{x:-0.25,z:0.15,rotY:0.20,expr:"sedih",lean:0.08,
     headPitch:lerp(0.34,-0.04,lift),headYaw:0.15},hands);
    place(this.crates[0],0,0.62,0,0.45,0.12);place(this.crates[1],0,0.62,0.42,0.45,-0.08);
-   camShot(0,-18,-33,3.7,3.3,1.30,1.52,-0.12,-0.08,0.98,1.05,0.2);break;}
+   camShot(0,-18,-33,3.25,2.9,1.30,1.52,-0.12,-0.08,0.98,1.05,0.2);break;}
   case 15:{show(this.hero,this.teman);
    const pour=pulse(u,0.15,0.9);
-   place(this.buckets[0],0,-0.28,1.00,0.52,0.7,0,pour*1.65);
+   place(this.buckets[0],0,-0.28,1.02,0.52,0.7,0,pour*1.95);
    const lip=grip(this.buckets[0],0,0.20,-0.20,0);
    P(this.hero,0,{x:-0.45,z:0.28,rotY:0.35,expr:"senyum",lean:0.18+0.22*pour,headPitch:0.38,headYaw:0.2,
     legL:[0.12,0.25],legR:[-0.18,0.3]},
     {R:V3(-0.28,1.00,0.52),L:grip(this.buckets[0],0,-0.20,-0.19,0)});
-   if(pour>0.35){stream(0,10,0,lip,0.25,0.55);ripple(0,0,lip.x+0.18,Math.max(0.85,lip.z+0.35),0.95);}
+   if(pour>0.35){stream(0,12,0,lip,0.35,0.70);ripple(0,0,lip.x+0.18,Math.max(0.85,lip.z+0.35),0.95);}
    for(let i=0;i<3;i++){if(u>0.35+i*0.18){this.shrimps[i+1].scale.setScalar(0.38);
     place(this.shrimps[i+1],0,0.15+i*0.32,-0.04,1.15+(i%2)*0.3,i*1.8);}}
    P(this.teman,0,{x:0.72,z:-0.30,rotY:-0.55,expr:"kaget",armR:[-1.0,0.3,0.15],armL:[0.2,0.3,0.5]});
@@ -709,7 +703,7 @@ export class Scene3d{
    place(this.motorP.group,2,-1.30,0.02,-0.20,0.35,0,0.07);
    camShot(2,-26,-11,3.9,3.45,1.55,1.72,-0.10,-0.05,0.95,0.98,0.25);break;}
   case 19:{show(this.hero);
-   P(this.hero,3,{x:-1.0,z:0.75,rotY:0.55,expr:"senyum",armR:[-1.15+Math.sin(u*Math.PI*2.5)*0.15,0.35,0.25],
+   P(this.hero,3,{x:-0.72,z:0.75,rotY:0.55,expr:"senyum",armR:[-1.15+Math.sin(u*Math.PI*2.5)*0.15,0.35,0.25],
     armL:[-0.5,0.45,0.6],headYaw:0.42,headPitch:-0.02});
    const big=this.shrimps[5];big.scale.setScalar(1.05);
    place(big,3,lerp(-0.55,1.25,seg(u,0.1,0.95)),0.98,-0.35,-0.12);
@@ -721,7 +715,7 @@ export class Scene3d{
     place(this.bubbles[i],3,-0.7+((i*0.83)%2.6),1.05+t*1.35,-0.85+((i*0.37)%0.6));}
    camShot(3,20,5,4.6,4.1,1.95,1.80,0.10,0.18,1.35,1.32,0.1);break;}
   case 20:{show(this.hero);
-   P(this.hero,3,{x:-0.85,z:0.85,rotY:0.65,expr:"kaget",armR:[-1.25,0.35,0.20],armL:[0.2,0.3,0.6],
+   P(this.hero,3,{x:-0.68,z:0.85,rotY:0.65,expr:"kaget",armR:[-1.25,0.35,0.20],armL:[0.2,0.3,0.6],
     headYaw:0.45,headPitch:0.20});
    const crawl=seg(u,0,1),big=this.shrimps[5];big.scale.setScalar(1.3);
    place(big,3,lerp(-0.45,0.95,crawl),0.98+Math.sin(f*0.20)*0.008,-0.25,-0.08+Math.sin(u*7)*0.05);
@@ -736,7 +730,7 @@ export class Scene3d{
    const hands:Hands={L:grip(this.crates[0],4,-0.40,0.30,0),R:grip(this.crates[0],4,0.40,0.30,0)};
    if(turn<0.5)walkP(this.hero,4,{x:walkX,z:0.55,rotY:1.20,expr:"senyum",headYaw:-0.2},ph,hands);
    else P(this.hero,4,{x:-0.45,z:0.55,rotY:0.50,expr:"senyum",headYaw:0.3},hands);
-   const ob:Pose={x:0.72,z:0.10,rotY:-0.6,expr:"netral"};P(this.official,4,ob,hips(this.official,ob));
+   const ob:Pose={x:0.62,z:0.10,rotY:-0.6,expr:"netral"};P(this.official,4,ob,hips(this.official,ob));
    place(this.table,4,1.05,0,-0.75,-0.12);place(this.plate,4,1.0,0.74,-0.75,0.4);
    camShot(4,30,15,4.35,3.85,1.60,1.72,-0.35,0.05,0.96,0.98,0.25);break;}
   case 22:{show(this.hero,this.official);
@@ -758,7 +752,7 @@ export class Scene3d{
     place(this.shrimps[0],0,net.inNet.x,net.inNet.y-0.05,net.inNet.z,-0.4);drips(0,5,0,net.bagTip);}
    if(net.hoop.y<0.42)ripple(0,0,net.hoop.x,net.hoop.z,1.15);
    place(this.buckets[0],0,-1.12,0.53,0.40);
-   laugh(this.bapak,0,0.45,-0.15,-0.62);laugh(this.ibu,0,0.85,-0.60,-0.65);laugh(this.teman,0,0.02,-0.78,-0.35);
+   laugh(this.bapak,0,0.42,-0.20,-0.62);laugh(this.ibu,0,0.78,-0.68,-0.65);laugh(this.teman,0,0.05,-0.82,-0.35);
    camShot(0,36,21,4.5,4.0,1.75,1.58,-0.05,0.0,0.95,0.92,0.2);break;}
   case 24:{show(this.hero,this.official);
    const stop=seg(u,0.25,0.65);
@@ -771,32 +765,32 @@ export class Scene3d{
    camShot(4,-22,-38,3.8,3.4,1.45,1.62,-0.05,0.0,0.96,1.0,0.2);break;}
   case 25:{show(this.hero,this.teman);
    const scoop=pulse(u,0.05,0.55),swing=seg(u,0.55,0.88);
-   let grip1=V3(lerp(-0.34,-0.50,scoop),lerp(0.68,0.92,scoop),lerp(0.09,0.42,scoop));
+   let grip1=V3(lerp(-0.47,-0.57,scoop),lerp(0.68,0.92,scoop),lerp(0.20,0.47,scoop));
    let hoop=V3(lerp(-0.13,-0.16,scoop),lerp(0.79,0.20,scoop),lerp(1.08,1.09,scoop));
-   grip1=grip1.lerp(V3(-0.24,0.66,-0.02),swing);hoop=hoop.lerp(V3(0.48,0.84,0.62),swing);
+   grip1=grip1.lerp(V3(-0.16,0.70,0.10),swing);hoop=hoop.lerp(V3(0.48,0.86,0.40),swing);
    const net=netHands(0,grip1,hoop);
    P(this.hero,0,{x:-0.55,z:0.25,rotY:lerp(0.30,0.55,swing),expr:"senyum",...CROUCH,
     y:lerp(-0.02,-0.10,scoop)*(1-swing),lean:lerp(0.20,0.44,scoop)*(1-swing)+0.15*swing,
     headPitch:lerp(0.15,0.42,scoop)*(1-swing)+0.22*swing,headYaw:0.15+0.25*swing},net.hands);
-   place(this.crates[0],0,0.48,0,0.62,0.12);place(this.crates[1],0,0.48,0.42,0.62,-0.08);
+   place(this.crates[0],0,0.48,0,0.38,0.12);place(this.crates[1],0,0.48,0.42,0.38,-0.08);
    if(scoop<0.55&&swing<0.85){this.shrimps[0].scale.setScalar(0.55);
     place(this.shrimps[0],0,net.inNet.x,net.inNet.y-0.05,net.inNet.z,-0.4);
     if(scoop<0.4)drips(0,6,0,net.bagTip);}
-   if(swing>=0.85){this.shrimps[3].scale.setScalar(0.5);place(this.shrimps[3],0,0.48,0.82,0.62,0.8);}
+   if(swing>=0.85){this.shrimps[3].scale.setScalar(0.5);place(this.shrimps[3],0,0.48,0.82,0.38,0.8);}
    if(net.hoop.y<0.42)ripple(0,0,net.hoop.x,net.hoop.z,1.15);
-   P(this.teman,0,{x:1.02,z:0.02,rotY:-0.6,expr:"kaget",lean:0.14,headPitch:0.3},
-    {L:V3(0.90,0.74,0.50),R:V3(0.92,0.70,0.78)});
+   P(this.teman,0,{x:0.95,z:-0.05,rotY:-0.6,expr:"kaget",lean:0.14,headPitch:0.3},
+    {L:V3(0.88,0.74,0.26),R:V3(0.90,0.70,0.52)});
    camShot(0,28,44,4.0,4.5,1.38,1.60,0.05,0.08,0.88,0.92,0.3);break;}
   case 26:{show(this.hero,this.bapak,this.ibu,this.youth);
-   const hands=holdShrimp(0,0,V3(-0.38,0.90,0.50),-0.95,0.55);
+   const hands=holdShrimp(0,0,V3(-0.38,0.90,0.50),-0.95,0.48);
    P(this.hero,0,{x:-0.62,z:0.30,rotY:0.50,expr:"senyum",lean:0.08,headYaw:0.35,headPitch:0.15},hands);
-   const bb:Pose={x:0.35,z:0.32,rotY:-0.30,expr:"netral",...KNEEL,lean:0.70,headPitch:0.55,headYaw:-0.15};
-   P(this.bapak,0,bb,{R:V3(0.60,0.10,0.80),L:localPt(this.bapak,bb,0.115,0.38,0.34)});
-   ripple(0,0,0.60,0.84,0.85);
+   const bb:Pose={x:0.42,z:0.32,rotY:-0.30,expr:"netral",...KNEEL,lean:0.80,headPitch:0.60,headYaw:-0.15};
+   P(this.bapak,0,bb,{R:V3(0.66,0.08,0.84),L:localPt(this.bapak,bb,0.115,0.38,0.34)});
+   ripple(0,0,0.66,0.88,0.85);
    place(this.buckets[1],0,1.0,0.74,-0.05);
-   const ib:Pose={x:0.82,z:-0.38,rotY:-0.55,expr:"senyum"};
+   const ib:Pose={x:0.88,z:-0.55,rotY:-0.55,expr:"senyum"};
    P(this.ibu,0,ib,{R:V3(1.0,0.74,-0.05),L:localPt(this.ibu,ib,-0.30,0.76,0.04)});
-   const yb:Pose={x:0.02,z:-0.72,rotY:-0.30,expr:"netral",...KNEEL,lean:0.25,headPitch:0.35};
+   const yb:Pose={x:-0.15,z:-0.82,rotY:-0.30,expr:"netral",...KNEEL,lean:0.25,headPitch:0.35};
    P(this.youth,0,yb,{L:localPt(this.youth,yb,-0.115,0.38,0.34),R:localPt(this.youth,yb,0.115,0.38,0.34)});
    camShot(0,-30,-15,4.4,3.9,1.72,1.55,0.0,0.05,0.94,0.92,0.2);break;}
   case 27:{show(this.hero,this.teman,this.teman2,this.youth,this.youth2,this.bapak);
@@ -804,19 +798,19 @@ export class Scene3d{
    P(this.hero,0,{x:-0.10,z:0.45,rotY:0.10,expr:"senyum",
     armR:[-0.4-raise*1.9+Math.sin(f*0.28)*0.18*raise,0.4,0.2],
     armL:[-0.4-raise*1.9+Math.cos(f*0.28)*0.18*raise,0.4,0.2],headPitch:-0.08*raise});
-   const folks:[Person,number,number,number][]=[[this.teman,-0.95,0.05,0.45],[this.teman2,0.75,0.05,-0.45],
-    [this.youth,-0.65,-0.65,0.3],[this.youth2,0.45,-0.70,-0.3],[this.bapak,1.15,-0.60,-0.5]];
+   const folks:[Person,number,number,number][]=[[this.teman,-0.82,0.05,0.45],[this.teman2,0.65,0.05,-0.45],
+    [this.youth,-0.58,-0.65,0.3],[this.youth2,0.40,-0.70,-0.3],[this.bapak,1.0,-0.60,-0.5]];
    folks.forEach(([p,x,z,ry],i)=>P(p,0,{x,z,rotY:ry,expr:"senyum",
     armR:i%2?[0.2,0.3,0.6]:[-0.3-raise*1.8,0.4,0.2],armL:i%2?[-0.3-raise*1.8,0.4,0.2]:[0.2,0.3,0.6]}));
-   place(this.buckets[0],0,-0.72,0.53,0.95);place(this.buckets[2],0,0.58,0.53,0.95);
-   place(this.crates[0],0,-0.05,0,1.02,0.1);
+   place(this.buckets[0],0,-0.72,0.53,0.55);place(this.buckets[2],0,0.58,0.53,0.55);
+   place(this.crates[0],0,-0.05,0,0.58,0.1);
    camShot(0,18,4,5.3,4.8,1.25,1.45,0.0,0.02,1.02,1.02,0.15);break;}
   case 28:{show(this.hero,this.youth);
    const x=lerp(-1.15,-0.40,seg(u,0,0.6));
    if(u<0.6)walkP(this.hero,0,{x,z:0.35,rotY:1.20,expr:"senyum",headYaw:-0.2},ph);
    else P(this.hero,0,{x,z:0.35,rotY:0.25,expr:"senyum",armR:[-1.15,0.35,0.1],armL:[0.2,0.3,0.5],headYaw:0.35});
-   place(this.aerators[0],0,-1.6,0.06,-2.2,0.2);place(this.aerators[1],0,1.7,0.06,-2.5,-0.3);
-   place(this.crates[0],0,0.55,0,0.55,0.12);place(this.crates[1],0,0.55,0.42,0.55,-0.08);
+   place(this.aerators[0],0,-1.85,0.06,1.55,0.2);place(this.aerators[1],0,1.85,0.06,1.55,-0.3);
+   place(this.crates[0],0,0.55,0,0.32,0.12);place(this.crates[1],0,0.55,0.42,0.32,-0.08);
    place(this.crates[2],0,1.25,0,0.50,0.3);
    const jx=lerp(1.35,0.95,seg(u,0.1,0.9));
    place(this.crates[2],0,jx-0.48,0.55,-0.35,Math.PI/2);
@@ -830,8 +824,8 @@ export class Scene3d{
     {R:V3(lerp(-0.16,-0.02,give),0.94,0.50),L:localPt(this.hero,{x:-0.55,z:0.30,rotY:0.55},-0.32,0.80,0.04)});
    const ob:Pose={x:0.35,z:0.15,rotY:-0.6,expr:"senyum",headYaw:-0.3};
    P(this.official,4,ob,{L:V3(-0.18,0.94,0.50),R:localPt(this.official,ob,0.32,0.80,0.04)});
-   place(this.plate,4,0.92,0.88,-0.10,0.3);
-   P(this.ibu,4,{x:0.92,z:-0.55,rotY:-0.35,expr:"senyum",lean:0.10,headPitch:0.25},
+   place(this.plate,4,0.82,0.88,-0.10,0.3);
+   P(this.ibu,4,{x:0.82,z:-0.55,rotY:-0.35,expr:"senyum",lean:0.10,headPitch:0.25},
     {L:grip(this.plate,4,-0.32,0.04,0),R:grip(this.plate,4,0.32,0.04,0)});
    place(this.table,4,1.15,0,-1.05,-0.12);place(this.plate2,4,1.12,0.74,-1.05,1.8);
    place(this.crates[0],4,-1.15,0,0.60,0.15);place(this.crates[1],4,-1.15,0.42,0.60,-0.08);
@@ -846,7 +840,7 @@ export class Scene3d{
    P(this.official,4,ob,{L:localPt(this.official,ob,-0.05-apart,1.05,0.40),
     R:localPt(this.official,ob,0.05+apart,1.05,0.40)});
    place(this.table,4,1.25,0.37,-3.20,0.05);place(this.trophy,4,1.25,1.11,-3.20);
-   P(this.teman2,4,{x:1.0,z:0.15,rotY:0.35,expr:"senyum",armR:[-1.7+Math.sin(f*0.30)*0.25,0.35,0.25],armL:[0.2,0.3,0.5]});
+   P(this.teman2,4,{x:0.9,z:0.15,rotY:0.35,expr:"senyum",armR:[-1.7+Math.sin(f*0.30)*0.25,0.35,0.25],armL:[0.2,0.3,0.5]});
    camShot(4,-24,-9,3.9,3.5,1.50,1.70,-0.10,-0.05,1.22,1.28,-1.55);break;}
   case 31:{show(this.hero,this.youth,this.youth2,this.ibu);
    place(this.book,0,-0.38,0.92,0.62,0.4,-0.55);
@@ -857,10 +851,10 @@ export class Scene3d{
    P(this.youth,0,yb,{R:V3(0.58,0.10,0.80),L:localPt(this.youth,yb,0.115,0.38,0.34)});
    ripple(0,0,0.58,0.84,0.85);
    place(this.buckets[3],0,1.02,0.74,-0.10);
-   const y2:Pose={x:0.85,z:-0.42,rotY:-0.55,expr:"senyum"};
+   const y2:Pose={x:0.78,z:-0.50,rotY:-0.55,expr:"senyum"};
    P(this.youth2,0,y2,{R:V3(1.02,0.74,-0.10),L:localPt(this.youth2,y2,-0.30,0.76,0.04)});
-   const ih=holdShrimp(1,0,V3(-0.05,0.86,-0.28),-0.9,0.45);
-   P(this.ibu,0,{x:-0.05,z:-0.75,rotY:-0.25,expr:"senyum",headPitch:0.25},ih);
+   const ih=holdShrimp(1,0,V3(-0.28,0.86,-0.42),-0.9,0.42);
+   P(this.ibu,0,{x:-0.28,z:-0.88,rotY:-0.25,expr:"senyum",headPitch:0.25},ih);
    camShot(0,33,18,4.5,4.0,1.68,1.52,-0.05,0.0,0.94,0.92,0.15);break;}
   case 32:{show(this.hero,this.teman,this.teman2,this.youth);
    const x=lerp(-1.10,-0.50,seg(u,0,0.7));
@@ -872,22 +866,22 @@ export class Scene3d{
     {L:V3(0.12,0.47,-0.84),R:V3(0.48,0.47,-0.84)});
    P(this.teman2,4,{x:0.92,z:-1.28,rotY:-0.20,expr:"senyum",...FLOOR,lean:0.16,headPitch:0.34},
     {L:V3(0.74,0.47,-0.84),R:V3(1.08,0.47,-0.84)});
-   const yb:Pose={x:1.08,z:0.12,rotY:-0.65,expr:"kaget"};
+   const yb:Pose={x:0.95,z:0.12,rotY:-0.65,expr:"kaget"};
    P(this.youth,4,yb,hips(this.youth,yb));
    place(this.crates[0],4,-1.25,0,0.60,0.2);
    camShot(4,-28,-13,4.65,4.15,1.85,1.62,0.05,0.08,0.85,0.86,-0.1);break;}
   case 33:{show(this.hero,this.teman,this.teman2,this.youth,this.ibu,this.bapak);
    const wave=seg(u,0.3,0.7);
-   const hands=holdShrimp(0,0,V3(-0.10,1.0+wave*0.16,0.55),-0.95,0.58);
+   const hands=holdShrimp(0,0,V3(-0.10,1.0+wave*0.16,0.55),-0.95,0.52);
    P(this.hero,0,{x:-0.10,z:0.42,rotY:0.10,expr:"senyum",headPitch:-0.06*wave},hands);
-   const folks:[Person,number,number,number,boolean][]=[[this.teman,-0.95,0.10,0.42,true],
-    [this.teman2,0.78,0.10,-0.42,false],[this.youth,-0.68,-0.62,0.3,true],
-    [this.ibu,0.48,-0.68,-0.3,false],[this.bapak,1.18,-0.58,-0.5,true]];
+   const folks:[Person,number,number,number,boolean][]=[[this.teman,-0.82,0.10,0.42,true],
+    [this.teman2,0.68,0.10,-0.42,false],[this.youth,-0.58,-0.62,0.3,true],
+    [this.ibu,0.42,-0.68,-0.3,false],[this.bapak,1.02,-0.58,-0.5,true]];
    folks.forEach(([p,x,z,ry,right],i)=>P(p,0,{x,z,rotY:ry,expr:"senyum",
     armR:right?[-0.3-wave*1.9+Math.sin(f*0.30+i)*0.20*wave,0.4,0.2]:[0.2,0.3,0.6],
     armL:right?[0.2,0.3,0.6]:[-0.3-wave*1.9+Math.cos(f*0.30+i)*0.20*wave,0.4,0.2]}));
-   place(this.crates[0],0,-0.72,0,0.95,0.12);
-   place(this.buckets[0],0,0.72,0.53,0.92);place(this.buckets[2],0,-1.30,0.53,0.85);
+   place(this.crates[0],0,-0.72,0,0.58,0.12);
+   place(this.buckets[0],0,0.72,0.53,0.58);place(this.buckets[2],0,-1.25,0.53,0.55);
    camShot(0,-20,-5,4.2,4.7,1.70,2.0,0.0,0.02,1.0,1.02,0.15);break;}
   default:{show(this.hero);P(this.hero,zone,{expr:"netral"});
    camShot(zone,0,16,4.2,3.7,1.6,1.75,0,0,1.0,1.0,0.2);break;}
