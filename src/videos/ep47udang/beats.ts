@@ -463,7 +463,7 @@ export class Scene3d{
   const laugh=(p:Person,zone:number,x:number,z:number,rotY:number)=>{
    // tertawa tanpa bounce: tunjuk + kepala mendongak, mulut tertutup senyum
    P(p,zone,{x,z,rotY,expr:"senyum",headPitch:-0.26,headYaw:rotY>0?-0.28:0.28,
-    armR:[-1.45,0.18,0.05],armL:[0.25,0.35,0.9]});};
+    armR:[-1.45,0.18,0.05],armL:[0.15,0.5,0.25]});};
   const ripple=(idx:number,zone:number,x:number,z:number,sc=1,y=0.07)=>{
    const t=(f*0.028+idx*0.37)%1,r=this.ripples[idx%this.ripples.length];
    place(r,zone,x,y,z);r.rotation.x=Math.PI/2;
@@ -525,10 +525,10 @@ export class Scene3d{
   switch(beat){
   case 1:{show(this.hero,this.bapak,this.ibu);
    const lift=seg(u,0.15,0.6);
-   const hands=holdShrimp(0,0,V3(-0.30,0.80+lift*0.22,0.50),-1.0,0.50);
+   const hands=holdShrimp(0,0,V3(-0.30,0.80+lift*0.22,0.50),-0.55,0.55);
    P(this.hero,0,{x:-0.48,z:0.05,rotY:0.28,expr:"serius",lean:0.08,headYaw:0.30,headPitch:0.12-lift*0.17},hands);
    place(this.buckets[0],0,-0.95,0.53,0.35);
-   laugh(this.bapak,0,0.58,-0.28,-0.55);laugh(this.ibu,0,0.95,-0.78,-0.60);
+   laugh(this.bapak,0,0.55,-0.28,-0.55);laugh(this.ibu,0,0.82,-0.85,-0.60);
    camShot(0,32,16,4.7,4.2,1.35,1.55,0.0,0.02,0.95,1.0,0.15);break;}
   case 2:{show(this.hero,this.ibu,this.bapak);
    const x=lerp(-1.35,-0.45,seg(u,0,0.6)),walking=u<0.6;
@@ -703,7 +703,7 @@ export class Scene3d{
    place(this.motorP.group,2,-1.30,0.02,-0.20,0.35,0,0.07);
    camShot(2,-26,-11,3.9,3.45,1.55,1.72,-0.10,-0.05,0.95,0.98,0.25);break;}
   case 19:{show(this.hero);
-   P(this.hero,3,{x:-0.72,z:0.75,rotY:0.55,expr:"senyum",armR:[-1.15+Math.sin(u*Math.PI*2.5)*0.15,0.35,0.25],
+   P(this.hero,3,{x:-0.62,z:0.75,rotY:0.55,expr:"senyum",armR:[-1.15+Math.sin(u*Math.PI*2.5)*0.15,0.35,0.25],
     armL:[-0.5,0.45,0.6],headYaw:0.42,headPitch:-0.02});
    const big=this.shrimps[5];big.scale.setScalar(1.05);
    place(big,3,lerp(-0.55,1.25,seg(u,0.1,0.95)),0.98,-0.35,-0.12);
@@ -752,7 +752,7 @@ export class Scene3d{
     place(this.shrimps[0],0,net.inNet.x,net.inNet.y-0.05,net.inNet.z,-0.4);drips(0,5,0,net.bagTip);}
    if(net.hoop.y<0.42)ripple(0,0,net.hoop.x,net.hoop.z,1.15);
    place(this.buckets[0],0,-1.12,0.53,0.40);
-   laugh(this.bapak,0,0.42,-0.20,-0.62);laugh(this.ibu,0,0.78,-0.68,-0.65);laugh(this.teman,0,0.05,-0.82,-0.35);
+   laugh(this.bapak,0,0.42,-0.20,-0.62);laugh(this.ibu,0,0.70,-0.72,-0.65);laugh(this.teman,0,0.05,-0.82,-0.35);
    camShot(0,36,21,4.5,4.0,1.75,1.58,-0.05,0.0,0.95,0.92,0.2);break;}
   case 24:{show(this.hero,this.official);
    const stop=seg(u,0.25,0.65);
