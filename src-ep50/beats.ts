@@ -89,7 +89,7 @@ export class Scene3d{
     const hemi=new THREE.HemisphereLight(0xcfe8ff,0x8a7a5c,0.95);
     const sun=new THREE.DirectionalLight(0xfff2d8,2.3);
     sun.position.set(7,11,6);sun.castShadow=true;
-    sun.shadow.mapSize.set(1024,1024);
+    sun.shadow.mapSize.set(512,512);
     sun.shadow.camera.left=-11;sun.shadow.camera.right=11;
     sun.shadow.camera.top=11;sun.shadow.camera.bottom=-11;
     sun.shadow.camera.far=34;sun.shadow.bias=-0.0006;sun.shadow.radius=4;
@@ -262,8 +262,8 @@ export class Scene3d{
       case 2:{ // perkenalan di halaman
         this.stand(H,-0.7,0.3,0.35,{handA:at(-0.7,1.05,0.3,0.35,0.42,0.25)});
         this.place(this.pile,1.35,0,-0.9,0.4);
-        this.place(this.face,-2.15,0,-1.2,0.5);
-        this.stand(A,1.9,0.9,-0.6,{});this.stand(B,-1.84,0.9,0.55,{});
+        this.place(this.face,-1.5,0,-1.2,0.5);
+        this.stand(A,1.65,0.9,-0.6,{});this.stand(B,-1.6,0.9,0.55,{});
         break;}
       case 3:{ // hutan: hero jongkok mengambil akar
         this.place(this.fallen,0.7,0,-1.6,0.2);
@@ -292,14 +292,14 @@ export class Scene3d{
         this.stand(H,-0.85,0.55,0.85,{handA:at(-0.85,lerp(1.0,1.75,lift),0.55,0.85,lerp(0.3,0.75,lift),0.12),
           handB:at(-0.85,lerp(0.95,1.6,lift),0.55,0.85,lerp(0.25,0.65,lift),-0.12),lean:0.12,headPitch:-0.15*lift});
         this.carry.visible=true;
-        this.carry.position.set(lerp(-0.35,0.75,lift),lerp(1.05,1.55,lift),lerp(0.75,-0.45,lift));
+        this.carry.position.set(lerp(-0.35,0.45,lift),lerp(1.05,1.38,lift),lerp(0.75,-0.2,lift));
         this.carry.rotation.set(0.15,0.9,0.3);
         this.stand(B,1.84,0.8,-0.7,{brow:0.7});
         break;}
       case 6:{ // warga heran menatap tumpukan
         this.place(this.pile,0.55,0,-0.8,0.4);
         this.stand(A,-1.15,0.75,0.75,{handA:at(-1.15,1.35,0.75,0.75,0.55,0.15),brow:0.8,headYaw:0.15});
-        this.stand(B,-1.6,0.35,0.9,{handA:at(-1.6,1.5,0.35,0.9,0.25,0.42),
+        this.stand(B,-1.55,0.05,0.9,{handA:at(-1.6,1.5,0.35,0.9,0.25,0.42),
           handB:at(-1.6,1.5,0.35,0.9,0.25,-0.42),brow:0.8}); // angkat bahu heran
         this.stand(H,1.72,0.5,-0.8,{});
         break;}
@@ -307,14 +307,14 @@ export class Scene3d{
         this.place(this.firewood,1.55,0,-0.7,0.3);
         this.place(this.pileSmall,-1.9,0,-1.1,0.7);
         this.stand(A,0.15,0.7,0.65,{handA:at(0.15,1.15,0.7,0.65,0.6,0.15),brow:-0.5});
-        this.carryPose(-1.35,0.75,0.5,null,u);
+        this.carryPose(-1.0,0.75,0.5,null,u);
         break;}
       case 8:{ // CU hero memutar akar memeriksa lekuk
         const rot=lerp(-0.4,0.9,u);
         this.stand(H,-0.55,0.35,0.3,{handA:at(-0.55,1.28,0.35,0.3,0.48,0.20),
           handB:at(-0.55,1.12,0.35,0.3,0.48,-0.22),headPitch:0.22,lean:0.14});
         this.carry.visible=true;
-        this.carry.position.set(0.05,1.30,0.85);this.carry.rotation.set(0.3,rot,0.45);
+        this.carry.position.set(-0.12,1.30,0.85);this.carry.scale.setScalar(1.08);this.carry.rotation.set(0.3,rot,0.45);
         this.place(this.pileSmall,-2.2,0,-1.3,0.5);
         tx=-0.1;break;}
       case 9:{ // mengampelas di meja kerja
@@ -329,34 +329,34 @@ export class Scene3d{
         const disc=this.illust.getObjectByName("disc");if(disc)disc.rotation.z=u*0.9;
         const sb=this.illust.getObjectByName("illustSand");
         if(sb)sb.position.x=1.05+Math.sin(u*Math.PI*5)*0.22;
-        this.stand(H,-1.22,0.15,0.65,{handA:at(-1.22,1.45,0.15,0.65,0.6,0.15),headYaw:0.2});
+        this.stand(H,-1.02,0.15,0.65,{handA:at(-1.22,1.45,0.15,0.65,0.6,0.15),headYaw:0.2});
         tx=0.1;break;}
       case 11:{ // patung wajah terungkap
         const rise=phase(u,0.05,0.4);
         this.place(this.face,0.75,(1-rise)*-0.0,-0.75,0.35);
         this.face.scale.setScalar(0.85+rise*0.15);
         this.stand(H,-0.95,0.5,0.7,{handA:at(-0.95,1.35,0.5,0.7,0.55,0.18)});
-        this.stand(A,1.8,0.65,-0.75,{brow:0.9,handA:at(1.8,1.45,0.65,-0.75,0.3,0.35),
+        this.stand(A,1.62,0.85,-0.75,{brow:0.9,handA:at(1.8,1.45,0.65,-0.75,0.3,0.35),
           handB:at(1.8,1.45,0.65,-0.75,0.3,-0.35)});
         break;}
       case 12:{ // patung binatang, anak menyentuh
-        this.place(this.animal,0.65,0,-0.7,-0.35);
+        this.place(this.animal,0.45,0,-0.7,-0.35);
         this.stand(H,-1.15,0.55,0.75,{handA:at(-1.15,1.0,0.55,0.75,0.5,0.15)});
-        const kx=lerp(2.3,1.65,phase(u,0.1,0.5));
+        const kx=lerp(2.3,1.12,phase(u,0.1,0.5));
         if(u<0.5)this.walk(K,kx,0.75,-1.15,2.3-kx,{});
         else this.stand(K,kx,0.75,-1.15,{handA:at(kx,0.72,0.75,-1.15,0.42,0.12),brow:0.6});
         break;}
       case 13:{ // meja kursi lampu
-        this.place(this.table,-1.35,0,-0.8,0.3);
-        this.place(this.chair,0.15,0,-0.55,-0.4);
-        this.place(this.lamp,1.55,0,-0.75,0.2);setLamp(this.lamp,phase(u,0.35,0.6));
-        this.stand(H,-0.15,0.95,0.15,{handA:at(-0.15,1.3,0.95,0.15,0.5,0.42),
+        this.place(this.table,0.30,0,-0.95,0.3);
+        this.place(this.chair,1.02,0,-0.8,-0.4);
+        this.place(this.lamp,1.38,0,-0.5,0.2);setLamp(this.lamp,phase(u,0.35,0.6));
+        this.stand(H,-0.95,0.8,0.45,{handA:at(-0.15,1.3,0.95,0.15,0.5,0.42),
           handB:at(-0.15,1.3,0.95,0.15,0.5,-0.42)});
-        this.stand(TB,1.96,0.6,-0.8,{brow:0.6});
+        this.stand(TB,1.85,0.85,-0.8,{brow:0.6});
         break;}
       case 14:{ // patung besar + ornamen kecil
-        this.place(this.faceBig,1.15,0,-1.15,0.3);
-        this.place(this.ornaments,-1.15,0.02,-0.55,0.15);
+        this.place(this.faceBig,1.02,0,-1.15,0.3);
+        this.place(this.ornaments,-0.95,0.02,-0.55,0.15);
         this.stand(H,-0.35,0.85,0.25,{handA:at(-0.35,1.65,0.85,0.25,0.45,0.3),headPitch:-0.2});
         this.stand(T,2.08,0.75,-0.85,{headPitch:-0.35,brow:0.7});
         break;}
@@ -384,13 +384,13 @@ export class Scene3d{
         const hand=this.sandPose(H,0.05,0.3,1.05,0.95,-0.5,u,this.sand);
         this.dustAt(hand,u);
         const shake=Math.sin(u*Math.PI*7)*0.28;
-        this.stand(A,-1.7,0.8,0.8,{headYaw:shake,brow:-0.6,
-          handA:at(-1.7,1.05,0.8,0.8,0.35,0.4),handB:at(-1.7,1.05,0.8,0.8,0.35,-0.4)});
-        this.stand(B,-2.04,0.3,0.95,{headYaw:-shake,brow:-0.5});
+        this.stand(A,-1.12,0.8,0.8,{headYaw:shake,brow:-0.6,
+          handA:at(-1.12,1.05,0.8,0.8,0.35,0.4),handB:at(-1.12,1.05,0.8,0.8,0.35,-0.4)});
+        this.stand(B,-1.58,0.15,0.95,{headYaw:-shake,brow:-0.5});
         break;}
       case 18:{ // pengunjung datang memesan, serah ornamen
-        this.place(this.face,-2.2,0,-1.3,0.45);
-        this.place(this.ornaments,1.9,0.02,-0.9,-0.15);
+        this.place(this.face,-1.55,0,-1.3,0.45);
+        this.place(this.ornaments,1.55,0.02,-0.9,-0.15);
         const txp=lerp(2.9,1.15,phase(u,0,0.45));
         if(u<0.45)this.walk(T,txp,0.85,-1.2,2.9-txp,{});
         else this.stand(T,txp,0.85,-1.0,{handA:at(txp,1.05,0.85,-1.0,0.55,0.12),brow:0.5});
@@ -408,7 +408,7 @@ export class Scene3d{
         this.phone.rotation.set(-0.25,0.35,0);
         this.stand(A,0.85,0.75,-0.35,{lean:0.16,headYaw:-0.25,brow:0.6});
         this.stand(P,1.56,0.35,-0.7,{brow:0.6});
-        this.stand(H,-1.76,0.45,0.7,{});
+        this.stand(H,-1.38,0.2,0.7,{});
         this.place(this.face,2.6,0,-1.5,0.2);
         tx=0.2;break;}
       case 20:{ // peti dimuat ke pickup Bali/Yogya
@@ -421,7 +421,7 @@ export class Scene3d{
         this.crateA.visible=true;
         this.crateA.position.copy(at(px,0.62,0.75,1.3,0.62,0));
         this.crateA.rotation.y=1.3;
-        this.stand(H,-1.96,0.7,0.8,{handA:at(-1.96,1.3,0.7,0.8,0.5,0.2)});
+        this.stand(H,-1.5,0.7,0.8,{handA:at(-1.96,1.3,0.7,0.8,0.5,0.2)});
         tx=0.3;break;}
       case 21:{ // ILUSTRASI peta ekspor
         this.illustMap.visible=true;
@@ -431,37 +431,37 @@ export class Scene3d{
         if(fly){const t=u;
           fly.position.set(lerp(-1.35,1.35,t),0.95+Math.sin(t*Math.PI)*1.75+t*1.15,-0.45);
           fly.rotation.set(0,t*2.4,Math.sin(t*Math.PI)*0.35);}
-        this.stand(H,-1.3,0.15,0.7,{handA:at(-1.3,1.5,0.15,0.7,0.55,0.15),headYaw:0.2});
+        this.stand(H,-1.08,0.15,0.7,{handA:at(-1.3,1.5,0.15,0.7,0.55,0.15),headYaw:0.2});
         tx=0.1;break;}
       case 22:{ // pembeli menerima lampu, jempol naik
-        this.place(this.lamp,0.85,0,-0.65,0.15);setLamp(this.lamp,phase(u,0.2,0.5));
-        this.place(this.crateA,2.15,0,-0.85,-0.3);
-        this.stand(T,1.56,0.75,-0.85,{handA:at(1.56,1.45,0.75,-0.85,0.35,0.30),brow:0.6});
+        this.place(this.lamp,0.62,0,-0.65,0.15);setLamp(this.lamp,phase(u,0.2,0.5));
+        this.place(this.crateA,1.72,0,-0.85,-0.3);
+        this.stand(T,1.28,0.75,-0.85,{handA:at(1.56,1.45,0.75,-0.85,0.35,0.30),brow:0.6});
         this.stand(H,-0.75,0.65,0.75,{handA:at(-0.75,1.25,0.65,0.75,0.55,0.18)});
         break;}
       case 23:{ // pengejek ikut bekerja mengamplas
-        this.place(this.bench,-0.85,0,-0.45,0.12);
-        this.place(this.bench2,1.45,0,-0.45,-0.12);
-        this.place(this.benchRoot,-0.85,0.95,-0.45,0.4);
-        const h1=this.sandPose(A,-1.75,0.3,1.05,-0.85,-0.45,u,this.sand);
+        this.place(this.bench,-0.62,0,-0.45,0.12);
+        this.place(this.bench2,1.02,0,-0.45,-0.12);
+        this.place(this.benchRoot,-0.62,0.95,-0.45,0.4);
+        const h1=this.sandPose(A,-1.38,0.3,1.05,-0.62,-0.45,u,this.sand);
         this.dustAt(h1,u);
-        this.sandPose(B,0.55,0.3,1.05,1.45,-0.45,u+0.37,this.sand2);
-        this.stand(H,2.08,0.7,-0.8,{handA:at(2.08,1.3,0.7,-0.8,0.45,0.2)});
+        this.sandPose(B,0.28,0.3,1.05,1.02,-0.45,u+0.37,this.sand2);
+        this.stand(H,1.62,0.7,-0.8,{handA:at(2.08,1.3,0.7,-0.8,0.45,0.2)});
         break;}
       case 24:{ // puluhan pekerja: amplas, kemas, jual
-        this.place(this.bench,-1.7,0,-0.7,0.15);
-        this.place(this.benchRoot,-1.7,0.95,-0.7,0.4);
-        const h1=this.sandPose(P,-2.55,0.15,1.05,-1.7,-0.7,u,this.sand);
+        this.place(this.bench,-1.22,0,-0.7,0.15);
+        this.place(this.benchRoot,-1.22,0.95,-0.7,0.4);
+        const h1=this.sandPose(P,-1.85,0.15,1.05,-1.22,-0.7,u,this.sand);
         this.dustAt(h1,u);
-        this.place(this.crateA,0.55,0,-0.75,0.25);
-        this.place(this.crateB,1.5,0,-0.95,-0.2);
+        this.place(this.crateA,0.32,0,-0.75,0.25);
+        this.place(this.crateB,1.12,0,-0.95,-0.2);
         const pack=phase(u,0.1,0.5)*(1-phase(u,0.7,0.95));
         this.stand(P2,-0.15,0.55,0.7,{hipY:0.80-pack*0.22,lean:0.1+pack*0.35,
           handA:at(-0.15,1.0-pack*0.35,0.55,0.7,0.4+pack*0.25,0.18),
           handB:at(-0.15,1.0-pack*0.35,0.55,0.7,0.4+pack*0.25,-0.18)});
-        this.place(this.ornaments,2.55,0.02,-0.4,-0.3);
-        this.stand(H,1.85,0.85,-0.55,{handA:at(1.85,1.15,0.85,-0.55,0.5,0.15)});
-        this.stand(T,2.32,0.9,-1.0,{brow:0.5});
+        this.place(this.ornaments,1.85,0.02,-0.4,-0.3);
+        this.stand(H,1.42,0.85,-0.55,{handA:at(1.85,1.15,0.85,-0.55,0.5,0.15)});
+        this.stand(T,2.05,0.9,-1.0,{brow:0.5});
         tx=0.2;break;}
       case 25:{ // pengunjung+anak belajar memoles
         this.place(this.bench,0.55,0,-0.4,0.1);
@@ -469,7 +469,7 @@ export class Scene3d{
         const hand=this.sandPose(TB,-0.4,0.3,1.05,0.55,-0.4,u,this.sand);
         this.dustAt(hand,u);
         this.stand(K,1.15,0.75,-0.5,{handA:at(1.15,0.85,0.75,-0.5,0.4,0.12),brow:0.6,lean:0.15});
-        this.stand(H,-1.65,0.65,0.75,{handA:at(-1.65,1.3,0.65,0.75,0.5,0.18)});
+        this.stand(H,-1.3,0.65,0.75,{handA:at(-1.3,1.3,0.65,0.75,0.5,0.18)});
         break;}
       case 26:{ // wide wisata edukasi
         this.place(this.face,-3.1,0,-1.6,0.45);this.place(this.animal,-1.15,0,-1.7,-0.3);
@@ -488,11 +488,11 @@ export class Scene3d{
         this.stand(P,-1.85,0.55,0.55,{});
         tx=-0.2;break;}
       case 28:{ // akar kini dicari orang: antre pengunjung
-        this.place(this.pile,1.9,0,-1.15,0.4);
-        const x=lerp(-2.2,-0.5,u);
+        this.place(this.pile,1.55,0,-1.15,0.4);
+        const x=lerp(-1.9,-0.85,u);
         this.carryPose(x,0.65,1.25,x+2.2,u);
         this.stand(T,1.15,0.85,-0.75,{handA:at(1.15,1.3,0.85,-0.75,0.55,0.15),brow:0.6});
-        this.stand(TB,1.8,0.7,-0.9,{brow:0.6});
+        this.stand(TB,1.72,0.7,-0.9,{brow:0.6});
         this.stand(K,0.25,1.05,-0.55,{});
         break;}
       case 29:{ // bahan kayu tumbang di hutan
@@ -510,15 +510,15 @@ export class Scene3d{
         this.place(this.benchRoot,0.5,0.95,-0.4,0.4);
         const hand=this.sandPose(H,-0.45,0.35,1.05,0.5,-0.4,u,this.sand);
         this.dustAt(hand,u);
-        this.place(this.lamp,2.15,0,-0.7,0.15);
+        this.place(this.lamp,1.42,0,-0.7,0.15);
         setLamp(this.lamp,phase(u,0.55,0.85));
-        this.stand(B,2.28,0.65,-0.9,{brow:0.7});
+        this.stand(B,1.95,0.65,-0.9,{brow:0.7});
         break;}
       case 31:{ // salaman pengejek lama
         this.place(this.face,2.35,0,-1.4,0.25);
         const shake=Math.sin(u*Math.PI*8)*0.05;
-        this.stand(H,-0.75,0.6,1.05,{handA:at(-0.75,1.08+shake,0.6,1.05,0.62,0.05)});
-        this.stand(A,0.85,0.6,-1.05,{handA:at(0.85,1.08-shake,0.6,-1.05,0.62,0.05),brow:0.4});
+        this.stand(H,-0.42,0.6,1.05,{handA:at(-0.75,1.08+shake,0.6,1.05,0.62,0.05)});
+        this.stand(A,0.52,0.6,-1.05,{handA:at(0.85,1.08-shake,0.6,-1.05,0.62,0.05),brow:0.4});
         this.stand(B,-1.68,0.5,0.7,{});this.stand(P,1.76,0.45,-0.7,{});
         break;}
       case 32:{ // wide rezeki sekampung
