@@ -1,6 +1,5 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { Ep50Akar } from "./Ep50";
+import { useCurrentFrame } from "remotion";
 import { BEAT_START, TOTAL } from "./timing";
 // Gate: 66 frame = 33 beat x 2 momen (0.35 & 0.75) dipetakan dari frame gate
 export const Ep50Gate: React.FC = () => {
@@ -9,11 +8,7 @@ export const Ep50Gate: React.FC = () => {
   const frac = f % 2 === 0 ? 0.35 : 0.75;
   const starts = [...BEAT_START, TOTAL];
   const frame = starts[beat] + Math.floor((starts[beat + 1] - starts[beat]) * frac);
-  return (
-    <AbsoluteFill>
-      <GateInner frame={frame} />
-    </AbsoluteFill>
-  );
+  return <GateInner frame={frame} />;
 };
 import { useMemo } from "react";
 import * as THREE from "three";
@@ -28,7 +23,7 @@ const GateInner: React.FC<{ frame: number }> = ({ frame }) => {
     gl.toneMappingExposure = 1.02;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.shadowMap.enabled = true;
-    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    gl.shadowMap.type = THREE.PCFShadowMap;
     scene.fog = new THREE.Fog(0xdcecf5, 16, 58);
     scene.background = new THREE.Color(0x9ec9ec);
   }, [gl, scene]);
