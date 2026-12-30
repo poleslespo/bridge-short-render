@@ -75,7 +75,7 @@ export function cyl(rt:number,rb:number,h:number,m:THREE.Material,x=0,y=0,z=0,se
   o.castShadow=true;o.receiveShadow=true;return o;
 }
 export function sph(r:number,m:THREE.Material,x=0,y=0,z=0,sx=1,sy=1,sz=1){
-  const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);
+  const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);
   o.castShadow=true;o.receiveShadow=true;return o;
 }
 const UP=V3(0,1,0);
