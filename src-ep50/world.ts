@@ -13,13 +13,13 @@ export function rootPiece(scale=1,seed=3,polished=false){
   const g=new THREE.Group();const r=rnd(seed*17+5);const m=polished?polishedM():rootM();
   const pts=[V3(-0.55,0,0),V3(-0.30,0.10+r()*0.08,0.06),V3(0,0.02,-0.05),V3(0.30,0.12,0.05),V3(0.58,0.02,0)];
   const curve=new THREE.CatmullRomCurve3(pts);
-  const main=new THREE.Mesh(new THREE.TubeGeometry(curve,20,0.085,9),m);
+  const main=new THREE.Mesh(new THREE.TubeGeometry(curve,14,0.085,7),m);
   main.castShadow=true;main.receiveShadow=true;g.add(main);
   for(let i=0;i<5;i++){
     const t=0.12+i*0.19;const p=curve.getPoint(t);
     const dir=V3((r()-0.5)*0.7,(i%2?1:-0.35)*(0.22+r()*0.2),(r()-0.5)*0.55);
     const c2=new THREE.CatmullRomCurve3([p,p.clone().add(dir.clone().multiplyScalar(0.55)).add(V3(0,0.05,0)),p.clone().add(dir)]);
-    const br=new THREE.Mesh(new THREE.TubeGeometry(c2,10,0.042-i*0.004,7),m);
+    const br=new THREE.Mesh(new THREE.TubeGeometry(c2,8,0.042-i*0.004,6),m);
     br.castShadow=true;g.add(br);
   }
   g.scale.setScalar(scale);return g;
@@ -97,7 +97,6 @@ export function rootLamp(){
   shade.position.y=0.98;shade.castShadow=true;shade.name="shade";g.add(shade);
   const bulb=sph(0.075,new THREE.MeshStandardMaterial({color:0xfff3cf,emissive:0xffc46b,emissiveIntensity:0,roughness:0.3}),0,0.92,0);
   bulb.name="bulb";g.add(bulb);
-  const light=new THREE.PointLight(0xffc46b,0,4.5,1.6);light.position.y=0.95;light.name="lampLight";g.add(light);
   g.add(cyl(0.24,0.30,0.06,m,0,0.03,0,16));
   const b=blobShadow(0.42,0.3);g.add(b);return g;
 }
@@ -105,7 +104,7 @@ export function setLamp(g:THREE.Group,on:number){
   g.traverse(o=>{const mm=(o as THREE.Mesh).material as THREE.MeshStandardMaterial;
     if(o.name==="shade"&&mm)mm.emissiveIntensity=on*0.85;
     if(o.name==="bulb"&&mm)mm.emissiveIntensity=on*2.2;
-    if(o.name==="lampLight")(o as THREE.PointLight).intensity=on*6;});
+});
 }
 export function workbench(){
   const g=new THREE.Group();const m=woodM(0x9a7648);
@@ -157,13 +156,13 @@ export class Yard{
   constructor(){
     // tanah halaman bertekstur bump + jalan tanah
     const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),
-      new THREE.MeshLambertMaterial({map:noiseTex("#8a9a55","#6d7d42",3000,16),bumpMap:bumpTex(3600,16),bumpScale:0.5}));
+      new THREE.MeshLambertMaterial({map:noiseTex("#8a9a55","#6d7d42",3000,16)}));
     ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;this.group.add(ground);
     const yard=new THREE.Mesh(new THREE.PlaneGeometry(15,11),
-      new THREE.MeshLambertMaterial({map:noiseTex("#b39a72","#8f7a56",3200,10),bumpMap:bumpTex(3600,10),bumpScale:0.6}));
+      new THREE.MeshLambertMaterial({map:noiseTex("#b39a72","#8f7a56",3200,10)}));
     yard.rotation.x=-Math.PI/2;yard.position.set(0,0.012,0.6);yard.receiveShadow=true;this.group.add(yard);
     const path=new THREE.Mesh(new THREE.PlaneGeometry(3.2,16),
-      new THREE.MeshLambertMaterial({map:noiseTex("#a8895f","#7d6547",3000,8),bumpMap:bumpTex(3200,8),bumpScale:0.6}));
+      new THREE.MeshLambertMaterial({map:noiseTex("#a8895f","#7d6547",3000,8)}));
     path.rotation.x=-Math.PI/2;path.position.set(2.6,0.02,4.5);path.rotation.z=0.16;path.receiveShadow=true;this.group.add(path);
     // Gunung Gumitir latar + bukit lapis
     const mtnM=new THREE.MeshLambertMaterial({color:0x5d84a8});
@@ -182,9 +181,9 @@ export class Yard{
     }
     // rumah/bengkel utama belakang: dinding, atap prisma, jendela, pintu, teras
     const house=new THREE.Group();
-    const wallM=new THREE.MeshLambertMaterial({color:0xf5e7c8,bumpMap:bumpTex(1800,4),bumpScale:0.25});
+    const wallM=new THREE.MeshLambertMaterial({color:0xf5e7c8});
     house.add(box(7.6,2.9,3.4,wallM,0,1.45,0));
-    const roofM=new THREE.MeshLambertMaterial({color:0xbf5a36,bumpMap:bumpTex(2400,6),bumpScale:0.45});
+    const roofM=new THREE.MeshLambertMaterial({color:0xbf5a36});
     for(const s of[1,-1]){
       const slope=box(8.3,0.13,2.45,roofM,0,3.52,s*0.92);
       slope.rotation.x=s*0.60;house.add(slope);
@@ -233,7 +232,7 @@ export class Yard{
     const r=rnd(77);
     for(let i=0;i<26;i++){
       const gx=(r()-0.5)*13,gz=2.2+r()*3.4;if(Math.abs(gx-2.6)<1.7)continue;
-      const tuft=new THREE.Mesh(new THREE.ConeGeometry(0.10+r()*0.08,0.30+r()*0.22,7),
+      const tuft=new THREE.Mesh(new THREE.ConeGeometry(0.09+r()*0.06,0.20+r()*0.14,7),
         new THREE.MeshLambertMaterial({color:i%2?0x5da24c:0x4c9040,emissive:0x16300f,emissiveIntensity:0.3}));
       tuft.position.set(gx,0.15,gz);tuft.castShadow=true;this.group.add(tuft);
     }
@@ -242,20 +241,20 @@ export class Yard{
       const pos=geo.attributes.position;
       for(let v=0;v<pos.count;v++){const f=0.82+r()*0.4;pos.setXYZ(v,pos.getX(v)*f,pos.getY(v)*f*0.7,pos.getZ(v)*f);}
       geo.computeVertexNormals();
-      const rock=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xa39a8a,bumpMap:bumpTex(2000,2),bumpScale:0.7}));
+      const rock=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xa39a8a}));
       rock.position.set((r()<0.5?-1:1)*(2.6+r()*3.6),0.05,-2+r()*6);rock.castShadow=true;rock.receiveShadow=true;this.group.add(rock);
     }
     for(let i=0;i<8;i++){
       const bx=-4.2+i*1.15;
-      const bush=sph(0.34,new THREE.MeshLambertMaterial({color:i%2?0x4c9040:0x3e7d3a,emissive:0x16300f,emissiveIntensity:0.3}),bx,0.30,-3.55,1.25,0.8,1);
+      const bush=sph(0.30+(i%3)*0.06,new THREE.MeshLambertMaterial({color:i%2?0x4c9040:0x3e7d3a,emissive:0x16300f,emissiveIntensity:0.3}),bx,0.30,-3.55,1.25,0.8,1);
       this.group.add(bush);
       for(let j=0;j<3;j++)this.group.add(sph(0.05,mat([0xe86a92,0xf2c14e,0xe85d3d][j],0.7),bx-0.2+j*0.2,0.52,-3.3));
     }
     for(let i=0;i<6;i++){
-      const slab=cyl(0.42,0.46,0.05,new THREE.MeshLambertMaterial({color:0xb8a888,bumpMap:bumpTex(1600,2),bumpScale:0.4}),2.35-i*0.12,0.035,3.6-i*1.05,9);
+      const slab=cyl(0.42,0.46,0.05,new THREE.MeshLambertMaterial({color:0xb8a888}),2.35-i*0.12,0.035,3.6-i*1.05,9);
       this.group.add(slab);
     }
-    this.group.traverse(o=>{if((o as THREE.Mesh).isMesh)o.receiveShadow=true;});
+    this.group.traverse(o=>{if((o as THREE.Mesh).isMesh){o.receiveShadow=true;o.castShadow=false;}});
   }
 }
 export function phoneProp(){
@@ -278,6 +277,6 @@ export function phoneProp(){
 }
 export function sandBlock(){
   const g=new THREE.Group();
-  g.add(box(0.20,0.055,0.13,new THREE.MeshStandardMaterial({map:noiseTex("#c9b18a","#8a6d4a",2600,2),roughness:1,bumpMap:bumpTex(3400,2),bumpScale:0.8}),0,0,0));
+  g.add(box(0.20,0.055,0.13,new THREE.MeshStandardMaterial({map:noiseTex("#c9b18a","#8a6d4a",2600,2),roughness:1}),0,0,0));
   return g;
 }
