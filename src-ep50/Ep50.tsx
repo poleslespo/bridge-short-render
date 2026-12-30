@@ -15,7 +15,7 @@ const Inner: React.FC = () => {
     gl.toneMappingExposure = 1.02;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.shadowMap.enabled = true;
-    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    gl.shadowMap.type = THREE.PCFShadowMap;
     scene.fog = new THREE.Fog(0xdcecf5, 16, 58);
     scene.background = new THREE.Color(0x9ec9ec);
   }, [gl, scene]);
