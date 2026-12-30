@@ -248,11 +248,13 @@ export class Person {
   }
   private arm(side: 1 | -1, a: [number, number, number], upper: THREE.Mesh, fore: THREE.Mesh, hand: THREE.Mesh, lean: number,
     target?: [number, number, number], sit = 0): THREE.Vector3 {
-    const sh = V3(side * 0.235, 1.20 - sit * 0.10, 0);
+    // bahu ikut condong badan: maju + turun mengikuti rotasi torso
+    const sh = V3(side * 0.235, 1.20 - sit * 0.10 - (1 - Math.cos(lean)) * 0.30, Math.sin(lean) * 0.24);
     if (target) {
       // IK dua tulang: siku jatuh ke luar-bawah-belakang, pergelangan persis di target.
+      // Lengan 0.34+0.33: jangkauan cukup utk meraih air saat berlutut condong.
       const wr = V3(target[0], target[1], target[2]);
-      const L1 = 0.30, L2 = 0.28;
+      const L1 = 0.34, L2 = 0.33;
       const d = wr.clone().sub(sh); let dist = d.length();
       const maxD = L1 + L2 - 0.015;
       if (dist > maxD) { wr.copy(sh).addScaledVector(d.normalize(), maxD); dist = maxD; }
@@ -263,18 +265,15 @@ export class Person {
       const pole = V3(side * 0.85, -1.0, -0.35).normalize();
       const perp = pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
       const el = sh.clone().addScaledVector(dir, a1).addScaledVector(perp, h);
-      sh.z += Math.sin(lean) * 0.25; el.z += Math.sin(lean) * 0.22; wr.z += Math.sin(lean) * 0.18;
       limbBetween(upper, sh, el); limbBetween(fore, el, wr); hand.position.copy(wr);
       return wr;
     }
     const [pitch, roll, elb] = a;
     const dir = V3(side * Math.sin(roll), -Math.cos(roll) * Math.cos(pitch), -Math.sin(pitch) * Math.cos(roll)).normalize();
-    const el = sh.clone().addScaledVector(dir, 0.30);
+    const el = sh.clone().addScaledVector(dir, 0.34);
     const pitch2 = pitch - elb;
     const dir2 = V3(side * Math.sin(roll * 0.7), -Math.cos(roll * 0.7) * Math.cos(pitch2), -Math.sin(pitch2) * Math.cos(roll * 0.7)).normalize();
-    const wr = el.clone().addScaledVector(dir2, 0.28);
-    // condong badan menggeser bahu ke depan
-    sh.z += Math.sin(lean) * 0.25; el.z += Math.sin(lean) * 0.22; wr.z += Math.sin(lean) * 0.18;
+    const wr = el.clone().addScaledVector(dir2, 0.33);
     limbBetween(upper, sh, el); limbBetween(fore, el, wr); hand.position.copy(wr);
     return wr;
   }
