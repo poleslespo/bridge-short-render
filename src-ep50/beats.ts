@@ -19,39 +19,39 @@ const camEase=(u:number)=>0.52*u+0.48*smooth(u);
 // (tokoh 45-60% tinggi frame: dist 4.3-5.3; CU benda 3.9-4.3; wide 8-9.2).
 // [jenis, az0,az1, dist0,dist1, h0,h1, tx0,tx1, ty0,ty1]
 export const CAM:[string,number,number,number,number,number,number,number,number,number,number][]=[
- ["track-push rendah",34,12,5.6,4.9,1.15,1.4,-0.55,0.1,1.08,1.12],      //1 ikuti pikul masuk
- ["arc-pull",-34,-6,4.5,5.2,1.7,1.95,-0.2,0.1,1.05,1.0],               //2 perkenalan orbit
- ["push rendah hutan",-16,18,5.4,4.5,1.05,1.35,-0.35,0.0,0.8,0.95],    //3 masuk hutan jongkok
- ["track pan kanan",30,8,5.1,4.7,1.6,1.4,-0.6,0.45,1.0,1.0],           //4 bawa pulang
- ["crane-up pull",-26,-2,4.6,5.4,1.35,2.25,0.0,0.15,0.95,1.15],        //5 tumpukan tumbuh
- ["arc kiri",24,-8,5.2,4.7,1.75,1.5,0.1,-0.1,1.0,1.0],                 //6 warga mengelilingi
- ["push samping",-38,-14,5.2,4.5,1.45,1.3,0.25,-0.2,0.95,1.0],         //7 kayu bakar
- ["orbit CU lekuk",20,52,4.3,3.95,1.55,1.45,0.0,0.0,1.15,1.2],         //8 periksa lekuk
- ["push OTS amplas",-24,-4,5.0,4.35,1.85,1.6,0.05,0.15,1.0,1.05],      //9 amplas
- ["pan ilustrasi",14,34,5.3,4.8,1.9,1.7,-0.35,0.35,1.25,1.3],          //10 lingkaran tahun
- ["arc-pull wajah",-30,-4,4.5,5.25,1.5,1.8,0.1,0.2,1.05,1.1],          //11 patung wajah
- ["track rendah anak",26,2,5.1,4.6,1.05,1.3,0.45,0.0,0.85,0.9],        //12 patung binatang
- ["pull arc furnitur",-18,10,4.5,5.3,1.6,1.9,0.0,0.15,0.95,1.0],       //13 meja kursi lampu
- ["crane-up patung",32,8,4.9,5.4,1.4,2.5,0.15,0.25,1.0,1.35],          //14 patung besar
- ["tilt-up papan",-22,-4,5.7,5.15,1.2,1.95,0.0,0.0,1.05,1.38],         //15 pasang papan
- ["track lateral pajangan",16,-14,5.2,4.9,1.7,1.55,-0.65,0.65,1.0,1.0],//16 berjejer
- ["pull arc ragu",-12,16,4.5,5.5,1.55,1.95,-0.15,0.2,1.0,1.0],         //17 diragukan
- ["track-in pengunjung",36,12,5.4,4.6,1.7,1.5,0.6,0.0,1.0,1.05],       //18 memesan
- ["orbit handphone",-34,-2,4.9,4.45,1.8,1.6,0.1,-0.05,1.1,1.15],       //19 media sosial
- ["track pickup",22,-8,5.9,5.3,1.6,1.5,-0.35,0.45,1.02,1.05],           //20 muat+jalan
- ["push tilt globe",-16,8,5.4,4.7,1.6,2.15,0.0,0.2,1.2,1.45],          //21 ekspor
- ["arc CU lampu",30,4,4.7,4.25,1.6,1.45,0.15,0.05,1.05,1.1],           //22 pembeli asing
- ["track pekerja",-30,-2,5.3,4.8,1.75,1.55,-0.5,0.45,1.0,1.0],         //23 pengejek kerja
- ["pull arc bengkel",18,-10,4.7,5.6,1.6,2.05,0.0,0.1,0.95,1.05],       //24 puluhan pekerja
- ["push OTS belajar",-22,2,5.0,4.4,1.85,1.6,0.0,0.1,1.0,1.05],         //25 belajar memoles
- ["crane-pull wisata",-14,14,6.9,8.9,2.2,3.15,0.0,0.0,1.05,1.15],        //26 wisata wide
- ["arc tilt Gumitir",20,-12,8.9,8.2,2.9,3.4,0.0,-0.2,1.15,1.5],        //27 kaki gunung
- ["track antre",-32,-6,5.4,4.7,1.7,1.5,0.55,-0.1,1.0,1.0],            //28 dicari orang
- ["push rendah tumbang",28,2,5.3,4.5,1.1,1.4,0.1,-0.15,0.85,1.0],      //29 kayu tumbang
- ["push CU hidup lagi",-18,6,4.9,4.2,1.7,1.5,0.0,0.15,1.05,1.1],       //30 amplas->lampu
- ["arc salaman",24,-4,5.1,4.6,1.65,1.5,0.0,0.0,1.05,1.05],             //31 salaman
- ["crane-pull kampung",-16,12,5.8,9.1,2.0,3.2,0.0,0.0,1.0,1.15],       //32 rezeki wide
- ["push arc penutup",14,36,5.3,4.7,1.55,1.45,0.0,0.0,1.08,1.15],       //33 ornamen
+ ["track-push rendah",34,12,6.25,5.55,1.15,1.4,-0.55,0.1,1.08,1.12],      //1 ikuti pikul masuk
+ ["arc-pull",-34,-6,5.15,5.85,1.7,1.95,-0.2,0.1,1.05,1.0],               //2 perkenalan orbit
+ ["push rendah hutan",-16,18,6.05,5.15,1.05,1.35,-0.35,0.0,0.8,0.95],    //3 masuk hutan jongkok
+ ["track pan kanan",30,8,5.75,5.35,1.6,1.4,-0.6,0.45,1.0,1.0],           //4 bawa pulang
+ ["crane-up pull",-26,-2,5.25,6.05,1.35,2.25,0.0,0.15,0.95,1.15],        //5 tumpukan tumbuh
+ ["arc kiri",24,-8,5.85,5.35,1.75,1.5,0.1,-0.1,1.0,1.0],                 //6 warga mengelilingi
+ ["push samping",-38,-14,5.85,5.15,1.45,1.3,0.25,-0.2,0.95,1.0],         //7 kayu bakar
+ ["orbit CU lekuk",20,52,4.95,4.60,1.55,1.45,0.0,0.0,1.15,1.2],         //8 periksa lekuk
+ ["push OTS amplas",-24,-4,5.65,5.00,1.85,1.6,0.05,0.15,1.0,1.05],      //9 amplas
+ ["pan ilustrasi",14,34,5.95,5.45,1.9,1.7,-0.35,0.35,1.25,1.3],          //10 lingkaran tahun
+ ["arc-pull wajah",-30,-4,5.15,5.90,1.5,1.8,0.1,0.2,1.05,1.1],          //11 patung wajah
+ ["track rendah anak",26,2,5.75,5.25,1.05,1.3,0.45,0.0,0.85,0.9],        //12 patung binatang
+ ["pull arc furnitur",-18,10,5.15,5.95,1.6,1.9,0.0,0.15,0.95,1.0],       //13 meja kursi lampu
+ ["crane-up patung",32,8,5.55,6.05,1.4,2.5,0.15,0.25,1.0,1.35],          //14 patung besar
+ ["tilt-up papan",-22,-4,6.35,5.80,1.2,1.95,0.0,0.0,1.05,1.38],         //15 pasang papan
+ ["track lateral pajangan",16,-14,5.85,5.55,1.7,1.55,-0.65,0.65,1.0,1.0],//16 berjejer
+ ["pull arc ragu",-12,16,5.15,6.15,1.55,1.95,-0.15,0.2,1.0,1.0],         //17 diragukan
+ ["track-in pengunjung",36,12,6.05,5.25,1.7,1.5,0.6,0.0,1.0,1.05],       //18 memesan
+ ["orbit handphone",-34,-2,5.55,5.10,1.8,1.6,0.1,-0.05,1.1,1.15],       //19 media sosial
+ ["track pickup",22,-8,6.55,5.95,1.6,1.5,-0.35,0.45,1.02,1.05],           //20 muat+jalan
+ ["push tilt globe",-16,8,6.05,5.35,1.6,2.15,0.0,0.2,1.2,1.45],          //21 ekspor
+ ["arc CU lampu",30,4,5.35,4.90,1.6,1.45,0.15,0.05,1.05,1.1],           //22 pembeli asing
+ ["track pekerja",-30,-2,5.95,5.45,1.75,1.55,-0.5,0.45,1.0,1.0],         //23 pengejek kerja
+ ["pull arc bengkel",18,-10,5.35,6.25,1.6,2.05,0.0,0.1,0.95,1.05],       //24 puluhan pekerja
+ ["push OTS belajar",-22,2,5.65,5.05,1.85,1.6,0.0,0.1,1.0,1.05],         //25 belajar memoles
+ ["crane-pull wisata",-14,14,7.10,9.10,2.2,3.15,0.0,0.0,1.05,1.15],        //26 wisata wide
+ ["arc tilt Gumitir",20,-12,9.10,8.40,2.9,3.4,0.0,-0.2,1.15,1.5],        //27 kaki gunung
+ ["track antre",-32,-6,6.05,5.35,1.7,1.5,0.55,-0.1,1.0,1.0],            //28 dicari orang
+ ["push rendah tumbang",28,2,5.95,5.15,1.1,1.4,0.1,-0.15,0.85,1.0],      //29 kayu tumbang
+ ["push CU hidup lagi",-18,6,5.55,4.85,1.7,1.5,0.0,0.15,1.05,1.1],       //30 amplas->lampu
+ ["arc salaman",24,-4,5.75,5.25,1.65,1.5,0.0,0.0,1.05,1.05],             //31 salaman
+ ["crane-pull kampung",-16,12,6.00,9.30,2.0,3.2,0.0,0.0,1.0,1.15],       //32 rezeki wide
+ ["push arc penutup",14,36,5.95,5.35,1.55,1.45,0.0,0.0,1.08,1.15],       //33 ornamen
 ];
 
 export class Scene3d{
@@ -93,11 +93,13 @@ export class Scene3d{
   private dust:THREE.Mesh[]=[];
   private dirt:THREE.Mesh[]=[];
   private frame=0;
+  private hemi!:THREE.HemisphereLight;
+  private sun!:THREE.DirectionalLight;
   constructor(){
     this.cast=[this.hero,this.wargaA,this.wargaB,this.pekerja,this.pekerja2,this.tamu,this.tamuB,this.anak];
-    const hemi=new THREE.HemisphereLight(0xcfe8ff,0x8a7a5c,0.95);
+    const hemi=new THREE.HemisphereLight(0xcfe8ff,0x8a7a5c,0.95);this.hemi=hemi;
     const sun=new THREE.DirectionalLight(0xfff2d8,2.3);
-    sun.position.set(7,11,6);sun.castShadow=true;
+    sun.position.set(7,11,6);sun.castShadow=true;this.sun=sun;
     sun.shadow.mapSize.set(512,512);
     sun.shadow.camera.left=-11;sun.shadow.camera.right=11;
     sun.shadow.camera.top=11;sun.shadow.camera.bottom=-11;
@@ -128,7 +130,7 @@ export class Scene3d{
     // burung latar (hidup halus, bukan sparkle)
     for(let i=0;i<3;i++){
       const b=new THREE.Group();b.name="bird";
-      b.add(sph(0.09,mat(0x37474f,0.8),0,0,0,1.5,0.8,0.8));
+      b.add(sph(0.09,mat(0x78909c,0.8),0,0,0,1.5,0.8,0.8));
       for(const sx of[1,-1]){
         const wing=box(0.34,0.02,0.13,mat(0x546e7a,0.8),sx*0.20,0.03,0);
         wing.name=sx>0?"wingR":"wingL";b.add(wing);
@@ -191,7 +193,7 @@ export class Scene3d{
     const blobs:[number,number,number,number][]=[[0.45,0.5,0.95,0.40],[-0.68,0.28,0.86,0.47],[0.12,-0.5,1.0,0.34],
       [-0.3,-0.68,0.86,0.28],[0.86,-0.12,0.70,0.32],[-0.9,-0.3,0.64,0.28]];
     for(const [x,y,z,s] of blobs)globe.add(sph(s,landM,x,y,z,1,0.8,0.45));
-    globe.scale.setScalar(0.72);globe.position.set(0.22,1.74,-1.05);this.illustMap.add(globe);
+    globe.scale.setScalar(0.66);globe.position.set(0.22,1.62,-1.05);this.illustMap.add(globe);
     const pin=(x:number,y:number,text:string,col:string,name:string)=>{
       const g=new THREE.Group();g.name=name;
       g.add(sph(0.11,mat(0xc0392b,0.5),0,0.16,0));
@@ -201,9 +203,9 @@ export class Scene3d{
       g.add(box(0.92,0.26,0.04,lab,0,0.48,0));
       g.position.set(x,y,-0.5);return g;
     };
-    this.illustMap.add(pin(-0.82,0.92,"SIDOMULYO","#5d4028","pinA"));
-    this.illustMap.add(pin(0.72,2.72,"BELGIA","#2471a3","pinB"));
-    this.illustMap.add(pin(1.02,1.58,"CINA","#b03a2e","pinC"));
+    this.illustMap.add(pin(-0.68,0.88,"SIDOMULYO","#5d4028","pinA"));
+    this.illustMap.add(pin(0.52,2.52,"BELGIA","#2471a3","pinB"));
+    this.illustMap.add(pin(0.92,1.50,"CINA","#b03a2e","pinC"));
     // titik rute ekspor muncul berurutan mengikuti peti
     for(let i=0;i<14;i++){
       const t=i/13;
@@ -305,10 +307,11 @@ export class Scene3d{
     this.yard.updateAmbient(frame);
     const forestBeat=beat===3||beat===29;
     this.forest.visible=forestBeat;
+    this.hemi.intensity=forestBeat?1.25:0.95;this.sun.intensity=forestBeat?2.7:2.3;
     this.yard.house.visible=!forestBeat;
     this.yard.neighbors.visible=!forestBeat;
     this.yard.bushRow.visible=!forestBeat;
-    this.yard.sign.visible=beat>=16;
+    this.yard.sign.visible=beat>=16&&!forestBeat;
     if(beat>=16){this.yard.sign.position.set(-0.6,3.05,-4.62);this.yard.sign.scale.setScalar(1);}
     this.yard.flags.forEach(f=>f.visible=beat>=15&&!forestBeat);
     const H=this.hero,A=this.wargaA,B=this.wargaB,P=this.pekerja,P2=this.pekerja2,
@@ -427,8 +430,8 @@ export class Scene3d{
         const trace=Math.sin(u*Math.PI*2)*0.16;
         this.stand(H,-0.30,0.30,0.35,{handA:at(-0.30,1.34+trace*0.4,0.30,0.35,0.50,0.22),
           handB:at(-0.30,1.10,0.30,0.35,0.50,-0.24),headPitch:0.24,lean:0.14});
-        this.carry.visible=true;this.carry.scale.setScalar(1.35);
-        this.carry.position.set(0.08,1.30,0.78);this.carry.rotation.set(0.3,rot,0.45);
+        this.carry.visible=true;this.carry.scale.setScalar(1.02);
+        this.carry.position.set(0.22,1.26,0.72);this.carry.rotation.set(0.3,rot,0.45);
         this.place(this.pileSmall,-1.05,0,-1.2,0.5);
         break;}
       case 9:{ // amplas: ayunan kena akar, debu jatuh, akar diputar, tiup debu di akhir
@@ -444,7 +447,7 @@ export class Scene3d{
         break;}
       case 10:{ // ilustrasi lingkaran tahun: disc berputar, penunjuk mengelilingi, amplas menghaluskan
         this.illust.visible=true;
-        const disc=this.illust.getObjectByName("disc");if(disc)disc.rotation.z=u*1.5;
+        const disc=this.illust.getObjectByName("disc");if(disc){disc.quaternion.setFromAxisAngle(V3(0,0,1),u*1.5).multiply(new THREE.Quaternion().setFromAxisAngle(V3(1,0,0),Math.PI/2));}
         const ptr=this.illust.getObjectByName("ringPointer");
         if(ptr){const a=u*Math.PI*2.2;ptr.position.set(-0.55+Math.cos(a)*0.58,1.72+Math.sin(a)*0.58,-0.42);}
         const sb=this.illust.getObjectByName("illustSand");
@@ -484,7 +487,7 @@ export class Scene3d{
         this.place(this.table,0.05,0,-1.05,0.3);
         this.place(this.lamp,0.82,0,-0.85,0.15);setLamp(this.lamp,phase(u,0.55,0.8));
         const chT=phase(u,0,0.4);
-        this.place(this.chair,lerp(-0.85,0.62,chT),lerp(0.42,0,chT),lerp(0.35,-0.55,chT),-0.5);
+        this.place(this.chair,lerp(-0.85,0.52,chT),lerp(0.42,0,chT),lerp(0.35,-0.38,chT),-0.5);
         if(u<0.4){const hx=lerp(-1.05,-0.05,chT);
           this.walk(H,hx,0.55,1.25,chT*1.0,{handA:at(hx,1.02,0.55,1.25,0.5,0.26),
             handB:at(hx,1.02,0.55,1.25,0.5,-0.26),lean:0.16});}
@@ -492,9 +495,9 @@ export class Scene3d{
           {handA:at(-0.62,1.32,0.72,0.7,0.55,0.2),handB:at(-0.62,1.32,0.72,0.7,0.55,-0.2)});
         const sit=phase(u,0.45,0.72);
         if(u<0.45)this.walkTo(TB,1.2,0.85,0.78,0.05,u,0.1,0.45,-0.9,{});
-        else this.stand(TB,0.66,-0.42,-0.55,{hipY:lerp(0.80,0.52,sit),lean:0.1,
-          footA:at(0.66,0.02,-0.42,-0.55,0.42,0.15),footB:at(0.66,0.02,-0.42,-0.55,0.42,-0.15),
-          handA:at(0.66,lerp(0.85,0.82,sit),-0.42,-0.55,lerp(0.2,0.52,sit),0.2),brow:0.6});
+        else this.stand(TB,0.56,-0.30,-0.55,{hipY:lerp(0.80,0.52,sit),lean:0.1,
+          footA:at(0.56,0.02,-0.30,-0.55,0.42,0.15),footB:at(0.56,0.02,-0.30,-0.55,0.42,-0.15),
+          handA:at(0.56,lerp(0.85,0.82,sit),-0.30,-0.55,lerp(0.2,0.52,sit),0.2),brow:0.6});
         break;}
       case 14:{ // patung besar: hero+pekerja gotong ornamen taruh di samping, tamu memotret
         this.place(this.faceBig,0.62,0,-1.25,0.3);
@@ -519,7 +522,7 @@ export class Scene3d{
         this.walkTo(T,1.25,0.95,0.95,0.78,u,0.2,0.6,-0.8,
           {handA:at(0.95,1.42,0.78,-0.8,0.42,0.10),handB:at(0.95,1.38,0.78,-0.8,0.42,-0.10),
            headPitch:-0.3,brow:0.7});
-        this.phone.visible=u>0.55;
+        this.phone.visible=false;
         this.phone.position.copy(at(0.95,1.52,0.78,-0.8,0.48,0));
         this.phone.rotation.set(-0.15,-0.8,Math.PI/2);
         break;}
@@ -529,7 +532,7 @@ export class Scene3d{
         this.yard.sign.visible=true;
         this.yard.sign.scale.setScalar(0.72);
         const lift=phase(u,0.08,0.62);
-        const boardY=lerp(0.72,1.86,lift);
+        const boardY=lerp(0.72,2.02,lift);
         this.yard.sign.position.set(0,boardY,-0.95);
         const handY=boardY-0.26;
         this.hero.pose(this.base(H,-0.72,-0.18,2.85,{
@@ -550,8 +553,8 @@ export class Scene3d{
           this.hammer.rotation.set(-0.7+nail*0.7,0,0.3);
         }
         this.place(this.pile,-1.05,0,-0.35,0.4);this.pile.scale.setScalar(0.72);
-        this.walkTo(B,1.15,0.85,0.88,0.72,u,0.3,0.75,-0.7,{brow:0.6,
-          handA:at(0.88,1.35,0.72,-0.7,0.45,0.3),handB:at(0.88,1.35,0.72,-0.7,0.45,-0.3)});
+        this.walkTo(K,1.15,0.85,0.92,0.62,u,0.3,0.75,-0.7,{brow:0.6,
+          handA:at(0.92,0.95,0.62,-0.7,0.4,0.25),handB:at(0.92,0.95,0.62,-0.7,0.4,-0.25)});
         break;}
       case 16:{ // pajangan berjejer: hero jalan menyusuri, luruskan tiap karya; pekerja taruh ornamen ujung
         this.place(this.face,-1.15,0,-1.35,0.45);
@@ -848,12 +851,12 @@ export class Scene3d{
       default:{ // 33 penutup: hero persembahkan ornamen, taruh di pedestal, rombongan merapat
         this.place(this.face,-0.92,0,-1.45,0.45);this.face.scale.setScalar(0.9);
         this.place(this.lamp,0.95,0,-1.25,0.15);setLamp(this.lamp,0.95);
-        this.place(this.pedestal,0.28,0,-0.55,0);
+        this.place(this.pedestal,0.08,0,-0.38,0);
         const put=phase(u,0.55,0.88);
         this.stand(H,-0.42,0.5,0.55,{handA:at(-0.42,lerp(1.36,1.02,put),0.5,0.55,lerp(0.58,0.72,put),0.16),
           handB:at(-0.42,lerp(1.28,0.98,put),0.5,0.55,lerp(0.58,0.70,put),-0.16),lean:0.08+put*0.14});
         this.smallOrn.visible=true;this.smallOrn.scale.setScalar(1.0);
-        this.smallOrn.position.set(lerp(0.02,0.28,put),lerp(1.46,0.98,put),lerp(0.92,-0.5,put));
+        this.smallOrn.position.set(lerp(0.02,0.08,put),lerp(1.46,0.98,put),lerp(0.92,-0.36,put));
         this.smallOrn.rotation.set(0.3,lerp(0,1.7,u),0.4);
         this.walkTo(A,1.15,0.55,0.80,0.42,u,0.1,0.6,-0.65,{brow:0.45});
         this.walkTo(B,-1.15,0.65,-0.88,0.5,u,0.15,0.65,0.7,{});
@@ -871,7 +874,7 @@ export class Scene3d{
   private updateBirds(u:number){
     this.birds.children.forEach((b,i)=>{
       const t=(u*0.9+i*0.16)%1;
-      b.position.set(lerp(-6,6,t),4.7+i*0.5+Math.sin(t*Math.PI*6+i)*0.16,-10-i*1.4);b.scale.setScalar(1.7);
+      b.position.set(lerp(-6,6,t),4.7+i*0.5+Math.sin(t*Math.PI*6+i)*0.16,-10-i*1.4);b.scale.setScalar(2.3);
       b.rotation.y=Math.PI/2;
       const flap=Math.sin((this.frame+i*9)*0.55)*0.65;
       b.traverse(o=>{
