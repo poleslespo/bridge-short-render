@@ -393,10 +393,10 @@ export class Yard{
     }
     this.group.add(this.bushRow);
     // foreground hidup: petak rumput, pot tanaman, akar pajangan, bangku kayu, kerikil
-    for(let i=0;i<30;i++){
-      const gx=(r()-0.5)*12,gz=0.6+r()*5.2;if(Math.abs(gx-2.6)<1.8)continue;
-      const patch=cyl(0.55+r()*0.7,0.62+r()*0.7,0.035,
-        new THREE.MeshLambertMaterial({map:noiseTex(i%2?"#7d9a4c":"#8a9a55","#5d7d3a",1800,3)}),gx,0.028,gz,11);
+    for(let i=0;i<22;i++){
+      const gx=(r()-0.5)*12,gz=0.8+r()*5.0;if(Math.abs(gx-2.6)<1.8)continue;
+      const patch=cyl(0.32+r()*0.42,0.38+r()*0.42,0.03,
+        new THREE.MeshLambertMaterial({map:noiseTex(i%2?"#7d8f52":"#8a9a5c","#66784a",1800,3)}),gx,0.028,gz,11);
       patch.castShadow=false;this.group.add(patch);
     }
     for(const [px,pz] of[[-3.3,1.9],[3.6,1.6],[-3.7,-0.6],[3.9,-1.1],[-2.9,3.4],[3.2,3.6]] as const){
