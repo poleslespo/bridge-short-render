@@ -1,21 +1,12 @@
-import React from "react";
-import { useCurrentFrame } from "remotion";
-import { BEAT_START, TOTAL } from "./timing";
-// Gate: 66 frame = 33 beat x 2 momen (0.35 & 0.75) dipetakan dari frame gate
-export const Ep50Gate: React.FC = () => {
-  const f = useCurrentFrame();
-  const beat = Math.floor(f / 2);
-  const frac = f % 2 === 0 ? 0.35 : 0.75;
-  const starts = [...BEAT_START, TOTAL];
-  const frame = starts[beat] + Math.floor((starts[beat + 1] - starts[beat]) * frac);
-  return <GateInner frame={frame} />;
-};
-import { useMemo } from "react";
+import React, { useMemo } from "react";
 import * as THREE from "three";
+import { useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { Scene3d } from "./beats";
-const GateInner: React.FC<{ frame: number }> = ({ frame }) => {
+import { BEAT_START, TOTAL } from "./timing";
+// Gate: 66 frame = 33 beat x 2 momen (0.35 & 0.75)
+const GateScene: React.FC<{ frame: number }> = ({ frame }) => {
   const { camera, gl, scene } = useThree();
   const sc = useMemo(() => new Scene3d(), []);
   useMemo(() => {
@@ -31,11 +22,19 @@ const GateInner: React.FC<{ frame: number }> = ({ frame }) => {
   cam.fov = 46; cam.near = 0.1; cam.far = 240;
   sc.update(frame, cam);
   cam.updateProjectionMatrix();
+  return <primitive object={sc.root} dispose={null} />;
+};
+export const Ep50Gate: React.FC = () => {
+  const f = useCurrentFrame();
+  const beat = Math.floor(f / 2);
+  const frac = f % 2 === 0 ? 0.35 : 0.75;
+  const starts = [...BEAT_START, TOTAL];
+  const frame = starts[beat] + Math.floor((starts[beat + 1] - starts[beat]) * frac);
   return (
     <ThreeCanvas width={1080} height={1920} shadows
       gl={{ antialias: false, stencil: false, powerPreference: "high-performance" }}
       camera={{ fov: 46, near: 0.1, far: 240, position: [0, 1.8, 5] }}>
-      <primitive object={sc.root} dispose={null} />
+      <GateScene frame={frame} />
     </ThreeCanvas>
   );
 };
