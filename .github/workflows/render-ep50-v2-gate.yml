@@ -1,0 +1,29 @@
+name: Render Ep50Akar v2 gate 66 frame
+on:
+  workflow_dispatch:
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Render gate
+        env:
+          REMOTION_TMP: ${{ runner.temp }}/remotion-tmp
+          TEMP: ${{ runner.temp }}/remotion-tmp
+          TMP: ${{ runner.temp }}/remotion-tmp
+        run: |
+          mkdir -p out
+          npx remotion render src-ep50/index.ts Ep50Gate "out/gate-ep50-v2.mp4" \
+            --codec h264 --crf 16 --concurrency=2 --gl=swangle --timeout=300000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep50v2-gate
+          path: out/gate-ep50-v2.mp4
+          retention-days: 7
