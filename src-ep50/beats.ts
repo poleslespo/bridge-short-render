@@ -203,7 +203,7 @@ export class Scene3d{
       g.add(box(0.92,0.26,0.04,lab,0,0.48,0));
       g.position.set(x,y,-0.5);return g;
     };
-    this.illustMap.add(pin(-0.68,0.88,"SIDOMULYO","#5d4028","pinA"));
+    this.illustMap.add(pin(-0.52,0.72,"SIDOMULYO","#5d4028","pinA"));
     this.illustMap.add(pin(0.52,2.52,"BELGIA","#2471a3","pinB"));
     this.illustMap.add(pin(0.92,1.50,"CINA","#b03a2e","pinC"));
     // titik rute ekspor muncul berurutan mengikuti peti
